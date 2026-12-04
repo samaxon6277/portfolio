@@ -82,7 +82,7 @@ export default function Guides() {
         {/* TAB 1: WEBSITE COST GUIDE 2026 */}
         {/* ========================================================================= */}
         {activeTab === 'cost' && (
-          <div className="space-y-16 animate-fade-in" id="website-cost-guide-section">
+          <div className="space-y-16 animate-fade-in scroll-mt-24" id="website-cost-guide-section">
             
             {/* Guide Title Header */}
             <div>
@@ -139,8 +139,80 @@ export default function Guides() {
                 </p>
               </div>
 
-              <div className="-mx-2 px-2 overflow-x-auto pb-2">
-                <table className="w-full min-w-[600px] text-left border-collapse">
+              {/* Mobile Stacked Soft-3D Comparison Cards (< 768px) */}
+              <div className="grid grid-cols-1 gap-3.5 md:hidden">
+                {[
+                  {
+                    who: 'DIY Builder (Wix / Squarespace)',
+                    cost: '₹4,000 – ₹15,000 / year',
+                    bestFor: 'Zero budget startups, temporary holding pages',
+                    tradeoff: 'Zero code ownership, poor custom SEO flexibility',
+                    highlight: false,
+                  },
+                  {
+                    who: 'Freelancer (Junior to Mid)',
+                    cost: '₹8,000 – ₹60,000',
+                    bestFor: 'Simple brochure sites with defined static scope',
+                    tradeoff: 'Unreliable timelines, lack of post-launch SLA',
+                    highlight: false,
+                  },
+                  {
+                    who: 'Small Boutique Agency (SamaXon)',
+                    cost: '₹15,000 – ₹1,20,000 (From ₹15,000)',
+                    bestFor: 'High-growth businesses, high conversion, 48h speed',
+                    tradeoff: '100% Hand-coded, guaranteed ownership & SLAs',
+                    highlight: true,
+                  },
+                  {
+                    who: 'Mid-Size Traditional Agency',
+                    cost: '₹1,00,000 – ₹8,00,000',
+                    bestFor: 'Complex enterprise portals, multi-tier e-commerce',
+                    tradeoff: 'Slow bureaucratic cycles, inflated account management fees',
+                    highlight: false,
+                  },
+                  {
+                    who: 'Large Enterprise IT House',
+                    cost: '₹5,00,000 – ₹50,00,000+',
+                    bestFor: 'Government tenders, multi-national conglomerates',
+                    tradeoff: 'Excessive overheads, lengthy 6-9 month release cycles',
+                    highlight: false,
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.who}
+                    className={`rounded-2xl p-4 space-y-2.5 border ${
+                      row.highlight
+                        ? 'bg-[#F6F7FA] border-[#6355E8]/35 shadow-[var(--elev-card)]'
+                        : 'bg-[#F6F7FA] border-slate-900/[0.06]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-bold text-[14.5px] text-[#171A24]">{row.who}</span>
+                      {row.highlight && (
+                        <span className="soft-pill-indigo px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold shrink-0">
+                          Recommended
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-mono font-bold text-[14px] text-[#6355E8]">{row.cost}</div>
+                    <div className="text-xs text-[#5B6475] space-y-1 pt-1 border-t border-slate-900/[0.06]">
+                      <div>
+                        <strong className="text-[#171A24]">Best For:</strong> {row.bestFor}
+                      </div>
+                      <div>
+                        <strong className="text-[#171A24]">Key Tradeoff:</strong>{' '}
+                        <span className={row.highlight ? 'text-[#10B981] font-semibold' : ''}>
+                          {row.tradeoff}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block -mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-900/10 text-xs uppercase tracking-wider text-[#8E98A8]">
                       <th className="pb-4 pr-4 font-semibold">Who You Hire</th>
@@ -164,9 +236,9 @@ export default function Guides() {
                     </tr>
                     <tr>
                       <td className="py-4 font-bold text-matte-black">Small Boutique Agency (SamaXon)</td>
-                      <td className="py-4 font-mono font-bold text-[#A68936]">₹30,000 – ₹2,00,000</td>
+                      <td className="py-4 font-mono font-bold text-[#6355E8]">₹15,000 – ₹1,20,000 (From ₹15,000)</td>
                       <td className="py-4 text-[#52493E]">High-growth businesses, high conversion, 48h speed</td>
-                      <td className="py-4 text-[#2E8B57] font-bold">100% Hand-coded, guaranteed ownership & SLAs</td>
+                      <td className="py-4 text-[#2E8B57] font-bold">100% Hand-coded, guaranteed ownership &amp; SLAs</td>
                     </tr>
                     <tr>
                       <td className="py-4 font-bold text-matte-black">Mid-Size Traditional Agency</td>
@@ -310,7 +382,53 @@ export default function Guides() {
                 A website that costs ₹80,000 in India would cost $8,000 to $15,000 in the USA for the exact same scope. That is a 10x difference. The difference comes down to lower operational overheads, not lower skill. Indian developers power the engineering backbones of major Silicon Valley tech companies.
               </p>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Cards (< 768px) */}
+              <div className="grid grid-cols-1 gap-3.5 md:hidden">
+                {[
+                  {
+                    type: 'Basic Business Site',
+                    india: '₹15,000 – ₹80,000',
+                    usa: '$3,000 – $10,000',
+                    uk: '£2,500 – £8,000',
+                  },
+                  {
+                    type: 'Professional E-Commerce',
+                    india: '₹80,000 – ₹3,00,000',
+                    usa: '$8,000 – $25,000',
+                    uk: '£6,000 – £20,000',
+                  },
+                  {
+                    type: 'Custom Web Application / SaaS',
+                    india: '₹1,20,000 – ₹20,00,000',
+                    usa: '$30,000 – $150,000+',
+                    uk: '£25,000 – £120,000+',
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.type}
+                    className="rounded-2xl p-4 bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2.5"
+                  >
+                    <div className="font-bold text-[14.5px] text-[#171A24]">{row.type}</div>
+                    <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-slate-900/[0.06]">
+                      <div>
+                        <span className="text-[10.5px] uppercase text-[#8E98A8] block">India</span>
+                        <span className="font-mono font-bold text-[#6355E8]">{row.india}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10.5px] uppercase text-[#8E98A8] block">USA</span>
+                        <span className="font-mono text-[#52493E]">{row.usa}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10.5px] uppercase text-[#8E98A8] block">UK</span>
+                        <span className="font-mono text-[#52493E]">{row.uk}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-champagne-gold/25 text-xs font-mono uppercase text-[#7D7367]">
@@ -323,7 +441,7 @@ export default function Guides() {
                   <tbody className="divide-y divide-champagne-gold/15">
                     <tr>
                       <td className="py-3.5 font-bold">Basic Business Site</td>
-                      <td className="py-3.5 font-mono font-bold text-[#A68936]">₹20,000 – ₹80,000</td>
+                      <td className="py-3.5 font-mono font-bold text-[#A68936]">₹15,000 – ₹80,000</td>
                       <td className="py-3.5 font-mono text-[#52493E]">$3,000 – $10,000</td>
                       <td className="py-3.5 font-mono text-[#52493E]">£2,500 – £8,000</td>
                     </tr>
@@ -335,7 +453,7 @@ export default function Guides() {
                     </tr>
                     <tr>
                       <td className="py-3.5 font-bold">Custom Web Application / SaaS</td>
-                      <td className="py-3.5 font-mono font-bold text-[#A68936]">₹3,00,000 – ₹20,00,000</td>
+                      <td className="py-3.5 font-mono font-bold text-[#A68936]">₹1,20,000 – ₹20,00,000</td>
                       <td className="py-3.5 font-mono text-[#52493E]">$30,000 – $150,000+</td>
                       <td className="py-3.5 font-mono text-[#52493E]">£25,000 – £120,000+</td>
                     </tr>
@@ -351,7 +469,7 @@ export default function Guides() {
         {/* TAB 2: CONTRACT CHECKLIST (12 CLAUSES) */}
         {/* ========================================================================= */}
         {activeTab === 'contract' && (
-          <div className="space-y-16 animate-fade-in" id="contract-checklist-section">
+          <div className="space-y-16 animate-fade-in scroll-mt-24" id="contract-checklist-section">
             
             {/* Guide Title Header */}
             <div>
@@ -489,8 +607,59 @@ export default function Guides() {
               <h3 className="font-display text-2xl font-black text-matte-black">
                 A Milestone Schedule That Protects Both Sides
               </h3>
-              <div className="-mx-2 px-2 overflow-x-auto pb-2">
-                <table className="w-full min-w-[580px] text-left border-collapse text-sm">
+              {/* Mobile Stacked Cards (< 768px) */}
+              <div className="grid grid-cols-1 gap-3.5 md:hidden">
+                {[
+                  {
+                    milestone: 'Advance',
+                    share: '30%',
+                    trigger: 'On contract signing',
+                    why: 'Covers engineer sprint allocation & initial UX architecture',
+                  },
+                  {
+                    milestone: 'Design Approval',
+                    share: '30%',
+                    trigger: 'You approve full Figma visual layouts',
+                    why: 'Ensures you do not pay for code until you love the visual look',
+                  },
+                  {
+                    milestone: 'Staging Delivery',
+                    share: '30%',
+                    trigger: 'Functional site live on testing URL',
+                    why: 'Allows complete click-through QA before production release',
+                  },
+                  {
+                    milestone: 'Go-Live + Handover',
+                    share: '10%',
+                    trigger: 'Live on primary domain with credentials',
+                    why: 'Guarantees prompt delivery of all repository and admin keys',
+                  },
+                ].map((m) => (
+                  <div
+                    key={m.milestone}
+                    className="rounded-2xl p-4 bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[14.5px] text-[#171A24]">{m.milestone}</span>
+                      <span className="soft-pill-indigo px-2.5 py-0.5 rounded-full font-mono font-bold text-xs">
+                        {m.share}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#5B6475] space-y-1 pt-1 border-t border-slate-900/[0.06]">
+                      <div>
+                        <strong className="text-[#171A24]">Triggered By:</strong> {m.trigger}
+                      </div>
+                      <div>
+                        <strong className="text-[#171A24]">Why It Protects You:</strong> {m.why}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block -mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-900/10 text-xs uppercase text-[#8E98A8]">
                       <th className="pb-3 pr-4 font-semibold">Milestone</th>
@@ -504,7 +673,7 @@ export default function Guides() {
                       <td className="py-3.5 font-bold">Advance</td>
                       <td className="py-3.5 font-mono font-bold text-[#A68936]">30%</td>
                       <td className="py-3.5 text-[#52493E]">On contract signing</td>
-                      <td className="py-3.5 text-[#7D7367]">Covers engineer sprint allocation & initial UX architecture</td>
+                      <td className="py-3.5 text-[#7D7367]">Covers engineer sprint allocation &amp; initial UX architecture</td>
                     </tr>
                     <tr>
                       <td className="py-3.5 font-bold">Design Approval</td>
@@ -572,13 +741,13 @@ export default function Guides() {
         {/* TAB 3: TECH DECISION GUIDES (WEBFLOW VS NEXT.JS / FLUTTER) */}
         {/* ========================================================================= */}
         {activeTab === 'tech' && (
-          <div className="space-y-16 animate-fade-in" id="technology-comparison-section">
+          <div className="space-y-16 animate-fade-in scroll-mt-24" id="technology-comparison-section">
             
             {/* Guide Title Header */}
             <div>
               <div className="flex items-center gap-3 text-xs font-mono text-[#8A8178] mb-3">
                 <span className="px-2.5 py-1 bg-champagne-gold/20 text-[#8B6E23] font-bold rounded-md">
-                  ARCHITECTURE & PLATFORM DECISIONS
+                  ARCHITECTURE &amp; PLATFORM DECISIONS
                 </span>
                 <span>·</span>
                 <span>8 min read</span>
@@ -586,7 +755,7 @@ export default function Guides() {
                 <span>Engineering Recommendations</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-display font-black text-matte-black leading-tight max-w-4xl">
-                Webflow vs Next.js & React Native vs Flutter: What Actually Matters
+                Webflow vs Next.js &amp; React Native vs Flutter: What Actually Matters
               </h2>
               <p className="text-base sm:text-lg text-[#52493E] mt-4 max-w-3xl leading-relaxed">
                 Founders spend weeks debating platform choices based on hypothetical scale. We cut through the hype to give you the honest practical tradeoffs between no-code speed and custom code power.
@@ -675,8 +844,57 @@ export default function Guides() {
                 </h3>
               </div>
 
-              <div className="-mx-2 px-2 overflow-x-auto pb-2">
-                <table className="w-full min-w-[580px] text-left border-collapse text-sm">
+              {/* Mobile Stacked Cards (< 768px) */}
+              <div className="grid grid-cols-1 gap-3.5 md:hidden">
+                {[
+                  {
+                    criteria: 'Language',
+                    rn: 'JavaScript / TypeScript',
+                    flutter: 'Dart',
+                    meaning: 'If your team knows React, React Native shares logic effortlessly.',
+                  },
+                  {
+                    criteria: 'Hiring Pool in India',
+                    rn: 'Very large talent pool',
+                    flutter: 'Growing, but smaller',
+                    meaning: 'Easier to replace developers or expand your team quickly in Delhi/Bangalore.',
+                  },
+                  {
+                    criteria: 'UI Approach',
+                    rn: 'Native Platform Components',
+                    flutter: 'Draws its own custom widgets',
+                    meaning: 'React Native looks native by default; Flutter renders pixel-identical everywhere.',
+                  },
+                  {
+                    criteria: 'Best For',
+                    rn: 'B2B tools, e-commerce, CRM portals',
+                    flutter: 'Heavy animations, games, 2D canvases',
+                    meaning: 'Both achieve 60fps when engineered by senior developers.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.criteria}
+                    className="rounded-2xl p-4 bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2"
+                  >
+                    <div className="font-bold text-[14.5px] text-[#171A24]">{item.criteria}</div>
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-900/[0.06]">
+                      <div>
+                        <span className="text-[10.5px] uppercase text-[#8E98A8] block">React Native</span>
+                        <span className="font-semibold text-[#6355E8]">{item.rn}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10.5px] uppercase text-[#8E98A8] block">Flutter</span>
+                        <span className="font-semibold text-[#171A24]">{item.flutter}</span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#5B6475] pt-1">{item.meaning}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block -mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-900/10 text-xs uppercase text-[#8E98A8]">
                       <th className="pb-3 pr-4 font-semibold">Criteria</th>

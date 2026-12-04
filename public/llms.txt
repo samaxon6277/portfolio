@@ -2,13 +2,13 @@
 
 > Founder-led digital engineering studio in Delhi-NCR, India building custom websites, web & mobile applications, and AI workflow automations with a 48-hour clickable live demo.
 
-SamaXon Digital Solutions engineers fast, conversion-ready web platforms, full-stack applications, and automated lead pipelines for growing businesses across India and globally — plus a free suite of 51 browser-based utilities.
+SamaXon Digital Solutions engineers fast, conversion-ready web platforms, full-stack applications, and automated lead pipelines for growing businesses across India and globally — plus a curated suite of 29 browser-based power utilities.
 
 ## Core Capabilities
 - [Custom Business Websites](https://samaxon.site/services): Hand-crafted responsive React & TypeScript websites with built-in technical SEO, Schema.org markup, and WhatsApp lead routing.
 - [Web & Mobile App Development](https://samaxon.site/services): Custom client portals, booking engines, dashboards, and SaaS MVPs with secure authentication and database integration.
 - [AI & Workflow Automation](https://samaxon.site/services): Instant lead routing to WhatsApp, Telegram, CRM, and Google Sheets plus automated website diagnostic workflows.
-- [51 Free Browser Tools Hub](https://samaxon.site/tools): 100% client-side utilities across Image Studio, PDF & Docs, Business & GST, Marketing & Growth, Dev & SEO, and Security & Privacy.
+- [29 Free Browser Power Tools Hub](https://samaxon.site/tools): 100% client-side utilities across SEO & Audit, Image & Design Studio, Documents & PDF, Branding & Growth, UI Planning, and Developer QA.
 
 ## Key Public Pages
 - [Home & Studio Overview](https://samaxon.site/)
@@ -16,8 +16,8 @@ SamaXon Digital Solutions engineers fast, conversion-ready web platforms, full-s
 - [Work & Live Demos](https://samaxon.site/projects)
 - [Transparent INR Pricing Tiers](https://samaxon.site/pricing)
 - [About SamaXon Digital Solutions](https://samaxon.site/about)
-- [51 Free Tools Directory](https://samaxon.site/tools)
-- [Partner & Referral Program](https://samaxon.site/partner)
+- [29 Free Power Tools Directory](https://samaxon.site/tools)
+- [Partner & Referral Program (15–20% Commission)](https://samaxon.site/partner)
 - [Careers & Talent Network](https://samaxon.site/careers)
 - [Buyer & Cost Guides](https://samaxon.site/guides)
 - [Request a 48-Hour Live Demo](https://samaxon.site/contact)

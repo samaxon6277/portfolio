@@ -46,10 +46,10 @@ const ENGINEERING_STANDARDS = [
 ];
 
 const QUALITY_CHECKLIST = [
-  'Single semantic H1, clean metadata, and valid structured data on every marketing route',
-  'Zero horizontal clipping or overlapping elements on 360px–390px mobile viewports',
-  'Real backend validation and secure authentication for every app or admin workflow',
-  'Full repository handover, environment documentation, and post-launch QA walkthrough'
+  'Tested across every mobile, tablet & desktop screen for effortless customer browsing',
+  'SEO-ready structure & schema markup built to rank on Google from day one',
+  'Secure authentication, database validation & reliable backend architecture',
+  '100% source code, repository & custom domain ownership handover at launch'
 ];
 
 export default function About() {

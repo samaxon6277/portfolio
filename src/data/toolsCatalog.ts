@@ -1,14 +1,3 @@
-import { 
-  Code2, 
-  Sliders, 
-  Palette, 
-  Sparkles, 
-  SearchCode, 
-  Layers, 
-  Clock,
-  LucideIcon
-} from 'lucide-react';
-
 export interface ToolCategory {
   id: string;
   slug: string;
@@ -37,59 +26,100 @@ export interface CatalogTool {
   footerBadge: string;
 }
 
+export const REMOVED_TOOL_SLUGS: string[] = [
+  'image-steganography',
+  'steganography',
+  'calculator',
+  'age-calculator',
+  'age',
+  'time-zone-converter',
+  'timezone-converter',
+  'api-request-builder',
+  'api-builder',
+  'cron-generator',
+  'cron-explainer',
+  'regex-tester',
+  'regex',
+  'jwt-debugger',
+  'jwt-decoder',
+  'jwt',
+  'url-encoder-decoder',
+  'url-encoder',
+  'url-decoder',
+  'text-diff-checker',
+  'diff-checker',
+  'markdown-to-html',
+  'markdown',
+  'canonical-url-validator',
+  'canonical-validator',
+  'website-accessibility-auditor',
+  'accessibility-auditor',
+  'responsive-breakpoint-tester',
+  'responsive-tester',
+  'seo-competitor-gap-analyzer',
+  'competitor-analyzer',
+  'internal-link-planner',
+  'internal-links',
+  'website-content-brief-generator',
+  'content-brief',
+  'website-privacy-policy-builder',
+  'privacy-builder',
+  'client-discovery-questionnaire',
+  'client-discovery',
+  'design-system-generator',
+  'design-system',
+  'glassmorphism-neumorphism-generator',
+  'glassmorphism',
+  'neumorphism',
+  'css-animation-builder',
+  'css-animation',
+];
+
 export const TOOL_CATEGORIES: ToolCategory[] = [
   {
-    id: 'development-qa',
-    slug: 'development-qa',
-    name: 'Development & QA',
-    shortDescription: 'Validate, compare, format, and troubleshoot digital content with practical tools built for developers and technical teams.',
-    purpose: 'Engineered for software engineers, frontend developers, and QA specialists to format JSON payloads, inspect diffs, test responsive breakpoints, and audit accessibility.',
-    iconName: 'Code2',
-    examples: ['JSON Formatter & Validator', 'Text Diff Checker', 'URL Encoder & Decoder'],
+    id: 'seo-audit',
+    slug: 'seo-audit',
+    name: 'SEO & Audit',
+    shortDescription: 'Inspect website health, technical SEO, Core Web Vitals, AI Search (AEO/GEO) citations, and campaign attribution.',
+    purpose: 'In-depth diagnostic scanners for founders, webmasters, and marketers to audit on-page SEO factors, TTFB latency, security headers, and generative AI citation readiness.',
+    iconName: 'SearchCode',
+    examples: ['Website Analyzer', 'Website SEO Audit Tool', 'Website Speed Checker'],
     toolIds: [
-      'json-formatter-validator',
-      'text-diff-checker',
-      'url-encoder-decoder',
-      'responsive-breakpoint-tester',
-      'website-launch-readiness',
-      'website-accessibility-auditor',
-      'api-request-builder',
-      'svg-optimizer',
-      'cron-generator',
-      'regex-tester',
-      'jwt-debugger'
+      'analyzer',
+      'website-seo-audit',
+      'website-speed-checker',
+      'seo-geo-aeo-research',
+      'utm-campaign-url-builder'
     ],
-    seoTitle: 'Development & QA Tools | JSON, Text, URL & Website Utilities | SamaXon',
-    seoDescription: 'Explore practical development and QA tools for formatting JSON, comparing text revisions, encoding URLs, testing viewports, and auditing web accessibility.',
-    seoKeywords: 'developer tools, json formatter validator, text diff checker, url encoder decoder, responsive breakpoint tester, accessibility auditor, website launch readiness, api request builder'
+    seoTitle: 'SEO & Audit Tools | Website Health, Speed, AEO/GEO & UTM Builders | SamaXon',
+    seoDescription: 'Free technical website analyzer, on-page SEO scanner, Core Web Vitals speed checker, AEO/GEO AI search audit, and GA4 UTM link builder.',
+    seoKeywords: 'website seo audit, website analyzer, website speed checker, aeo geo seo research, utm campaign url builder'
   },
   {
     id: 'ui-planning',
     slug: 'ui-planning',
-    name: 'UI Planning',
-    shortDescription: 'Plan website structure, technical specifications, editorial content, and project scope before development.',
-    purpose: 'Structured tools that help founders, product managers, and agencies define sitemaps, deliverable matrices, sprint timelines, and ROI financial models.',
+    name: 'UI Planning & Strategy',
+    shortDescription: 'Plan website structure, technical specifications, project scope, and financial ROI models before development.',
+    purpose: 'Structured planning tools that help founders, product managers, and agencies define sitemaps, deliverable matrices, sprint timelines, and 3-year ROI projections.',
     iconName: 'Sliders',
     examples: ['AI Project Brief Generator', 'Website Project Scope Builder', 'Website ROI Calculator'],
     toolIds: [
       'website-project-brief',
       'website-project-scope-builder',
-      'client-discovery-questionnaire',
-      'website-content-brief-generator',
       'roi-calculator'
     ],
-    seoTitle: 'UI Planning Tools | Website Project Scope, Briefs & ROI Calculators | SamaXon',
-    seoDescription: 'Plan your website architecture, project scope, editorial briefs, and financial ROI models before writing code with client-side planning tools.',
-    seoKeywords: 'website planning tools, ai project brief generator, website scope builder, client discovery questionnaire, website content brief, website roi calculator'
+    seoTitle: 'UI Planning Tools | Website Project Scope, AI Briefs & ROI Calculators | SamaXon',
+    seoDescription: 'Plan your website architecture, project scope, technical briefs, and financial ROI models before writing code with client-side planning tools.',
+    seoKeywords: 'website planning tools, ai project brief generator, website scope builder, website roi calculator'
   },
   {
     id: 'design-ux',
     slug: 'design-ux',
-    name: 'Design & UX',
-    shortDescription: 'Prepare, optimize, transform, and enhance visual assets and design systems entirely in your browser.',
-    purpose: 'Essential utilities for graphic designers and UI/UX specialists to compress photos to target KB sizes, resize to print standards, upscale to 4K, and vectorize raster icons.',
+    name: 'Image & Design Studio',
+    shortDescription: 'Compress, resize, convert, remove backgrounds, upscale to 4K, vectorize SVGs, and verify WCAG contrast in-browser.',
+    purpose: 'High-traffic visual utilities for designers and marketers to compress photos to exact KB limits, resize to 300 DPI print specs, isolate backgrounds, upscale to 4K, and optimize SVGs.',
     iconName: 'Palette',
-    examples: ['Photo Compressor', 'Photo Resizer', 'Universal Image Converter'],
+    examples: ['Photo Compressor', 'Photo Resizer', 'AI Background Remover'],
     toolIds: [
       'compressor',
       'resizer',
@@ -97,64 +127,38 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
       'bg-remover',
       'upscaler',
       'vectorizer',
-      'design-system-generator',
-      'image-steganography',
-      'glassmorphism-neumorphism-generator',
-      'css-animation-builder',
       'color-contrast-checker'
     ],
-    seoTitle: 'Design & UX Tools | Image Compressor, Resizer, Converter & Vectorizer | SamaXon',
-    seoDescription: 'Client-side design and UX utilities: compress photos to exact KB limits, resize with print fidelity, convert formats, upscale to 4K, and generate design systems.',
-    seoKeywords: 'image compressor, photo resizer, image converter, background remover, image upscaler, raster to svg vectorizer, design system generator, image steganography'
+    seoTitle: 'Image & Design Tools | Photo Compressor, Resizer, Converter & Vectorizer | SamaXon',
+    seoDescription: 'Client-side image and design utilities: compress photos to exact KB limits, resize with 300 DPI fidelity, convert formats, remove backgrounds, and upscale to 4K.',
+    seoKeywords: 'image compressor, photo resizer, image converter, background remover, image upscaler, raster to svg vectorizer, color contrast checker'
   },
   {
     id: 'branding-identity',
     slug: 'branding-identity',
-    name: 'Branding & Identity',
-    shortDescription: 'Create and prepare practical brand assets, custom vector QR codes, social share previews, and invoices.',
-    purpose: 'Specialized generators for entrepreneurs and creators to build custom branded QR codes with embedded logos, preview social share cards, and generate commercial invoices.',
+    name: 'Branding & Growth',
+    shortDescription: 'Create custom vector QR codes, WhatsApp click-to-chat links, Open Graph social cards, favicons, brand names, and GST invoices.',
+    purpose: 'Specialized generators for businesses and creators to build custom branded QR codes with embedded logos, preview social share cards, generate multi-platform favicons, and export GST invoices.',
     iconName: 'Sparkles',
-    examples: ['QR Code Studio', 'Open Graph Preview Designer', 'Invoice Generator'],
+    examples: ['QR Code Studio', 'WhatsApp Link & QR', 'Invoice Generator'],
     toolIds: [
       'qr-generator',
-      'business-name-generator',
-      'open-graph-preview-designer',
+      'whatsapp-link-generator',
       'invoice-generator',
+      'business-name-generator',
       'favicon-generator',
-      'whatsapp-link-generator'
+      'open-graph-preview-designer'
     ],
-    seoTitle: 'Branding & Identity Tools | QR Studio, Social Cards & Invoices | SamaXon',
-    seoDescription: 'Craft practical brand assets: vector QR codes with embedded logos, Open Graph social share cards, AI business names, and commercial invoices.',
-    seoKeywords: 'qr code generator, business name generator, open graph preview designer, invoice generator, brand identity tools'
-  },
-  {
-    id: 'seo-audit',
-    slug: 'seo-audit',
-    name: 'SEO & Audit',
-    shortDescription: 'Inspect website visibility, technical SEO, Core Web Vitals, metadata, canonicals, and competitor gaps.',
-    purpose: 'In-depth diagnostic scanners for webmasters and marketers to analyze on-page SEO factors, audit TTFB latency, validate canonical tags, and analyze competitor disparity.',
-    iconName: 'SearchCode',
-    examples: ['Website SEO Audit Tool', 'Website Speed Checker', 'Canonical URL Validator'],
-    toolIds: [
-      'seo-geo-aeo-research',
-      'website-seo-audit',
-      'analyzer',
-      'website-speed-checker',
-      'canonical-url-validator',
-      'utm-campaign-url-builder',
-      'internal-link-planner',
-      'seo-competitor-gap-analyzer'
-    ],
-    seoTitle: 'SEO & Audit Tools | Website SEO Health, Speed & Canonical Validators | SamaXon',
-    seoDescription: 'Free on-page SEO scanners, Core Web Vitals speed checkers, canonical tag inspectors, competitor gap analyzers, and UTM link builders.',
-    seoKeywords: 'website seo audit, website analyzer, website speed checker, canonical url validator, utm builder, internal link planner, seo competitor gap analyzer'
+    seoTitle: 'Branding & Growth Tools | QR Studio, WhatsApp Links, Favicons & Invoices | SamaXon',
+    seoDescription: 'Craft practical brand assets: vector QR codes with embedded logos, WhatsApp click-to-chat links, Open Graph social share cards, AI business names, favicons, and GST invoices.',
+    seoKeywords: 'qr code generator, whatsapp link generator, business name generator, open graph preview designer, favicon generator, invoice generator'
   },
   {
     id: 'documents-pdf',
     slug: 'documents-pdf',
     name: 'Documents & PDF',
-    shortDescription: 'Process, convert, merge, and digitally sign documents with 100% in-browser privacy.',
-    purpose: 'Secure, client-side document processing for merging PDF files, converting PDF to editable Word DOCX, compressing below target limits, and signing documents locally.',
+    shortDescription: 'Merge, split, rotate, compress, convert to editable Word DOCX, and digitally sign PDFs with 100% in-browser privacy.',
+    purpose: 'Secure, client-side document processing for merging PDF files, converting PDF to editable Word DOCX, compressing below target KB limits, and signing documents locally.',
     iconName: 'Layers',
     examples: ['PDF Tools (Merge/Split/Rotate)', 'PDF to Word Converter', 'PDF Reducer & Digital Signer'],
     toolIds: [
@@ -167,123 +171,107 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
     seoKeywords: 'pdf tools, merge pdf, split pdf, pdf to word converter, pdf reducer signer, client side pdf tools'
   },
   {
+    id: 'development-qa',
+    slug: 'development-qa',
+    name: 'Development & QA',
+    shortDescription: 'Format and validate JSON payloads, minify vector SVGs, and verify pre-launch deployment readiness.',
+    purpose: 'Focused utilities for software engineers and technical teams to prettify and validate JSON trees, optimize SVG markup, and run 6-pillar launch readiness gates.',
+    iconName: 'Code2',
+    examples: ['JSON Formatter & Validator', 'SVG Optimizer', 'Website Launch Readiness'],
+    toolIds: [
+      'json-formatter-validator',
+      'svg-optimizer',
+      'website-launch-readiness'
+    ],
+    seoTitle: 'Development & QA Tools | JSON Formatter, SVG Optimizer & Launch Readiness | SamaXon',
+    seoDescription: 'Practical development and QA utilities for formatting and validating JSON, minifying SVG paths, and auditing website deployment readiness.',
+    seoKeywords: 'developer tools, json formatter validator, svg optimizer, website launch readiness'
+  },
+  {
     id: 'text-productivity',
     slug: 'text-productivity',
-    name: 'Text, Productivity & Utilities',
-    shortDescription: 'Everyday writing, calculations, time conversion, privacy compliance, and password tools.',
-    purpose: 'Handy everyday tools for counting words, calculating exact age and time zones, solving complex multi-variable calculations, and generating cryptographic passwords.',
+    name: 'Text & Security Utilities',
+    shortDescription: 'Analyze word count, reading time, keyword density, and generate cryptographic high-entropy passwords.',
+    purpose: 'Everyday browser utilities for counting words and characters in real time and generating cryptographically secure random passwords and passphrases.',
     iconName: 'Clock',
-    examples: ['Word Counter', 'Password Generator', 'Time Zone Converter'],
+    examples: ['Word Counter & Text Analyzer', 'Cryptographic Password Generator'],
     toolIds: [
       'word-counter',
-      'password-generator',
-      'age-calculator',
-      'time-zone-converter',
-      'calculator',
-      'website-privacy-policy-builder',
-      'markdown-to-html'
+      'password-generator'
     ],
-    seoTitle: 'Text, Productivity & Utility Tools | Word Counter, Passwords & Calculators | SamaXon',
-    seoDescription: 'Everyday productivity tools: real-time word counter, crypto-secure password generator, age calculator, global time zone converter, and multi-calculator.',
-    seoKeywords: 'word counter, password generator, age calculator, time zone converter, universal calculator, privacy policy builder'
+    seoTitle: 'Text & Security Tools | Word Counter & Cryptographic Password Generator | SamaXon',
+    seoDescription: 'Fast client-side productivity utilities: real-time word and keyword density counter plus crypto-secure password and passphrase generator.',
+    seoKeywords: 'word counter, text analyzer, password generator, passphrase generator'
   }
 ];
 
 export const CATALOG_TOOLS: Record<string, CatalogTool> = {
-  // Development & QA
-  'json-formatter-validator': {
-    id: 'json-formatter-validator',
-    slug: 'json-formatter-validator',
-    name: 'JSON Formatter & Validator',
-    shortName: 'JSON Formatter',
-    description: 'Format, validate, and minify JSON with clear syntax feedback and visual tree navigation.',
-    categoryId: 'development-qa',
-    iconName: 'Code2',
-    route: '/tools/json-formatter-validator',
-    badge: 'RFC 8259 Compliant',
-    featurePills: ['Prettify & Compact', 'Visual Tree Navigator', 'Syntax Error Locator'],
-    footerBadge: 'RFC 8259 Compliant · 100% In-Browser'
+  // 1. Audit & Agency Lead Tools (9)
+  'analyzer': {
+    id: 'analyzer',
+    slug: 'analyzer',
+    name: 'Website Security, Bug & SEO Audit Engine',
+    shortName: 'Website Analyzer',
+    description: 'Enter any website URL to perform a full technical audit: security headers, SSL status, DOM bugs, and side-by-side competitor comparison.',
+    categoryId: 'seo-audit',
+    iconName: 'SearchCode',
+    route: '/tools/analyzer',
+    badge: 'Flagship Diagnostic',
+    featurePills: ['Live Multi-Pillar Audit', 'Side-by-Side Site Compare', 'Actionable Fix Blueprint'],
+    footerBadge: 'Deep Diagnostic Scan · 100% Free'
   },
-  'text-diff-checker': {
-    id: 'text-diff-checker',
-    slug: 'text-diff-checker',
-    name: 'Text Diff Checker & Revision Inspector',
-    shortName: 'Text Diff Checker',
-    description: 'Compare two text versions and identify additions, removals, and changes line-by-line.',
-    categoryId: 'development-qa',
-    iconName: 'GitCompare',
-    route: '/tools/text-diff-checker',
-    badge: 'LCS High Fidelity',
-    featurePills: ['Side-by-Side & Unified', 'Line & Word Diffing', 'LCS Algorithm Precision'],
-    footerBadge: 'LCS Diff Engine · 100% Private'
+  'website-seo-audit': {
+    id: 'website-seo-audit',
+    slug: 'website-seo-audit',
+    name: 'Website SEO Audit Tool',
+    shortName: 'SEO Audit Tool',
+    description: 'Inspect on-page SEO health: SERP preview simulator, heading hierarchy, image alt accessibility, and copyable code fixes.',
+    categoryId: 'seo-audit',
+    iconName: 'SearchCode',
+    route: '/tools/website-seo-audit',
+    badge: 'Technical Scanner',
+    featurePills: ['SERP Preview Simulator', 'Missing Alt & Headings Map', 'Instant Copyable Code Fixes'],
+    footerBadge: 'Deep On-Page & SERP Crawler · 100% Free'
   },
-  'url-encoder-decoder': {
-    id: 'url-encoder-decoder',
-    slug: 'url-encoder-decoder',
-    name: 'URL Encoder & Decoder',
-    shortName: 'URL Encoder & Decoder',
-    description: 'Encode or decode URL text safely for web development, API query parameters, and sharing.',
-    categoryId: 'development-qa',
-    iconName: 'Code2',
-    route: '/tools/url-encoder-decoder',
-    badge: 'RFC 3986 Standard',
-    featurePills: ['Component & Full URI', 'RFC 3986 Standard', 'ASCII Cheat Sheet'],
-    footerBadge: 'RFC 3986 Standard · Instant Transform'
+  'website-speed-checker': {
+    id: 'website-speed-checker',
+    slug: 'website-speed-checker',
+    name: 'Website Speed Checker & Core Web Vitals',
+    shortName: 'Speed Checker',
+    description: 'High-precision TTFB, simulated Core Web Vitals (LCP, CLS, INP), compression verification, and payload diagnostics.',
+    categoryId: 'seo-audit',
+    iconName: 'Gauge',
+    route: '/tools/website-speed-checker',
+    badge: 'Lab Benchmark',
+    featurePills: ['Time to First Byte (TTFB)', 'Core Web Vitals Simulation', 'Payload & Compression Check'],
+    footerBadge: 'Millisecond Network Diagnostics · 100% Free'
   },
-  'responsive-breakpoint-tester': {
-    id: 'responsive-breakpoint-tester',
-    slug: 'responsive-breakpoint-tester',
-    name: 'Responsive Breakpoint & Viewport Tester',
-    shortName: 'Responsive Tester',
-    description: 'Test URLs across Mobile (375px), Tablet (768px), and Desktop (1280px) with live sandboxed preview.',
-    categoryId: 'development-qa',
-    iconName: 'Smartphone',
-    route: '/tools/responsive-breakpoint-tester',
-    badge: 'Multi-Device Suite',
-    featurePills: ['Mobile, Tablet, Laptop, 4K', 'Live iFrame Sandboxing', 'Rotate & Custom Dimensions'],
-    footerBadge: 'Multi-Device Suite · Live Sandboxed iFrame'
+  'seo-geo-aeo-research': {
+    id: 'seo-geo-aeo-research',
+    slug: 'seo-geo-aeo-research',
+    name: 'SEO, GEO & AEO Deep Research Suite',
+    shortName: 'SEO / GEO / AEO Research',
+    description: 'Evaluate Google Search SEO, Generative AI Engine Optimization (ChatGPT, Perplexity, Claude), and Voice Answer Engine Optimization.',
+    categoryId: 'seo-audit',
+    iconName: 'Sparkles',
+    route: '/tools/seo-geo-aeo-research',
+    badge: 'Deep Intelligence',
+    featurePills: ['SEO Technical Audit', 'GEO (AI Bots & Citations)', 'AEO & Voice Search Schema'],
+    footerBadge: 'AI & Search Engine Research · Live Diagnostic'
   },
-  'website-launch-readiness': {
-    id: 'website-launch-readiness',
-    slug: 'website-launch-readiness',
-    name: 'Website Launch Readiness Checker',
-    shortName: 'Launch Readiness',
-    description: 'Comprehensive 6-pillar deployment audit with live HTTP probing, blocker grading, and sign-off export.',
-    categoryId: 'development-qa',
-    iconName: 'CheckSquare',
-    route: '/tools/website-launch-readiness',
-    badge: 'Pre-Flight Engine',
-    featurePills: ['6-Pillar Deployment Audit', 'Live HTTP Pre-Flight Probe', 'Sign-Off Certificate Export'],
-    footerBadge: 'Pre-Flight Engine · 100% Free'
+  'roi-calculator': {
+    id: 'roi-calculator',
+    slug: 'roi-calculator',
+    name: 'Website ROI & Value Calculator',
+    shortName: 'ROI Calculator',
+    description: 'Model revenue growth, lead multipliers, and conversion acceleration with interactive 3-year projections.',
+    categoryId: 'ui-planning',
+    iconName: 'TrendingUp',
+    route: '/tools/roi-calculator',
+    badge: 'Executive Model',
+    featurePills: ['Conversion & Lead Model', '3-Year Financial Forecast', 'Interactive Chart Visualization'],
+    footerBadge: 'Executive Financial Model · Real-Time Chart'
   },
-  'website-accessibility-auditor': {
-    id: 'website-accessibility-auditor',
-    slug: 'website-accessibility-auditor',
-    name: 'Website Accessibility Auditor',
-    shortName: 'Accessibility Auditor',
-    description: 'Deep accessibility engine auditing image alt coverage, heading hierarchy, and WCAG 2.1 rules.',
-    categoryId: 'development-qa',
-    iconName: 'ShieldCheck',
-    route: '/tools/website-accessibility-auditor',
-    badge: 'WCAG 2.1 AA/AAA',
-    featurePills: ['WCAG 2.1 AA/AAA Rules', 'DOM Parser Deep Analysis', 'Interactive Heading Hierarchy'],
-    footerBadge: 'WCAG 2.1 AA/AAA Audit · Zero Fake Reports'
-  },
-  'api-request-builder': {
-    id: 'api-request-builder',
-    slug: 'api-request-builder',
-    name: 'API Request Builder & HTTP Tester',
-    shortName: 'API Builder',
-    description: 'Interactive REST client for building and executing HTTP requests with custom headers and cURL export.',
-    categoryId: 'development-qa',
-    iconName: 'Terminal',
-    route: '/tools/api-request-builder',
-    badge: 'CORS Proxy & cURL',
-    featurePills: ['Multi-Method REST Client', 'CORS Proxy Gateway', 'cURL, Fetch & Python Export'],
-    footerBadge: 'Zero Secret Logging · Multi-Method Client'
-  },
-
-  // UI Planning
   'website-project-brief': {
     id: 'website-project-brief',
     slug: 'website-project-brief',
@@ -310,47 +298,34 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     featurePills: ['Scope Matrix & Deliverables', 'Sprint Timeline & Roles', 'Statement of Work (SOW)'],
     footerBadge: 'Agency Work-Matrix · Statement of Work Export'
   },
-  'client-discovery-questionnaire': {
-    id: 'client-discovery-questionnaire',
-    slug: 'client-discovery-questionnaire',
-    name: 'Client Discovery Questionnaire',
-    shortName: 'Client Discovery',
-    description: 'Agency-grade 10-stage project intake questionnaire for scoping sitemaps, technical integrations, and design.',
-    categoryId: 'ui-planning',
-    iconName: 'FileText',
-    route: '/tools/client-discovery-questionnaire',
-    badge: '10-Stage Blueprint',
-    featurePills: ['10-Stage Strategic Blueprint', 'Interactive Page Sitemap', 'Asset Readiness Scoring'],
-    footerBadge: 'Executive Strategic Blueprint · Instant Export'
+  'website-launch-readiness': {
+    id: 'website-launch-readiness',
+    slug: 'website-launch-readiness',
+    name: 'Website Launch Readiness Checker',
+    shortName: 'Launch Readiness',
+    description: 'Comprehensive 6-pillar deployment audit with live HTTP probing, blocker grading, and sign-off export.',
+    categoryId: 'development-qa',
+    iconName: 'CheckSquare',
+    route: '/tools/website-launch-readiness',
+    badge: 'Pre-Flight Engine',
+    featurePills: ['6-Pillar Deployment Audit', 'Live HTTP Pre-Flight Probe', 'Sign-Off Certificate Export'],
+    footerBadge: 'Pre-Flight Engine · 100% Free'
   },
-  'website-content-brief-generator': {
-    id: 'website-content-brief-generator',
-    slug: 'website-content-brief-generator',
-    name: 'Website Content Brief Generator',
-    shortName: 'Content Brief',
-    description: 'High-intent editorial briefs with search intent mapping, target keyword clustering, and heading outlines.',
-    categoryId: 'ui-planning',
-    iconName: 'FileEdit',
-    route: '/tools/website-content-brief-generator',
-    badge: 'Editorial Blueprint',
-    featurePills: ['Search Intent & Keyword Map', 'H1/H2/H3 Heading Architecture', 'Copywriter Blueprint Export'],
-    footerBadge: 'Editorial Strategy Engine · Instant Export'
-  },
-  'roi-calculator': {
-    id: 'roi-calculator',
-    slug: 'roi-calculator',
-    name: 'Website ROI & Value Calculator',
-    shortName: 'ROI Calculator',
-    description: 'Model revenue growth, lead multipliers, and conversion acceleration with interactive 3-year projections.',
-    categoryId: 'ui-planning',
-    iconName: 'TrendingUp',
-    route: '/tools/roi-calculator',
-    badge: 'Executive Model',
-    featurePills: ['Conversion & Lead Model', '3-Year Financial Forecast', 'Interactive Chart Visualization'],
-    footerBadge: 'Executive Financial Model · Real-Time Chart'
+  'business-name-generator': {
+    id: 'business-name-generator',
+    slug: 'business-name-generator',
+    name: 'AI Business & Brand Name Generator',
+    shortName: 'Business Name AI',
+    description: 'Generate distinctive brand names with linguistic rationales, phonetic guides, and domain availability.',
+    categoryId: 'branding-identity',
+    iconName: 'Sparkles',
+    route: '/tools/business-name-generator',
+    badge: 'Linguistic AI',
+    featurePills: ['AI Linguistic Synthesis', 'Latin Roots & Phonetics', 'Domain Availability & Dossier'],
+    footerBadge: 'Linguistic AI Generator · Trademark Ready'
   },
 
-  // Design & UX
+  // 2. High-Traffic Image & Design Tools (10)
   'compressor': {
     id: 'compressor',
     slug: 'compressor',
@@ -429,66 +404,38 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     featurePills: ['Infinite Scalable SVG', 'Bezier Edge Smoothing', 'Clean Copyable XML'],
     footerBadge: 'Crisp Vector Paths · Clean Code'
   },
-  'design-system-generator': {
-    id: 'design-system-generator',
-    slug: 'design-system-generator',
-    name: 'Design System Architecture Generator',
-    shortName: 'Design System',
-    description: 'Create multi-brand design tokens, mathematical typography scales, and WCAG contrast verified palettes.',
-    categoryId: 'design-ux',
-    iconName: 'Palette',
-    route: '/tools/design-system-generator',
-    badge: 'Token Studio',
-    featurePills: ['Design Tokens & Palettes', 'WCAG AA/AAA Math', 'Tailwind & CSS Code Export'],
-    footerBadge: 'Design Token Engine · Tailwind Ready'
+  'svg-optimizer': {
+    id: 'svg-optimizer',
+    slug: 'svg-optimizer',
+    name: 'SVG Optimizer & Clean Minifier',
+    shortName: 'SVG Optimizer',
+    description: 'Safely minify and clean vector SVGs, strip metadata, round numeric path precision, and copy clean inline SVG.',
+    categoryId: 'development-qa',
+    iconName: 'Code2',
+    route: '/tools/svg-optimizer',
+    badge: 'Lossless Vector',
+    featurePills: ['Editor Comment Stripper', 'Coordinate Precision Rounding', 'Data URI & PNG Converter'],
+    footerBadge: '100% In-Browser · Privacy Guaranteed'
   },
-  'image-steganography': {
-    id: 'image-steganography',
-    slug: 'image-steganography',
-    name: 'Image Steganography & Encryptor',
-    shortName: 'Steganography',
-    description: 'Hide encrypted messages or files inside an image and extract them later with Web Crypto AES-256.',
-    categoryId: 'design-ux',
-    iconName: 'Lock',
-    route: '/tools/image-steganography',
-    badge: 'AES-256 & LSB',
-    featurePills: ['In-Browser Web Crypto', 'Lossless Canvas LSB', 'Password Protected Secret'],
-    footerBadge: '100% In-Browser · Cryptographic Privacy'
-  },
-
-  // Branding & Identity
-  'qr-generator': {
-    id: 'qr-generator',
-    slug: 'qr-generator',
-    name: 'Custom Vector QR Code Studio',
-    shortName: 'QR Studio',
-    description: 'Generate customizable vector QR codes for URLs, WiFi, vCards, UPI, and SMS with embedded center logos.',
-    categoryId: 'branding-identity',
-    iconName: 'QrCode',
-    route: '/tools/qr-generator',
-    badge: 'Vector & Logo',
-    featurePills: ['URL, WiFi, vCard, UPI & SMS', 'Embedded Brand Logo', 'Crisp SVG & PNG Export'],
-    footerBadge: 'Custom Vector Studio · Zero Data Logging'
-  },
-  'business-name-generator': {
-    id: 'business-name-generator',
-    slug: 'business-name-generator',
-    name: 'AI Business & Brand Name Generator',
-    shortName: 'Business Name AI',
-    description: 'Generate distinctive brand names with linguistic rationales, phonetic guides, and domain availability.',
+  'favicon-generator': {
+    id: 'favicon-generator',
+    slug: 'favicon-generator',
+    name: 'Favicon & App Icon Suite Generator',
+    shortName: 'Favicon Suite',
+    description: 'Upload any logo and generate a complete multi-platform icon package: 16x16, 32x32, Apple Touch, Android Chrome, and manifest.json.',
     categoryId: 'branding-identity',
     iconName: 'Sparkles',
-    route: '/tools/business-name-generator',
-    badge: 'Linguistic AI',
-    featurePills: ['AI Linguistic Synthesis', 'Latin Roots & Phonetics', 'Domain Availability & Dossier'],
-    footerBadge: 'Linguistic AI Generator · Trademark Ready'
+    route: '/tools/favicon-generator',
+    badge: 'Complete Package',
+    featurePills: ['Multi-Resolution Generator', 'manifest.json Included', 'Instant ZIP Package Download'],
+    footerBadge: 'Client-Side Canvas & JSZip · Production Ready'
   },
   'open-graph-preview-designer': {
     id: 'open-graph-preview-designer',
     slug: 'open-graph-preview-designer',
     name: 'Open Graph Preview Designer',
     shortName: 'Open Graph Designer',
-    description: 'Interactive social card studio rendering live Google, Facebook, Twitter, and LinkedIn previews.',
+    description: 'Interactive social card studio rendering live Google, Facebook, Twitter, and LinkedIn previews with 1200×630 export.',
     categoryId: 'branding-identity',
     iconName: 'Share2',
     route: '/tools/open-graph-preview-designer',
@@ -496,127 +443,21 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     featurePills: ['1200×630 Canvas Renderer', 'Google, FB, X, LinkedIn Live', 'Meta Tag Code & PNG Export'],
     footerBadge: 'HTML5 Canvas Studio · 1200×630 Export'
   },
-  'invoice-generator': {
-    id: 'invoice-generator',
-    slug: 'invoice-generator',
-    name: 'Professional Luxury Invoice Generator',
-    shortName: 'Invoice Studio',
-    description: 'Generate clean commercial invoices with automatic subtotal, tax/GST calculations, and PDF print export.',
-    categoryId: 'branding-identity',
-    iconName: 'FileText',
-    route: '/tools/invoice-generator',
-    badge: 'Print Ready',
-    featurePills: ['GST & Tax Calculation Engine', 'Compliant Print-to-PDF Format', 'Local Storage Template Saver'],
-    footerBadge: 'Official Commercial Standard · Print Ready'
+  'color-contrast-checker': {
+    id: 'color-contrast-checker',
+    slug: 'color-contrast-checker',
+    name: 'Color Contrast Checker & Palette Harmony',
+    shortName: 'Color Contrast & Harmony',
+    description: 'Verify WCAG 2.1 contrast ratios for text and UI components, simulate real-world layout contexts, and generate harmonized palettes.',
+    categoryId: 'design-ux',
+    iconName: 'Palette',
+    route: '/tools/color-contrast-checker',
+    badge: 'WCAG 2.1 Compliant',
+    featurePills: ['WCAG AA / AAA Pass/Fail', 'Interactive Component Simulation', 'Harmonized Color Harmonies'],
+    footerBadge: 'WCAG 2.1 Mathematical Formulas · Accessible Colors'
   },
 
-  // SEO & Audit
-  'seo-geo-aeo-research': {
-    id: 'seo-geo-aeo-research',
-    slug: 'seo-geo-aeo-research',
-    name: 'SEO, GEO & AEO Deep Research Suite',
-    shortName: 'SEO / GEO / AEO Research',
-    description: 'Deep technical research tool evaluating Google Search SEO, Generative AI Engine Optimization (ChatGPT, Perplexity, Claude), and Voice Answer Engine Optimization (FAQ schema, question parsing, direct citations).',
-    categoryId: 'seo-audit',
-    iconName: 'Sparkles',
-    route: '/tools/seo-geo-aeo-research',
-    badge: 'Deep Intelligence',
-    featurePills: ['SEO Technical Audit', 'GEO (AI Bots & Citations)', 'AEO & Voice Search Schema'],
-    footerBadge: 'AI & Search Engine Research · Live Diagnostic'
-  },
-  'website-seo-audit': {
-    id: 'website-seo-audit',
-    slug: 'website-seo-audit',
-    name: 'Website SEO Audit Tool',
-    shortName: 'SEO Audit Tool',
-    description: 'Inspect on-page SEO health: SERP preview simulator, heading hierarchy, image alt accessibility, and code fixes.',
-    categoryId: 'seo-audit',
-    iconName: 'SearchCode',
-    route: '/tools/website-seo-audit',
-    badge: 'Technical Scanner',
-    featurePills: ['SERP Preview Simulator', 'Missing Alt & Headings Map', 'Instant Copyable Code Fixes'],
-    footerBadge: 'Deep On-Page & SERP Crawler · 100% Free'
-  },
-  'analyzer': {
-    id: 'analyzer',
-    slug: 'analyzer',
-    name: 'Website Security, Bug & SEO Audit Engine',
-    shortName: 'Website Analyzer',
-    description: 'Enter any website URL to perform a full technical audit: security vulnerabilities, SSL status, and code bugs.',
-    categoryId: 'seo-audit',
-    iconName: 'SearchCode',
-    route: '/tools/analyzer',
-    badge: 'Deep Inspection',
-    featurePills: ['SSL & Security Vulnerabilities', 'Code Bugs & Missing Alt Tags', 'Missing SEO Keywords Engine'],
-    footerBadge: 'Deep Diagnostic Scan · 100% Free'
-  },
-  'website-speed-checker': {
-    id: 'website-speed-checker',
-    slug: 'website-speed-checker',
-    name: 'Website Speed Checker & Core Web Vitals',
-    shortName: 'Speed Checker',
-    description: 'High-precision TTFB, simulated Core Web Vitals (LCP, CLS, INP), and CSS animation jank diagnostic.',
-    categoryId: 'seo-audit',
-    iconName: 'Gauge',
-    route: '/tools/website-speed-checker',
-    badge: 'Lab Benchmark',
-    featurePills: ['Time to First Byte (TTFB)', 'Core Web Vitals Simulation', 'CSS Animation Jank Analyzer'],
-    footerBadge: 'Millisecond Network Diagnostics · 100% Free'
-  },
-  'canonical-url-validator': {
-    id: 'canonical-url-validator',
-    slug: 'canonical-url-validator',
-    name: 'Canonical URL Validator & Tag Inspector',
-    shortName: 'Canonical Validator',
-    description: 'Deep canonical tag verification, normalization analysis, tracking parameter stripping, and HTTP inspection.',
-    categoryId: 'seo-audit',
-    iconName: 'SearchCode',
-    route: '/tools/canonical-url-validator',
-    badge: 'RFC 6596 Engine',
-    featurePills: ['RFC 6596 Syntax Audit', 'HTML Tag & Header Probe', 'Normalizer & UTM Stripper'],
-    footerBadge: 'RFC 6596 Standard Engine · 100% Free'
-  },
-  'utm-campaign-url-builder': {
-    id: 'utm-campaign-url-builder',
-    slug: 'utm-campaign-url-builder',
-    name: 'UTM Campaign URL Builder',
-    shortName: 'UTM URL Builder',
-    description: 'Create trackable Google Analytics (GA4) campaign URLs with structured UTM parameters and instant copy.',
-    categoryId: 'seo-audit',
-    iconName: 'Link2',
-    route: '/tools/utm-campaign-url-builder',
-    badge: 'Attribution Engine',
-    featurePills: ['GA4 Attribution Links', 'Collision Shield', 'Clean Syntax Preview'],
-    footerBadge: 'Attribution Standard · Instant Copy'
-  },
-  'internal-link-planner': {
-    id: 'internal-link-planner',
-    slug: 'internal-link-planner',
-    name: 'Internal Link Planner & Topic Cluster Architect',
-    shortName: 'Internal Link Planner',
-    description: 'Model topic clusters, pillar-spoke hierarchies, anchor text distribution, and click-depth calculation.',
-    categoryId: 'seo-audit',
-    iconName: 'Network',
-    route: '/tools/internal-link-planner',
-    badge: 'Topic Cluster Graph',
-    featurePills: ['Topic Cluster & Pillar Graph', 'Click-Depth & Inbound Matrix', 'JSON-LD Navigation Schema'],
-    footerBadge: 'Topic Cluster Architect · JSON-LD Schema'
-  },
-  'seo-competitor-gap-analyzer': {
-    id: 'seo-competitor-gap-analyzer',
-    slug: 'seo-competitor-gap-analyzer',
-    name: 'SEO Competitor Gap Analyzer',
-    shortName: 'Competitor Analyzer',
-    description: 'Audit your domain side-by-side against commercial rivals: content depth deficits, latency gaps, and schema omissions.',
-    categoryId: 'seo-audit',
-    iconName: 'GitCompare',
-    route: '/tools/seo-competitor-gap-analyzer',
-    badge: 'Disparity Matrix',
-    featurePills: ['Side-by-Side Diagnostic', 'Content Depth & Latency', 'Actionable Gap Dossier'],
-    footerBadge: 'Competitive Disparity Matrix · Full Dossier'
-  },
-
-  // Documents & PDF
+  // 3. High-Traffic PDF & Document Tools (3)
   'pdf-tools': {
     id: 'pdf-tools',
     slug: 'pdf-tools',
@@ -629,6 +470,19 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     badge: '100% In-Browser',
     featurePills: ['Merge Multiple PDFs', 'Visual Page Reorder & Rotate', 'Split by Custom Range'],
     footerBadge: '100% In-Browser · Zero Uploads'
+  },
+  'pdf-tool': {
+    id: 'pdf-tool',
+    slug: 'pdf-tool',
+    name: 'PDF Reducer & Digital Signer',
+    shortName: 'PDF Signer',
+    description: 'Shrink heavy PDFs to government specs (<100KB, <500KB) and draw, type, or affix verified digital signatures.',
+    categoryId: 'documents-pdf',
+    iconName: 'FileText',
+    route: '/tools/pdf-tool',
+    badge: 'Unlimited MB',
+    featurePills: ['Compress Under 100KB', 'Draw, Type or Scan Sign', 'Interactive Drag Placement'],
+    footerBadge: 'Official Govt Specs · Zero Uploads'
   },
   'pdf-to-word-converter': {
     id: 'pdf-to-word-converter',
@@ -643,33 +497,46 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     featurePills: ['Extract Text & Headings', 'Generate Microsoft Word .docx', '100% In-Browser Privacy'],
     footerBadge: 'Editable DOCX · 100% Private'
   },
-  'pdf-tool': {
-    id: 'pdf-tool',
-    slug: 'pdf-tool',
-    name: 'PDF Reducer & Digital Signer',
-    shortName: 'PDF Signer',
-    description: 'Shrink heavy PDFs to government specs (<100KB, <500KB) and draw, type, or affix verified signatures.',
-    categoryId: 'documents-pdf',
-    iconName: 'FileText',
-    route: '/tools/pdf-tool',
-    badge: 'Unlimited MB',
-    featurePills: ['Compress Under 100KB', 'Draw, Type or Scan Sign', 'Interactive Drag Placement'],
-    footerBadge: 'Official Govt Specs · Zero Uploads'
-  },
 
-  // Text, Productivity & Utilities
-  'word-counter': {
-    id: 'word-counter',
-    slug: 'word-counter',
-    name: 'Word Counter & Text Analyzer',
-    shortName: 'Word Counter',
-    description: 'Count words, characters, sentences, paragraphs, reading time, speaking time, and keyword density.',
-    categoryId: 'text-productivity',
+  // 4. High-Traffic Business, Marketing & Dev Utilities (7)
+  'qr-generator': {
+    id: 'qr-generator',
+    slug: 'qr-generator',
+    name: 'Custom Vector QR Code Studio',
+    shortName: 'QR Studio',
+    description: 'Generate customizable vector QR codes for URLs, WiFi, vCards, UPI, and SMS with embedded center logos.',
+    categoryId: 'branding-identity',
+    iconName: 'QrCode',
+    route: '/tools/qr-generator',
+    badge: 'Vector & Logo',
+    featurePills: ['URL, WiFi, vCard, UPI & SMS', 'Embedded Brand Logo', 'Crisp SVG & PNG Export'],
+    footerBadge: 'Custom Vector Studio · Zero Data Logging'
+  },
+  'whatsapp-link-generator': {
+    id: 'whatsapp-link-generator',
+    slug: 'whatsapp-link-generator',
+    name: 'Direct WhatsApp Link & QR Generator',
+    shortName: 'WhatsApp Link & QR',
+    description: 'Create official WhatsApp click-to-chat links (wa.me) with pre-filled messages, scannable QR codes, and embeddable CTA buttons.',
+    categoryId: 'branding-identity',
+    iconName: 'Sparkles',
+    route: '/tools/whatsapp-link-generator',
+    badge: 'Official wa.me',
+    featurePills: ['Normalized E.164 Dial Codes', 'High-Res Scannable QR Code', 'Embeddable HTML Button'],
+    footerBadge: 'Official WhatsApp URL Scheme · Instant Scan'
+  },
+  'invoice-generator': {
+    id: 'invoice-generator',
+    slug: 'invoice-generator',
+    name: 'Professional GST & Commercial Invoice Generator',
+    shortName: 'Invoice Studio',
+    description: 'Generate clean commercial invoices with automatic subtotal, tax/GST calculations, and PDF print export.',
+    categoryId: 'branding-identity',
     iconName: 'FileText',
-    route: '/tools/word-counter',
-    badge: 'Real-Time Stats',
-    featurePills: ['Word & Character Counts', 'Reading & Speaking Time', 'Keyword Density & Multilingual'],
-    footerBadge: 'Real-Time Stats · Multilingual'
+    route: '/tools/invoice-generator',
+    badge: 'Print Ready',
+    featurePills: ['GST & Tax Calculation Engine', 'Compliant Print-to-PDF Format', 'Local Storage Template Saver'],
+    footerBadge: 'Official Commercial Standard · Print Ready'
   },
   'password-generator': {
     id: 'password-generator',
@@ -684,187 +551,44 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     featurePills: ['window.crypto Cryptographic Engine', 'Memorable Multi-Word Passphrases', 'Entropy Bits & Strength Score'],
     footerBadge: 'Crypto-Secure · Entropy Scored'
   },
-  'age-calculator': {
-    id: 'age-calculator',
-    slug: 'age-calculator',
-    name: 'Age Calculator & Chrono Milestones',
-    shortName: 'Age Calculator',
-    description: 'Calculate exact age in years, months, and days with total hours, leap year math, and birthday countdowns.',
-    categoryId: 'text-productivity',
-    iconName: 'Calendar',
-    route: '/tools/age-calculator',
-    badge: 'Precision Chrono',
-    featurePills: ['Exact Years, Months, Days', 'Upcoming Birthday Countdown', 'Total Hours & Leap Year Math'],
-    footerBadge: 'Exact Precision · Leap Year Math'
-  },
-  'time-zone-converter': {
-    id: 'time-zone-converter',
-    slug: 'time-zone-converter',
-    name: 'Time Zone Converter & Meeting Scheduler',
-    shortName: 'Time Zone Converter',
-    description: 'Convert dates and times across global international time zones with accurate Daylight Saving Time calculations.',
-    categoryId: 'text-productivity',
-    iconName: 'Clock',
-    route: '/tools/time-zone-converter',
-    badge: 'Accurate DST',
-    featurePills: ['Accurate DST Calculation', 'Multi-City Office Matrix', 'Relative Day Detection'],
-    footerBadge: 'Intl tzdb Standard · Accurate DST'
-  },
-  'calculator': {
-    id: 'calculator',
-    slug: 'calculator',
-    name: 'Universal Multi-Calculator',
-    shortName: 'Calculator Suite',
-    description: 'Complete multi-paradigm calculator: Standard Basic, Scientific Pro, Loan EMI, GST solver, and SIP models.',
-    categoryId: 'text-productivity',
-    iconName: 'Calculator',
-    route: '/tools/calculator',
-    badge: 'Pro Engine',
-    featurePills: ['Basic & Scientific Pro', 'Loan EMI & GST Solver', 'SIP Wealth & Unit Matrix'],
-    footerBadge: 'Tactile Audio · Keyboard Ready'
-  },
-  'website-privacy-policy-builder': {
-    id: 'website-privacy-policy-builder',
-    slug: 'website-privacy-policy-builder',
-    name: 'Website Privacy Policy & Data Governance Builder',
-    shortName: 'Privacy Policy Builder',
-    description: 'Construct legally structured privacy policies aligned with DPDPA, GDPR, and global data privacy standards.',
-    categoryId: 'text-productivity',
-    iconName: 'Lock',
-    route: '/tools/website-privacy-policy-builder',
-    badge: 'DPDPA & GDPR Compliant',
-    featurePills: ['DPDPA & GDPR Compliant', 'Sub-Processor Registry', 'HTML & Markdown Export'],
-    footerBadge: 'DPDPA & GDPR Standard · Clean HTML & Markdown'
-  },
-  'glassmorphism-neumorphism-generator': {
-    id: 'glassmorphism-neumorphism-generator',
-    slug: 'glassmorphism-neumorphism-generator',
-    name: 'CSS Glassmorphism & Neumorphism Generator',
-    shortName: 'Glass & Soft-UI Studio',
-    description: 'Design frosted glass and tactile soft-UI components with real-time blur, saturation, dual shadow offsets, and instant CSS / Tailwind export.',
-    categoryId: 'design-ux',
-    iconName: 'Sparkles',
-    route: '/tools/glassmorphism-neumorphism-generator',
-    badge: 'Dual Paradigm',
-    featurePills: ['Frosted Glassmorphism', 'Soft Neumorphism Extrude/Inset', 'Tailwind & CSS Export'],
-    footerBadge: 'Hardware Accelerated · Dual Paradigm'
-  },
-  'svg-optimizer': {
-    id: 'svg-optimizer',
-    slug: 'svg-optimizer',
-    name: 'SVG Optimizer & Clean Minifier',
-    shortName: 'SVG Optimizer',
-    description: 'Safely minify and clean vector SVGs, strip metadata, editor comments, empty nodes, round numeric path precision, and copy clean inline SVG.',
-    categoryId: 'development-qa',
-    iconName: 'Code2',
-    route: '/tools/svg-optimizer',
-    badge: 'Lossless Vector',
-    featurePills: ['Editor Comment Stripper', 'Coordinate Precision Rounding', 'Data URI & PNG Converter'],
-    footerBadge: '100% In-Browser · Privacy Guaranteed'
-  },
-  'cron-generator': {
-    id: 'cron-generator',
-    slug: 'cron-generator',
-    name: 'Cron Expression & Crontab Explainer',
-    shortName: 'Cron Explainer',
-    description: 'Construct, decode, and validate 5-part POSIX crontab schedules with human-readable English descriptions, interactive dials, and next execution calculations.',
-    categoryId: 'development-qa',
-    iconName: 'Clock',
-    route: '/tools/cron-generator',
-    badge: 'POSIX Standard',
-    featurePills: ['Interactive Dials', 'Natural Language Decoding', 'Upcoming Execution Timestamps'],
-    footerBadge: 'POSIX Crontab Standard · Zero Latency'
-  },
-  'regex-tester': {
-    id: 'regex-tester',
-    slug: 'regex-tester',
-    name: 'Regex Tester, Match Inspector & Visualizer',
-    shortName: 'Regex Tester',
-    description: 'Test JavaScript Regular Expressions in real-time with syntax error trapping, color-coded capture group matches, substitution sandbox, and pre-built pattern libraries.',
-    categoryId: 'development-qa',
-    iconName: 'SearchCode',
-    route: '/tools/regex-tester',
-    badge: 'Real-Time Matcher',
-    featurePills: ['Color Group Matches', 'Replace & Substitution Sandbox', 'Common Pattern Cheatsheet'],
-    footerBadge: 'RegExp Native Engine · Zero ReDoS Risk'
-  },
-  'markdown-to-html': {
-    id: 'markdown-to-html',
-    slug: 'markdown-to-html',
-    name: 'Markdown to HTML Converter & Live Previewer',
-    shortName: 'Markdown Studio',
-    description: 'Write GFM Markdown with real-time HTML compilation, syntax highlighting, word/reading-time statistics, and clean HTML / .md file export.',
+  'word-counter': {
+    id: 'word-counter',
+    slug: 'word-counter',
+    name: 'Word Counter & Text Analyzer',
+    shortName: 'Word Counter',
+    description: 'Count words, characters, sentences, paragraphs, reading time, speaking time, and keyword density.',
     categoryId: 'text-productivity',
     iconName: 'FileText',
-    route: '/tools/markdown-to-html',
-    badge: 'GFM Compliant',
-    featurePills: ['GitHub Flavored Markdown', 'Live Dual-Pane Preview', 'Clean HTML & MD Export'],
-    footerBadge: 'GFM Specification · Real-Time AST'
+    route: '/tools/word-counter',
+    badge: 'Real-Time Stats',
+    featurePills: ['Word & Character Counts', 'Reading & Speaking Time', 'Keyword Density & Multilingual'],
+    footerBadge: 'Real-Time Stats · Multilingual'
   },
-  'jwt-debugger': {
-    id: 'jwt-debugger',
-    slug: 'jwt-debugger',
-    name: 'JWT Debugger, Decoder & Expiry Inspector',
-    shortName: 'JWT Debugger',
-    description: 'Decode and inspect JSON Web Tokens locally in your browser. Analyze header algorithms, payload claims, Unix timestamps, and HMAC-SHA256 signature verification.',
+  'json-formatter-validator': {
+    id: 'json-formatter-validator',
+    slug: 'json-formatter-validator',
+    name: 'JSON Formatter & Validator',
+    shortName: 'JSON Formatter',
+    description: 'Format, validate, and minify JSON with clear syntax feedback and visual tree navigation.',
     categoryId: 'development-qa',
-    iconName: 'Lock',
-    route: '/tools/jwt-debugger',
-    badge: '100% Local Security',
-    featurePills: ['Payload Claims Inspector', 'Token Expiry Countdown', 'HMAC-SHA256 Local Signer'],
-    footerBadge: 'Web Crypto API · Token Never Leaves Browser'
+    iconName: 'Code2',
+    route: '/tools/json-formatter-validator',
+    badge: 'RFC 8259 Compliant',
+    featurePills: ['Prettify & Compact', 'Visual Tree Navigator', 'Syntax Error Locator'],
+    footerBadge: 'RFC 8259 Compliant · 100% In-Browser'
   },
-  'favicon-generator': {
-    id: 'favicon-generator',
-    slug: 'favicon-generator',
-    name: 'Favicon & App Icon Suite Generator',
-    shortName: 'Favicon Suite',
-    description: 'Upload any logo or image and generate a complete multi-platform icon package: 16x16, 32x32, 48x48, Apple Touch Icon (180x180), Android Chrome (192/512), manifest.json, and HTML header tags.',
-    categoryId: 'branding-identity',
-    iconName: 'Sparkles',
-    route: '/tools/favicon-generator',
-    badge: 'Complete Package',
-    featurePills: ['Multi-Resolution Generator', 'manifest.json Included', 'Instant ZIP Package Download'],
-    footerBadge: 'Client-Side Canvas & JSZip · Production Ready'
-  },
-  'whatsapp-link-generator': {
-    id: 'whatsapp-link-generator',
-    slug: 'whatsapp-link-generator',
-    name: 'Direct WhatsApp Link & QR Generator',
-    shortName: 'WhatsApp Link & QR',
-    description: 'Create official WhatsApp click-to-chat links (wa.me) with pre-filled messages, scannable high-resolution QR codes, and embeddable CTA buttons.',
-    categoryId: 'branding-identity',
-    iconName: 'Sparkles',
-    route: '/tools/whatsapp-link-generator',
-    badge: 'Official wa.me',
-    featurePills: ['Normalized E.164 Dial Codes', 'High-Res Scannable QR Code', 'Embeddable HTML Button'],
-    footerBadge: 'Official WhatsApp URL Scheme · Instant Scan'
-  },
-  'css-animation-builder': {
-    id: 'css-animation-builder',
-    slug: 'css-animation-builder',
-    name: 'CSS Keyframe Animation & Cubic-Bezier Builder',
-    shortName: 'CSS Animation Builder',
-    description: 'Design fluid CSS keyframe sequences and cubic-bezier easing curves with interactive timeline editing and live multi-shape canvas simulation.',
-    categoryId: 'design-ux',
-    iconName: 'Sliders',
-    route: '/tools/css-animation-builder',
-    badge: 'Hardware Accelerated',
-    featurePills: ['Timeline Step Editor', 'Smooth Bezier Presets', 'Production CSS Export'],
-    footerBadge: 'Hardware Accelerated · CSS3 Standard'
-  },
-  'color-contrast-checker': {
-    id: 'color-contrast-checker',
-    slug: 'color-contrast-checker',
-    name: 'Color Contrast Checker & Palette Harmony',
-    shortName: 'Color Contrast & Harmony',
-    description: 'Verify WCAG 2.1 contrast ratios for text and UI components, simulate real-world layout contexts, and generate harmonized color palettes.',
-    categoryId: 'design-ux',
-    iconName: 'Palette',
-    route: '/tools/color-contrast-checker',
-    badge: 'WCAG 2.1 Compliant',
-    featurePills: ['WCAG AA / AAA Pass/Fail', 'Interactive Component Simulation', 'Harmonized Color Harmonies'],
-    footerBadge: 'WCAG 2.1 Mathematical Formulas · Accessible Colors'
+  'utm-campaign-url-builder': {
+    id: 'utm-campaign-url-builder',
+    slug: 'utm-campaign-url-builder',
+    name: 'UTM Campaign URL Builder',
+    shortName: 'UTM URL Builder',
+    description: 'Create trackable Google Analytics (GA4) campaign URLs with structured UTM parameters and instant copy.',
+    categoryId: 'seo-audit',
+    iconName: 'Link2',
+    route: '/tools/utm-campaign-url-builder',
+    badge: 'Attribution Engine',
+    featurePills: ['GA4 Attribution Links', 'Collision Shield', 'Clean Syntax Preview'],
+    footerBadge: 'Attribution Standard · Instant Copy'
   }
 };
 
@@ -901,6 +625,11 @@ export function getAllCatalogTools(): CatalogTool[] {
 
 export function getCatalogToolById(id: string): CatalogTool | undefined {
   return CATALOG_TOOLS[id];
+}
+
+export function isRemovedToolSlug(slug?: string | null): boolean {
+  if (!slug) return false;
+  return REMOVED_TOOL_SLUGS.includes(slug.toLowerCase().trim());
 }
 
 /**

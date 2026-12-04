@@ -206,7 +206,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                   className="soft-pill-secondary px-3.5 py-2 rounded-xl text-xs font-medium text-[#1A202C] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <GitCompare className="w-3.5 h-3.5 text-[#6355E8]" />
-                  <span>Compare Audits</span>
+                  <span>Compare Websites</span>
                 </button>
               )}
 
@@ -248,7 +248,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 font-mono text-[11px]">
                   <div className="p-3 soft-card-elevated rounded-xl">
-                    <span className="text-[#7C8798] block">Security (30%)</span>
+                    <span className="text-[#7C8798] block">Security (25%)</span>
                     <span className="font-bold text-[#1A202C] text-base">
                       {report.scores?.security ?? 0}/100
                     </span>
@@ -272,7 +272,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                     </span>
                   </div>
                   <div className="p-3 soft-card-elevated rounded-xl">
-                    <span className="text-[#7C8798] block">Code &amp; Assets (10%)</span>
+                    <span className="text-[#7C8798] block">Code &amp; Assets (15%)</span>
                     <span className="font-bold text-[#1A202C] text-base">
                       {report.scores?.code ?? 75}/100
                     </span>

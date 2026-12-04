@@ -51,10 +51,10 @@ export default function Portfolio() {
             activeId={activeFilter}
             onChange={setActiveFilter}
             ariaLabel="Filter projects by category"
-            insetY={6}
-            trackClassName="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#EAECEF] border border-slate-900/[0.06] shadow-[var(--shadow-inset)] overflow-x-auto scrollbar-none max-w-full"
+            insetY={5}
+            trackClassName="inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-[#EAECEF] border border-slate-900/[0.06] shadow-[var(--shadow-inset)] overflow-x-auto scrollbar-none max-w-full"
             pillClassName="rounded-full bg-white shadow-[var(--shadow-pill-raised)] border border-slate-900/[0.05]"
-            buttonClassName="px-4 py-2 rounded-full text-[13.5px] font-semibold"
+            buttonClassName="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13.5px] font-semibold"
             activeButtonClassName="text-[#161922] font-bold"
             inactiveButtonClassName="text-[#5A6475] hover:text-[#161922]"
           />

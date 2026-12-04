@@ -1,5 +1,36 @@
 {
-  "cleanUrls": true,
+  "version": 2,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/control(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/start-project",
@@ -10,115 +41,16 @@
       "source": "/portfolio",
       "destination": "/projects",
       "permanent": true
-    },
-    {
-      "source": "/interior-designer-website-design",
-      "destination": "/services",
-      "permanent": true
-    },
-    {
-      "source": "/interior-design-website-development",
-      "destination": "/services",
-      "permanent": true
-    },
-    {
-      "source": "/website-design-for-hotels-delhi",
-      "destination": "/services",
-      "permanent": true
-    },
-    {
-      "source": "/gaming-website-development-india",
-      "destination": "/services",
-      "permanent": true
-    },
-    {
-      "source": "/business-automation-lead-generation-services",
-      "destination": "/services",
-      "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/api/tools/seo-audit",
-      "destination": "/api/tools-seo-audit"
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
     },
     {
-      "source": "/api/tools/speed-check",
-      "destination": "/api/tools-speed-check"
-    },
-    {
-      "source": "/api/tools/generate-brief",
-      "destination": "/api/tools-generate-brief"
-    },
-    {
-      "source": "/((?!api/|assets/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|manifest\\.json$|site\\.webmanifest$|favicon\\.svg$|favicon\\.png$|og-image\\.jpg$|google6c3bb0a21048c8cf\\.html$|services$|projects$|work$|pricing$|about$|contact$|partner$|careers$|tools$|guides$|case-studies$).*)",
+      "source": "/((?!api/|assets/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|manifest\\.json$|site\\.webmanifest$|browserconfig\\.xml$|favicon\\.svg$|favicon\\.png$|favicon\\.ico$|apple-touch-icon\\.png$|pwa-192x192\\.png$|pwa-512x512\\.png$|pwa-maskable-512x512\\.png$|logo\\.png$|og-image\\.jpg$|og-image\\.png$|google6c3bb0a21048c8cf\\.html$).*)",
       "destination": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=()"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.telegram.org; frame-ancestors 'self' https://*.google.com https://*.run.app; object-src 'none'; base-uri 'self'"
-        }
-      ]
-    },
-    {
-      "source": "/admin",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/control",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
     }
   ]
 }

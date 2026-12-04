@@ -1,5 +1,6 @@
 // Vercel Serverless Function: /api/analyze-website
 // Comprehensive Multi-Vector Health, Security, Subpage Crawler & Deep Diagnostic Engine
+import { executeWebsiteAudit } from '../src/utils/auditEngine/auditCore';
 
 export interface ScannedPageDetail {
   path: string;
@@ -75,6 +76,16 @@ export default async function handler(req: any, res: any) {
         success: false,
         error: 'Scanning local loopback or private network addresses is restricted.'
       });
+    }
+
+    // Primary Unified Audit Engine (matches local Express server & returns full ComprehensiveAuditReport)
+    try {
+      const fullReport = await executeWebsiteAudit(targetUrl);
+      if (fullReport && fullReport.reachable) {
+        return res.status(200).json(fullReport);
+      }
+    } catch {
+      // Fallback to inline serverless inspection if executeWebsiteAudit throws
     }
 
     const browserHeaders = {

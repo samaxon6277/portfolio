@@ -302,7 +302,10 @@
   /* Soft-3D Recessed Form Input */
   .soft-input {
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
     font-size: 0.925rem;
     background-color: var(--surface-recessed);
     color: var(--text-primary);
@@ -310,6 +313,38 @@
     box-shadow: var(--elev-inset);
     border-radius: var(--radius-control);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .soft-input.pl-9 {
+    padding-left: 2.25rem !important;
+  }
+
+  .soft-input.pl-10 {
+    padding-left: 2.5rem !important;
+  }
+
+  .soft-input.pl-11 {
+    padding-left: 2.75rem !important;
+  }
+
+  .soft-input.pl-12 {
+    padding-left: 3rem !important;
+  }
+
+  .soft-input.pr-9 {
+    padding-right: 2.25rem !important;
+  }
+
+  .soft-input.pr-10 {
+    padding-right: 2.5rem !important;
+  }
+
+  .soft-input.pr-11 {
+    padding-right: 2.75rem !important;
+  }
+
+  .soft-input.pr-12 {
+    padding-right: 3rem !important;
   }
 
   .soft-input:focus {

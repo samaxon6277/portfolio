@@ -24,6 +24,7 @@ import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import { SHOWCASE_PROJECTS, ShowcaseProject } from '../data/projects';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
+import { getAllCatalogTools } from '../data/toolsCatalog';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 
 const CORE_DISCIPLINES = [
@@ -159,22 +160,22 @@ const FAQS_DATA = [
 const QUICK_TOOLS = [
   {
     name: 'SEO & Website Analyzer',
-    desc: 'Deep technical SEO, speed, security, AEO & GEO diagnostic with 48-hour remediation.',
+    desc: 'Deep technical SEO, speed, security, AEO & GEO diagnostic with side-by-side compare.',
     path: '/tools/analyzer',
     badge: 'Flagship Suite',
     accent: 'indigo',
   },
   {
-    name: 'Passport Photo Maker',
-    desc: 'Crop, resize, and format compliant passport photos right in your browser.',
-    path: '/tools/passport-photo',
+    name: '300 DPI Photo Resizer',
+    desc: 'Resize and crop photos to official passport, visa, and social standards in-browser.',
+    path: '/tools/resizer',
     badge: 'Popular',
     accent: 'sky',
   },
   {
     name: 'JSON Formatter & Validator',
     desc: 'Beautify, minify, and inspect JSON payloads with tree view and syntax check.',
-    path: '/tools/json-formatter',
+    path: '/tools/json-formatter-validator',
     badge: 'Developer',
     accent: 'mint',
   },
@@ -199,6 +200,7 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activePreviewProject, setActivePreviewProject] = useState<ShowcaseProject | null>(null);
   const [activeHeroTab, setActiveHeroTab] = useState<HeroTabId>('overview');
+  const totalToolsCount = getAllCatalogTools().length;
 
   return (
     <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-24 space-y-12 sm:space-y-16">
@@ -332,173 +334,150 @@ export default function Home() {
                     </span>
                   </div>
 
-                  {/* Consistent min-height container prevents vertical card snapping on tab switch */}
+                  {/* Consistent min-height container prevents vertical card snapping on tab switch — Instant visible rendering on mobile & desktop */}
                   <div className="min-h-[214px] flex flex-col justify-between">
-                    <AnimatePresence mode="wait" initial={false}>
-                      {activeHeroTab === 'overview' && (
-                        <motion.div
-                          key="overview"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                          className="space-y-2.5"
-                        >
-                          <div className="soft-pill-indigo rounded-[16px] p-3 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[12.5px] font-bold text-white truncate">
-                                01. Interactive UI &amp; Layout Demo
-                              </div>
-                              <div className="text-[11px] text-white/85 truncate">
-                                Day 1–2 · Clickable staging URL shared
-                              </div>
+                    {activeHeroTab === 'overview' && (
+                      <div className="space-y-2.5 animate-fade-in">
+                        <div className="soft-pill-indigo rounded-[16px] p-3 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-bold text-white truncate">
+                              01. Interactive UI &amp; Layout Demo
                             </div>
-                            <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                              • 48h Demo
-                            </span>
-                          </div>
-
-                          <div className="soft-pill-sky rounded-[16px] p-3 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[12.5px] font-bold text-[#171A24] truncate">
-                                02. Backend, Forms &amp; Automations
-                              </div>
-                              <div className="text-[11px] text-[#171A24]/75 truncate">
-                                Day 3–7 · WhatsApp, payments &amp; admin
-                              </div>
+                            <div className="text-[11px] text-white/85 truncate">
+                              Day 1–2 · Clickable staging URL shared
                             </div>
-                            <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                              • Approved
-                            </span>
                           </div>
+                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                            • 48h Demo
+                          </span>
+                        </div>
 
-                          <div className="soft-pill-mint rounded-[16px] p-3 flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[12.5px] font-bold text-white truncate">
-                                03. Custom Domain &amp; Full Code Handover
-                              </div>
-                              <div className="text-[11px] text-white/90 truncate">
-                                100% repository &amp; admin credentials
-                              </div>
+                        <div className="soft-pill-sky rounded-[16px] p-3 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-bold text-[#171A24] truncate">
+                              02. Backend, Forms &amp; Automations
                             </div>
-                            <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                              • Live
-                            </span>
+                            <div className="text-[11px] text-[#171A24]/75 truncate">
+                              Day 3–7 · WhatsApp, payments &amp; admin
+                            </div>
                           </div>
-                        </motion.div>
-                      )}
+                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                            • Approved
+                          </span>
+                        </div>
 
-                      {activeHeroTab === 'timeline' && (
-                        <motion.div
-                          key="timeline"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                          className="space-y-2"
-                        >
-                          {[
-                            {
-                              hour: '00h',
-                              title: '2-Minute Brief & Architecture Lock',
-                              detail: 'Brand goals, references & core user flow mapped',
-                              badge: 'Start',
-                              accent: 'bg-[#6355E8]/12 text-[#6355E8]',
-                            },
-                            {
-                              hour: '12h',
-                              title: 'Soft-3D UI System & Responsive Grid',
-                              detail: 'Custom typography, colors & hero layout compiled',
-                              badge: 'Design',
-                              accent: 'bg-[#38BDF8]/15 text-[#0284C7]',
-                            },
-                            {
-                              hour: '24h',
-                              title: 'Interactive Calculators & Lead Flows',
-                              detail: 'Real React components & mobile navigation wired',
-                              badge: 'Code',
-                              accent: 'bg-[#F59E0B]/15 text-[#D97706]',
-                            },
-                            {
-                              hour: '48h',
-                              title: 'Private Clickable Staging Link Sent',
-                              detail: 'Test live on your phone & laptop before committing',
-                              badge: 'Ready',
-                              accent: 'bg-[#10B981]/15 text-[#059669]',
-                            },
-                          ].map((step) => (
-                            <div
-                              key={step.hour}
-                              className="p-2.5 rounded-[14px] bg-[#F6F7FA] border border-slate-900/[0.05] flex items-center justify-between gap-2.5"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span
-                                  className={`px-2 py-1 rounded-lg font-mono text-[11px] font-bold shrink-0 ${step.accent}`}
-                                >
-                                  {step.hour}
-                                </span>
-                                <div className="min-w-0">
-                                  <div className="text-[12px] font-bold text-[#171A24] truncate">
-                                    {step.title}
-                                  </div>
-                                  <div className="text-[10.5px] text-[#5B6475] truncate">
-                                    {step.detail}
-                                  </div>
+                        <div className="soft-pill-mint rounded-[16px] p-3 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-bold text-white truncate">
+                              03. Custom Domain &amp; Full Code Handover
+                            </div>
+                            <div className="text-[11px] text-white/90 truncate">
+                              100% repository &amp; admin credentials
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                            • Live
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeHeroTab === 'timeline' && (
+                      <div className="space-y-2 animate-fade-in">
+                        {[
+                          {
+                            hour: '00h',
+                            title: '2-Minute Brief & Architecture Lock',
+                            detail: 'Brand goals, references & core user flow mapped',
+                            badge: 'Start',
+                            accent: 'bg-[#6355E8]/12 text-[#6355E8]',
+                          },
+                          {
+                            hour: '12h',
+                            title: 'Soft-3D UI System & Responsive Grid',
+                            detail: 'Custom typography, colors & hero layout compiled',
+                            badge: 'Design',
+                            accent: 'bg-[#38BDF8]/15 text-[#0284C7]',
+                          },
+                          {
+                            hour: '24h',
+                            title: 'Interactive Calculators & Lead Flows',
+                            detail: 'Real React components & mobile navigation wired',
+                            badge: 'Code',
+                            accent: 'bg-[#F59E0B]/15 text-[#D97706]',
+                          },
+                          {
+                            hour: '48h',
+                            title: 'Private Clickable Staging Link Sent',
+                            detail: 'Test live on your phone & laptop before committing',
+                            badge: 'Ready',
+                            accent: 'bg-[#10B981]/15 text-[#059669]',
+                          },
+                        ].map((step) => (
+                          <div
+                            key={step.hour}
+                            className="p-2.5 rounded-[14px] bg-[#F6F7FA] border border-slate-900/[0.05] flex items-center justify-between gap-2.5"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`px-2 py-1 rounded-lg font-mono text-[11px] font-bold shrink-0 ${step.accent}`}
+                              >
+                                {step.hour}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="text-[12px] font-bold text-[#171A24] truncate">
+                                  {step.title}
+                                </div>
+                                <div className="text-[10.5px] text-[#5B6475] truncate">
+                                  {step.detail}
                                 </div>
                               </div>
-                              <span className="px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10px] font-semibold border border-slate-900/[0.06] shrink-0">
-                                {step.badge}
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10px] font-semibold border border-slate-900/[0.06] shrink-0">
+                              {step.badge}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {activeHeroTab === 'vitals' && (
+                      <div className="flex flex-col justify-between gap-2.5 h-full animate-fade-in">
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {[
+                            { label: 'LCP Speed', value: '1.1s', pill: 'soft-pill-indigo' },
+                            { label: 'SEO Schema', value: '100%', pill: 'soft-pill-sky' },
+                            { label: 'Ownership', value: '100%', pill: 'soft-pill-mint' },
+                          ].map((stat) => (
+                            <div
+                              key={stat.label}
+                              className={`${stat.pill} rounded-[16px] p-3 text-left flex flex-col justify-between`}
+                            >
+                              <span className="text-[11px] font-medium opacity-85">
+                                {stat.label}
                               </span>
+                              <span className="text-lg font-bold mt-1">{stat.value}</span>
                             </div>
                           ))}
-                        </motion.div>
-                      )}
+                        </div>
 
-                      {activeHeroTab === 'vitals' && (
-                        <motion.div
-                          key="vitals"
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                          className="flex flex-col justify-between gap-2.5 h-full"
-                        >
-                          <div className="grid grid-cols-3 gap-2.5">
-                            {[
-                              { label: 'LCP Speed', value: '1.1s', pill: 'soft-pill-indigo' },
-                              { label: 'SEO Schema', value: '100%', pill: 'soft-pill-sky' },
-                              { label: 'Ownership', value: '100%', pill: 'soft-pill-mint' },
-                            ].map((stat) => (
-                              <div
-                                key={stat.label}
-                                className={`${stat.pill} rounded-[16px] p-3 text-left flex flex-col justify-between`}
-                              >
-                                <span className="text-[11px] font-medium opacity-85">
-                                  {stat.label}
-                                </span>
-                                <span className="text-lg font-bold mt-1">{stat.value}</span>
-                              </div>
-                            ))}
+                        <div className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2">
+                          <div className="flex items-center justify-between text-[11.5px]">
+                            <span className="font-bold text-[#171A24]">
+                              Core Web Vitals &amp; Technical SEO
+                            </span>
+                            <span className="font-mono font-bold text-[#10B981]">PASS · 60fps</span>
                           </div>
-
-                          <div className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2">
-                            <div className="flex items-center justify-between text-[11.5px]">
-                              <span className="font-bold text-[#171A24]">
-                                Core Web Vitals &amp; Technical SEO
-                              </span>
-                              <span className="font-mono font-bold text-[#10B981]">PASS · 60fps</span>
-                            </div>
-                            <div className="w-full h-2 rounded-full bg-[#E9ECF1] overflow-hidden">
-                              <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#6355E8] via-[#38BDF8] to-[#10B981]" />
-                            </div>
-                            <div className="flex items-center justify-between text-[10.5px] text-[#5B6475]">
-                              <span>Pre-rendered HTML + JSON-LD</span>
-                              <span>Zero WordPress Bloat</span>
-                            </div>
+                          <div className="w-full h-2 rounded-full bg-[#E9ECF1] overflow-hidden">
+                            <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#6355E8] via-[#38BDF8] to-[#10B981]" />
                           </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <div className="flex items-center justify-between text-[10.5px] text-[#5B6475]">
+                            <span>Pre-rendered HTML + JSON-LD</span>
+                            <span>Zero WordPress Bloat</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -788,21 +767,21 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Column: 51 Free Tools Directory + Referral Partner Program */}
+          {/* Right Column: Curated Free Tools Directory + Referral Partner Program */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
-            {/* 51 Free Browser Tools Card */}
+            {/* Free Browser Tools Card */}
             <div className="bento-surface p-6 sm:p-7 space-y-4 text-left flex-1 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="soft-pill-sky px-3.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
                     <Wrench className="w-3.5 h-3.5" strokeWidth={1.9} />
-                    <span>51 Free Browser Utilities</span>
+                    <span>{totalToolsCount} Free Browser Utilities</span>
                   </span>
                   <Link
                     to="/tools"
                     className="text-[13px] font-semibold text-[#6355E8] hover:underline inline-flex items-center gap-1"
                   >
-                    <span>All 51 Tools</span>
+                    <span>All {totalToolsCount} Tools</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -1035,18 +1014,24 @@ export default function Home() {
                     <span className="text-[15.5px] font-semibold text-[#171A24]">{faq.q}</span>
                     <span className="soft-pill-inset w-8 h-8 flex items-center justify-center shrink-0">
                       <ChevronDown
-                        className={`w-4 h-4 text-[#5B6475] transition-transform duration-200 ${
+                        className={`w-4 h-4 text-[#5B6475] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isOpen ? 'rotate-180 text-[#6355E8]' : ''
                         }`}
                         strokeWidth={1.9}
                       />
                     </span>
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-[14.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
-                      {faq.a}
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-5 pb-5 pt-1 text-[14.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
+                        {faq.a}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

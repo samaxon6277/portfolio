@@ -397,7 +397,7 @@ export default function AuditFixRequest() {
             </div>
 
             {/* Contact & Remediation Submission Form */}
-            <form onSubmit={handleSubmit} className="bento-surface p-6 sm:p-8 space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="bento-surface p-6 sm:p-8 space-y-6">
               <div className="border-b border-slate-900/[0.06] pb-4">
                 <h2 className="text-xl font-bold text-[#171A24]">
                   Your Contact &amp; Website Details

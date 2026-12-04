@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigate, Link, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, Link, useParams, Navigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   Sparkles,
@@ -13,8 +13,8 @@ import {
 import SEO from '../components/SEO';
 import ToolsOverview from '../components/tools/ToolsOverview';
 import { CategoryDetailView } from '../components/tools/CategoryDetailView';
-import { getCategoryBySlug, getCategoryForTool } from '../data/toolsCatalog';
-import { getToolsConfig, ToolItemConfig } from '../utils/toolsConfig';
+import { getCategoryBySlug, getCategoryForTool, isRemovedToolSlug } from '../data/toolsCatalog';
+import { getToolsConfig, ToolItemConfig, CuratedToolId } from '../utils/toolsConfig';
 import { resetScrollToTop, resizeSmoothScroll } from '../utils/motion';
 import {
   getToolSeoMetadata,
@@ -23,60 +23,39 @@ import {
   generateToolHowToSchema,
 } from '../data/toolsSeoKeywords';
 
-// Code-split all heavy tool engines so they only load on demand
-const PhotoCompressor = React.lazy(() => import('../components/tools/PhotoCompressor'));
-const PhotoResizer = React.lazy(() => import('../components/tools/PhotoResizer'));
-const ImageConverter = React.lazy(() => import('../components/tools/ImageConverter'));
-const UniversalCalculator = React.lazy(() => import('../components/tools/UniversalCalculator'));
-const PdfReducerSigner = React.lazy(() => import('../components/tools/PdfReducerSigner'));
-const AiBackgroundRemover = React.lazy(() => import('../components/tools/AiBackgroundRemover'));
-const AiImageUpscaler = React.lazy(() => import('../components/tools/AiImageUpscaler'));
-const VectorSvgConverter = React.lazy(() => import('../components/tools/VectorSvgConverter'));
+// Code-split the 29 curated power tool engines so they only load on demand
 const WebsiteAnalyzer = React.lazy(() => import('../components/tools/WebsiteAnalyzer'));
 const WebsiteSeoAudit = React.lazy(() => import('../components/tools/WebsiteSeoAudit'));
 const WebsiteSpeedChecker = React.lazy(() => import('../components/tools/WebsiteSpeedChecker'));
-const AiProjectBriefGenerator = React.lazy(() => import('../components/tools/AiProjectBriefGenerator'));
+const SeoGeoAeoResearchTool = React.lazy(() => import('../components/tools/SeoGeoAeoResearchTool'));
 const WebsiteRoiCalculator = React.lazy(() => import('../components/tools/WebsiteRoiCalculator'));
-const QrCodeGenerator = React.lazy(() => import('../components/tools/QrCodeGenerator'));
+const AiProjectBriefGenerator = React.lazy(() => import('../components/tools/AiProjectBriefGenerator'));
+const WebsiteProjectScopeBuilder = React.lazy(() => import('../components/tools/WebsiteProjectScopeBuilder'));
+const WebsiteLaunchReadinessChecker = React.lazy(() => import('../components/tools/WebsiteLaunchReadinessChecker'));
 const BusinessNameGenerator = React.lazy(() => import('../components/tools/BusinessNameGenerator'));
-const InvoiceGenerator = React.lazy(() => import('../components/tools/InvoiceGenerator'));
-const CanonicalUrlValidator = React.lazy(() => import('../components/tools/CanonicalUrlValidator'));
-const ApiRequestBuilder = React.lazy(() => import('../components/tools/ApiRequestBuilder'));
-const ClientDiscoveryQuestionnaire = React.lazy(() => import('../components/tools/ClientDiscoveryQuestionnaire'));
+
+const PhotoCompressor = React.lazy(() => import('../components/tools/PhotoCompressor'));
+const PhotoResizer = React.lazy(() => import('../components/tools/PhotoResizer'));
+const ImageConverter = React.lazy(() => import('../components/tools/ImageConverter'));
+const AiBackgroundRemover = React.lazy(() => import('../components/tools/AiBackgroundRemover'));
+const AiImageUpscaler = React.lazy(() => import('../components/tools/AiImageUpscaler'));
+const VectorSvgConverter = React.lazy(() => import('../components/tools/VectorSvgConverter'));
+const SvgOptimizer = React.lazy(() => import('../components/tools/SvgOptimizer'));
+const FaviconGenerator = React.lazy(() => import('../components/tools/FaviconGenerator'));
+const OpenGraphPreviewDesigner = React.lazy(() => import('../components/tools/OpenGraphPreviewDesigner'));
+const ColorContrastChecker = React.lazy(() => import('../components/tools/ColorContrastChecker'));
+
 const PdfTools = React.lazy(() => import('../components/tools/PdfTools'));
+const PdfReducerSigner = React.lazy(() => import('../components/tools/PdfReducerSigner'));
 const PdfToWordConverter = React.lazy(() => import('../components/tools/PdfToWordConverter'));
+
+const QrCodeGenerator = React.lazy(() => import('../components/tools/QrCodeGenerator'));
+const WhatsAppLinkGenerator = React.lazy(() => import('../components/tools/WhatsAppLinkGenerator'));
+const InvoiceGenerator = React.lazy(() => import('../components/tools/InvoiceGenerator'));
 const PasswordGenerator = React.lazy(() => import('../components/tools/PasswordGenerator'));
 const WordCounter = React.lazy(() => import('../components/tools/WordCounter'));
-const AgeCalculator = React.lazy(() => import('../components/tools/AgeCalculator'));
 const JsonFormatterValidator = React.lazy(() => import('../components/tools/JsonFormatterValidator'));
 const UtmCampaignUrlBuilder = React.lazy(() => import('../components/tools/UtmCampaignUrlBuilder'));
-const TimeZoneConverter = React.lazy(() => import('../components/tools/TimeZoneConverter'));
-const TextDiffChecker = React.lazy(() => import('../components/tools/TextDiffChecker'));
-const UrlEncoderDecoder = React.lazy(() => import('../components/tools/UrlEncoderDecoder'));
-const ImageSteganography = React.lazy(() => import('../components/tools/ImageSteganography'));
-const WebsiteLaunchReadinessChecker = React.lazy(() => import('../components/tools/WebsiteLaunchReadinessChecker'));
-const WebsiteProjectScopeBuilder = React.lazy(() => import('../components/tools/WebsiteProjectScopeBuilder'));
-const DesignSystemGenerator = React.lazy(() => import('../components/tools/DesignSystemGenerator'));
-const WebsiteAccessibilityAuditor = React.lazy(() => import('../components/tools/WebsiteAccessibilityAuditor'));
-const WebsiteContentBriefGenerator = React.lazy(() => import('../components/tools/WebsiteContentBriefGenerator'));
-const OpenGraphPreviewDesigner = React.lazy(() => import('../components/tools/OpenGraphPreviewDesigner'));
-const InternalLinkPlanner = React.lazy(() => import('../components/tools/InternalLinkPlanner'));
-const ResponsiveBreakpointTester = React.lazy(() => import('../components/tools/ResponsiveBreakpointTester'));
-const SeoCompetitorGapAnalyzer = React.lazy(() => import('../components/tools/SeoCompetitorGapAnalyzer'));
-const WebsitePrivacyInformationBuilder = React.lazy(() => import('../components/tools/WebsitePrivacyInformationBuilder'));
-
-// 10 Production-Ready SamaXon Suite Tools
-const GlassmorphismNeumorphismGenerator = React.lazy(() => import('../components/tools/GlassmorphismNeumorphismGenerator'));
-const SvgOptimizer = React.lazy(() => import('../components/tools/SvgOptimizer'));
-const CronGenerator = React.lazy(() => import('../components/tools/CronGenerator'));
-const RegexTester = React.lazy(() => import('../components/tools/RegexTester'));
-const MarkdownToHtml = React.lazy(() => import('../components/tools/MarkdownToHtml'));
-const JwtDebugger = React.lazy(() => import('../components/tools/JwtDebugger'));
-const FaviconGenerator = React.lazy(() => import('../components/tools/FaviconGenerator'));
-const WhatsAppLinkGenerator = React.lazy(() => import('../components/tools/WhatsAppLinkGenerator'));
-const CssAnimationBuilder = React.lazy(() => import('../components/tools/CssAnimationBuilder'));
-const ColorContrastChecker = React.lazy(() => import('../components/tools/ColorContrastChecker'));
-const SeoGeoAeoResearchTool = React.lazy(() => import('../components/tools/SeoGeoAeoResearchTool'));
 
 function ToolLoadingSkeleton() {
   return (
@@ -90,59 +69,39 @@ function ToolLoadingSkeleton() {
   );
 }
 
-export type ToolTab =
-  | 'overview'
-  | 'website-launch-readiness'
-  | 'website-project-scope-builder'
-  | 'design-system-generator'
-  | 'website-accessibility-auditor'
-  | 'website-content-brief-generator'
-  | 'open-graph-preview-designer'
-  | 'internal-link-planner'
-  | 'responsive-breakpoint-tester'
-  | 'seo-competitor-gap-analyzer'
-  | 'website-privacy-policy-builder'
-  | 'canonical-url-validator'
-  | 'api-request-builder'
-  | 'client-discovery-questionnaire'
-  | 'pdf-tools'
-  | 'pdf-to-word-converter'
-  | 'password-generator'
-  | 'word-counter'
-  | 'age-calculator'
-  | 'json-formatter-validator'
-  | 'utm-campaign-url-builder'
-  | 'time-zone-converter'
-  | 'text-diff-checker'
-  | 'url-encoder-decoder'
-  | 'image-steganography'
-  | 'analyzer'
-  | 'website-seo-audit'
-  | 'website-speed-checker'
-  | 'website-project-brief'
-  | 'roi-calculator'
-  | 'qr-generator'
-  | 'business-name-generator'
-  | 'invoice-generator'
-  | 'compressor'
-  | 'resizer'
-  | 'converter'
-  | 'calculator'
-  | 'bg-remover'
-  | 'upscaler'
-  | 'vectorizer'
-  | 'pdf-tool'
-  | 'glassmorphism-neumorphism-generator'
-  | 'svg-optimizer'
-  | 'cron-generator'
-  | 'regex-tester'
-  | 'markdown-to-html'
-  | 'jwt-debugger'
-  | 'favicon-generator'
-  | 'whatsapp-link-generator'
-  | 'css-animation-builder'
-  | 'color-contrast-checker'
-  | 'seo-geo-aeo-research';
+export type ToolTab = 'overview' | CuratedToolId;
+
+const VALID_TABS: CuratedToolId[] = [
+  'analyzer',
+  'website-seo-audit',
+  'website-speed-checker',
+  'seo-geo-aeo-research',
+  'roi-calculator',
+  'website-project-brief',
+  'website-project-scope-builder',
+  'website-launch-readiness',
+  'business-name-generator',
+  'compressor',
+  'resizer',
+  'converter',
+  'bg-remover',
+  'upscaler',
+  'vectorizer',
+  'svg-optimizer',
+  'favicon-generator',
+  'open-graph-preview-designer',
+  'color-contrast-checker',
+  'pdf-tools',
+  'pdf-tool',
+  'pdf-to-word-converter',
+  'qr-generator',
+  'whatsapp-link-generator',
+  'invoice-generator',
+  'password-generator',
+  'word-counter',
+  'json-formatter-validator',
+  'utm-campaign-url-builder',
+];
 
 export default function Tools() {
   const location = useLocation();
@@ -179,122 +138,53 @@ export default function Tools() {
 
   const matchedCategory = categorySlug ? getCategoryBySlug(categorySlug) : null;
 
-  const getTabFromPath = (): ToolTab => {
-    const validTabs: ToolTab[] = [
-      'website-launch-readiness',
-      'website-project-scope-builder',
-      'design-system-generator',
-      'website-accessibility-auditor',
-      'website-content-brief-generator',
-      'open-graph-preview-designer',
-      'internal-link-planner',
-      'responsive-breakpoint-tester',
-      'seo-competitor-gap-analyzer',
-      'website-privacy-policy-builder',
-      'canonical-url-validator',
-      'api-request-builder',
-      'client-discovery-questionnaire',
-      'pdf-tools',
-      'pdf-to-word-converter',
-      'password-generator',
-      'word-counter',
-      'age-calculator',
-      'json-formatter-validator',
-      'utm-campaign-url-builder',
-      'time-zone-converter',
-      'text-diff-checker',
-      'url-encoder-decoder',
-      'image-steganography',
-      'website-seo-audit',
-      'website-speed-checker',
-      'website-project-brief',
-      'roi-calculator',
-      'qr-generator',
-      'business-name-generator',
-      'invoice-generator',
-      'analyzer',
-      'compressor',
-      'resizer',
-      'converter',
-      'calculator',
-      'bg-remover',
-      'upscaler',
-      'vectorizer',
-      'pdf-tool',
-      'glassmorphism-neumorphism-generator',
-      'svg-optimizer',
-      'cron-generator',
-      'regex-tester',
-      'markdown-to-html',
-      'jwt-debugger',
-      'favicon-generator',
-      'whatsapp-link-generator',
-      'css-animation-builder',
-      'color-contrast-checker',
-      'seo-geo-aeo-research',
-    ];
+  // Check if URL is one of the 22 unlisted tools and redirect cleanly to /tools
+  const cleanPathLastSegment = location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '';
+  const shouldRedirectRemovedTool =
+    !categorySlug &&
+    ((toolId && isRemovedToolSlug(toolId)) ||
+      (cleanPathLastSegment !== 'tools' && isRemovedToolSlug(cleanPathLastSegment)));
 
-    if (toolId && validTabs.includes(toolId as ToolTab)) {
-      return toolId as ToolTab;
+  const getTabFromPath = (): ToolTab => {
+    if (toolId && VALID_TABS.includes(toolId as CuratedToolId)) {
+      return toolId as CuratedToolId;
     }
 
-    if (location.pathname.includes('seo-geo-aeo') || location.pathname.includes('/tools/seo-geo-aeo-research')) return 'seo-geo-aeo-research';
-    if (location.pathname.includes('glassmorphism') || location.pathname.includes('neumorphism')) return 'glassmorphism-neumorphism-generator';
-    if (location.pathname.includes('svg-optimizer') || location.pathname.includes('svg-minifier')) return 'svg-optimizer';
-    if (location.pathname.includes('cron-generator') || location.pathname.includes('cron-explainer')) return 'cron-generator';
-    if (location.pathname.includes('regex-tester') || location.pathname.includes('/tools/regex')) return 'regex-tester';
-    if (location.pathname.includes('markdown-to-html') || location.pathname.includes('/tools/markdown')) return 'markdown-to-html';
-    if (location.pathname.includes('jwt-debugger') || location.pathname.includes('jwt-decoder') || location.pathname.includes('/tools/jwt')) return 'jwt-debugger';
-    if (location.pathname.includes('favicon-generator') || location.pathname.includes('/tools/favicon') || location.pathname.includes('app-icon-generator')) return 'favicon-generator';
-    if (location.pathname.includes('whatsapp-link-generator') || location.pathname.includes('whatsapp-link') || location.pathname.includes('whatsapp-qr')) return 'whatsapp-link-generator';
-    if (location.pathname.includes('css-animation-builder') || location.pathname.includes('css-animation') || location.pathname.includes('keyframe-generator')) return 'css-animation-builder';
-    if (location.pathname.includes('color-contrast-checker') || location.pathname.includes('contrast-checker') || location.pathname.includes('wcag-contrast')) return 'color-contrast-checker';
+    const p = location.pathname.toLowerCase();
 
-    if (location.pathname.includes('/tools/website-launch-readiness') || location.pathname.includes('/tools/launch-readiness') || location.pathname === '/launch-readiness') return 'website-launch-readiness';
-    if (location.pathname.includes('/tools/website-project-scope-builder') || location.pathname.includes('/tools/project-scope') || location.pathname === '/project-scope') return 'website-project-scope-builder';
-    if (location.pathname.includes('/tools/design-system-generator') || location.pathname.includes('/tools/design-system') || location.pathname === '/design-system') return 'design-system-generator';
-    if (location.pathname.includes('/tools/website-accessibility-auditor') || location.pathname.includes('/tools/accessibility-auditor') || location.pathname === '/accessibility-auditor') return 'website-accessibility-auditor';
-    if (location.pathname.includes('/tools/website-content-brief-generator') || location.pathname.includes('/tools/content-brief') || location.pathname === '/content-brief') return 'website-content-brief-generator';
-    if (location.pathname.includes('/tools/open-graph-preview-designer') || location.pathname.includes('/tools/open-graph') || location.pathname === '/open-graph') return 'open-graph-preview-designer';
-    if (location.pathname.includes('/tools/internal-link-planner') || location.pathname.includes('/tools/internal-links') || location.pathname === '/internal-links') return 'internal-link-planner';
-    if (location.pathname.includes('/tools/responsive-breakpoint-tester') || location.pathname.includes('/tools/responsive-tester') || location.pathname === '/responsive-tester') return 'responsive-breakpoint-tester';
-    if (location.pathname.includes('/tools/seo-competitor-gap-analyzer') || location.pathname.includes('/tools/competitor-analyzer') || location.pathname === '/competitor-analyzer') return 'seo-competitor-gap-analyzer';
-    if (location.pathname.includes('/tools/website-privacy-policy-builder') || location.pathname.includes('/tools/privacy-builder') || location.pathname === '/privacy-builder') return 'website-privacy-policy-builder';
-
-    if (location.pathname.includes('/tools/canonical-url-validator') || location.pathname.includes('/tools/canonical-validator') || location.pathname === '/canonical-url-validator') return 'canonical-url-validator';
-    if (location.pathname.includes('/tools/api-request-builder') || location.pathname.includes('/tools/api-builder') || location.pathname === '/api-request-builder') return 'api-request-builder';
-    if (location.pathname.includes('/tools/client-discovery-questionnaire') || location.pathname.includes('/tools/client-discovery') || location.pathname === '/client-discovery') return 'client-discovery-questionnaire';
-    if (location.pathname.includes('/tools/pdf-tools') || location.pathname.includes('/tools/pdf-tool') || location.pathname === '/pdf-tools' || location.pathname === '/tools/pdf-tool') return 'pdf-tools';
-    if (location.pathname.includes('/tools/pdf-to-word-converter') || location.pathname.includes('/tools/pdf-to-word') || location.pathname === '/pdf-to-word') return 'pdf-to-word-converter';
-    if (location.pathname.includes('/tools/password-generator') || location.pathname.includes('/tools/password') || location.pathname === '/password-generator') return 'password-generator';
-    if (location.pathname.includes('/tools/word-counter') || location.pathname.includes('/tools/wordcount') || location.pathname === '/word-counter') return 'word-counter';
-    if (location.pathname.includes('/tools/age-calculator') || location.pathname.includes('/tools/age') || location.pathname === '/age-calculator') return 'age-calculator';
-    if (location.pathname.includes('/tools/json-formatter-validator') || location.pathname.includes('/tools/json-formatter') || location.pathname === '/tools/json-formatter' || location.pathname === '/tools/json-validator') return 'json-formatter-validator';
-    if (location.pathname.includes('/tools/utm-campaign-url-builder') || location.pathname.includes('/tools/utm-builder') || location.pathname === '/tools/utm-builder') return 'utm-campaign-url-builder';
-    if (location.pathname.includes('/tools/time-zone-converter') || location.pathname.includes('/tools/timezone-converter') || location.pathname === '/tools/timezone-converter') return 'time-zone-converter';
-    if (location.pathname.includes('/tools/text-diff-checker') || location.pathname.includes('/tools/diff-checker') || location.pathname === '/tools/diff-checker') return 'text-diff-checker';
-    if (location.pathname.includes('/tools/url-encoder-decoder') || location.pathname.includes('/tools/url-encoder') || location.pathname.includes('/tools/url-decoder')) return 'url-encoder-decoder';
-    if (location.pathname.includes('/tools/image-steganography') || location.pathname.includes('/tools/steganography') || location.pathname === '/image-steganography' || location.pathname === '/steganography') return 'image-steganography';
-    if (location.pathname.includes('/tools/website-seo-audit') || location.pathname.includes('/tools/seo-audit')) return 'website-seo-audit';
-    if (location.pathname.includes('/tools/website-speed-checker') || location.pathname.includes('/tools/speed-checker')) return 'website-speed-checker';
-    if (location.pathname.includes('/tools/website-project-brief') || location.pathname.includes('/tools/project-brief')) return 'website-project-brief';
-    if (location.pathname.includes('/tools/roi-calculator') || location.pathname.includes('/tools/website-roi')) return 'roi-calculator';
-    if (location.pathname.includes('/tools/qr-generator') || location.pathname.includes('/tools/qr-code')) return 'qr-generator';
-    if (location.pathname.includes('/tools/business-name-generator') || location.pathname.includes('/tools/name-generator')) return 'business-name-generator';
-    if (location.pathname.includes('/tools/invoice-generator') || location.pathname.includes('/tools/invoice')) return 'invoice-generator';
-    if (location.pathname.includes('/tools/analyzer') || location.pathname === '/analyzer' || location.pathname === '/website-analyzer') return 'analyzer';
-    if (location.pathname.includes('/tools/compressor') || location.pathname.includes('/tools/image-compressor')) return 'compressor';
-    if (location.pathname.includes('/tools/resizer')) return 'resizer';
-    if (location.pathname.includes('/tools/converter')) return 'converter';
-    if (location.pathname.includes('/tools/calculator')) return 'calculator';
-    if (location.pathname.includes('/tools/bg-remover')) return 'bg-remover';
-    if (location.pathname.includes('/tools/upscaler')) return 'upscaler';
-    if (location.pathname.includes('/tools/vectorizer')) return 'vectorizer';
-    if (location.pathname.includes('/tools/pdf-tool')) return 'pdf-tool';
+    if (p.includes('seo-geo-aeo') || p.includes('aeo-geo-research')) return 'seo-geo-aeo-research';
+    if (p.includes('svg-optimizer') || p.includes('svg-minifier')) return 'svg-optimizer';
+    if (p.includes('favicon-generator') || p.includes('/tools/favicon') || p.includes('app-icon-generator')) return 'favicon-generator';
+    if (p.includes('whatsapp-link-generator') || p.includes('whatsapp-link') || p.includes('whatsapp-qr')) return 'whatsapp-link-generator';
+    if (p.includes('color-contrast-checker') || p.includes('color-contrast') || p.includes('contrast-checker')) return 'color-contrast-checker';
+    if (p.includes('website-launch-readiness') || p.includes('launch-readiness')) return 'website-launch-readiness';
+    if (p.includes('website-project-scope-builder') || p.includes('project-scope')) return 'website-project-scope-builder';
+    if (p.includes('open-graph-preview-designer') || p.includes('open-graph')) return 'open-graph-preview-designer';
+    if (p.includes('pdf-to-word-converter') || p.includes('pdf-to-word')) return 'pdf-to-word-converter';
+    if (p.includes('pdf-tools') || p === '/pdf-tools') return 'pdf-tools';
+    if (p.includes('/tools/pdf-tool')) return 'pdf-tool';
+    if (p.includes('password-generator') || p.includes('/tools/password')) return 'password-generator';
+    if (p.includes('word-counter') || p.includes('/tools/wordcount')) return 'word-counter';
+    if (p.includes('json-formatter-validator') || p.includes('json-formatter') || p.includes('json-validator')) return 'json-formatter-validator';
+    if (p.includes('utm-campaign-url-builder') || p.includes('utm-builder')) return 'utm-campaign-url-builder';
+    if (p.includes('website-seo-audit') || p.includes('seo-audit')) return 'website-seo-audit';
+    if (p.includes('website-speed-checker') || p.includes('speed-checker')) return 'website-speed-checker';
+    if (p.includes('website-project-brief') || p.includes('project-brief')) return 'website-project-brief';
+    if (p.includes('roi-calculator') || p.includes('website-roi')) return 'roi-calculator';
+    if (p.includes('qr-generator') || p.includes('qr-code')) return 'qr-generator';
+    if (p.includes('business-name-generator') || p.includes('name-generator')) return 'business-name-generator';
+    if (p.includes('invoice-generator') || p.includes('/tools/invoice')) return 'invoice-generator';
+    if (p.includes('/tools/analyzer') || p === '/analyzer' || p === '/website-analyzer') return 'analyzer';
+    if (p.includes('/tools/compressor') || p.includes('image-compressor')) return 'compressor';
+    if (p.includes('/tools/resizer')) return 'resizer';
+    if (p.includes('/tools/converter')) return 'converter';
+    if (p.includes('/tools/bg-remover')) return 'bg-remover';
+    if (p.includes('/tools/upscaler')) return 'upscaler';
+    if (p.includes('/tools/vectorizer')) return 'vectorizer';
 
     const params = new URLSearchParams(location.search);
-    const tabParam = params.get('tab') as ToolTab;
-    if (validTabs.includes(tabParam)) {
+    const tabParam = params.get('tab') as CuratedToolId;
+    if (tabParam && VALID_TABS.includes(tabParam)) {
       return tabParam;
     }
     return 'overview';
@@ -308,8 +198,26 @@ export default function Tools() {
       resetScrollToTop();
       resizeSmoothScroll();
     });
-    return () => window.cancelAnimationFrame(raf);
+    const timer = window.setTimeout(() => {
+      if (window.scrollY > 40) {
+        resetScrollToTop();
+      }
+      resizeSmoothScroll();
+    }, 60);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
   }, [activeTab, categorySlug, location.pathname]);
+
+  if (shouldRedirectRemovedTool) {
+    return <Navigate to="/tools" replace />;
+  }
+
+  // If a /tools/:toolId path doesn't resolve to a known tool or overview, redirect cleanly to /tools
+  if (!categorySlug && toolId && activeTab === 'overview') {
+    return <Navigate to="/tools" replace />;
+  }
 
   if (categorySlug) {
     if (matchedCategory) {
@@ -569,57 +477,38 @@ export default function Tools() {
                 transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full"
               >
-                {activeTab === 'website-launch-readiness' && <WebsiteLaunchReadinessChecker />}
-                {activeTab === 'website-project-scope-builder' && <WebsiteProjectScopeBuilder />}
-                {activeTab === 'design-system-generator' && <DesignSystemGenerator />}
-                {activeTab === 'website-accessibility-auditor' && <WebsiteAccessibilityAuditor />}
-                {activeTab === 'website-content-brief-generator' && <WebsiteContentBriefGenerator />}
-                {activeTab === 'open-graph-preview-designer' && <OpenGraphPreviewDesigner />}
-                {activeTab === 'internal-link-planner' && <InternalLinkPlanner />}
-                {activeTab === 'responsive-breakpoint-tester' && <ResponsiveBreakpointTester />}
-                {activeTab === 'seo-competitor-gap-analyzer' && <SeoCompetitorGapAnalyzer />}
-                {activeTab === 'website-privacy-policy-builder' && <WebsitePrivacyInformationBuilder />}
-                {activeTab === 'canonical-url-validator' && <CanonicalUrlValidator />}
-                {activeTab === 'api-request-builder' && <ApiRequestBuilder />}
-                {activeTab === 'client-discovery-questionnaire' && <ClientDiscoveryQuestionnaire />}
-                {activeTab === 'pdf-tools' && <PdfTools />}
-                {activeTab === 'pdf-to-word-converter' && <PdfToWordConverter />}
-                {activeTab === 'password-generator' && <PasswordGenerator />}
-                {activeTab === 'word-counter' && <WordCounter />}
-                {activeTab === 'age-calculator' && <AgeCalculator />}
-                {activeTab === 'json-formatter-validator' && <JsonFormatterValidator />}
-                {activeTab === 'utm-campaign-url-builder' && <UtmCampaignUrlBuilder />}
-                {activeTab === 'time-zone-converter' && <TimeZoneConverter />}
-                {activeTab === 'text-diff-checker' && <TextDiffChecker />}
-                {activeTab === 'url-encoder-decoder' && <UrlEncoderDecoder />}
-                {activeTab === 'image-steganography' && <ImageSteganography />}
+                {activeTab === 'analyzer' && <WebsiteAnalyzer />}
                 {activeTab === 'website-seo-audit' && <WebsiteSeoAudit />}
                 {activeTab === 'website-speed-checker' && <WebsiteSpeedChecker />}
-                {activeTab === 'website-project-brief' && <AiProjectBriefGenerator />}
+                {activeTab === 'seo-geo-aeo-research' && <SeoGeoAeoResearchTool />}
                 {activeTab === 'roi-calculator' && <WebsiteRoiCalculator />}
-                {activeTab === 'qr-generator' && <QrCodeGenerator />}
+                {activeTab === 'website-project-brief' && <AiProjectBriefGenerator />}
+                {activeTab === 'website-project-scope-builder' && <WebsiteProjectScopeBuilder />}
+                {activeTab === 'website-launch-readiness' && <WebsiteLaunchReadinessChecker />}
                 {activeTab === 'business-name-generator' && <BusinessNameGenerator />}
-                {activeTab === 'invoice-generator' && <InvoiceGenerator />}
-                {activeTab === 'analyzer' && <WebsiteAnalyzer />}
-                {activeTab === 'pdf-tool' && <PdfReducerSigner />}
+
+                {activeTab === 'compressor' && <PhotoCompressor />}
+                {activeTab === 'resizer' && <PhotoResizer />}
+                {activeTab === 'converter' && <ImageConverter />}
                 {activeTab === 'bg-remover' && <AiBackgroundRemover />}
                 {activeTab === 'upscaler' && <AiImageUpscaler />}
                 {activeTab === 'vectorizer' && <VectorSvgConverter />}
-                {activeTab === 'converter' && <ImageConverter />}
-                {activeTab === 'calculator' && <UniversalCalculator />}
-                {activeTab === 'compressor' && <PhotoCompressor />}
-                {activeTab === 'resizer' && <PhotoResizer />}
-                {activeTab === 'glassmorphism-neumorphism-generator' && <GlassmorphismNeumorphismGenerator />}
                 {activeTab === 'svg-optimizer' && <SvgOptimizer />}
-                {activeTab === 'cron-generator' && <CronGenerator />}
-                {activeTab === 'regex-tester' && <RegexTester />}
-                {activeTab === 'markdown-to-html' && <MarkdownToHtml />}
-                {activeTab === 'jwt-debugger' && <JwtDebugger />}
                 {activeTab === 'favicon-generator' && <FaviconGenerator />}
-                {activeTab === 'whatsapp-link-generator' && <WhatsAppLinkGenerator />}
-                {activeTab === 'css-animation-builder' && <CssAnimationBuilder />}
+                {activeTab === 'open-graph-preview-designer' && <OpenGraphPreviewDesigner />}
                 {activeTab === 'color-contrast-checker' && <ColorContrastChecker />}
-                {activeTab === 'seo-geo-aeo-research' && <SeoGeoAeoResearchTool />}
+
+                {activeTab === 'pdf-tools' && <PdfTools />}
+                {activeTab === 'pdf-tool' && <PdfReducerSigner />}
+                {activeTab === 'pdf-to-word-converter' && <PdfToWordConverter />}
+
+                {activeTab === 'qr-generator' && <QrCodeGenerator />}
+                {activeTab === 'whatsapp-link-generator' && <WhatsAppLinkGenerator />}
+                {activeTab === 'invoice-generator' && <InvoiceGenerator />}
+                {activeTab === 'password-generator' && <PasswordGenerator />}
+                {activeTab === 'word-counter' && <WordCounter />}
+                {activeTab === 'json-formatter-validator' && <JsonFormatterValidator />}
+                {activeTab === 'utm-campaign-url-builder' && <UtmCampaignUrlBuilder />}
               </motion.div>
             </React.Suspense>
           )}

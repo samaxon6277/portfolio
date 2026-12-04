@@ -197,17 +197,23 @@ export default function Pricing() {
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-5 h-5 text-[#5A6475] shrink-0 transition-transform duration-200 ${
+                      className={`w-5 h-5 text-[#5A6475] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen ? 'rotate-180 text-[#5B7CFA]' : ''
                       }`}
                       strokeWidth={1.75}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 pt-0 text-[14.5px] text-[#5A6475] leading-relaxed border-t border-slate-900/[0.04]">
-                      <div className="pt-3.5">{faq.a}</div>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-5 pt-0 text-[14.5px] text-[#5A6475] leading-relaxed border-t border-slate-900/[0.04]">
+                        <div className="pt-3.5">{faq.a}</div>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

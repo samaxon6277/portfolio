@@ -285,7 +285,8 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
       {/* =====================================================================
           2. INTERACTIVE SOFT-3D COMMISSION CALCULATOR
          ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="commission-calculator">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24" id="commission-calculator">
+        <div id="commission" className="scroll-mt-24" />
         <div className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
@@ -495,7 +496,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
       {/* =====================================================================
           4. PARTNER REGISTRATION & REFERRAL SUBMISSION FORM + FAQS
          ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="partner-registration-form">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24" id="partner-registration-form">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Registration Form */}
           <div className="lg:col-span-7 bento-surface p-6 sm:p-10 space-y-6">
@@ -570,7 +571,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                 </div>
               </div>
             ) : (
-              <form onSubmit={handlePartnerSubmit} className="space-y-4">
+              <form onSubmit={handlePartnerSubmit} noValidate className="space-y-4">
                 {formError && (
                   <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium">
                     {formError}
@@ -718,20 +719,27 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       <button
                         type="button"
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
                         className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
                       >
                         <span className="text-[14px] font-semibold text-[#171A24]">{faq.q}</span>
                         <ChevronDown
-                          className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform ${
+                          className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isOpen ? 'rotate-180 text-[#6355E8]' : ''
                           }`}
                         />
                       </button>
-                      {isOpen && (
-                        <div className="px-4 pb-4 pt-1 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
-                          {faq.a}
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="px-4 pb-4 pt-2 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
+                            {faq.a}
+                          </div>
                         </div>
-                      )}
+                      </div>
                     </div>
                   );
                 })}

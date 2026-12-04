@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft, Compass, MessageSquare } from 'lucide-react';
 import SEO from '../components/SEO';
+import { getAllCatalogTools } from '../data/toolsCatalog';
 
 export default function NotFound() {
+  const totalToolsCount = getAllCatalogTools().length;
   return (
     <div
       className="bg-[#EEF0F4] min-h-screen pt-28 pb-20 flex items-center justify-center"
@@ -54,7 +56,7 @@ export default function NotFound() {
               id="not-found-contact-btn"
             >
               <MessageSquare className="w-4 h-4 text-[#10B981]" strokeWidth={1.9} />
-              <span>51 Free Tools</span>
+              <span>{totalToolsCount} Free Tools</span>
             </Link>
           </div>
 

@@ -140,7 +140,7 @@ const NOT_FOUND_HTML = `<!doctype html>
         <div class="action-row">
           <a href="/" class="btn btn-primary" id="not-found-home-btn">Back to Home</a>
           <a href="/services" class="btn btn-secondary" id="not-found-services-btn">Explore Services</a>
-          <a href="/tools" class="btn btn-secondary" id="not-found-tools-btn">51 Free Tools</a>
+          <a href="/tools" class="btn btn-secondary" id="not-found-tools-btn">29 Free Tools</a>
         </div>
       </div>
     </div>

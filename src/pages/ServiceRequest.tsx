@@ -1136,7 +1136,7 @@ Please confirm 48-Hour sprint slot availability.`;
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmitLead} className="space-y-3">
+                <form onSubmit={handleSubmitLead} noValidate className="space-y-3">
                   <div className="space-y-1">
                     <label className="text-[10px] font-mono uppercase text-[#8A8178] font-bold">
                       Your Full Name *

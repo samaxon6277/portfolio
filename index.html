@@ -32,8 +32,8 @@
     <link rel="alternate" hreflang="x-default" href="https://samaxon.site/" />
     
     <!-- Favicons & App Manifest -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="apple-touch-icon" href="/favicon.svg?v=3" />
     <link rel="manifest" href="/manifest.json" />
     
     <!-- Open Graph (Facebook / LinkedIn / WhatsApp) -->
@@ -96,7 +96,7 @@
             "url": "https://samaxon.site",
             "logo": {
               "@type": "ImageObject",
-              "url": "https://samaxon.site/favicon.svg",
+              "url": "https://samaxon.site/favicon.svg?v=3",
               "width": 512,
               "height": 512
             },
@@ -177,6 +177,78 @@
         ]
       }
     </script>
+
+    <!-- Critical Soft-3D Pre-Mount Shell Styles (Prevents Plain-Text Flash Before React Hydrates) -->
+    <style id="samaxon-critical-shell-css">
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #EEF0F4;
+        color: #171A24;
+        font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .sx-prerender-shell {
+        min-height: 100vh;
+        background-color: #EEF0F4;
+        padding: 104px 16px 64px;
+        box-sizing: border-box;
+      }
+      .sx-prerender-bento {
+        max-width: 1120px;
+        margin: 0 auto;
+        background: #F6F7FA;
+        border: 1px solid rgba(255, 255, 255, 0.92);
+        border-radius: 32px;
+        padding: 20px;
+        box-shadow: 0 22px 48px -18px rgba(23, 26, 36, 0.07), inset 0 1px 0 0 #FFFFFF;
+      }
+      .sx-prerender-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(23, 26, 36, 0.05);
+        border-radius: 24px;
+        padding: 36px 28px;
+        box-shadow: 0 12px 28px -10px rgba(23, 26, 36, 0.05);
+      }
+      .sx-prerender-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 9999px;
+        background: #E9ECF1;
+        color: #6355E8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+      .sx-prerender-shell h1 {
+        font-size: clamp(1.85rem, 4vw, 2.85rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: #171A24;
+        margin: 0 0 14px;
+        font-weight: 800;
+      }
+      .sx-prerender-shell h2 {
+        font-size: 1.15rem;
+        color: #171A24;
+        margin: 24px 0 10px;
+        font-weight: 700;
+      }
+      .sx-prerender-shell p, .sx-prerender-shell li {
+        font-size: 15px;
+        line-height: 1.65;
+        color: #5B6475;
+      }
+      .sx-prerender-shell a {
+        color: #6355E8;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
 
     <!-- Prevent global fetch overwriting errors in third-party scripts -->
     <script>

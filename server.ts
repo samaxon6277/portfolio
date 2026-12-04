@@ -89,137 +89,67 @@ interface PrerenderMetadata {
   bodyHtml: string;
 }
 
+function buildSoftPrerenderShell(badge: string, heading: string, summary: string, extraHtml = ''): string {
+  return `
+    <main class="sx-prerender-shell">
+      <div class="sx-prerender-bento">
+        <div class="sx-prerender-card">
+          <span class="sx-prerender-pill">${badge}</span>
+          <h1>${heading}</h1>
+          <p>${summary}</p>
+          ${extraHtml}
+        </div>
+      </div>
+    </main>
+  `;
+}
+
 const PRERENDER_MAP: Record<string, PrerenderMetadata> = {
   '/': {
-    title: 'SamaXon Digital Solutions | Best Website Developer Agency Noida Delhi NCR',
-    description: 'SamaXon is India\'s premium website developer agency. We build bespoke hotel, resort, and banquet websites, custom SaaS, and Telegram bots in 48 hours with a Demo-First model and zero monthly fees.',
-    bodyHtml: `
-      <header style="background: #111111; color: #FFFFFF; padding: 20px; font-family: sans-serif;">
-        <nav style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-          <a href="/" style="color: #D6B46A; font-weight: bold; text-decoration: none; font-size: 1.5rem;">SamaXon Digital Solutions</a>
-          <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-            <a href="/about" style="color: #FFFFFF; text-decoration: none;">About Us</a>
-            <a href="/services" style="color: #FFFFFF; text-decoration: none;">Our Services</a>
-            <a href="/projects" style="color: #FFFFFF; text-decoration: none;">Client Case Studies</a>
-            <a href="/pricing" style="color: #FFFFFF; text-decoration: none;">Build Pricing</a>
-            <a href="/careers" style="color: #FFFFFF; text-decoration: none;">Careers Portal</a>
-            <a href="/contact" style="color: #FFFFFF; text-decoration: none; font-weight: bold;">Initiate Build</a>
-          </div>
-        </nav>
-      </header>
-
-      <main style="max-width: 1200px; margin: 40px auto; padding: 0 20px; font-family: sans-serif; line-height: 1.6; color: #333333;">
-        <section style="margin-bottom: 50px; text-align: center;">
-          <h1 style="font-size: 2.5rem; color: #111111; margin-bottom: 10px; text-transform: uppercase; letter-spacing: -1px;">SamaXon Digital Solutions — Premier Website Developer Agency Noida</h1>
-          <h2 style="font-size: 1.4rem; color: #BFA15A; margin-bottom: 25px; font-weight: 500;">Widely Recognized as India's Best Website Developer and Custom Software Studio</h2>
-          <p style="font-size: 1.15rem; max-width: 850px; margin: 0 auto; color: #555555;">
-            SamaXon is Noida & Delhi NCR's absolute best website developer agency, creating premium, speed-optimized digital solutions for hotels, luxury resorts, wedding banquet halls, fitness studios, local clinics, and design studios. Powered by an elite team of senior engineers, we deliver complete, live-interactive prototypes in 48 hours without any upfront commitments.
-          </p>
-          <div style="margin-top: 35px;">
-            <a href="https://wa.me/918000000000?text=Hello%20SamaXon%20team%20I%20am%20interested%20in%20a%20digital%20upgrade" style="background: #25D366; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-right: 15px; font-size: 1.05rem; display: inline-block;">WhatsApp Support Desk</a>
-            <a href="/contact" style="background: #111111; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 1.05rem; display: inline-block;">Initiate 48hr Build</a>
-          </div>
-        </section>
-
-        <section style="margin-bottom: 60px; border-top: 1px solid #EEEEEE; padding-top: 40px;">
-          <h2 style="font-size: 1.8rem; color: #111111; margin-bottom: 25px; text-transform: uppercase; text-align: center;">Our Signature Web Development Niches</h2>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/banquet-hall-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Wedding Banquet Hall Systems</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Interactive date slot checkers, plate/menu calculators, and high-res media grids designed for maximum venue bookings with zero commission fees.</p>
-            </article>
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/resort-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Luxury Resort Portals</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Immersive digital experiences with room selector calculators, live seasonal pricing adjusters, and direct checkout integrations.</p>
-            </article>
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/hotel-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Boutique Hotel Booking Engines</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Custom high-contrast hotel room portfolios, booking administrators, invoice receipt builders, and local search footprint setups.</p>
-            </article>
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/gym-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Gym &amp; Fitness Academy Portals</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Online class schedules, trainer portfolio highlights, membership billing dashboards, and automated lead capture routing.</p>
-            </article>
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/restaurant-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Restaurant Ordered Menus</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Visual digital menus, live table booking systems, and instant WhatsApp food delivery order management dashboards.</p>
-            </article>
-            <article style="border: 1px solid #EEEEEE; padding: 25px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
-              <h3 style="color: #111111; margin-top: 0; font-size: 1.25rem;"><a href="/business-website-design" style="color: #BFA15A; text-decoration: none; font-weight: bold;">Corporate &amp; Enterprise Software</a></h3>
-              <p style="color: #666666; font-size: 0.95rem;">Ultra-secure B2B corporate portals, client support dashboards, custom API wrappers, and high-performance cloud databases.</p>
-            </article>
-          </div>
-        </section>
-      </main>
-    `
+    title: 'Custom Websites, Apps & AI Automations | SamaXon Digital Solutions',
+    description: 'Founder-led custom web, app, and AI automation studio in Delhi-NCR, India. See your clickable live demo in 48 hours.',
+    bodyHtml: buildSoftPrerenderShell(
+      'Delhi-NCR Digital Engineering Studio',
+      'Custom websites &amp; apps built fast. See your live demo in 48 hours.',
+      'We design and engineer fast, conversion-ready websites, web apps, and AI workflows for growing businesses — with a clickable staging demo before you commit.',
+      `<p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">29 Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
+    )
   },
   '/about': {
-    title: 'About Us | SamaXon Digital Solutions Noida Delhi NCR',
-    description: 'Learn about SamaXon, Noida\'s premier senior developer team. We eliminate upfront payments with our Demo-First methodology, delivering premium websites in under 48 hours.',
-    bodyHtml: `
-      <main style="max-width: 800px; margin: 50px auto; padding: 0 20px; font-family: sans-serif; line-height: 1.7; color: #333333;">
-        <h1 style="font-size: 2.2rem; color: #111111; text-transform: uppercase;">About SamaXon Digital Solutions</h1>
-        <h2 style="font-size: 1.25rem; color: #BFA15A; margin-bottom: 30px; font-weight: normal;">Noida's Premier Speed-Driven Web Development & Custom Software Studio</h2>
-        <p>SamaXon is India's premium speed-driven digital solutions company. We operate on a signature Demo-First model: building and showcasing fully custom web portals in 24 hours prior to contract signings or down payments.</p>
-        <p>Every line of code is handwritten by elite senior developers with 5+ years of industry expertise. We bypass generic, slow drag-and-drop engines (like WordPress or Elementor) to build pre-compiled static codes scoring 100/100 on Lighthouse diagnostics, ensuring supreme SEO and conversion performance.</p>
-      </main>
-    `
+    title: 'About SamaXon Digital Solutions | Founder-Led Studio in Delhi-NCR',
+    description: 'Learn how SamaXon Digital Solutions in Delhi-NCR builds fast custom websites, web apps, and AI workflow automations with direct founder execution and 48-hour live demos.',
+    bodyHtml: buildSoftPrerenderShell(
+      'About SamaXon',
+      'A founder-led studio built on speed and honest craft.',
+      'Based in Delhi-NCR, India, SamaXon Digital Solutions replaces slow generic templates and padded agency timelines with a 48-hour clickable live demo model.'
+    )
   },
   '/services': {
-    title: 'Our Premium Services | SamaXon Digital Solutions Noida',
-    description: 'Explore the best web developer agency Noida services. Custom booking engines, mobile responsive apps, brand identity designs, and automated Telegram bots.',
-    bodyHtml: `
-      <main style="max-width: 1000px; margin: 50px auto; padding: 0 20px; font-family: sans-serif; line-height: 1.7; color: #333333;">
-        <h1 style="font-size: 2.2rem; color: #111111; text-transform: uppercase; text-align: center;">Our Elite Service Portfolios</h1>
-        <h2 style="font-size: 1.25rem; color: #BFA15A; margin-bottom: 40px; font-weight: normal; text-align: center;">Custom Digital Solutions Engineered for Noida &amp; Delhi NCR's Finest Entities</h2>
-        <div style="display: flex; flex-direction: column; gap: 30px;">
-          <section style="border: 1px solid #EEEEEE; padding: 30px; border-radius: 12px; background: #FFFFFF;">
-            <h3 style="font-size: 1.4rem; color: #111111; margin-top: 0; text-transform: uppercase;">1. High-Performance Website Development</h3>
-            <p>Custom-built, lightning-fast digital brand portals with clean typography, tailored layouts, and 100% responsive grids.</p>
-          </section>
-          <section style="border: 1px solid #EEEEEE; padding: 30px; border-radius: 12px; background: #FFFFFF;">
-            <h3 style="font-size: 1.4rem; color: #111111; margin-top: 0; text-transform: uppercase;">2. Interactive Slot Booking &amp; Estimator Engines</h3>
-            <p>Commission-free booking software, synced calendar slots, custom cost sheets, and secure gateways for direct closing.</p>
-          </section>
-          <section style="border: 1px solid #EEEEEE; padding: 30px; border-radius: 12px; background: #FFFFFF;">
-            <h3 style="font-size: 1.4rem; color: #111111; margin-top: 0; text-transform: uppercase;">3. Bespoke Client Administration Panels</h3>
-            <p>Secure, intuitive admin dashboards to manage queries, calendars, memberships, projects, and site files with zero technical skills.</p>
-          </section>
-        </div>
-      </main>
-    `
+    title: 'Services | Custom Websites, Apps & AI Automation — SamaXon',
+    description: 'Focused digital engineering for growing businesses: custom business websites, web & mobile app development, and AI workflow automation in Delhi-NCR, India.',
+    bodyHtml: buildSoftPrerenderShell(
+      'Studio Capabilities',
+      'Focused digital engineering for growing businesses.',
+      'Three core capabilities engineered end to end with 100% source code ownership and a 48-hour live demo.'
+    )
   },
   '/projects': {
-    title: 'Client Case Studies & Projects | SamaXon Portfolio',
-    description: 'Browse real-world case studies of custom wedding calendars, resort room calculators, and fitness subscriptions built by SamaXon.',
-    bodyHtml: `
-      <main style="max-width: 1000px; margin: 50px auto; padding: 0 20px; font-family: sans-serif; line-height: 1.7; color: #333333;">
-        <h1 style="font-size: 2.2rem; color: #111111; text-transform: uppercase;">SamaXon Client Case Studies &amp; Projects</h1>
-        <h2 style="font-size: 1.25rem; color: #BFA15A; margin-bottom: 40px; font-weight: normal;">Proven Performance Milestones across Noida &amp; Delhi NCR</h2>
-        <div style="display: flex; flex-direction: column; gap: 30px;">
-          <article style="border: 1px solid #EEEEEE; padding: 30px; border-radius: 12px;">
-            <h3 style="color: #111111; margin-top: 0;">Khaas Banquet Estates — 41% Direct Bookings Growth</h3>
-            <p>Transitioned from reliance on wedding listing aggregators to a bespoke booking engine, saving ₹18 Lakhs in brokerage fees.</p>
-          </article>
-          <article style="border: 1px solid #EEEEEE; padding: 30px; border-radius: 12px;">
-            <h3 style="color: #111111; margin-top: 0;">Nirvana Wellness Gym — Interactive Membership Reserving</h3>
-            <p>Implemented a slot-based fitness trainer calendar and direct subscription checkout module, boosting monthly membership sign-ups by 28%.</p>
-          </article>
-        </div>
-      </main>
-    `
+    title: 'Work & Live Demos | SamaXon Digital Solutions',
+    description: 'Explore interactive live demos and concept builds for hospitality, architecture, healthcare, and custom business web apps engineered by SamaXon.',
+    bodyHtml: buildSoftPrerenderShell(
+      'Work & Live Demos',
+      'Live demos &amp; concept builds.',
+      'Honest examples of the interfaces, booking flows, and automation systems we build at SamaXon Digital Solutions in Delhi-NCR, India.'
+    )
   },
   '/contact': {
-    title: 'Initiate Your 48-Hour Build | Contact SamaXon Noida',
-    description: 'Get in touch with SamaXon, the best website developer company in Noida & Delhi NCR. Email: contact@samaxon.site, WhatsApp Support: +91 80000 00000.',
-    bodyHtml: `
-      <main style="max-width: 800px; margin: 50px auto; padding: 0 20px; font-family: sans-serif; line-height: 1.7; color: #333333;">
-        <h1 style="font-size: 2.2rem; color: #111111; text-transform: uppercase;">Contact SamaXon Digital Solutions</h1>
-        <h2 style="font-size: 1.25rem; color: #BFA15A; margin-bottom: 30px; font-weight: normal;">Start Your Risk-Free Demo-First Web Development Cycle</h2>
-        <p>WhatsApp Chat: <a href="https://wa.me/918000000000" style="color: #25D366; font-weight: bold;">+91 80000 00000</a> | Email: <a href="mailto:contact@samaxon.site" style="color: #BFA15A; font-weight: bold;">contact@samaxon.site</a></p>
-        <p>Studio: SamaXon Elite Hub, Noida Sector 62, Uttar Pradesh, 201301.</p>
-      </main>
-    `
+    title: 'Contact & Request 48h Live Demo | SamaXon Digital Solutions',
+    description: 'Start a short project brief or message SamaXon directly on WhatsApp (+91 80768 74034). Founder-led digital engineering in Delhi-NCR, India.',
+    bodyHtml: buildSoftPrerenderShell(
+      '48-Hour Live Demo',
+      'Request your free 48-hour live demo.',
+      'Share a short brief or message us directly on WhatsApp (+91 80768 74034) or email samaxon.official@gmail.com. Based in Delhi-NCR, India.'
+    )
   },
   '/banquet-hall-website-design': {
     title: 'Best Banquet Hall Website Developer Noida | Marriage Venue Booking Systems',
@@ -2488,7 +2418,9 @@ Do not wrap in markdown quotes if possible, output pure parseable JSON.`;
     const isKnownRoute = (r: string) => {
       const clean = r.replace(/\/$/, '') || '/';
       if (KNOWN_VALID_ROUTES.has(clean)) return true;
-      if (clean.startsWith('/tools/')) return true;
+      if (clean === '/admin' || clean.startsWith('/admin/')) return true;
+      if (clean === '/tools' || clean.startsWith('/tools/')) return true;
+      if (clean.startsWith('/case-study/')) return true;
       if (PRERENDER_MAP[clean]) return true;
       return false;
     };

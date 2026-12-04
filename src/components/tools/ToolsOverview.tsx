@@ -227,8 +227,8 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter 51 tools by name, feature, or keyword..."
-                  className="soft-input w-full pl-11 pr-9 py-2.5 text-sm font-medium"
+                  placeholder={`Filter ${allTools.length} tools by name, feature, or keyword...`}
+                  className="soft-input w-full !pl-11 !pr-9 py-2.5 text-sm font-medium"
                 />
                 {searchQuery && (
                   <button
@@ -400,7 +400,7 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
                 No Logins or Paywalls
               </h3>
               <p className="text-xs text-[#5B6475] leading-relaxed">
-                Open, unrestricted access to all 51 digital instruments with zero watermarks or
+                Open, unrestricted access to all {allTools.length} digital instruments with zero watermarks or
                 account walls.
               </p>
             </div>

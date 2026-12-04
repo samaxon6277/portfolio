@@ -146,7 +146,7 @@ function MainAppContent() {
   }, [location.pathname]);
 
   // Isolate Admin Control Panel view with strict Suspense & noindex SEO directive
-  const isAdmin = location.pathname === '/admin';
+  const isAdmin = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
   if (isAdmin) {
     return (
@@ -398,6 +398,9 @@ function MainAppContent() {
             <Route path="/color-contrast" element={<Tools />} />
 
             <Route path="/tools/:toolId" element={<Tools />} />
+            <Route path="/tools/:categoryId/:toolId" element={<Tools />} />
+            <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/admin/*" element={<AdminPanel />} />
             <Route path="/audit-fix" element={<AuditFixRequest />} />
             <Route path="/tools/audit-fix" element={<AuditFixRequest />} />
             <Route path="/audit-fix-request" element={<AuditFixRequest />} />

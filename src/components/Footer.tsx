@@ -23,6 +23,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { SITE_CONFIG, useLiveWebsiteSettings } from '../config/siteConfig';
+import { getAllCatalogTools } from '../data/toolsCatalog';
 
 interface FooterProps {
   setCurrentPage?: (page: string) => void;
@@ -30,6 +31,7 @@ interface FooterProps {
 
 export default function Footer({}: FooterProps) {
   const settings = useLiveWebsiteSettings();
+  const totalToolsCount = getAllCatalogTools().length;
 
   const whatsappInquiryLink = `https://wa.me/${settings.phoneWhatsappRaw}?text=${encodeURIComponent(
     'Hello SamaXon Team, I would like to request a 48-hour interactive prototype for a custom build.'
@@ -208,7 +210,7 @@ export default function Footer({}: FooterProps) {
                 >
                   <span className="flex items-center gap-1.5">
                     <Wrench className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                    <span>All 51 Tools</span>
+                    <span>All {totalToolsCount} Tools</span>
                   </span>
                   <span className="px-2 py-0.5 bg-[#6355E8]/10 text-[#6355E8] text-[10px] font-mono rounded-full">
                     Free
@@ -230,7 +232,7 @@ export default function Footer({}: FooterProps) {
                     <span>Partner Program</span>
                   </span>
                   <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-mono rounded-full font-semibold">
-                    20%
+                    15–20%
                   </span>
                 </Link>
                 <Link

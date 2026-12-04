@@ -67,52 +67,151 @@
     <priority>0.95</priority>
   </url>
 
+  <!-- 29 Curated High-Traffic & High-Converting Power Tools -->
   <url>
     <loc>https://samaxon.site/tools/analyzer</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
-
+  <url>
+    <loc>https://samaxon.site/tools/website-seo-audit</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/website-speed-checker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
   <url>
     <loc>https://samaxon.site/tools/seo-geo-aeo-research</loc>
     <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/roi-calculator</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
-
+  <url>
+    <loc>https://samaxon.site/tools/website-project-brief</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/website-project-scope-builder</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/website-launch-readiness</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/business-name-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
   <url>
     <loc>https://samaxon.site/tools/compressor</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
-
   <url>
     <loc>https://samaxon.site/tools/resizer</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
-
   <url>
     <loc>https://samaxon.site/tools/converter</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
-
+  <url>
+    <loc>https://samaxon.site/tools/bg-remover</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/upscaler</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/vectorizer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/svg-optimizer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/favicon-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/open-graph-preview-designer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/color-contrast-checker</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
   <url>
     <loc>https://samaxon.site/tools/pdf-tools</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
-
+  <url>
+    <loc>https://samaxon.site/tools/pdf-tool</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/pdf-to-word-converter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
   <url>
     <loc>https://samaxon.site/tools/qr-generator</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
   </url>
-
+  <url>
+    <loc>https://samaxon.site/tools/whatsapp-link-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
   <url>
     <loc>https://samaxon.site/tools/invoice-generator</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/password-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/word-counter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/json-formatter-validator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://samaxon.site/tools/utm-campaign-url-builder</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
   </url>
 
   <url>

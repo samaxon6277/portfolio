@@ -69,6 +69,7 @@ export default function Careers() {
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     try {
@@ -135,12 +136,47 @@ export default function Careers() {
 
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
 
     if (!formData.fullName.trim() || !formData.email.trim() || !formData.phone.trim()) {
-      showToast('Please fill in your full name, email, and WhatsApp/phone number.', 'warning');
+      const msg = 'Please fill in your full name, email address, and WhatsApp/phone number.';
+      setFormError(msg);
+      showToast(msg, 'warning');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 2500);
       return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email.trim())) {
+      const msg = 'Please enter a valid email address (e.g., you@example.com).';
+      setFormError(msg);
+      showToast(msg, 'warning');
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 2500);
+      return;
+    }
+
+    if (!formData.city.trim() || !formData.skills.trim() || !formData.whyJoin.trim()) {
+      const msg = 'Please fill in your city, core stack/skills, and a brief note on your recent project.';
+      setFormError(msg);
+      showToast(msg, 'warning');
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 2500);
+      return;
+    }
+
+    let normalizedPortfolioUrl = formData.portfolioUrl.trim();
+    if (!normalizedPortfolioUrl) {
+      const msg = 'Please share your GitHub, Live Portfolio, or Figma URL.';
+      setFormError(msg);
+      showToast(msg, 'warning');
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 2500);
+      return;
+    }
+    if (!/^https?:\/\//i.test(normalizedPortfolioUrl)) {
+      normalizedPortfolioUrl = `https://${normalizedPortfolioUrl}`;
     }
 
     const appliedRole = formData.positionApplied || selectedJob?.title || 'General Builder Application';
@@ -169,8 +205,8 @@ export default function Careers() {
         languages: 'English, Hindi',
         position: appliedRole,
         expected_salary: formData.expectedSalary.trim() || 'Open',
-        why_hire: `${formData.whyJoin.trim()}${formData.portfolioUrl ? ` | Portfolio: ${formData.portfolioUrl.trim()}` : ''}`,
-        voice_sample_link: formData.portfolioUrl.trim(),
+        why_hire: `${formData.whyJoin.trim()}${normalizedPortfolioUrl ? ` | Portfolio: ${normalizedPortfolioUrl}` : ''}`,
+        voice_sample_link: normalizedPortfolioUrl,
         resume_url: finalResumeData,
         status: 'New',
         created_at: new Date().toISOString(),
@@ -288,7 +324,7 @@ export default function Careers() {
       {/* =====================================================================
           2. OPEN ROLES DIRECTORY WITH RECESSED DEPARTMENT FILTER TRACK
          ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="open-positions">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24" id="open-positions">
         <div className="bento-surface p-6 sm:p-10 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1.5">
@@ -428,7 +464,7 @@ export default function Careers() {
       {/* =====================================================================
           3. CANDIDATE APPLICATION QUESTIONNAIRE & PDF RESUME DROPZONE
          ===================================================================== */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6" id="application-form" ref={formRef}>
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 scroll-mt-24" id="application-form" ref={formRef}>
         <div className="bento-surface p-6 sm:p-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-5">
             <div className="space-y-1">
@@ -496,7 +532,13 @@ export default function Careers() {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmitApplication} className="space-y-5">
+            <form onSubmit={handleSubmitApplication} noValidate className="space-y-5">
+              {formError && (
+                <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium">
+                  {formError}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="cand-name" className="text-[13px] font-semibold text-[#171A24] block">
@@ -594,7 +636,7 @@ export default function Careers() {
                   </label>
                   <input
                     id="cand-portfolio"
-                    type="url"
+                    type="text"
                     required
                     value={formData.portfolioUrl}
                     onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}

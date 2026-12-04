@@ -245,7 +245,7 @@ export const DEFAULT_HEADER_NAV_ITEMS: NavItemConfig[] = [
   { id: 'home', label: 'Home', path: '/', visible: true },
   { id: 'portfolio', label: 'Work', path: '/projects', visible: true },
   { id: 'services', label: 'Services', path: '/services', visible: true },
-  { id: 'tools', label: 'Tools', path: '/tools', badge: '51 Free', visible: true },
+  { id: 'tools', label: 'Tools', path: '/tools', badge: '29 Free', visible: true },
   { id: 'pricing', label: 'Pricing', path: '/pricing', visible: true },
 ];
 
@@ -315,13 +315,23 @@ export function getLiveWebsiteSettings(): DynamicWebsiteSettings {
   }
 
   let phoneWhatsapp = adminSettings.phoneWhatsapp || SITE_CONFIG.phoneWhatsapp;
-  if (!phoneWhatsapp || phoneWhatsapp.includes('80000') || phoneWhatsapp.includes('00000')) {
+  if (
+    !phoneWhatsapp ||
+    phoneWhatsapp.includes('80000') ||
+    phoneWhatsapp.includes('00000') ||
+    phoneWhatsapp.includes('89768')
+  ) {
     phoneWhatsapp = '+91 80768 74034';
   }
   const phoneWhatsappRaw = phoneWhatsapp.replace(/[^0-9]/g, '');
 
   let directPhone = adminSettings.directPhone || phoneWhatsapp;
-  if (!directPhone || directPhone.includes('80000') || directPhone.includes('00000')) {
+  if (
+    !directPhone ||
+    directPhone.includes('80000') ||
+    directPhone.includes('00000') ||
+    directPhone.includes('89768')
+  ) {
     directPhone = '+91 80768 74034';
   }
 

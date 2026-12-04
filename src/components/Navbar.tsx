@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLiveWebsiteSettings } from '../config/siteConfig';
+import { getAllCatalogTools } from '../data/toolsCatalog';
 import { useSlidingPill, SlidingPillIndicator } from './ui/SlidingPillTrack';
 
 interface NavbarProps {
@@ -43,15 +44,17 @@ export default function Navbar({}: NavbarProps) {
     setOptimisticPath(location.pathname);
   }, [location.pathname]);
 
+  const totalToolsCount = useMemo(() => getAllCatalogTools().length, []);
+
   const primaryNavItems = useMemo(
     () => [
       { id: 'home', label: 'Home', path: '/' },
       { id: 'portfolio', label: 'Work', path: '/projects' },
       { id: 'services', label: 'Services', path: '/services' },
-      { id: 'tools', label: 'Tools', path: '/tools', badge: '51 Free' },
+      { id: 'tools', label: 'Tools', path: '/tools', badge: `${totalToolsCount} Free` },
       { id: 'pricing', label: 'Pricing', path: '/pricing' },
     ],
-    []
+    [totalToolsCount]
   );
 
   const moreMenuItems = useMemo(

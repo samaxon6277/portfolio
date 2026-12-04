@@ -264,10 +264,10 @@ export default function Contact() {
                             key={type}
                             type="button"
                             onClick={() => setProjectType(type)}
-                            className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                            className={`px-4 py-2 rounded-full text-[13px] font-semibold leading-5 border transition-colors duration-150 cursor-pointer select-none ${
                               active
-                                ? 'bg-[#161922] text-white shadow-[var(--shadow-dark-cta)]'
-                                : 'bg-white text-[#5A6475] border border-slate-900/[0.06] shadow-[var(--shadow-pill-raised)] hover:text-[#161922]'
+                                ? 'bg-[#161922] text-white border-transparent shadow-[var(--shadow-dark-cta)]'
+                                : 'bg-white text-[#5A6475] border-slate-900/[0.06] shadow-[var(--shadow-pill-raised)] hover:text-[#161922]'
                             }`}
                           >
                             {type}
@@ -289,10 +289,10 @@ export default function Contact() {
                             key={range}
                             type="button"
                             onClick={() => setBudgetRange(range)}
-                            className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                            className={`px-4 py-2 rounded-full text-[13px] font-semibold leading-5 border transition-colors duration-150 cursor-pointer select-none ${
                               active
-                                ? 'text-white shadow-[var(--shadow-accent-indigo)]'
-                                : 'bg-[#EAECEF] text-[#5A6475] border border-slate-900/[0.06] shadow-[var(--shadow-inset)] hover:text-[#161922]'
+                                ? 'text-white border-transparent shadow-[var(--shadow-accent-indigo)]'
+                                : 'bg-[#EAECEF] text-[#5A6475] border-slate-900/[0.06] shadow-[var(--shadow-inset)] hover:text-[#161922]'
                             }`}
                             style={active ? { background: 'var(--accent-indigo)' } : undefined}
                           >

@@ -593,7 +593,18 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
   const largeBundlesDetected: string[] = [];
   const legacyIndicatorsFound: string[] = [];
 
-  const detectedResources: ResourceItem[] = [];
+  const detectedResources: ResourceItem[] = [
+    {
+      url: finalUrl,
+      type: 'document',
+      domain: initialHostname,
+      sizeBytes: Math.round(htmlSizeKb * 1024),
+      status: statusCode,
+      durationMs: responseTimeMs,
+      isThirdParty: false,
+      isRenderBlocking: false
+    }
+  ];
   const knownTrackersFound = new Set<string>();
   const firstPartyDomains = new Set<string>([initialHostname]);
   const thirdPartyDomains = new Set<string>();
@@ -722,9 +733,10 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
         styleUrlsSeen.push(href);
       }
 
+      const isFontCss = /fonts\.googleapis\.com|use\.typekit\.net|fonts\.gstatic\.com|\.woff2?\b/i.test(href);
       detectedResources.push({
         url: href,
-        type: 'stylesheet',
+        type: isFontCss ? 'font' : 'stylesheet',
         domain: resDomain,
         isThirdParty,
         isRenderBlocking: isBlocking
@@ -881,14 +893,44 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
     inlineSvgMatches.slice(0, 6).forEach((svgTag, idx) => {
       const hasAria = /\b(aria-label|aria-labelledby|role)=/i.test(svgTag);
       const hasDims = /\b(width|height|viewBox)=/i.test(svgTag);
+      const svgName = `inline-vector-graphic-${idx + 1}.svg`;
       imageSamples.push({
-        src: `inline-vector-graphic-${idx + 1}.svg`,
+        src: svgName,
         hasAlt: hasAria,
         hasDimensions: hasDims,
         isLazy: false,
         format: 'svg'
       });
+      if (detectedResources.length < 60) {
+        detectedResources.push({
+          url: `${finalUrl.replace(/\/$/, '')}/${svgName}`,
+          type: 'image',
+          domain: initialHostname,
+          isThirdParty: false,
+          isRenderBlocking: false
+        });
+      }
     });
+  }
+
+  // Also detect <link rel="preload" as="font" href="..."> or <link rel="icon" href="...">
+  const fontPreloadMatches = rawHtml.matchAll(/<link\b[^>]*as=["']font["'][^>]*>/gi);
+  for (const fpm of fontPreloadMatches) {
+    const hrefM = fpm[0].match(/\bhref=["']([^"']+)["']/i);
+    if (hrefM && hrefM[1]) {
+      const fHref = hrefM[1].trim();
+      let fDom = initialHostname;
+      try {
+        fDom = new URL(fHref, finalUrl).hostname;
+      } catch {}
+      detectedResources.push({
+        url: fHref,
+        type: 'font',
+        domain: fDom,
+        isThirdParty: fDom !== initialHostname,
+        isRenderBlocking: false
+      });
+    }
   }
 
   // 6. Accessibility Checks: Empty buttons, empty links, form inputs without labels, landmarks
@@ -2720,6 +2762,48 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
     availabilityStatus: 'available'
   });
 
+  // Semantic HTML5 Landmarks finding
+  if (!hasMainLandmark || !hasNavLandmark) {
+    const missingLandmarks = [
+      !hasMainLandmark ? '<main>' : null,
+      !hasNavLandmark ? '<nav>' : null,
+      !hasHeaderLandmark ? '<header>' : null,
+      !hasFooterLandmark ? '<footer>' : null
+    ].filter(Boolean).join(', ');
+    addFinding({
+      id: 'a11y-semantic-landmarks-missing',
+      category: 'accessibility',
+      title: `Missing Semantic HTML5 Landmarks (${missingLandmarks})`,
+      description: 'Initial server HTML lacks one or more primary semantic landmark regions (<main>, <nav>), which help screen readers and search bots navigate page sections.',
+      severity: 'medium',
+      impact: 'Moderate',
+      confidence: 'verified',
+      status: 'warn',
+      metric: 'HTML5 Landmarks',
+      currentValue: missingLandmarks,
+      expectedValue: '<header>, <nav>, <main>, <footer>',
+      recommendation: 'Include semantic <header>, <nav>, <main>, and <footer> landmarks in the initial server-rendered HTML shell.',
+      checkType: 'static-rule',
+      availabilityStatus: 'available'
+    });
+  } else {
+    addFinding({
+      id: 'a11y-semantic-landmarks-pass',
+      category: 'accessibility',
+      title: 'Semantic HTML5 Landmarks Present',
+      description: 'Document includes core semantic landmark regions (<main>, <nav>) for assistive navigation.',
+      severity: 'passed',
+      impact: 'None',
+      confidence: 'verified',
+      status: 'pass',
+      currentValue: 'Verified',
+      expectedValue: '<main> and <nav> present',
+      recommendation: 'Maintain semantic landmark hierarchy across all templates.',
+      checkType: 'static-rule',
+      availabilityStatus: 'available'
+    });
+  }
+
   // Capabilities Documentation
   const capabilitiesDoc: ExecutionCapability[] = [
     {
@@ -2795,17 +2879,27 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
 
   const securityScore = calculateScore(securityFindings);
   const seoScore = calculateScore(seoFindings);
-  const performanceScore = calculateScore([...perfFindings, ...jsFindings, ...netFindings]);
+  const rulesPerfScore = calculateScore([...perfFindings, ...jsFindings, ...netFindings]);
+  const deviceAvgPerf = Math.round(((mobilePerf.score ?? rulesPerfScore) + (desktopPerf.score ?? rulesPerfScore)) / 2);
+  const performanceScore = Math.min(rulesPerfScore, deviceAvgPerf);
   const accessibilityScore = calculateScore(a11yFindings);
   const codeScore = calculateScore([...codeFindings, ...imgFindings, ...fontFindings]);
 
-  const overallScore = Math.round(
-    (securityScore * 0.30) +
+  const rawWeightedOverall = Math.round(
+    (securityScore * 0.25) +
     (seoScore * 0.25) +
     (performanceScore * 0.20) +
     (accessibilityScore * 0.15) +
-    (codeScore * 0.10)
+    (codeScore * 0.15)
   );
+  const hasAnyDeduction =
+    securityScore < 100 ||
+    seoScore < 100 ||
+    performanceScore < 100 ||
+    accessibilityScore < 100 ||
+    codeScore < 100 ||
+    findings.some(f => f.status === 'fail' || f.status === 'warn');
+  const overallScore = hasAnyDeduction ? Math.min(99, rawWeightedOverall) : rawWeightedOverall;
 
   // Category statistics
   function getCategoryStats(cat: AuditCategory) {
