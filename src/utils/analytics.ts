@@ -190,3 +190,12 @@ export const analytics = {
     // Retain signature interface, calculations migrated to computeStatsFromDatabase for 100% database reliance
   }
 };
+
+export function trackToolUsage(toolId: string) {
+  try {
+    supabaseService.trackSiteEvent('tool_usage', { toolId });
+  } catch {
+    // non-blocking telemetry
+  }
+}
+

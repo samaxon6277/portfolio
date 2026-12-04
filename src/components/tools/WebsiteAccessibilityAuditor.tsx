@@ -254,30 +254,30 @@ export default function WebsiteAccessibilityAuditor() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="accessibility-auditor-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="accessibility-auditor-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>WCAG 2.1 / 2.2 AA Compliance Engine</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#151821]">
             Website Accessibility Auditor
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
             Audit web pages and code snippets against international Web Content Accessibility Guidelines (WCAG). Detect image alt deficits, heading hierarchy skips, missing form labels, empty button names, viewport zoom restrictions, and document language gaps with actionable code snippets.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-neutral-400">
+          <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#5A6275]">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D6B46A]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8]" />
               Safe sandboxed parsing: zero script execution
             </span>
-            <span className="flex items-center gap-1.5 text-neutral-400">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span className="flex items-center gap-1.5 text-[#5A6275]">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
               Screening tool; automated checks catch 30-40% of WCAG criteria. Manual assistive testing is recommended.
             </span>
           </div>
@@ -285,8 +285,8 @@ export default function WebsiteAccessibilityAuditor() {
       </div>
 
       {/* Input Mode Selector & Forms */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-100 pb-4">
+      <div className="p-6 sm:p-7 rounded-3xl soft-bento-card space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/[0.06] pb-4">
           <div className="flex items-center gap-2">
             <CustomTabs
               tabs={[
@@ -339,17 +339,17 @@ export default function WebsiteAccessibilityAuditor() {
                 value={targetUrl}
                 onChange={(e) => setTargetUrl(e.target.value)}
                 placeholder="e.g. https://yourwebsite.com"
-                className="flex-1 h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="flex-1 h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
                 disabled={isLoading}
               />
               <button
                 type="submit"
                 disabled={isLoading || !targetUrl.trim()}
-                className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0 shadow-md"
+                className="h-11 px-6 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
               >
                 {isLoading ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D6B46A]" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
                     <span>Auditing Remote Page...</span>
                   </>
                 ) : (
@@ -368,13 +368,14 @@ export default function WebsiteAccessibilityAuditor() {
               value={rawHtml}
               onChange={(e) => setRawHtml(e.target.value)}
               placeholder="Paste HTML page or template snippet here..."
-              className="w-full p-4 font-mono text-xs bg-neutral-50 border border-neutral-200 rounded-2xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A] leading-relaxed"
+              data-lenis-prevent
+              className="w-full p-4 font-mono text-xs soft-input rounded-2xl focus:outline-none leading-relaxed"
             />
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={handleHtmlAudit}
-                className="px-6 py-2.5 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-md flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Evaluate Markup Snippet</span>
@@ -402,12 +403,12 @@ export default function WebsiteAccessibilityAuditor() {
         <div className="space-y-6 animate-fade-in">
           {/* Executive Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-              <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">A11y Score</span>
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+              <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">A11y Score</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold font-display text-neutral-900">{auditResult.score}/100</span>
+                <span className="text-2xl font-bold font-display text-[#151821]">{auditResult.score}/100</span>
               </div>
-              <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#E9ECF1] rounded-full overflow-hidden">
                 <div 
                   className={`h-full transition-all duration-300 ${
                     auditResult.score >= 85 ? 'bg-emerald-500' : auditResult.score >= 70 ? 'bg-amber-500' : 'bg-rose-500'
@@ -417,15 +418,15 @@ export default function WebsiteAccessibilityAuditor() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-              <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">WCAG Grade</span>
-              <div className="text-xs font-bold font-mono text-neutral-900 truncate">
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+              <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">WCAG Grade</span>
+              <div className="text-xs font-bold font-mono text-[#151821] truncate">
                 {auditResult.grade}
               </div>
-              <span className="text-[10px] text-neutral-400 block">Level AA target</span>
+              <span className="text-[10px] text-[#8E96A8] block">Level AA target</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
               <span className="text-[11px] text-rose-700 font-bold uppercase tracking-wider flex items-center gap-1">
                 <XCircle className="w-3.5 h-3.5 text-rose-600" /> Critical
               </span>
@@ -433,42 +434,42 @@ export default function WebsiteAccessibilityAuditor() {
               <span className="text-[10px] text-rose-500 font-bold block">Hard blockers</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
               <span className="text-[11px] text-amber-700 font-bold uppercase tracking-wider flex items-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> Serious
               </span>
               <div className="text-2xl font-bold font-display text-amber-700">{auditResult.seriousCount}</div>
-              <span className="text-[10px] text-neutral-400 block">Level AA deficits</span>
+              <span className="text-[10px] text-[#8E96A8] block">Level AA deficits</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-              <span className="text-[11px] text-blue-700 font-bold uppercase tracking-wider flex items-center gap-1">
-                <HelpCircle className="w-3.5 h-3.5 text-blue-600" /> Moderate
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+              <span className="text-[11px] text-sky-700 font-bold uppercase tracking-wider flex items-center gap-1">
+                <HelpCircle className="w-3.5 h-3.5 text-sky-600" /> Moderate
               </span>
-              <div className="text-2xl font-bold font-display text-blue-700">{auditResult.moderateCount}</div>
-              <span className="text-[10px] text-neutral-400 block">Structural concerns</span>
+              <div className="text-2xl font-bold font-display text-sky-700">{auditResult.moderateCount}</div>
+              <span className="text-[10px] text-[#8E96A8] block">Structural concerns</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+            <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
               <span className="text-[11px] text-emerald-700 font-bold uppercase tracking-wider flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Passed
               </span>
               <div className="text-2xl font-bold font-display text-emerald-700">{auditResult.passedCount}</div>
-              <span className="text-[10px] text-neutral-400 block">Audited benchmarks</span>
+              <span className="text-[10px] text-[#8E96A8] block">Audited benchmarks</span>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 shadow-xs">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 soft-card-elevated p-3.5 rounded-2xl">
             <div className="flex flex-1 items-center gap-3">
               <div className="relative flex-1 max-w-md">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8E96A8]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search issues, WCAG criteria, or fixes..."
-                  className="w-full h-9 pl-9 pr-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                  className="w-full h-9 pl-9 pr-4 text-xs soft-input rounded-xl focus:outline-none"
                 />
               </div>
 
@@ -528,14 +529,14 @@ export default function WebsiteAccessibilityAuditor() {
               filteredIssues.map((issue) => (
                 <div
                   key={issue.id}
-                  className={`p-5 rounded-2xl bg-white border transition-all duration-200 shadow-xs space-y-3 ${
+                  className={`p-5 rounded-2xl soft-card-elevated border transition-all duration-200 space-y-3 ${
                     issue.severity === 'critical'
                       ? 'border-rose-300 bg-rose-50/20'
                       : issue.severity === 'serious'
                       ? 'border-amber-300 bg-amber-50/20'
                       : issue.severity === 'passed'
                       ? 'border-emerald-200 bg-emerald-50/15'
-                      : 'border-neutral-200'
+                      : 'border-white/90'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -547,14 +548,14 @@ export default function WebsiteAccessibilityAuditor() {
                           ? 'bg-amber-100 text-amber-800'
                           : issue.severity === 'passed'
                           ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-blue-100 text-blue-800'
+                          : 'bg-sky-100 text-sky-800'
                       }`}>
                         {issue.severity}
                       </span>
-                      <span className="text-[11px] font-mono text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded border border-neutral-200">
+                      <span className="text-[11px] font-mono text-[#5A6275] soft-input px-2 py-0.5 rounded">
                         {issue.wcagCriterion} (Level {issue.wcagLevel})
                       </span>
-                      <span className="text-[10px] font-mono text-neutral-400">
+                      <span className="text-[10px] font-mono text-[#8E96A8]">
                         {issue.category} Principle
                       </span>
                     </div>
@@ -565,23 +566,26 @@ export default function WebsiteAccessibilityAuditor() {
                   </div>
 
                   <div>
-                    <h4 className="font-display text-sm sm:text-base font-bold text-neutral-900">
+                    <h4 className="font-display text-sm sm:text-base font-bold text-[#151821]">
                       {issue.title}
                     </h4>
-                    <p className="text-xs text-neutral-600 leading-relaxed mt-1">
+                    <p className="text-xs text-[#5A6275] leading-relaxed mt-1">
                       {issue.description}
                     </p>
                   </div>
 
                   {/* Remediation Box */}
-                  <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
-                    <div className="text-xs text-neutral-800 leading-relaxed">
-                      <strong className="text-neutral-900 font-bold">Recommended Remediation: </strong>
+                  <div className="p-3 rounded-xl soft-input space-y-2">
+                    <div className="text-xs text-[#5A6275] leading-relaxed">
+                      <strong className="text-[#151821] font-bold">Recommended Remediation: </strong>
                       {issue.suggestedFix}
                     </div>
 
                     {issue.codeSnippet && (
-                      <pre className="p-2.5 rounded-lg bg-neutral-900 text-neutral-200 font-mono text-[11px] overflow-x-auto">
+                      <pre
+                        data-lenis-prevent
+                        className="p-3 rounded-xl bg-white/90 border border-black/[0.06] text-[#151821] font-mono text-[11px] overflow-x-auto"
+                      >
                         {issue.codeSnippet}
                       </pre>
                     )}

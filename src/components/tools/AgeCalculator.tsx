@@ -211,30 +211,30 @@ export default function AgeCalculator() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2 bg-[#111111] text-[#D6B46A] rounded-lg">
+          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
             <Calendar className="w-5 h-5" />
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#111111] font-display">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
             Age Calculator
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#554F49]">
+        <p className="text-sm sm:text-base text-[#5C6475]">
           Calculate your exact age in years, months, and days, count down to your next birthday, and explore date milestones.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-md w-fit">
+        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>100% Client-Side: Dates are calculated strictly in your browser. Personal dates are never sent to a server or stored.</span>
         </div>
       </div>
 
       {/* 2. Main Workspace Card */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         
         {/* Date Inputs Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Date of Birth */}
           <div className="space-y-2">
-            <label htmlFor="birth-date" className="block text-xs font-bold font-mono uppercase tracking-wider text-[#111111]">
+            <label htmlFor="birth-date" className="block text-xs font-bold font-mono uppercase tracking-wider text-[#1A1D24]">
               Date of Birth <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -244,12 +244,12 @@ export default function AgeCalculator() {
                 value={birthDateStr}
                 max={todayStr}
                 onChange={(e) => setBirthDateStr(e.target.value)}
-                className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl font-mono text-sm sm:text-base text-[#111111] focus:outline-none focus:border-[#A68936] focus:bg-white"
+                className="w-full px-4 py-3 soft-input rounded-xl font-mono text-sm sm:text-base text-[#1A1D24] focus:outline-none"
               />
             </div>
             {calculation && (
-              <p className="text-xs text-neutral-500 font-mono">
-                Born on a <span className="font-bold text-neutral-800">{calculation.birthWeekday}</span>
+              <p className="text-xs text-[#5C6475] font-mono">
+                Born on a <span className="font-bold text-[#1A1D24]">{calculation.birthWeekday}</span>
               </p>
             )}
           </div>
@@ -257,13 +257,13 @@ export default function AgeCalculator() {
           {/* Reference Date */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label htmlFor="ref-date" className="block text-xs font-bold font-mono uppercase tracking-wider text-[#111111]">
+              <label htmlFor="ref-date" className="block text-xs font-bold font-mono uppercase tracking-wider text-[#1A1D24]">
                 Calculate Age On <span className="text-red-500">*</span>
               </label>
               <button
                 type="button"
                 onClick={() => setReferenceDateStr(todayStr)}
-                className="text-xs text-[#A68936] hover:underline font-mono cursor-pointer"
+                className="text-xs text-[#6355E8] hover:underline font-mono font-bold cursor-pointer"
               >
                 Set to Today
               </button>
@@ -274,12 +274,12 @@ export default function AgeCalculator() {
                 type="date"
                 value={referenceDateStr}
                 onChange={(e) => setReferenceDateStr(e.target.value)}
-                className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl font-mono text-sm sm:text-base text-[#111111] focus:outline-none focus:border-[#A68936] focus:bg-white"
+                className="w-full px-4 py-3 soft-input rounded-xl font-mono text-sm sm:text-base text-[#1A1D24] focus:outline-none"
               />
             </div>
             {calculation && (
-              <p className="text-xs text-neutral-500 font-mono">
-                Reference day: <span className="font-bold text-neutral-800">{calculation.referenceWeekday}</span>
+              <p className="text-xs text-[#5C6475] font-mono">
+                Reference day: <span className="font-bold text-[#1A1D24]">{calculation.referenceWeekday}</span>
               </p>
             )}
           </div>
@@ -295,27 +295,29 @@ export default function AgeCalculator() {
             <p>
               In non-leap years, February has only 28 days. Choose your preferred convention for calculating upcoming birthdays:
             </p>
-            <div className="flex gap-4 pt-1">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="feb29Convention"
-                  checked={feb29Convention === 'feb28'}
-                  onChange={() => setFeb29Convention('feb28')}
-                  className="accent-[#A68936]"
-                />
-                <span>Celebrate on February 28</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="feb29Convention"
-                  checked={feb29Convention === 'mar1'}
-                  onChange={() => setFeb29Convention('mar1')}
-                  className="accent-[#A68936]"
-                />
-                <span>Celebrate on March 1</span>
-              </label>
+            <div className="flex flex-wrap gap-2 pt-1" role="radiogroup" aria-label="Leap year birthday convention">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={feb29Convention === 'feb28'}
+                onClick={() => setFeb29Convention('feb28')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  feb29Convention === 'feb28' ? 'soft-pill-primary' : 'soft-pill-secondary'
+                }`}
+              >
+                Celebrate on February 28
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={feb29Convention === 'mar1'}
+                onClick={() => setFeb29Convention('mar1')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  feb29Convention === 'mar1' ? 'soft-pill-primary' : 'soft-pill-secondary'
+                }`}
+              >
+                Celebrate on March 1
+              </button>
             </div>
           </div>
         )}
@@ -332,92 +334,92 @@ export default function AgeCalculator() {
         {calculation && (
           <div className="space-y-4 pt-2">
             {calculation.isBirthdayToday && (
-              <div className="p-4 bg-[#D6B46A]/20 border border-[#D6B46A]/50 rounded-xl flex items-center gap-3 text-[#A68936] text-sm font-bold">
-                <Sparkles className="w-5 h-5 text-[#A68936]" />
+              <div className="p-4 bg-[#6355E8]/10 border border-[#6355E8]/25 rounded-xl flex items-center gap-3 text-[#6355E8] text-sm font-bold">
+                <Sparkles className="w-5 h-5 text-[#6355E8]" />
                 <span>Happy Birthday! Today is your birthday!</span>
               </div>
             )}
 
-            <div className="p-6 sm:p-8 bg-[#FFFDF8] border border-[#D6B46A]/40 rounded-2xl text-center space-y-2">
-              <p className="text-xs font-mono uppercase tracking-widest text-[#554F49] font-bold">
+            <div className="p-6 sm:p-8 soft-card-elevated text-center space-y-2">
+              <p className="text-xs font-mono uppercase tracking-widest text-[#6355E8] font-bold">
                 Your Exact Age Is
               </p>
-              <h3 className="text-2xl sm:text-4xl font-display font-black text-[#111111] tracking-tight">
-                {calculation.years} <span className="text-base sm:text-xl font-normal text-neutral-500">years,</span>{' '}
-                {calculation.months} <span className="text-base sm:text-xl font-normal text-neutral-500">months,</span>{' '}
-                <span className="text-base sm:text-xl font-normal text-neutral-500">and</span> {calculation.days}{' '}
-                <span className="text-base sm:text-xl font-normal text-neutral-500">days</span>
+              <h3 className="text-2xl sm:text-4xl font-display font-black text-[#1A1D24] tracking-tight">
+                {calculation.years} <span className="text-base sm:text-xl font-normal text-[#5C6475]">years,</span>{' '}
+                {calculation.months} <span className="text-base sm:text-xl font-normal text-[#5C6475]">months,</span>{' '}
+                <span className="text-base sm:text-xl font-normal text-[#5C6475]">and</span> {calculation.days}{' '}
+                <span className="text-base sm:text-xl font-normal text-[#5C6475]">days</span>
               </h3>
-              <p className="text-xs text-neutral-500 font-mono pt-1">
+              <p className="text-xs text-[#8E96A8] font-mono pt-1">
                 Calculated as of {new Date(referenceDateStr + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
             </div>
 
             {/* Key Milestone Secondary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl text-center">
-                <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Next Birthday</p>
-                <p className="text-lg font-bold text-[#111111] font-mono mt-1">
+              <div className="p-4 soft-card-elevated text-center">
+                <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Next Birthday</p>
+                <p className="text-lg font-bold text-[#1A1D24] font-mono mt-1">
                   {calculation.daysUntilNextBirthday === 0 ? 'Today!' : `In ${calculation.daysUntilNextBirthday} days`}
                 </p>
-                <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+                <p className="text-[11px] text-[#8E96A8] font-mono mt-0.5">
                   {calculation.nextBirthdayWeekday}, {calculation.nextBirthdayDate.toLocaleDateString()}
                 </p>
               </div>
 
-              <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl text-center">
-                <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Total Days Lived</p>
-                <p className="text-lg font-bold text-[#111111] font-mono mt-1">
+              <div className="p-4 soft-card-elevated text-center">
+                <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Total Days Lived</p>
+                <p className="text-lg font-bold text-[#1A1D24] font-mono mt-1">
                   {calculation.totalDays.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+                <p className="text-[11px] text-[#8E96A8] font-mono mt-0.5">
                   {calculation.totalWeeks.toLocaleString()} weeks
                 </p>
               </div>
 
-              <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl text-center">
-                <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Total Months Lived</p>
-                <p className="text-lg font-bold text-[#111111] font-mono mt-1">
+              <div className="p-4 soft-card-elevated text-center">
+                <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Total Months Lived</p>
+                <p className="text-lg font-bold text-[#1A1D24] font-mono mt-1">
                   {calculation.totalMonths.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-neutral-400 font-mono mt-0.5">
+                <p className="text-[11px] text-[#8E96A8] font-mono mt-0.5">
                   Across {calculation.totalYears} completed years
                 </p>
               </div>
             </div>
 
             {/* Expandable Advanced Statistics Panel */}
-            <div className="border border-neutral-200 rounded-xl overflow-hidden">
+            <div className="soft-card-elevated overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="w-full px-5 py-3.5 bg-neutral-50 hover:bg-neutral-100 flex items-center justify-between text-xs font-bold text-neutral-800 transition-colors cursor-pointer"
+                className="w-full px-5 py-3.5 bg-[#F6F7FA] hover:bg-[#EEF0F4] flex items-center justify-between text-xs font-bold text-[#1A1D24] transition-colors cursor-pointer"
               >
                 <span>Detailed Time Units & Date Breakdown</span>
                 {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
 
               {showAdvanced && (
-                <div className="p-5 bg-white space-y-3 text-xs border-t border-neutral-200">
+                <div className="p-5 bg-white space-y-3 text-xs border-t border-[#E1E5EC]">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-                    <div className="p-3 bg-neutral-50 rounded-lg">
-                      <p className="text-neutral-500 font-mono text-[10px] uppercase">Hours (Approx)</p>
-                      <p className="text-sm font-bold text-neutral-900 font-mono mt-0.5">{calculation.totalHours.toLocaleString()} hrs</p>
+                    <div className="p-3 bg-[#E9ECF1] rounded-xl shadow-inner">
+                      <p className="text-[#5C6475] font-mono text-[10px] uppercase">Hours (Approx)</p>
+                      <p className="text-sm font-bold text-[#1A1D24] font-mono mt-0.5">{calculation.totalHours.toLocaleString()} hrs</p>
                     </div>
-                    <div className="p-3 bg-neutral-50 rounded-lg">
-                      <p className="text-neutral-500 font-mono text-[10px] uppercase">Minutes (Approx)</p>
-                      <p className="text-sm font-bold text-neutral-900 font-mono mt-0.5">{(calculation.totalHours * 60).toLocaleString()} mins</p>
+                    <div className="p-3 bg-[#E9ECF1] rounded-xl shadow-inner">
+                      <p className="text-[#5C6475] font-mono text-[10px] uppercase">Minutes (Approx)</p>
+                      <p className="text-sm font-bold text-[#1A1D24] font-mono mt-0.5">{(calculation.totalHours * 60).toLocaleString()} mins</p>
                     </div>
-                    <div className="p-3 bg-neutral-50 rounded-lg">
-                      <p className="text-neutral-500 font-mono text-[10px] uppercase">Seconds (Approx)</p>
-                      <p className="text-sm font-bold text-neutral-900 font-mono mt-0.5">{(calculation.totalHours * 3600).toLocaleString()} s</p>
+                    <div className="p-3 bg-[#E9ECF1] rounded-xl shadow-inner">
+                      <p className="text-[#5C6475] font-mono text-[10px] uppercase">Seconds (Approx)</p>
+                      <p className="text-sm font-bold text-[#1A1D24] font-mono mt-0.5">{(calculation.totalHours * 3600).toLocaleString()} s</p>
                     </div>
-                    <div className="p-3 bg-neutral-50 rounded-lg">
-                      <p className="text-neutral-500 font-mono text-[10px] uppercase">Days to Next Bday</p>
-                      <p className="text-sm font-bold text-neutral-900 font-mono mt-0.5">{calculation.daysUntilNextBirthday} days</p>
+                    <div className="p-3 bg-[#E9ECF1] rounded-xl shadow-inner">
+                      <p className="text-[#5C6475] font-mono text-[10px] uppercase">Days to Next Bday</p>
+                      <p className="text-sm font-bold text-[#1A1D24] font-mono mt-0.5">{calculation.daysUntilNextBirthday} days</p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-400 italic pt-1">
+                  <p className="text-[11px] text-[#8E96A8] italic pt-1">
                     * Exact hours, minutes, and seconds are calculated assuming standard 24-hour solar days without local daylight saving time (DST) shifts.
                   </p>
                 </div>
@@ -429,16 +431,16 @@ export default function AgeCalculator() {
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="px-4 py-2.5 bg-[#111111] hover:bg-black text-[#D6B46A] text-xs font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-4 py-2.5 soft-pill-primary text-xs font-bold rounded-xl flex items-center gap-2 transition-colors cursor-pointer"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? 'Copied' : 'Copy Age Summary'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-4 py-2.5 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2.5 soft-pill-secondary text-xs font-bold rounded-xl transition-colors cursor-pointer"
               >
                 Reset Dates
               </button>
@@ -448,16 +450,16 @@ export default function AgeCalculator() {
       </div>
 
       {/* 3. Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">How does the calculator handle leap years?</p>
-            <p className="text-neutral-600 mt-0.5">The calendar algorithm accounts for leap years (including century leap year exceptions under the Gregorian system). If you were born on February 29, you can choose whether your birthday is counted on February 28 or March 1 during non-leap years.</p>
+            <p className="font-bold text-[#1A1D24]">How does the calculator handle leap years?</p>
+            <p className="mt-0.5">The calendar algorithm accounts for leap years (including century leap year exceptions under the Gregorian system). If you were born on February 29, you can choose whether your birthday is counted on February 28 or March 1 during non-leap years.</p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Is my birth date stored or transmitted?</p>
-            <p className="text-neutral-600 mt-0.5">No. All date math is executed entirely inside your web browser's local JavaScript engine. No data is stored, cached, or sent to any server.</p>
+            <p className="font-bold text-[#1A1D24]">Is my birth date stored or transmitted?</p>
+            <p className="mt-0.5">No. All date math is executed entirely inside your web browser's local JavaScript engine. No data is stored, cached, or sent to any server.</p>
           </div>
         </div>
       </div>

@@ -4,20 +4,25 @@ Disallow: /control
 Disallow: /service-portal
 Allow: /
 
-# Generative Engine Optimization (GEO) Bot Permissions
+# AI Crawler Permissions
 User-agent: GPTBot
+Disallow: /admin
+Disallow: /control
 Allow: /
 
 User-agent: ClaudeBot
+Disallow: /admin
+Disallow: /control
 Allow: /
 
 User-agent: PerplexityBot
+Disallow: /admin
+Disallow: /control
 Allow: /
 
 User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
+Disallow: /admin
+Disallow: /control
 Allow: /
 
 Sitemap: https://samaxon.site/sitemap.xml

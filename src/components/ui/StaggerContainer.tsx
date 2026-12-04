@@ -2,7 +2,7 @@ import React, { ReactNode } from 'react';
 import { motion, Variants } from 'motion/react';
 import { usePrefersReducedMotion, useIsMobile, EASING } from '../../utils/motion';
 
-interface StaggerContainerProps {
+export interface StaggerContainerProps {
   children: ReactNode;
   className?: string;
   staggerDelay?: number;
@@ -15,11 +15,11 @@ interface StaggerContainerProps {
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
-  staggerDelay = 0.08,
+  staggerDelay = 0.07,
   initialDelay = 0,
-  threshold = 0.08,
+  threshold = 0.12,
   once = true,
-  id
+  id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
@@ -37,7 +37,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: isMobile ? Math.min(staggerDelay, 0.05) : staggerDelay,
+        staggerChildren: isMobile ? Math.min(staggerDelay, 0.045) : staggerDelay,
         delayChildren: initialDelay,
       },
     },
@@ -51,8 +51,8 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
       whileInView="visible"
       viewport={{
         once,
-        amount: isMobile ? 0.01 : threshold,
-        margin: '0px 0px -20px 0px',
+        amount: isMobile ? 0.04 : threshold,
+        margin: '0px 0px -16px 0px',
       }}
       variants={containerVariants}
     >
@@ -73,8 +73,8 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   className = '',
   direction = 'up',
-  distance = 24,
-  id
+  distance = 20,
+  id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
 
@@ -89,20 +89,23 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   const itemVariants: Variants = {
     hidden: {
       opacity: 0,
-      y: direction === 'up' ? distance : direction === 'down' ? -distance : 0,
+      y:
+        direction === 'up' || direction === 'blur'
+          ? distance
+          : direction === 'down'
+          ? -distance
+          : 0,
       x: direction === 'left' ? -distance : direction === 'right' ? distance : 0,
-      scale: direction === 'scale' ? 0.94 : 1,
-      filter: direction === 'blur' ? 'blur(6px)' : 'blur(0px)',
+      scale: direction === 'scale' ? 0.95 : direction === 'blur' ? 0.98 : 1,
     },
     visible: {
       opacity: 1,
       y: 0,
       x: 0,
       scale: 1,
-      filter: 'blur(0px)',
       transition: {
-        duration: 0.38,
-        ease: EASING.outExpo,
+        duration: 0.36,
+        ease: EASING.outQuint,
       },
     },
   };
@@ -113,3 +116,5 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     </motion.div>
   );
 };
+
+export default StaggerContainer;

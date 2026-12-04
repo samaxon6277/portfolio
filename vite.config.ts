@@ -48,6 +48,14 @@ export default defineConfig(() => {
                 return 'vendor-supabase';
               }
             }
+            if (
+              id.includes('/src/pages/AdminPanel') ||
+              id.includes('/src/pages/admin/') ||
+              id.includes('/src/components/admin/') ||
+              id.includes('/src/utils/mockAdminData')
+            ) {
+              return 'admin-suite';
+            }
           },
         },
       },

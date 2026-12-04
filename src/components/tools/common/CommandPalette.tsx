@@ -1,22 +1,15 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Search, 
-  X, 
-  ArrowRight, 
-  Terminal, 
-  Sparkles, 
-  Sliders, 
-  Palette, 
-  FileText, 
-  Clock, 
-  Lock, 
-  Code,
-  CornerDownLeft
+import {
+  Search,
+  X,
+  ArrowRight,
+  Terminal,
+  Sparkles,
+  CornerDownLeft,
 } from 'lucide-react';
-import { getAllCatalogTools, getAllCategories, type CatalogTool } from '../../../data/toolsCatalog';
-import { VARIANTS } from './toolOsMotion';
+import { getAllCatalogTools, getAllCategories } from '../../../data/toolsCatalog';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -28,7 +21,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
-  
+
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -36,34 +29,34 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const allTools = useMemo(() => getAllCatalogTools(), []);
   const allCategories = useMemo(() => getAllCategories(), []);
 
-  // Filter tools based on query and selected category
   const filteredTools = useMemo(() => {
     let tools = allTools;
     if (selectedCategory !== 'all') {
-      tools = tools.filter(t => t.categoryId === selectedCategory);
+      tools = tools.filter((t) => t.categoryId === selectedCategory);
     }
-    if (!query.trim()) return tools.slice(0, 10);
+    if (!query.trim()) return tools.slice(0, 14);
 
     const q = query.toLowerCase().trim();
-    return tools.filter(t => 
-      t.name.toLowerCase().includes(q) ||
-      t.shortName.toLowerCase().includes(q) ||
-      t.description.toLowerCase().includes(q) ||
-      t.badge?.toLowerCase().includes(q) ||
-      t.featurePills?.some(pill => pill.toLowerCase().includes(q))
-    ).slice(0, 12);
+    return tools
+      .filter(
+        (t) =>
+          t.name.toLowerCase().includes(q) ||
+          t.shortName.toLowerCase().includes(q) ||
+          t.description.toLowerCase().includes(q) ||
+          t.badge?.toLowerCase().includes(q) ||
+          t.featurePills?.some((pill) => pill.toLowerCase().includes(q))
+      )
+      .slice(0, 16);
   }, [allTools, query, selectedCategory]);
 
-  // Reset selected index when filtered list changes
   useEffect(() => {
     setSelectedIndex(0);
   }, [query, selectedCategory]);
 
-  // Focus input when opened, and restore focus on close
   useEffect(() => {
     if (isOpen) {
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
       setSelectedCategory('all');
@@ -74,7 +67,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     }
   }, [isOpen]);
 
-  // Keyboard navigation listener
   useEffect(() => {
     if (!isOpen) return;
 
@@ -84,10 +76,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev + 1) % (filteredTools.length || 1));
+        setSelectedIndex((prev) => (prev + 1) % (filteredTools.length || 1));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev - 1 + filteredTools.length) % (filteredTools.length || 1));
+        setSelectedIndex(
+          (prev) => (prev - 1 + (filteredTools.length || 1)) % (filteredTools.length || 1)
+        );
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (filteredTools[selectedIndex]) {
@@ -101,7 +95,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, filteredTools, selectedIndex, navigate, onClose]);
 
-  // Scroll active item into view
   useEffect(() => {
     if (!listRef.current) return;
     const activeItem = listRef.current.children[selectedIndex] as HTMLElement;
@@ -114,74 +107,81 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-20 px-4 pb-6 overflow-y-auto">
-          {/* Backdrop */}
+          {/* Frosted Glass Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-neutral-950/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#171A24]/35 backdrop-blur-md"
           />
 
-          {/* Dialog Container */}
+          {/* Soft-3D Bento Dialog Container */}
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label="Tool Command Palette"
-            variants={VARIANTS.commandPalette}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="relative w-full max-w-2xl bg-[#FFFDF8] rounded-2xl border border-neutral-300 shadow-2xl overflow-hidden z-10 flex flex-col max-h-[80vh]"
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 6 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="relative w-full max-w-2xl bg-[#F6F7FA] rounded-[28px] border border-white/90 shadow-[0_28px_70px_-12px_rgba(23,26,36,0.22),0_4px_16px_-2px_rgba(23,26,36,0.08)] overflow-hidden z-10 flex flex-col max-h-[80vh]"
           >
-            {/* Search Input Bar */}
-            <div className="p-4 border-b border-neutral-200 flex items-center gap-3 bg-white">
-              <Search className="w-5 h-5 text-[#85641C] shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search tools, syntax, calculations, or tokens..."
-                className="w-full text-base bg-transparent border-none outline-none text-[#111111] placeholder:text-neutral-400 font-sans"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="p-1 text-neutral-400 hover:text-neutral-700 rounded-md hover:bg-neutral-100"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold bg-neutral-100 text-neutral-600 rounded border border-neutral-200">
+            {/* Recessed Search Input Bar */}
+            <div className="p-4 border-b border-slate-900/[0.06] bg-white/80 flex items-center gap-3">
+              <div className="relative flex-1 flex items-center">
+                <Search className="w-4 h-4 text-[#6355E8] absolute left-3.5 pointer-events-none" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search all 51 tools by name, keyword, or task..."
+                  className="soft-input w-full pl-10 pr-9 py-2.5 text-sm font-medium"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    aria-label="Clear query"
+                    className="absolute right-3 p-1 text-[#8C95A6] hover:text-[#171A24] rounded-md cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-2.5 py-1.5 text-[10px] font-mono font-bold bg-[#E9ECF1] text-[#5B6475] hover:text-[#171A24] rounded-xl cursor-pointer"
+              >
                 ESC
-              </kbd>
+              </button>
             </div>
 
             {/* Quick Category Filter Chips */}
-            <div className="px-4 py-2 bg-neutral-50/80 border-b border-neutral-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+            <div className="px-4 py-2.5 bg-[#E9ECF1]/60 border-b border-slate-900/[0.05] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className={`px-2.5 py-1 rounded-full font-mono text-[11px] whitespace-nowrap transition-colors ${
+                className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
                   selectedCategory === 'all'
-                    ? 'bg-[#111111] text-[#D6B46A] font-bold'
-                    : 'bg-white text-neutral-600 hover:bg-neutral-200/80 border border-neutral-200'
+                    ? 'bg-[#6355E8] text-white shadow-xs'
+                    : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
                 }`}
               >
                 All Tools ({allTools.length})
               </button>
-              {allCategories.map(cat => (
+              {allCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2.5 py-1 rounded-full font-mono text-[11px] whitespace-nowrap transition-colors ${
+                  className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === cat.id
-                      ? 'bg-[#111111] text-[#D6B46A] font-bold'
-                      : 'bg-white text-neutral-600 hover:bg-neutral-200/80 border border-neutral-200'
+                      ? 'bg-[#6355E8] text-white shadow-xs'
+                      : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
                   }`}
                 >
                   {cat.name}
@@ -190,12 +190,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             </div>
 
             {/* Results List */}
-            <div ref={listRef} className="p-2 overflow-y-auto max-h-96 divide-y divide-neutral-100">
+            <div
+              ref={listRef}
+              data-lenis-prevent
+              className="p-2.5 overflow-y-auto max-h-96 space-y-1 custom-scrollbar"
+            >
               {filteredTools.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
-                  <Terminal className="w-8 h-8 text-neutral-400 mx-auto" />
-                  <p className="text-sm font-semibold text-neutral-700">No matching tools found</p>
-                  <p className="text-xs text-neutral-500">Try searching for keywords like "svg", "regex", "cron", or "contrast".</p>
+                  <Terminal className="w-8 h-8 text-[#8C95A6] mx-auto" />
+                  <p className="text-sm font-bold text-[#171A24]">No matching tools found</p>
+                  <p className="text-xs text-[#5B6475]">
+                    Try searching for keywords like "svg", "regex", "pdf", "seo", or "invoice".
+                  </p>
                 </div>
               ) : (
                 filteredTools.map((tool, index) => {
@@ -208,35 +214,47 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                         onClose();
                       }}
                       onMouseEnter={() => setSelectedIndex(index)}
-                      className={`p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                        isSelected ? 'bg-neutral-100/90 text-[#111111]' : 'hover:bg-neutral-50 text-neutral-800'
+                      className={`p-3 rounded-2xl flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-white text-[#171A24] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.08)] border border-slate-900/[0.06]'
+                          : 'hover:bg-white/60 text-[#5B6475]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          isSelected ? 'bg-[#111111] text-[#D6B46A]' : 'bg-neutral-200 text-neutral-700'
-                        }`}>
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? 'bg-[#6355E8] text-white'
+                              : 'bg-[#E9ECF1] text-[#6355E8]'
+                          }`}
+                        >
                           <Sparkles className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <h4 className="font-bold text-sm truncate">{tool.name}</h4>
-                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-neutral-200 text-neutral-700">
-                              {tool.badge || 'PRO'}
+                            <h4 className="font-display font-bold text-sm text-[#171A24] truncate">
+                              {tool.name}
+                            </h4>
+                            <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.2 rounded-full bg-[#E9ECF1] text-[#6355E8]">
+                              {tool.badge || 'STUDIO'}
                             </span>
                           </div>
-                          <p className="text-xs text-neutral-500 truncate">{tool.description}</p>
+                          <p className="text-xs text-[#5B6475] truncate">{tool.description}</p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         {isSelected && (
-                          <div className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-[#85641C] font-bold">
-                            <span>Open</span>
+                          <div className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-[#6355E8] font-bold">
+                            <span>Launch</span>
                             <CornerDownLeft className="w-3.5 h-3.5" />
                           </div>
                         )}
-                        <ArrowRight className={`w-4 h-4 ${isSelected ? 'text-[#85641C]' : 'text-neutral-400'}`} />
+                        <ArrowRight
+                          className={`w-4 h-4 ${
+                            isSelected ? 'text-[#6355E8]' : 'text-[#8C95A6]'
+                          }`}
+                        />
                       </div>
                     </div>
                   );
@@ -244,20 +262,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
               )}
             </div>
 
-            {/* Footer hints */}
-            <div className="p-3 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between text-[11px] font-mono text-neutral-500">
+            {/* Footer Hints */}
+            <div className="px-4 py-3 bg-white/80 border-t border-slate-900/[0.06] flex items-center justify-between text-[11px] font-mono text-[#5B6475]">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-neutral-300 shadow-2xs">↑</kbd>
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-neutral-300 shadow-2xs">↓</kbd>
-                  to navigate
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[#E9ECF1] text-[#171A24] font-bold">
+                    ↑
+                  </kbd>
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[#E9ECF1] text-[#171A24] font-bold">
+                    ↓
+                  </kbd>
+                  <span>to navigate</span>
                 </span>
                 <span className="hidden sm:inline-flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-white border border-neutral-300 shadow-2xs">↵</kbd>
-                  to select
+                  <kbd className="px-1.5 py-0.5 rounded-md bg-[#E9ECF1] text-[#171A24] font-bold">
+                    ↵
+                  </kbd>
+                  <span>to launch</span>
                 </span>
               </div>
-              <span>100% In-Browser Privacy</span>
+              <span className="text-[#059669] font-bold">100% Client-Side Sandbox</span>
             </div>
           </motion.div>
         </div>

@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { 
-  FileCode, Upload, Download, Copy, Check, Eye, Sliders, 
-  ShieldCheck, RefreshCw, ZoomIn, Layers, Sparkles, CheckCircle2,
+  Download, Copy, Check, Eye, Sliders, 
+  ShieldCheck, Layers, Sparkles, CheckCircle2,
   Code2
 } from 'lucide-react';
 import SleekLuxurySlider from './SleekLuxurySlider';
+import CustomDropzone from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 export default function VectorSvgConverter() {
@@ -19,10 +20,10 @@ export default function VectorSvgConverter() {
 
   // Vector Engine Parameters
   const [mode, setMode] = useState<'monochrome' | 'color'>('color');
-  const [colorLevels, setColorLevels] = useState<number>(6); // 2 to 12
-  const [threshold, setThreshold] = useState<number>(128); // 20 to 230
-  const [curveSmoothing, setCurveSmoothing] = useState<number>(3); // 1 to 5
-  const [minNoiseFilter, setMinNoiseFilter] = useState<number>(4); // 2 to 16
+  const [colorLevels, setColorLevels] = useState<number>(6);
+  const [threshold, setThreshold] = useState<number>(128);
+  const [curveSmoothing, setCurveSmoothing] = useState<number>(3);
+  const [minNoiseFilter, setMinNoiseFilter] = useState<number>(4);
 
   // Dimensions
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
@@ -65,7 +66,6 @@ export default function VectorSvgConverter() {
 
     setTimeout(() => {
       try {
-        // High-fidelity vector processing resolution
         const maxDim = 720;
         let w = img.naturalWidth;
         let h = img.naturalHeight;
@@ -86,10 +86,9 @@ export default function VectorSvgConverter() {
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
 
-        let svgPaths: string[] = [];
+        const svgPaths: string[] = [];
 
         if (vectorMode === 'monochrome') {
-          // Binary thresholding with contour grouping
           const binaryGrid: boolean[][] = [];
           for (let y = 0; y < h; y++) {
             binaryGrid[y] = [];
@@ -104,7 +103,6 @@ export default function VectorSvgConverter() {
             }
           }
 
-          // Generate smoothed vector paths with rounded joins and adaptive step
           let pathD = '';
           const step = Math.max(1, Math.min(3, Math.floor(smoothing / 2) + 1));
           const halfStep = step / 2;
@@ -124,7 +122,6 @@ export default function VectorSvgConverter() {
                   inRun = false;
                   const runLen = x - startX;
                   if (runLen >= noise) {
-                    // Output smoothed line caps
                     pathD += `M${startX + halfStep},${y + halfStep}h${runLen - step} `;
                   }
                 }
@@ -138,10 +135,9 @@ export default function VectorSvgConverter() {
           }
 
           if (pathD) {
-            svgPaths.push(`<path d="${pathD.trim()}" stroke="#111111" stroke-width="${step + 0.5}" stroke-linecap="round" stroke-linejoin="round" fill="none" />`);
+            svgPaths.push(`<path d="${pathD.trim()}" stroke="#171A24" stroke-width="${step + 0.5}" stroke-linecap="round" stroke-linejoin="round" fill="none" />`);
           }
         } else {
-          // Color Quantization & Multi-Layer Vectorization
           const quantFactor = 256 / colors;
           const colorLayers: { [key: string]: { r: number; g: number; b: number; d: string } } = {};
 
@@ -196,7 +192,6 @@ export default function VectorSvgConverter() {
             }
           }
 
-          // Build SVG tags with rounded stroke caps for smooth contours
           Object.entries(colorLayers).forEach(([color, val]) => {
             if (val.d.trim()) {
               svgPaths.push(`<path d="${val.d.trim()}" stroke="${color}" stroke-width="${step + 0.5}" stroke-linecap="round" stroke-linejoin="round" fill="none" />`);
@@ -260,20 +255,21 @@ export default function VectorSvgConverter() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto text-left" id="vector-svg-converter-tool">
       {/* Header Banner */}
-      <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D6B46A]/20 text-[#A68936] text-[10px] font-mono uppercase font-bold">
-              ✦ SMR Vector Engine
+      <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+              <Sparkles className="w-3 h-3" />
+              SMR Vector Engine
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">
+            <span className="text-xs font-mono text-[#8C95A6]">
               Zero Pixelation · Scalable Vector Graphics · 100% In-Browser
             </span>
           </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111111]">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
             Raster to Scalable Vector SVG Converter
           </h2>
-          <p className="text-xs sm:text-sm text-[#554F49]">
+          <p className="text-xs sm:text-sm text-[#5B6475]">
             Convert raster logos, icons, badges, and artwork into infinitely scalable SVG paths with zero blur or pixelation.
           </p>
         </div>
@@ -283,15 +279,15 @@ export default function VectorSvgConverter() {
             <button
               type="button"
               onClick={copySvgToClipboard}
-              className="px-4 py-3 rounded-2xl bg-[#111111] text-[#D6B46A] hover:bg-[#222222] font-mono text-xs uppercase font-bold tracking-wider shadow-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="px-4 py-3 rounded-2xl soft-pill-secondary font-mono text-xs uppercase font-bold tracking-wider flex items-center gap-2 cursor-pointer"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-[#10B981]" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Copied' : 'Copy SVG'}</span>
             </button>
             <button
               type="button"
               onClick={downloadSvgFile}
-              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#D6B46A] to-[#BFA15A] hover:brightness-110 text-[#111111] font-mono text-xs uppercase font-black tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="px-5 py-3 rounded-2xl soft-pill-primary font-mono text-xs uppercase font-bold tracking-wider flex items-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download .SVG</span>
@@ -302,39 +298,19 @@ export default function VectorSvgConverter() {
 
       {!originalUrl ? (
         /* Upload Box */
-        <div className="bg-white border-2 border-dashed border-[#D6B46A]/40 hover:border-[#D6B46A] rounded-3xl p-12 text-center space-y-5 transition-all shadow-xs group">
-          <div className="w-16 h-16 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center mx-auto shadow-md group-hover:scale-105 transition-transform">
-            <FileCode className="w-8 h-8" />
-          </div>
+        <div className="soft-bento-card p-8 sm:p-12 space-y-6">
+          <CustomDropzone
+            onFilesSelected={(files) => {
+              if (files[0]) handleUpload(files[0]);
+            }}
+            accept="image/png,image/jpeg,image/webp"
+            label="Select Raster Graphic or Logo to Vectorize"
+            sublabel="Traces PNG, JPG, and WEBP icons, company logos, stamps, and sketches into clean SVG vector paths."
+          />
 
-          <div className="space-y-2 max-w-md mx-auto">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
-              Select Raster Graphic or Logo to Vectorize
-            </h3>
-            <p className="text-xs text-[#8A8178] leading-relaxed">
-              Traces PNG, JPG, and WEBP icons, company logos, stamps, and sketches into clean SVG vector paths.
-            </p>
-          </div>
-
-          <div>
-            <label className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] font-mono text-xs uppercase font-bold rounded-2xl cursor-pointer shadow-md active:scale-95 transition-all">
-              <Upload className="w-4 h-4" />
-              <span>Browse Raster Image</span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleUpload(f);
-                }}
-              />
-            </label>
-          </div>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#8A8178]">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D6B46A]" />
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
               Zero Server Uploads
             </span>
             <span>·</span>
@@ -349,9 +325,9 @@ export default function VectorSvgConverter() {
           {/* Left: Vector Tuning Parameters */}
           <div className="lg:col-span-4 space-y-6">
             {/* Mode Switcher */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-4">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#6355E8]" />
                 <span>Vectorization Mode</span>
               </h4>
 
@@ -363,11 +339,11 @@ export default function VectorSvgConverter() {
                     recompute('color', colorLevels, threshold, curveSmoothing, minNoiseFilter);
                   }}
                   className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
-                    mode === 'color' ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49] hover:bg-[#F9F7F1]'
+                    mode === 'color' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
                   }`}
                 >
                   <div>Multi-Color</div>
-                  <div className="text-[10px] opacity-70 font-normal mt-0.5">Quantized Layers</div>
+                  <div className="text-[10px] opacity-80 font-normal mt-0.5">Quantized Layers</div>
                 </button>
                 <button
                   type="button"
@@ -376,19 +352,19 @@ export default function VectorSvgConverter() {
                     recompute('monochrome', colorLevels, threshold, curveSmoothing, minNoiseFilter);
                   }}
                   className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
-                    mode === 'monochrome' ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49] hover:bg-[#F9F7F1]'
+                    mode === 'monochrome' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
                   }`}
                 >
                   <div>Monochrome</div>
-                  <div className="text-[10px] opacity-70 font-normal mt-0.5">Silhouette / Ink</div>
+                  <div className="text-[10px] opacity-80 font-normal mt-0.5">Silhouette / Ink</div>
                 </button>
               </div>
             </div>
 
             {/* Slider Settings */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-5 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-5">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-[#6355E8]" />
                 <span>Curve & Palette Precision</span>
               </h4>
 
@@ -444,14 +420,14 @@ export default function VectorSvgConverter() {
             </div>
 
             {/* Path Statistics */}
-            <div className="p-4 bg-[#F9F7F1] rounded-2xl border border-[#D6B46A]/20 space-y-1 text-xs font-mono text-[#554F49]">
+            <div className="p-4 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] space-y-1.5 text-xs font-mono text-[#5B6475]">
               <div className="flex items-center justify-between">
                 <span>Vector Elements:</span>
-                <span className="font-bold text-[#111111]">{pathCount} Paths</span>
+                <span className="font-bold text-[#171A24]">{pathCount} Paths</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Source Dimension:</span>
-                <span className="font-bold text-[#111111]">{dimensions.width} × {dimensions.height} px</span>
+                <span className="font-bold text-[#171A24]">{dimensions.width} × {dimensions.height} px</span>
               </div>
             </div>
 
@@ -462,22 +438,22 @@ export default function VectorSvgConverter() {
                 setOriginalUrl(null);
                 setSvgOutput(null);
               }}
-              className="w-full py-3 rounded-2xl bg-[#F9F7F1] border border-[#D6B46A]/30 text-xs font-mono text-[#554F49] hover:text-[#111111] cursor-pointer"
+              className="w-full py-3 rounded-2xl soft-pill-secondary text-xs font-mono font-bold cursor-pointer"
             >
               Upload Different Image
             </button>
           </div>
 
           {/* Right: Live Scalable SVG Canvas / Source Code View */}
-          <div className="lg:col-span-8 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
+          <div className="lg:col-span-8 soft-card-elevated p-6 space-y-4">
             <div className="flex items-center justify-between">
               {/* Tabs */}
-              <div className="flex items-center gap-1 bg-[#F9F7F1] p-1 rounded-2xl text-[10px] font-mono uppercase font-bold">
+              <div className="flex items-center gap-1 bg-[#E9ECF1] p-1 rounded-2xl text-[10px] font-mono uppercase font-bold border border-[#DDE2EA]">
                 <button
                   type="button"
                   onClick={() => setActiveView('preview')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer ${
-                    activeView === 'preview' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#554F49]'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer transition-all ${
+                    activeView === 'preview' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -486,8 +462,8 @@ export default function VectorSvgConverter() {
                 <button
                   type="button"
                   onClick={() => setActiveView('code')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer ${
-                    activeView === 'code' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#554F49]'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer transition-all ${
+                    activeView === 'code' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Code2 className="w-3.5 h-3.5" />
@@ -495,7 +471,7 @@ export default function VectorSvgConverter() {
                 </button>
               </div>
 
-              <span className="text-xs font-mono text-[#8A8178]">
+              <span className="text-xs font-mono text-[#8C95A6]">
                 Infinitely scalable at any zoom
               </span>
             </div>
@@ -503,9 +479,9 @@ export default function VectorSvgConverter() {
             {/* View Area */}
             {activeView === 'preview' ? (
               <div 
-                className="relative w-full aspect-[4/3] max-h-[520px] bg-[#FFFDF8] rounded-2xl overflow-hidden border-2 border-[#D6B46A]/30 flex items-center justify-center p-8 select-none"
+                className="relative w-full aspect-[4/3] max-h-[520px] bg-[#F6F7FA] rounded-2xl overflow-hidden border border-[#DDE2EA] flex items-center justify-center p-8 select-none shadow-[inset_0_2px_6px_rgba(23,26,36,0.05)]"
                 style={{
-                  backgroundImage: 'radial-gradient(#e5e5e5 15%, transparent 15%)',
+                  backgroundImage: 'radial-gradient(#d8dee8 15%, transparent 15%)',
                   backgroundSize: '16px 16px',
                 }}
               >
@@ -515,13 +491,13 @@ export default function VectorSvgConverter() {
                     dangerouslySetInnerHTML={{ __html: svgOutput }}
                   />
                 ) : (
-                  <div className="text-xs font-mono text-[#8A8178]">
+                  <div className="text-xs font-mono text-[#8C95A6]">
                     {isVectorizing ? 'Generating Vector Curves...' : 'No SVG Generated'}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="relative w-full aspect-[4/3] max-h-[520px] bg-[#111111] text-[#D6B46A] rounded-2xl overflow-auto border-2 border-[#D6B46A]/30 p-4 font-mono text-xs select-all">
+              <div className="relative w-full aspect-[4/3] max-h-[520px] bg-[#E9ECF1] text-[#171A24] rounded-2xl overflow-auto border border-[#DDE2EA] p-4 font-mono text-xs select-all shadow-[inset_0_2px_6px_rgba(23,26,36,0.06)]" data-lenis-prevent>
                 <pre className="whitespace-pre-wrap break-all text-[11px] leading-relaxed">
                   {svgOutput}
                 </pre>
@@ -529,12 +505,12 @@ export default function VectorSvgConverter() {
             )}
 
             {/* Status Footer */}
-            <div className="p-3 bg-[#F9F7F1] rounded-2xl border border-[#D6B46A]/20 flex flex-wrap items-center justify-between text-xs font-mono text-[#554F49]">
+            <div className="p-3.5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] flex flex-wrap items-center justify-between text-xs font-mono text-[#5B6475]">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{statusMessage || 'Vectorization completed'}</span>
               </span>
-              <span className="text-[#A68936] font-bold">
+              <span className="text-[#6355E8] font-bold">
                 100% Client-Side Pure Vector Paths
               </span>
             </div>

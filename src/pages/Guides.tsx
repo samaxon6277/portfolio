@@ -28,51 +28,49 @@ export default function Guides() {
   };
 
   return (
-    <div className="bg-soft-ivory min-h-screen pt-32 pb-24 text-matte-black text-left" id="guides-knowledge-hub">
+    <div className="bg-[#EEF0F4] min-h-screen pt-24 sm:pt-28 pb-24 text-[#171A24] text-left" id="guides-knowledge-hub">
       <SEO 
-        title="Knowledge Guides & Buyer's Intelligence | SamaXon"
+        title="Knowledge Guides & Buyer's Intelligence | SamaXon Digital Solutions"
         description="Comprehensive, transparent guides on website design & development costs in India, essential contract checklists, and technology stack comparisons (Next.js, Flutter, React Native)."
         canonicalPath="/guides"
       />
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* --- HUB HEADER --- */}
-        <div className="border-b border-champagne-gold/20 pb-10 mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-champagne-gold/15 border border-champagne-gold/30 text-[#A68936] text-xs font-mono uppercase font-bold tracking-widest mb-4">
-            <Compass className="w-3.5 h-3.5" />
-            BUYER'S INTELLIGENCE & GUIDES
+        <div className="bento-surface p-6 sm:p-10 mb-12 space-y-5">
+          <div className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#6355E8] inline-flex items-center gap-2">
+            <Compass className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Buyer&rsquo;s Guides &amp; Cost Clarity</span>
           </div>
-          <h1 className="font-display text-4xl sm:text-6xl font-black text-matte-black tracking-tight leading-tight max-w-4xl">
-            Clarity before you invest.{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-champagne-gold via-muted-gold to-matte-black">
-              Zero fine print.
-            </span>
+          <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#171A24] tracking-tight leading-tight max-w-4xl">
+            Clarity before you invest. Zero fine print.
           </h1>
-          <p className="text-base sm:text-lg text-[#4A433B] leading-relaxed max-w-3xl mt-4 font-normal">
-            Whether you are calculating authentic development costs in India, auditing a vendor's contract clauses, or choosing between Next.js and Webflow — these deep-dive resources give you unfiltered real-world market intelligence.
+          <p className="text-[15.5px] sm:text-lg text-[#5B6475] leading-relaxed max-w-3xl">
+            Practical Indian market pricing ranges, contract clauses to verify, and honest stack comparisons so you can evaluate any web or app proposal with confidence.
           </p>
 
           {/* Guide Selector Tabs */}
-          <div className="flex flex-wrap items-center gap-3 mt-8">
+          <div className="flex flex-wrap items-center gap-2 pt-2">
             {[
-              { id: 'cost', label: 'Website Cost Guide (2026)', icon: DollarSign, badge: 'Complete Guide' },
-              { id: 'contract', label: 'Contract Checklist (12 Clauses)', icon: ShieldCheck, badge: 'Buyer Protection' },
-              { id: 'tech', label: 'Stack: Webflow vs Next.js / Flutter', icon: Layers, badge: 'Architecture' },
+              { id: 'cost', label: 'Website Cost Guide (2026)', icon: DollarSign },
+              { id: 'contract', label: 'Contract Checklist (12 Clauses)', icon: ShieldCheck },
+              { id: 'tech', label: 'Webflow vs Next.js / Flutter', icon: Layers },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => handleTabChange(tab.id)}
-                  className={`px-5 py-3 rounded-xl border text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-matte-black text-soft-ivory border-champagne-gold/50 shadow-md'
-                      : 'bg-white/80 text-[#595046] border-champagne-gold/25 hover:border-champagne-gold/45 hover:text-matte-black'
+                      ? 'soft-inset-active text-[#171A24]'
+                      : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-champagne-gold' : 'text-[#8A8178]'}`} />
+                  <Icon className="w-4 h-4 text-[#6355E8]" strokeWidth={1.75} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -141,17 +139,17 @@ export default function Guides() {
                 </p>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+              <div className="-mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full min-w-[600px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-champagne-gold/25 text-xs font-mono uppercase tracking-wider text-[#7D7367]">
-                      <th className="pb-4 font-bold">Who You Hire</th>
-                      <th className="pb-4 font-bold">Typical Cost Range (INR)</th>
-                      <th className="pb-4 font-bold">Best Suited For</th>
-                      <th className="pb-4 font-bold">Hidden Risk Factor</th>
+                    <tr className="border-b border-slate-900/10 text-xs uppercase tracking-wider text-[#8E98A8]">
+                      <th className="pb-4 pr-4 font-semibold">Who You Hire</th>
+                      <th className="pb-4 pr-4 font-semibold">Typical Cost Range (INR)</th>
+                      <th className="pb-4 pr-4 font-semibold">Best Suited For</th>
+                      <th className="pb-4 font-semibold">Key Tradeoff</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-champagne-gold/15 text-sm">
+                  <tbody className="divide-y divide-slate-900/[0.06] text-sm">
                     <tr>
                       <td className="py-4 font-bold text-matte-black">DIY Builder (Wix / Squarespace)</td>
                       <td className="py-4 font-mono font-bold text-[#A68936]">₹4,000 – ₹15,000 / year</td>
@@ -264,41 +262,41 @@ export default function Guides() {
             </div>
 
             {/* Hidden Costs Warning */}
-            <div className="bg-[#141414] text-soft-ivory rounded-3xl border border-champagne-gold/30 p-8 sm:p-10 shadow-xl space-y-6">
+            <div className="bento-surface p-7 sm:p-10 space-y-6">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="w-6 h-6 text-champagne-gold shrink-0" />
-                <h3 className="font-display text-xl sm:text-2xl font-black">
+                <AlertTriangle className="w-6 h-6 text-[#6355E8] shrink-0" />
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#171A24]">
                   Hidden Website Costs Nobody Warns You About
                 </h3>
               </div>
-              <p className="text-sm text-[#A89F91] leading-relaxed max-w-3xl">
+              <p className="text-sm text-[#5B6475] leading-relaxed max-w-3xl">
                 This is the section most agencies skip. Your quoted project price is rarely the full picture. Here are the auxiliary costs that catch business owners completely off guard after signing contracts:
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4 border-t border-white/10 text-xs">
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Stock Photos & Licenses</div>
-                  <p className="text-[#A89F91] leading-relaxed">Quality Shutterstock or Getty images cost ₹500 to ₹3,000 per asset. A rich site can easily add ₹10,000+ if not planned upfront.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-4 border-t border-slate-900/[0.06] text-xs">
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Stock Photos &amp; Licenses</div>
+                  <p className="text-[#5B6475] leading-relaxed">Quality Shutterstock or Getty images cost ₹500 to ₹3,000 per asset. A rich site can easily add ₹10,000+ if not planned upfront.</p>
                 </div>
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Premium Plugins & Tools</div>
-                  <p className="text-[#A89F91] leading-relaxed">WordPress plugins (Elementor Pro, WP Rocket, Form builders) charge $50–$250 yearly subscriptions per domain.</p>
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Premium Plugins &amp; Tools</div>
+                  <p className="text-[#5B6475] leading-relaxed">WordPress plugins (Elementor Pro, WP Rocket, Form builders) charge $50–$250 yearly subscriptions per domain.</p>
                 </div>
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Copywriting & SEO Content</div>
-                  <p className="text-[#A89F91] leading-relaxed">Agencies provide placeholder "Lorem Ipsum". Professional conversion copywriters charge ₹1,500–₹4,000 per page.</p>
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Copywriting &amp; SEO Content</div>
+                  <p className="text-[#5B6475] leading-relaxed">Agencies provide placeholder &ldquo;Lorem Ipsum&rdquo;. Professional conversion copywriters charge ₹1,500–₹4,000 per page.</p>
                 </div>
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Ongoing Domain Renewal</div>
-                  <p className="text-[#A89F91] leading-relaxed">A standard .com or .in domain costs ₹900 to ₹1,800 per year. Beware of registrars charging low 1st-year promo rates.</p>
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Ongoing Domain Renewal</div>
+                  <p className="text-[#5B6475] leading-relaxed">A standard .com or .in domain costs ₹900 to ₹1,800 per year. Beware of registrars charging low 1st-year promo rates.</p>
                 </div>
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Managed Cloud Hosting</div>
-                  <p className="text-[#A89F91] leading-relaxed">Cheap ₹99/mo shared hosting crashes on 50 simultaneous visitors. Quality cloud hosting runs ₹3,000 to ₹25,000/year.</p>
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Managed Cloud Hosting</div>
+                  <p className="text-[#5B6475] leading-relaxed">Cheap ₹99/mo shared hosting crashes on 50 simultaneous visitors. Quality cloud hosting runs ₹3,000 to ₹25,000/year.</p>
                 </div>
-                <div>
-                  <div className="font-bold text-soft-ivory text-sm mb-1">Annual Maintenance & SLAs</div>
-                  <p className="text-[#A89F91] leading-relaxed">Security patches, database backups, and framework updates typically cost 15–20% of the original build value annually.</p>
+                <div className="soft-card p-5 space-y-1.5">
+                  <div className="font-bold text-[#171A24] text-sm">Annual Maintenance &amp; SLAs</div>
+                  <p className="text-[#5B6475] leading-relaxed">Security patches, database backups, and framework updates typically cost 15–20% of the original build value annually.</p>
                 </div>
               </div>
             </div>
@@ -375,30 +373,30 @@ export default function Guides() {
             </div>
 
             {/* Short Answer Box */}
-            <div className="bg-[#141414] text-soft-ivory rounded-3xl border border-champagne-gold/30 p-8 sm:p-10 shadow-xl space-y-6">
-              <span className="text-xs font-mono uppercase tracking-widest text-champagne-gold font-bold">
-                SHORT ANSWER SUMMARY
+            <div className="bento-surface p-7 sm:p-10 space-y-6">
+              <span className="section-eyebrow block">
+                Short Answer Summary
               </span>
-              <p className="text-sm sm:text-base text-[#D4CDC3] leading-relaxed">
-                Twelve essential matters: <span className="text-champagne-gold font-bold">IP assignment</span>, domain and hosting ownership, a specific deliverables list, milestone-based payments, pre-agreed change rates, counted revision rounds, timeline with delay handling, a bug-fix warranty window, maintenance pricing, third-party licensing, a written handover runbook, and exit rights.
+              <p className="text-sm sm:text-base text-[#171A24] leading-relaxed">
+                Twelve essential matters: <span className="text-[#6355E8] font-bold">IP assignment</span>, domain and hosting ownership, a specific deliverables list, milestone-based payments, pre-agreed change rates, counted revision rounds, timeline with delay handling, a bug-fix warranty window, maintenance pricing, third-party licensing, a written handover runbook, and exit rights.
               </p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-white/10 text-center">
-                <div>
-                  <div className="text-3xl font-display font-black text-champagne-gold">12</div>
-                  <div className="text-xs text-[#A89F91]">Clauses to verify</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 border-t border-slate-900/[0.06] text-center">
+                <div className="soft-card p-4">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">12</div>
+                  <div className="text-xs text-[#5B6475]">Clauses to verify</div>
                 </div>
-                <div>
-                  <div className="text-3xl font-display font-black text-champagne-gold">10%</div>
-                  <div className="text-xs text-[#A89F91]">Retain until handover</div>
+                <div className="soft-card p-4">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">10%</div>
+                  <div className="text-xs text-[#5B6475]">Retain until handover</div>
                 </div>
-                <div>
-                  <div className="text-3xl font-display font-black text-champagne-gold">30-90d</div>
-                  <div className="text-xs text-[#A89F91]">Bug-fix window</div>
+                <div className="soft-card p-4">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">30–90d</div>
+                  <div className="text-xs text-[#5B6475]">Bug-fix window</div>
                 </div>
-                <div>
-                  <div className="text-3xl font-display font-black text-champagne-gold">100%</div>
-                  <div className="text-xs text-[#A89F91]">Client IP ownership</div>
+                <div className="soft-card p-4">
+                  <div className="text-2xl sm:text-3xl font-bold text-[#10B981]">100%</div>
+                  <div className="text-xs text-[#5B6475]">Client IP ownership</div>
                 </div>
               </div>
             </div>
@@ -491,17 +489,17 @@ export default function Guides() {
               <h3 className="font-display text-2xl font-black text-matte-black">
                 A Milestone Schedule That Protects Both Sides
               </h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+              <div className="-mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full min-w-[580px] text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-champagne-gold/25 text-xs font-mono uppercase text-[#7D7367]">
-                      <th className="pb-3 font-bold">Milestone</th>
-                      <th className="pb-3 font-bold">Share</th>
-                      <th className="pb-3 font-bold">Triggered By</th>
-                      <th className="pb-3 font-bold">Why It Protects You</th>
+                    <tr className="border-b border-slate-900/10 text-xs uppercase text-[#8E98A8]">
+                      <th className="pb-3 pr-4 font-semibold">Milestone</th>
+                      <th className="pb-3 pr-4 font-semibold">Share</th>
+                      <th className="pb-3 pr-4 font-semibold">Triggered By</th>
+                      <th className="pb-3 font-semibold">Why It Protects You</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-champagne-gold/15">
+                  <tbody className="divide-y divide-slate-900/[0.06]">
                     <tr>
                       <td className="py-3.5 font-bold">Advance</td>
                       <td className="py-3.5 font-mono font-bold text-[#A68936]">30%</td>
@@ -639,27 +637,29 @@ export default function Guides() {
                   </ul>
                 </div>
 
-                <div className="p-6 rounded-2xl bg-matte-black text-soft-ivory border border-champagne-gold/35 space-y-3">
-                  <div className="font-display font-bold text-lg text-soft-ivory flex items-center justify-between">
-                    <span>Next.js & React</span>
-                    <span className="text-xs font-mono font-bold text-champagne-gold">100% Hand-Coded</span>
+                <div className="p-6 rounded-2xl soft-pill-indigo space-y-3">
+                  <div className="font-display font-bold text-lg text-white flex items-center justify-between">
+                    <span>Next.js &amp; React</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-xs font-bold">
+                      100% Hand-Coded
+                    </span>
                   </div>
-                  <ul className="text-xs text-[#D4CDC3] space-y-2">
+                  <ul className="text-xs text-white/90 space-y-2">
                     <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-champagne-gold shrink-0" />
+                      <Check className="w-4 h-4 text-white shrink-0" />
                       Infinite scalability: handles millions of dynamic database records.
                     </li>
                     <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-champagne-gold shrink-0" />
+                      <Check className="w-4 h-4 text-white shrink-0" />
                       100% Code Ownership: deploy to Vercel, Cloud Run, AWS, or your own server.
                     </li>
                     <li className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-champagne-gold shrink-0" />
+                      <Check className="w-4 h-4 text-white shrink-0" />
                       Zero licensing fees: open-source stack, no monthly platform rent.
                     </li>
                     <li className="flex items-start gap-2">
-                      <AlertTriangle className="w-4 h-4 text-champagne-gold shrink-0" />
-                      Requires a senior developer or retainer for deep content updates.
+                      <AlertTriangle className="w-4 h-4 text-white/80 shrink-0" />
+                      Requires a developer for structural code updates.
                     </li>
                   </ul>
                 </div>
@@ -675,17 +675,17 @@ export default function Guides() {
                 </h3>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+              <div className="-mx-2 px-2 overflow-x-auto pb-2">
+                <table className="w-full min-w-[580px] text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-champagne-gold/25 text-xs font-mono uppercase text-[#7D7367]">
-                      <th className="pb-3 font-bold">Criteria</th>
-                      <th className="pb-3 font-bold">React Native</th>
-                      <th className="pb-3 font-bold">Flutter</th>
-                      <th className="pb-3 font-bold">What It Means For You</th>
+                    <tr className="border-b border-slate-900/10 text-xs uppercase text-[#8E98A8]">
+                      <th className="pb-3 pr-4 font-semibold">Criteria</th>
+                      <th className="pb-3 pr-4 font-semibold">React Native</th>
+                      <th className="pb-3 pr-4 font-semibold">Flutter</th>
+                      <th className="pb-3 font-semibold">What It Means For You</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-champagne-gold/15">
+                  <tbody className="divide-y divide-slate-900/[0.06]">
                     <tr>
                       <td className="py-3.5 font-bold">Language</td>
                       <td className="py-3.5 text-[#52493E]">JavaScript / TypeScript</td>
@@ -719,31 +719,26 @@ export default function Guides() {
         )}
 
         {/* --- BOTTOM PROPOSAL CTA --- */}
-        <div className="mt-20 bg-matte-black text-soft-ivory rounded-3xl border border-champagne-gold/30 p-10 sm:p-12 text-center max-w-4xl mx-auto shadow-2xl space-y-6">
-          <span className="text-xs font-mono uppercase tracking-widest text-champagne-gold font-bold">
-            WANT A SCOPED PROPOSAL YOU CAN ACTUALLY CHECK AGAINST THIS LIST?
-          </span>
-          <h3 className="text-3xl sm:text-4xl font-display font-black max-w-2xl mx-auto">
-            Get an itemized proposal with guaranteed 48-hour prototype delivery.
+        <div className="mt-16 bento-surface p-8 sm:p-12 text-center max-w-4xl mx-auto space-y-5">
+          <span className="section-eyebrow block">Ready for a Clear Scope?</span>
+          <h3 className="text-2xl sm:text-3xl font-bold text-[#161922] max-w-2xl mx-auto">
+            Get an itemized proposal with a clickable 48-hour demo.
           </h3>
-          <p className="text-sm text-[#A89F91] max-w-xl mx-auto">
-            Our scopes name every single page, every integration, and every handover deliverable before you pay anything.
+          <p className="text-[15px] text-[#5A6475] max-w-xl mx-auto">
+            Every proposal names the exact deliverables, timeline, and source code ownership terms before you commit.
           </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/contact"
-              className="px-8 py-4 bg-champagne-gold hover:bg-muted-gold text-matte-black text-sm font-bold uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-md"
-            >
-              Request a Scoped Proposal
-              <ArrowRight className="w-4 h-4" />
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link to="/contact" className="soft-cta-dark px-7 py-3.5 text-[14.5px]">
+              <span>Request a Scoped Proposal</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
             </Link>
             <a
               href={getWhatsAppInquiryUrl('Guides Consultation')}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-4 bg-white/10 hover:bg-white/20 text-soft-ivory text-sm font-bold tracking-wider rounded-xl border border-white/20 transition-all cursor-pointer"
+              className="soft-pill px-6 py-3.5 text-[14.5px]"
             >
-              WhatsApp Us Directly →
+              WhatsApp Us Directly
             </a>
           </div>
         </div>

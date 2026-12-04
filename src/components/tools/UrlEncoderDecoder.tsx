@@ -128,39 +128,39 @@ export default function UrlEncoderDecoder() {
   };
 
   return (
-    <div className="space-y-12 text-left" id="url-encoder-decoder-tool">
+    <div className="space-y-10 text-left" id="url-encoder-decoder-tool">
       {/* Header & Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#111111] text-[#D6B46A] text-xs font-mono uppercase tracking-wider font-bold rounded-md">
+          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             RFC 3986 COMPLIANT
           </span>
-          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-[#D6B46A]/15 text-[#A68936] text-[11px] font-mono font-bold rounded-md border border-[#D6B46A]/30">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#A68936]" />
+          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             100% Client-Side · Zero Server Uploads
           </span>
         </div>
 
-        <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#111111] tracking-tight">
+        <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#1A1D24] tracking-tight">
           URL Encoder & Decoder
         </h2>
 
-        <p className="text-sm sm:text-base text-neutral-600 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[#5C6475] max-w-3xl leading-relaxed">
           Safely convert special characters and query strings into percent-encoded RFC 3986 format or decode encoded URLs back to clean human text in your browser.
         </p>
       </div>
 
       {/* Main Workspace Card */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+      <div className="soft-bento-card p-5 sm:p-7 space-y-6">
         {/* Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E1E5EC]">
           {/* Mode Selector Tabs */}
-          <div className="flex items-center bg-neutral-100 p-1 rounded-xl text-xs font-mono">
+          <div className="flex items-center bg-[#E9ECF1] p-1 rounded-xl border border-[#D5DAE4] text-xs font-mono">
             <button
               type="button"
               onClick={() => setMode('encodeComponent')}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                mode === 'encodeComponent' ? 'bg-[#111111] text-[#D6B46A] shadow-sm' : 'text-neutral-600 hover:text-neutral-900'
+                mode === 'encodeComponent' ? 'soft-pill-primary' : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Encode Component
@@ -169,7 +169,7 @@ export default function UrlEncoderDecoder() {
               type="button"
               onClick={() => setMode('encodeUri')}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                mode === 'encodeUri' ? 'bg-[#111111] text-[#D6B46A] shadow-sm' : 'text-neutral-600 hover:text-neutral-900'
+                mode === 'encodeUri' ? 'soft-pill-primary' : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Encode Full URI
@@ -178,7 +178,7 @@ export default function UrlEncoderDecoder() {
               type="button"
               onClick={() => setMode('decode')}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                mode === 'decode' ? 'bg-[#111111] text-[#D6B46A] shadow-sm' : 'text-neutral-600 hover:text-neutral-900'
+                mode === 'decode' ? 'soft-pill-primary' : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Decode
@@ -189,16 +189,16 @@ export default function UrlEncoderDecoder() {
             <button
               type="button"
               onClick={handleLoadSampleRaw}
-              className="px-2.5 py-1.5 bg-[#FFFDF8] hover:bg-[#F9F5EC] border border-[#D6B46A]/30 text-[#A68936] text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
+              className="px-2.5 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>Sample URL</span>
             </button>
 
             <button
               type="button"
               onClick={handleLoadSampleEncoded}
-              className="px-2.5 py-1.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs font-mono rounded-xl transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 soft-pill-secondary text-xs font-mono rounded-xl transition-colors cursor-pointer"
             >
               <span>Sample Encoded</span>
             </button>
@@ -207,18 +207,18 @@ export default function UrlEncoderDecoder() {
               type="button"
               onClick={handleSwap}
               disabled={!processedResult.output}
-              className="p-2 text-neutral-600 hover:text-neutral-900 bg-neutral-100 hover:bg-neutral-200 disabled:opacity-30 rounded-xl transition-colors cursor-pointer"
-              title="Swap Input & Output"
+              className="p-2 soft-pill-secondary disabled:opacity-30 rounded-xl transition-colors cursor-pointer"
+              aria-label="Swap Input and Output"
             >
-              <ArrowRightLeft className="w-4 h-4" />
+              <ArrowRightLeft className="w-4 h-4 text-[#6355E8]" />
             </button>
 
             <button
               type="button"
               onClick={handleClear}
               disabled={!inputVal}
-              className="p-2 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 rounded-xl transition-colors cursor-pointer"
-              title="Clear Buffer"
+              className="p-2 text-[#8E96A8] hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 rounded-xl transition-colors cursor-pointer"
+              aria-label="Clear Buffer"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -228,17 +228,18 @@ export default function UrlEncoderDecoder() {
         {/* Input Text Box */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-neutral-900 font-mono flex items-center gap-1.5">
+            <label className="text-xs font-bold text-[#1A1D24] font-mono flex items-center gap-1.5">
               <span>Input String</span>
-              <span className="text-[11px] font-normal text-neutral-500">
+              <span className="text-[11px] font-normal text-[#5C6475]">
                 ({mode === 'decode' ? 'Paste percent-encoded string to decode' : 'Paste plain text or URL to encode'})
               </span>
             </label>
-            <span className="text-[11px] font-mono text-neutral-400">
+            <span className="text-[11px] font-mono text-[#8E96A8]">
               {inputVal.length} chars · {new Blob([inputVal]).size} bytes
             </span>
           </div>
           <textarea
+            data-lenis-prevent
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             placeholder={
@@ -247,7 +248,7 @@ export default function UrlEncoderDecoder() {
                 : 'https://samaxon.site/search?q=luxury web design & development'
             }
             rows={5}
-            className="w-full p-3.5 bg-neutral-50 text-neutral-900 font-mono text-xs border border-neutral-200 rounded-2xl focus:outline-none focus:border-[#A68936] focus:bg-white resize-y"
+            className="w-full p-3.5 soft-input text-[#1A1D24] font-mono text-xs rounded-2xl focus:outline-none resize-y"
           />
         </div>
 
@@ -265,14 +266,14 @@ export default function UrlEncoderDecoder() {
         {/* Output Text Box */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-neutral-900 font-mono flex items-center gap-1.5">
-              <Code2 className="w-3.5 h-3.5 text-[#A68936]" />
+            <label className="text-xs font-bold text-[#1A1D24] font-mono flex items-center gap-1.5">
+              <Code2 className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>
                 {mode === 'decode' ? 'Decoded Result' : mode === 'encodeComponent' ? 'Encoded Component Result' : 'Encoded Full URI Result'}
               </span>
             </label>
             {processedResult.output && (
-              <span className="text-[11px] font-mono text-neutral-400">
+              <span className="text-[11px] font-mono text-[#8E96A8]">
                 {processedResult.output.length} chars · {new Blob([processedResult.output]).size} bytes
               </span>
             )}
@@ -280,11 +281,12 @@ export default function UrlEncoderDecoder() {
 
           <div className="relative">
             <textarea
+              data-lenis-prevent
               readOnly
               value={processedResult.output}
               placeholder="Processed result will appear here automatically..."
               rows={5}
-              className="w-full p-3.5 bg-neutral-900 text-neutral-100 font-mono text-xs border border-neutral-700 rounded-2xl focus:outline-none select-all resize-y"
+              className="w-full p-3.5 bg-[#E9ECF1] text-[#1A1D24] font-mono text-xs border border-[#D5DAE4] rounded-2xl focus:outline-none select-all resize-y shadow-inner"
             />
           </div>
 
@@ -294,7 +296,7 @@ export default function UrlEncoderDecoder() {
               type="button"
               onClick={handleCopy}
               disabled={!processedResult.output}
-              className="px-4 py-2 bg-[#D6B46A] hover:bg-[#c4a159] disabled:opacity-40 text-[#111111] text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-4 py-2 soft-pill-primary disabled:opacity-40 text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied Output!' : 'Copy Output'}</span>
@@ -305,69 +307,69 @@ export default function UrlEncoderDecoder() {
 
       {/* Difference Explanation: encodeURIComponent vs encodeURI */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white border border-neutral-200 rounded-2xl p-6 space-y-3">
-          <h3 className="text-sm font-bold text-[#111111] font-mono uppercase tracking-wide">
+        <div className="soft-card-elevated p-6 space-y-3">
+          <h3 className="text-sm font-bold text-[#1A1D24] font-mono uppercase tracking-wide">
             encodeURIComponent (Recommended for Parameters)
           </h3>
-          <p className="text-xs text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5C6475] leading-relaxed">
             Encodes all characters except letters, digits, and <code>- _ . ! ~ * ' ( )</code>. Characters with reserved URI meaning like <code>: / ? & = # +</code> are converted into percent escapes (e.g. <code>&</code> becomes <code>%26</code>).
           </p>
-          <div className="p-2.5 bg-neutral-50 rounded-xl font-mono text-[11px] text-neutral-700">
+          <div className="p-2.5 bg-[#E9ECF1] rounded-xl font-mono text-[11px] text-[#1A1D24] shadow-inner">
             <strong>Use Case:</strong> Query parameter values (e.g. <code>?redirect=https%3A%2F%2Fexample.com</code>).
           </div>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-2xl p-6 space-y-3">
-          <h3 className="text-sm font-bold text-[#111111] font-mono uppercase tracking-wide">
+        <div className="soft-card-elevated p-6 space-y-3">
+          <h3 className="text-sm font-bold text-[#1A1D24] font-mono uppercase tracking-wide">
             encodeURI (Preserves Full Web Addresses)
           </h3>
-          <p className="text-xs text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5C6475] leading-relaxed">
             Encodes only illegal URI characters (like spaces and Unicode glyphs), preserving URL protocol separators like <code>http://</code>, slashes <code>/</code>, question marks <code>?</code>, ampersands <code>&</code>, and hashes <code>#</code>.
           </p>
-          <div className="p-2.5 bg-neutral-50 rounded-xl font-mono text-[11px] text-neutral-700">
+          <div className="p-2.5 bg-[#E9ECF1] rounded-xl font-mono text-[11px] text-[#1A1D24] shadow-inner">
             <strong>Use Case:</strong> Encoding an entire destination address without breaking its navigable protocol and path syntax.
           </div>
         </div>
       </div>
 
       {/* Common ASCII Percent-Encoding Reference Table */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-7 space-y-4">
+      <div className="soft-card-elevated p-6 sm:p-7 space-y-4">
         <div className="flex items-center gap-2">
-          <Table className="w-4 h-4 text-[#A68936]" />
-          <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wide font-mono">
+          <Table className="w-4 h-4 text-[#6355E8]" />
+          <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono">
             Common ASCII Percent-Encoding Cheat Sheet
           </h3>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs font-mono">
           {COMMON_ENCODINGS.map(item => (
-            <div key={item.char} className="p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl flex items-center justify-between">
-              <span className="text-neutral-600 font-bold">{item.char}</span>
-              <span className="text-[#A68936] font-bold">{item.code}</span>
+            <div key={item.char} className="p-2.5 bg-[#F6F7FA] border border-[#E1E5EC] rounded-xl flex items-center justify-between">
+              <span className="text-[#5C6475] font-bold">{item.char}</span>
+              <span className="text-[#6355E8] font-bold">{item.code}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-4 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
+        <div className="space-y-4 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">Why do URLs require percent-encoding?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">Why do URLs require percent-encoding?</p>
+            <p className="mt-1">
               Under RFC 3986, URLs can only be sent over the Internet using the standard ASCII character set. Characters outside this set (including spaces, symbols, and non-Latin alphabets) must be converted into a valid percent-encoded format (<code>%</code> followed by two hexadecimal digits).
             </p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">What is the difference between %20 and + for spaces?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">What is the difference between %20 and + for spaces?</p>
+            <p className="mt-1">
               In standard URL query strings (<code>application/x-www-form-urlencoded</code>), spaces are frequently encoded as <code>+</code>. In strict RFC 3986 URI paths, spaces are encoded as <code>%20</code>. Our decoder transparently handles both variations.
             </p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Does this tool execute or request any encoded URLs?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">Does this tool execute or request any encoded URLs?</p>
+            <p className="mt-1">
               No. The tool performs pure string parsing inside your browser’s JavaScript runtime. It never makes outbound HTTP network requests or executes URL destinations.
             </p>
           </div>
@@ -375,40 +377,40 @@ export default function UrlEncoderDecoder() {
       </div>
 
       {/* Related Tools Recommendations */}
-      <div className="bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl p-6 space-y-3">
-        <span className="text-xs font-mono text-[#A68936] font-bold uppercase tracking-wider">Related Developer Tools</span>
+      <div className="soft-bento-card p-6 space-y-3">
+        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Developer Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <RouterLink
             to="/tools/utm-campaign-url-builder"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>UTM Campaign URL Builder</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Build encoded marketing URLs for Google Analytics.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Build encoded marketing URLs for Google Analytics.</p>
           </RouterLink>
 
           <RouterLink
             to="/tools/canonical-url-validator"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>Canonical URL Validator</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Audit URL normalization and canonical header rules.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Audit URL normalization and canonical header rules.</p>
           </RouterLink>
 
           <RouterLink
             to="/tools/api-request-builder"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>API Request Builder</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Execute REST queries with custom encoded parameters.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Execute REST queries with custom encoded parameters.</p>
           </RouterLink>
         </div>
       </div>

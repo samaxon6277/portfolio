@@ -174,12 +174,12 @@ export default function RegexTester() {
           onClick={() => setSelectedMatchIdx(m.matchIndex)}
           className={`px-1 py-0.5 rounded cursor-pointer transition-all font-mono font-bold ${
             isSelected
-              ? 'bg-[#D6B46A] text-neutral-900 ring-2 ring-[#111111]'
+              ? 'bg-[#6355E8] text-white ring-2 ring-[#6355E8]/40'
               : idx % 2 === 0
-              ? 'bg-amber-200/90 text-amber-950 hover:bg-amber-300'
-              : 'bg-emerald-200/90 text-emerald-950 hover:bg-emerald-300'
+              ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200'
+              : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
           }`}
-          title={`Match #${m.matchIndex + 1} at offset ${m.index}`}
+          aria-label={`Match #${m.matchIndex + 1} at offset ${m.index}`}
         >
           {m.fullMatch}
         </mark>
@@ -207,22 +207,22 @@ export default function RegexTester() {
       />
 
       {/* Pattern & Flags Workspace */}
-      <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label htmlFor="regex-pattern" className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+            <label htmlFor="regex-pattern" className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
               Regular Expression Pattern
             </label>
-            <div className="flex items-center gap-1.5 bg-neutral-100 p-1 rounded-xl">
+            <div className="flex items-center gap-1.5 bg-[#E9ECF1] p-1 rounded-xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
               {(['g', 'i', 'm', 's', 'u'] as const).map(flag => (
                 <button
                   key={flag}
                   type="button"
                   onClick={() => setFlags(f => ({ ...f, [flag]: !f[flag] }))}
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                    flags[flag] ? 'bg-[#111111] text-[#D6B46A]' : 'text-neutral-500 hover:text-neutral-900'
+                    flags[flag] ? 'soft-pill-primary text-white shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
                   }`}
-                  title={`Toggle flag /${flag}/`}
+                  aria-label={`Toggle flag /${flag}/`}
                 >
                   {flag}
                 </button>
@@ -230,8 +230,8 @@ export default function RegexTester() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-neutral-900 text-neutral-100 rounded-2xl p-2 px-4 border border-neutral-800">
-            <span className="font-mono text-neutral-500 text-lg">/</span>
+          <div className="flex items-center gap-2 soft-input rounded-2xl p-2.5 px-4">
+            <span className="font-mono text-[#8A94A6] text-lg font-bold">/</span>
             <input
               id="regex-pattern"
               type="text"
@@ -239,9 +239,9 @@ export default function RegexTester() {
               onChange={(e) => setPattern(e.target.value)}
               placeholder="e.g. ([a-z]+)@([a-z]+)"
               spellCheck={false}
-              className="flex-1 bg-transparent font-mono text-sm sm:text-base text-neutral-100 focus:outline-none selection:bg-[#D6B46A]/30"
+              className="flex-1 bg-transparent font-mono text-sm sm:text-base text-[#14171F] focus:outline-none selection:bg-[#6355E8]/20"
             />
-            <span className="font-mono text-neutral-500 text-lg">/{activeFlagsString}</span>
+            <span className="font-mono text-[#6355E8] text-lg font-bold">/{activeFlagsString}</span>
           </div>
 
           {error ? (
@@ -250,7 +250,7 @@ export default function RegexTester() {
               <span>{error}</span>
             </div>
           ) : (
-            <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
+            <div className="flex items-center justify-between text-xs font-mono text-[#5A6275]">
               <span className="flex items-center gap-1.5 text-emerald-700 font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 Valid Regex · {matches.length} {matches.length === 1 ? 'match' : 'matches'} found
@@ -264,8 +264,8 @@ export default function RegexTester() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           {/* Editor Input */}
           <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs font-mono text-neutral-600">
-              <label htmlFor="test-text-input" className="font-bold uppercase">Test Text Input</label>
+            <div className="flex justify-between items-center text-xs font-mono text-[#5A6275]">
+              <label htmlFor="test-text-input" className="font-bold uppercase text-[#14171F]">Test Text Input</label>
               <ClearButton onClear={() => setTestText('')} />
             </div>
             <textarea
@@ -274,16 +274,20 @@ export default function RegexTester() {
               onChange={(e) => setTestText(e.target.value)}
               rows={12}
               spellCheck={false}
-              className="w-full p-4 bg-neutral-900 text-neutral-100 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#D6B46A]/30 leading-relaxed border border-neutral-800"
+              data-lenis-prevent
+              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F]"
             />
           </div>
 
           {/* Real-time Match Visualizer */}
           <div className="space-y-2">
-            <span className="text-xs font-mono font-bold uppercase text-neutral-600 block">
+            <span className="text-xs font-mono font-bold uppercase text-[#14171F] block">
               Match Highlights & Offsets
             </span>
-            <div className="w-full p-4 bg-neutral-50 border border-neutral-200 rounded-2xl min-h-[260px] max-h-[360px] overflow-y-auto font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-neutral-800 select-text">
+            <div
+              data-lenis-prevent
+              className="w-full p-4 soft-card-elevated rounded-2xl min-h-[260px] max-h-[360px] overflow-y-auto font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#14171F] select-text"
+            >
               {renderedHighlightedText}
             </div>
           </div>
@@ -292,41 +296,41 @@ export default function RegexTester() {
 
       {/* Match Inspector & Capture Groups Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-6 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-            <ListFilter className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-6 soft-bento-card p-6 space-y-4">
+          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
+            <ListFilter className="w-4 h-4 text-[#6355E8]" />
             Match Inspector ({matches.length})
           </h3>
 
           {matches.length === 0 ? (
-            <p className="text-xs font-mono text-neutral-400 py-6 text-center">
+            <p className="text-xs font-mono text-[#8A94A6] py-6 text-center">
               No matches found in the current text buffer.
             </p>
           ) : (
-            <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+            <div data-lenis-prevent className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
               {matches.map((m) => (
                 <div
                   key={m.matchIndex}
                   onClick={() => setSelectedMatchIdx(m.matchIndex)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                     selectedMatchIdx === m.matchIndex
-                      ? 'bg-[#111111] text-[#FFFDF8] border-neutral-800 shadow-xs'
-                      : 'bg-neutral-50 hover:bg-neutral-100 border-neutral-200 text-neutral-800'
+                      ? 'bg-indigo-50/90 text-[#14171F] border-[#6355E8]/40 shadow-xs'
+                      : 'soft-card-elevated hover:border-slate-300 text-[#14171F]'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold">Match #{m.matchIndex + 1}</span>
-                    <span className="opacity-70 text-[11px]">Offset: {m.index}..{m.index + m.length} ({m.length} chars)</span>
+                    <span className="font-bold text-[#6355E8]">Match #{m.matchIndex + 1}</span>
+                    <span className="text-[#5A6275] text-[11px]">Offset: {m.index}..{m.index + m.length} ({m.length} chars)</span>
                   </div>
-                  <div className="mt-1.5 p-2 bg-black/20 rounded font-mono text-xs truncate">
+                  <div className="mt-1.5 p-2 soft-input rounded font-mono text-xs truncate text-[#14171F]">
                     <code>{m.fullMatch}</code>
                   </div>
                   {m.groups.length > 0 && (
-                    <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
+                    <div className="mt-2 pt-2 border-t border-slate-200/70 space-y-1">
                       {m.groups.map(g => (
                         <div key={g.index} className="flex items-center gap-2 text-[11px] font-mono">
-                          <span className="opacity-60">Group {g.index}:</span>
-                          <span className="font-bold text-[#D6B46A] truncate">{g.value}</span>
+                          <span className="text-[#5A6275]">Group {g.index}:</span>
+                          <span className="font-bold text-[#6355E8] truncate">{g.value}</span>
                         </div>
                       ))}
                     </div>
@@ -338,16 +342,16 @@ export default function RegexTester() {
         </div>
 
         {/* Practical Cheat Sheet Presets */}
-        <div className="lg:col-span-6 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-            <Sparkles className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-6 soft-bento-card p-6 space-y-4">
+          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
+            <Sparkles className="w-4 h-4 text-[#6355E8]" />
             Practical Regex Presets Library
           </h3>
-          <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+          <div data-lenis-prevent className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
             {CHEAT_SHEET_PATTERNS.map((p) => (
-              <div key={p.title} className="p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl space-y-2">
+              <div key={p.title} className="p-3.5 soft-card-elevated rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold font-mono text-neutral-900">{p.title}</span>
+                  <span className="text-xs font-bold font-mono text-[#14171F]">{p.title}</span>
                   <div className="flex items-center gap-2">
                     <CopyButton textToCopy={p.pattern} label="Copy" />
                     <button
@@ -356,14 +360,14 @@ export default function RegexTester() {
                         setPattern(p.pattern);
                         setTestText(p.sampleText);
                       }}
-                      className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#111111] text-[#D6B46A] hover:bg-neutral-800 transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold soft-pill-primary text-white transition-all cursor-pointer"
                     >
                       Use Pattern
                     </button>
                   </div>
                 </div>
-                <p className="text-[11px] text-neutral-600">{p.description}</p>
-                <div className="p-2 bg-neutral-900 text-neutral-100 rounded font-mono text-[11px] overflow-x-auto">
+                <p className="text-[11px] text-[#5A6275]">{p.description}</p>
+                <div data-lenis-prevent className="p-2 soft-input rounded font-mono text-[11px] overflow-x-auto text-[#14171F]">
                   <code>{p.pattern}</code>
                 </div>
               </div>

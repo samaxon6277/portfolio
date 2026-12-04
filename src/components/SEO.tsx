@@ -53,13 +53,21 @@ export default function SEO({
     metaKeywords.setAttribute('content', formattedKeywords);
 
     // 4. Robots Directives (Handles indexable vs restricted/404 routes)
+    const isRestrictedRoute =
+      noindex ||
+      canonicalPath.startsWith('/admin') ||
+      canonicalPath.startsWith('/control') ||
+      (typeof window !== 'undefined' &&
+        (window.location.pathname.startsWith('/admin') ||
+          window.location.pathname.startsWith('/control')));
+
     let metaRobots = document.querySelector('meta[name="robots"]');
     if (!metaRobots) {
       metaRobots = document.createElement('meta');
       metaRobots.setAttribute('name', 'robots');
       document.head.appendChild(metaRobots);
     }
-    metaRobots.setAttribute('content', noindex ? 'noindex, nofollow' : 'index, follow');
+    metaRobots.setAttribute('content', isRestrictedRoute ? 'noindex, nofollow' : 'index, follow');
 
     // 5. Open Graph (OG) and Twitter Cards
     const canonicalUrl = `${SITE_CONFIG.baseUrl}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`;

@@ -1,8 +1,6 @@
 import React from 'react';
 import { 
-  Search, FileText, CheckCircle2, AlertTriangle, 
-  XCircle, Globe, Share2, Layers, Wrench, ExternalLink,
-  Bot, Sparkles, Brain, HelpCircle, ShieldCheck
+  Search, Share2, Wrench, Bot, Sparkles, Brain, HelpCircle
 } from 'lucide-react';
 import { ComprehensiveAuditReport } from '../../../utils/auditEngine/types';
 
@@ -57,60 +55,56 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
   const h1Count = seo.headings.h1List.length;
 
   return (
-    <div className="space-y-6 text-left animate-fade-in">
-      {/* Top Banner */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-4">
+    <div className="space-y-6 text-left">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase text-[#85641C]">
-              <Search className="w-4 h-4 text-[#D6B46A]" />
-              <span>Technical SEO, Crawlability &amp; Social Snippets</span>
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+              <Search className="w-4 h-4" />
+              <span>Technical SEO, AEO, GEO &amp; Social Graph</span>
             </div>
-            <h3 className="font-display font-black text-xl sm:text-2xl text-[#111111]">
-              Search Engine &amp; Social Graph Inspection
+            <h3 className="font-display font-bold text-xl sm:text-2xl text-[#1A202C] tracking-tight">
+              Search Engine &amp; Conversational AI Readiness
             </h3>
-            <p className="text-xs text-[#8A8178]">
-              Validates page titles, meta descriptions, canonical targets, heading hierarchy, OpenGraph social cards, and Schema.org JSON-LD.
+            <p className="text-xs text-[#5A6475]">
+              Validates page titles, meta descriptions, canonical targets, heading hierarchy, OpenGraph social cards, Schema.org JSON-LD, and LLM citation signals.
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] uppercase font-mono text-[#8A8178] block">SEO Score</span>
-            <span className="font-display font-black text-3xl text-[#111111]">
+            <span className="text-[10px] uppercase font-mono text-[#7C8798] block">SEO Score</span>
+            <span className="font-display font-bold text-3xl text-[#1A202C]">
               {report.categoryStats?.seo?.score ?? report.scores?.seo ?? 0}
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">/100</span>
+            <span className="text-xs font-mono text-[#7C8798]">/100</span>
           </div>
         </div>
 
-        {/* Title & Description Quality Meters */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Title Meter */}
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#111111]">HTML &lt;title&gt; Tag</span>
-              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                isTitleIdeal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+          <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#1A202C]">HTML &lt;title&gt; Tag</span>
+              <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                isTitleIdeal ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' : 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/30'
               }`}>
-                {titleLength} characters {isTitleIdeal ? '(Ideal: 50-60)' : '(Needs Adjustment)'}
+                {titleLength} chars {isTitleIdeal ? '(Ideal: 50-60)' : '(Adjust Length)'}
               </span>
             </div>
-            <p className="font-mono text-xs text-[#111111] bg-white p-2.5 rounded-xl border border-[#D6B46A]/20">
+            <p className="font-mono text-xs text-[#1A202C] soft-inset-well p-3 rounded-xl">
               {seo.title || '<Missing Title Tag>'}
             </p>
           </div>
 
-          {/* Meta Description Meter */}
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#111111]">Meta Description</span>
-              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                isDescIdeal ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+          <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#1A202C]">Meta Description</span>
+              <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+                isDescIdeal ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' : 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/30'
               }`}>
-                {descLength} characters {isDescIdeal ? '(Ideal: 120-160)' : '(Needs Adjustment)'}
+                {descLength} chars {isDescIdeal ? '(Ideal: 120-160)' : '(Adjust Length)'}
               </span>
             </div>
-            <p className="font-mono text-xs text-[#111111] bg-white p-2.5 rounded-xl border border-[#D6B46A]/20">
+            <p className="font-mono text-xs text-[#1A202C] soft-inset-well p-3 rounded-xl">
               {seo.metaDescription || '<Missing Meta Description>'}
             </p>
           </div>
@@ -120,57 +114,56 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
       {/* AEO & GEO Intelligence Panels */}
       {(aeo || geo) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* AEO: Answer Engine Optimization */}
           {aeo && (
-            <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-[#F4EFE6] rounded-xl text-[#85641C]">
+            <div className="soft-bento-card p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#6355E8]">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-display font-black text-sm text-[#111111]">
+                    <h4 className="font-display font-bold text-sm text-[#1A202C]">
                       AEO (Answer Engine Optimization)
                     </h4>
-                    <span className="text-[11px] text-[#8A8178]">
-                      Voice search, featured snippets &amp; AI answers
+                    <span className="text-[11px] text-[#5A6475]">
+                      Voice search, featured snippets &amp; direct AI answers
                     </span>
                   </div>
                 </div>
-                <span className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full ${
-                  aeo.voiceSearchReadiness === 'High' ? 'bg-emerald-100 text-emerald-800' :
-                  aeo.voiceSearchReadiness === 'Medium' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                <span className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border ${
+                  aeo.voiceSearchReadiness === 'High' ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' :
+                  aeo.voiceSearchReadiness === 'Medium' ? 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/30' : 'bg-[#FFF1F2] text-[#E11D48] border-[#EF5B5B]/30'
                 }`}>
                   Voice: {aeo.voiceSearchReadiness}
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Entity Clarity</span>
-                  <span className="font-display font-black text-lg text-[#111111]">{aeo.entityClarityScore}</span>
-                  <span className="text-[10px] font-mono text-[#8A8178]">/100</span>
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="soft-card-elevated p-3 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Entity Clarity</span>
+                  <span className="font-display font-bold text-lg text-[#1A202C]">{aeo.entityClarityScore}</span>
+                  <span className="text-[10px] font-mono text-[#7C8798]">/100</span>
                 </div>
-                <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">FAQ Schema</span>
-                  <span className="font-display font-black text-sm text-[#111111] block mt-1">
+                <div className="soft-card-elevated p-3 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">FAQ Schema</span>
+                  <span className="font-display font-bold text-sm text-[#1A202C] block mt-1">
                     {aeo.hasFaqSchema ? 'Present' : 'Missing'}
                   </span>
                 </div>
-                <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Answer Readability</span>
-                  <span className="font-display font-black text-sm text-[#111111] capitalize block mt-1">
+                <div className="soft-card-elevated p-3 rounded-xl">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Answer Clarity</span>
+                  <span className="font-display font-bold text-sm text-[#1A202C] capitalize block mt-1">
                     {aeo.directAnswerReadability}
                   </span>
                 </div>
               </div>
 
               {aeo.detectedEntities.length > 0 && (
-                <div className="space-y-1 text-xs">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Detected Knowledge Graph Entities:</span>
+                <div className="space-y-1.5 text-xs">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Detected Knowledge Graph Entities:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {aeo.detectedEntities.map((ent, idx) => (
-                      <span key={idx} className="text-[11px] font-mono px-2 py-0.5 bg-[#F4EFE6] text-[#111111] rounded-lg border border-[#D6B46A]/25">
+                      <span key={idx} className="text-[11px] font-mono px-2.5 py-1 soft-inset-well text-[#1A202C] rounded-lg">
                         {ent}
                       </span>
                     ))}
@@ -178,24 +171,22 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
                 </div>
               )}
 
-              {/* Evidence-Based AEO Checks */}
               {aeo.checks && aeo.checks.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-[#D6B46A]/15">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">AEO Verification Checklist:</span>
-                  <div className="space-y-1.5">
+                <div className="space-y-2 pt-2 border-t border-slate-900/[0.06]">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">AEO Verification Checklist:</span>
+                  <div className="space-y-2">
                     {aeo.checks.map((chk, idx) => (
-                      <div key={idx} className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/15 rounded-xl text-left space-y-1">
+                      <div key={idx} className="p-3 soft-card-elevated rounded-xl text-left space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#111111]">{chk.name}</span>
-                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
-                            chk.status === 'PASS' ? 'bg-emerald-100 text-emerald-800' :
-                            chk.status === 'WARNING' ? 'bg-amber-100 text-amber-800' :
-                            chk.status === 'NOT AVAILABLE' ? 'bg-zinc-100 text-zinc-700' : 'bg-rose-100 text-rose-800'
+                          <span className="text-xs font-semibold text-[#1A202C]">{chk.name}</span>
+                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full uppercase ${
+                            String(chk.status).toUpperCase() === 'PASS' ? 'bg-[#ECFDF5] text-[#059669]' :
+                            String(chk.status).toUpperCase().includes('WARN') ? 'bg-[#FFFBEB] text-[#D97706]' : 'bg-[#FFF1F2] text-[#E11D48]'
                           }`}>
                             {chk.status}
                           </span>
                         </div>
-                        <p className="text-[11px] font-mono text-[#8A8178]">{chk.evidence}</p>
+                        <p className="text-[11px] font-mono text-[#5A6475]">{chk.evidence}</p>
                       </div>
                     ))}
                   </div>
@@ -203,11 +194,11 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
               )}
 
               {aeo.recommendations.length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-[#D6B46A]/15">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">AEO Priorities:</span>
+                <div className="space-y-1.5 pt-2 border-t border-slate-900/[0.06]">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">AEO Priorities:</span>
                   {aeo.recommendations.slice(0, 2).map((rec, idx) => (
-                    <div key={idx} className="text-xs text-[#111111] flex items-start gap-1.5 bg-[#FFFDF8] p-2 rounded-xl border border-[#D6B46A]/15">
-                      <HelpCircle className="w-3.5 h-3.5 text-[#D6B46A] shrink-0 mt-0.5" />
+                    <div key={idx} className="text-xs text-[#1A202C] flex items-start gap-2 soft-card-elevated p-2.5 rounded-xl">
+                      <HelpCircle className="w-3.5 h-3.5 text-[#6355E8] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </div>
                   ))}
@@ -216,42 +207,40 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
             </div>
           )}
 
-          {/* GEO: Generative Engine Optimization */}
           {geo && (
-            <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 bg-[#F4EFE6] rounded-xl text-[#85641C]">
+            <div className="soft-bento-card p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#6355E8]">
                     <Bot className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-display font-black text-sm text-[#111111]">
+                    <h4 className="font-display font-bold text-sm text-[#1A202C]">
                       GEO (Generative Engine Optimization)
                     </h4>
-                    <span className="text-[11px] text-[#8A8178]">
-                      AI search citations (ChatGPT, Perplexity, Claude)
+                    <span className="text-[11px] text-[#5A6475]">
+                      AI search citations (ChatGPT, Perplexity, Claude, Gemini)
                     </span>
                   </div>
                 </div>
-                <span className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full ${
-                  geo.aiReadinessLevel === 'AI-Ready' ? 'bg-emerald-100 text-emerald-800' :
-                  geo.aiReadinessLevel === 'Partially Optimized' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                <span className={`text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border ${
+                  geo.aiReadinessLevel === 'AI-Ready' ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' :
+                  geo.aiReadinessLevel === 'Partially Optimized' ? 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/30' : 'bg-[#FFF1F2] text-[#E11D48] border-[#EF5B5B]/30'
                 }`}>
                   {geo.aiReadinessLevel}
                 </span>
               </div>
 
-              {/* AI Bots Status Grid */}
               <div className="space-y-1.5">
-                <span className="text-[10px] font-mono uppercase text-[#8A8178] block">robots.txt AI Crawlers Access:</span>
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-center">
+                <span className="text-[10px] font-mono uppercase text-[#7C8798] block">robots.txt AI Crawlers Access:</span>
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
                   {Object.entries(geo.aiBotsStatus).map(([bot, status]) => (
-                    <div key={bot} className="p-2 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                      <span className="text-[9px] font-mono text-[#8A8178] block truncate uppercase">
+                    <div key={bot} className="soft-card-elevated p-2.5 rounded-xl">
+                      <span className="text-[9px] font-mono text-[#7C8798] block truncate uppercase">
                         {bot.replace('Bot', '').replace('Extended', '+')}
                       </span>
                       <span className={`text-[10px] font-mono font-bold capitalize block mt-0.5 ${
-                        status === 'disallowed' ? 'text-rose-700' : 'text-emerald-700'
+                        status === 'disallowed' ? 'text-[#E11D48]' : 'text-[#059669]'
                       }`}>
                         {status}
                       </span>
@@ -260,86 +249,50 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center pt-2">
-                <div className="p-2 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[9px] font-mono uppercase text-[#8A8178] block">Citeability</span>
-                  <span className="font-display font-black text-base text-[#111111]">{geo.factualCiteabilityScore}</span>
-                  <span className="text-[9px] font-mono text-[#8A8178]">/100</span>
+              <div className="grid grid-cols-3 gap-2.5 text-center pt-1">
+                <div className="soft-card-elevated p-2.5 rounded-xl">
+                  <span className="text-[9px] font-mono uppercase text-[#7C8798] block">Citeability</span>
+                  <span className="font-display font-bold text-base text-[#1A202C]">{geo.factualCiteabilityScore}</span>
+                  <span className="text-[9px] font-mono text-[#7C8798]">/100</span>
                 </div>
-                <div className="p-2 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[9px] font-mono uppercase text-[#8A8178] block">Text/HTML</span>
-                  <span className="font-display font-black text-base text-[#111111]">{geo.cleanTextToHtmlRatio}%</span>
+                <div className="soft-card-elevated p-2.5 rounded-xl">
+                  <span className="text-[9px] font-mono uppercase text-[#7C8798] block">Text/HTML</span>
+                  <span className="font-display font-bold text-base text-[#1A202C]">{geo.cleanTextToHtmlRatio}%</span>
                 </div>
-                <div className="p-2 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-                  <span className="text-[9px] font-mono uppercase text-[#8A8178] block">JS Dependency</span>
-                  <span className="font-display font-black text-xs text-[#111111] capitalize block mt-1">{geo.clientRenderDependency}</span>
-                </div>
-              </div>
-
-              {/* llms.txt and Google-Extended Technical Disclosure Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#D6B46A]/15 text-left">
-                <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/15 rounded-xl space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold text-[#111111]">llms.txt</span>
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 bg-zinc-100 text-zinc-700 rounded font-bold">
-                      Optional
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-[#8A8178] leading-tight">
-                    {geo.llmsTxtStatus?.note || 'Optional markdown summary for LLMs; not required for Google search ranking.'}
-                  </p>
-                </div>
-                <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/15 rounded-xl space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold text-[#111111]">Google-Extended</span>
-                    <span className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded font-bold ${
-                      geo.googleExtendedAnalysis?.status === 'disallowed' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'
-                    }`}>
-                      {geo.googleExtendedAnalysis?.status || 'Allowed'}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-[#8A8178] leading-tight">
-                    Controls Gemini training grounding only. Does not influence standard Google Search indexing.
-                  </p>
+                <div className="soft-card-elevated p-2.5 rounded-xl">
+                  <span className="text-[9px] font-mono uppercase text-[#7C8798] block">JS Dependency</span>
+                  <span className="font-display font-bold text-xs text-[#1A202C] capitalize block mt-1">{geo.clientRenderDependency}</span>
                 </div>
               </div>
 
-              {/* Evidence-Based GEO Checks */}
               {geo.checks && geo.checks.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-[#D6B46A]/15">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">GEO Technical Evidence:</span>
-                  <div className="space-y-1.5">
+                <div className="space-y-2 pt-2 border-t border-slate-900/[0.06]">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">GEO Technical Evidence:</span>
+                  <div className="space-y-2">
                     {geo.checks.map((chk, idx) => (
-                      <div key={idx} className="p-2 bg-[#FFFDF8] border border-[#D6B46A]/15 rounded-xl text-left space-y-0.5">
+                      <div key={idx} className="p-3 soft-card-elevated rounded-xl text-left space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-[#111111]">{chk.name}</span>
-                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
-                            chk.status === 'PASS' ? 'bg-emerald-100 text-emerald-800' :
-                            chk.status === 'WARNING' ? 'bg-amber-100 text-amber-800' :
-                            chk.status === 'NOT AVAILABLE' ? 'bg-zinc-100 text-zinc-700' : 'bg-rose-100 text-rose-800'
+                          <span className="text-xs font-semibold text-[#1A202C]">{chk.name}</span>
+                          <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-full uppercase ${
+                            String(chk.status).toUpperCase() === 'PASS' ? 'bg-[#ECFDF5] text-[#059669]' :
+                            String(chk.status).toUpperCase().includes('WARN') ? 'bg-[#FFFBEB] text-[#D97706]' : 'bg-[#FFF1F2] text-[#E11D48]'
                           }`}>
                             {chk.status}
                           </span>
                         </div>
-                        <p className="text-[10px] font-mono text-[#8A8178]">{chk.evidence}</p>
+                        <p className="text-[11px] font-mono text-[#5A6475]">{chk.evidence}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* AI Visibility vs Readiness Disclaimer */}
-              <div className="p-2.5 bg-[#F4EFE6]/60 rounded-xl border border-[#D6B46A]/20 text-[10px] text-[#8A8178] text-left leading-relaxed">
-                <span className="font-bold text-[#111111] block mb-0.5">Readiness vs. Observed Visibility:</span>
-                This audit analyzes on-page HTML, structured data, and crawler policies. Real-world AI search citations depend on external LLM indexing and live user query relevance.
-              </div>
-
               {geo.recommendations.length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-[#D6B46A]/15">
-                  <span className="text-[10px] font-mono uppercase text-[#8A8178] block">GEO Priorities:</span>
+                <div className="space-y-1.5 pt-2 border-t border-slate-900/[0.06]">
+                  <span className="text-[10px] font-mono uppercase text-[#7C8798] block">GEO Priorities:</span>
                   {geo.recommendations.slice(0, 2).map((rec, idx) => (
-                    <div key={idx} className="text-xs text-[#111111] flex items-start gap-1.5 bg-[#FFFDF8] p-2 rounded-xl border border-[#D6B46A]/15">
-                      <Brain className="w-3.5 h-3.5 text-[#D6B46A] shrink-0 mt-0.5" />
+                    <div key={idx} className="text-xs text-[#1A202C] flex items-start gap-2 soft-card-elevated p-2.5 rounded-xl">
+                      <Brain className="w-3.5 h-3.5 text-[#6355E8] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </div>
                   ))}
@@ -352,39 +305,38 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
 
       {/* Heading Hierarchy & Social Graph Preview */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Headings Hierarchy */}
-        <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-            <h4 className="font-display font-black text-sm text-[#111111]">
+        <div className="soft-bento-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+            <h4 className="font-display font-bold text-sm text-[#1A202C]">
               Document Heading Structure
             </h4>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-              h1Count === 1 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+            <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+              h1Count === 1 ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' : 'bg-[#FFF1F2] text-[#E11D48] border-[#EF5B5B]/30'
             }`}>
               {h1Count === 1 ? '1 H1 (Valid)' : `${h1Count} H1 Tags`}
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-[#8A8178] block">&lt;h1&gt;</span>
-              <span className="font-display font-black text-lg text-[#111111]">{h1Count}</span>
+          <div className="grid grid-cols-3 gap-2.5 text-center">
+            <div className="soft-card-elevated p-3 rounded-xl">
+              <span className="text-[10px] font-mono uppercase text-[#7C8798] block">&lt;h1&gt;</span>
+              <span className="font-display font-bold text-lg text-[#1A202C]">{h1Count}</span>
             </div>
-            <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-[#8A8178] block">&lt;h2&gt;</span>
-              <span className="font-display font-black text-lg text-[#111111]">{seo.headings.h2Count}</span>
+            <div className="soft-card-elevated p-3 rounded-xl">
+              <span className="text-[10px] font-mono uppercase text-[#7C8798] block">&lt;h2&gt;</span>
+              <span className="font-display font-bold text-lg text-[#1A202C]">{seo.headings.h2Count}</span>
             </div>
-            <div className="p-2.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl">
-              <span className="text-[10px] font-mono uppercase text-[#8A8178] block">&lt;h3&gt;</span>
-              <span className="font-display font-black text-lg text-[#111111]">{seo.headings.h3Count}</span>
+            <div className="soft-card-elevated p-3 rounded-xl">
+              <span className="text-[10px] font-mono uppercase text-[#7C8798] block">&lt;h3&gt;</span>
+              <span className="font-display font-bold text-lg text-[#1A202C]">{seo.headings.h3Count}</span>
             </div>
           </div>
 
           {seo.headings.h1List.length > 0 && (
-            <div className="space-y-1 text-xs">
-              <span className="text-[10px] font-mono uppercase text-[#8A8178] block">H1 Tag Content:</span>
+            <div className="space-y-1.5 text-xs">
+              <span className="text-[10px] font-mono uppercase text-[#7C8798] block">H1 Tag Content:</span>
               {seo.headings.h1List.map((h1, idx) => (
-                <div key={idx} className="p-2.5 bg-[#F4EFE6]/50 rounded-xl font-mono text-[#111111]">
+                <div key={idx} className="p-3 soft-inset-well rounded-xl font-mono text-[#1A202C]">
                   "{h1}"
                 </div>
               ))}
@@ -392,36 +344,35 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
           )}
         </div>
 
-        {/* Social Card / OpenGraph Preview */}
-        <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-            <h4 className="font-display font-black text-sm text-[#111111] flex items-center gap-1.5">
-              <Share2 className="w-4 h-4 text-[#D6B46A]" />
+        <div className="soft-bento-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+            <h4 className="font-display font-bold text-sm text-[#1A202C] flex items-center gap-1.5">
+              <Share2 className="w-4 h-4 text-[#6355E8]" />
               Social Card Preview (og:image &amp; Twitter)
             </h4>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-              seo.openGraph.hasOgTitle ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+            <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
+              seo.openGraph.hasOgTitle ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' : 'bg-[#FFFBEB] text-[#D97706] border-[#F59E0B]/30'
             }`}>
               {seo.openGraph.hasOgTitle ? 'OG Tags Active' : 'Missing OG Tags'}
             </span>
           </div>
 
-          <div className="border border-[#D6B46A]/30 rounded-2xl overflow-hidden bg-[#FFFDF8]">
-            <div className="h-28 bg-[#F4EFE6] flex items-center justify-center text-[#8A8178] text-xs font-mono">
+          <div className="soft-card-elevated rounded-2xl overflow-hidden">
+            <div className="h-28 bg-[#E9ECF1] flex items-center justify-center text-[#7C8798] text-xs font-mono">
               {seo.openGraph.ogImage ? (
                 <img src={seo.openGraph.ogImage} alt="OG Preview" className="h-full w-full object-cover" />
               ) : (
                 'No og:image Specified'
               )}
             </div>
-            <div className="p-3.5 space-y-1">
-              <span className="text-[10px] font-mono text-[#8A8178] block uppercase">
+            <div className="p-4 space-y-1">
+              <span className="text-[10px] font-mono text-[#7C8798] block uppercase">
                 {report.hostname}
               </span>
-              <h5 className="font-bold text-xs text-[#111111] truncate">
+              <h5 className="font-bold text-xs text-[#1A202C] truncate">
                 {seo.openGraph.ogTitle || seo.title || 'No Title'}
               </h5>
-              <p className="text-[11px] text-[#8A8178] line-clamp-2">
+              <p className="text-[11px] text-[#5A6475] line-clamp-2">
                 {seo.openGraph.ogDescription || seo.metaDescription || 'No description provided.'}
               </p>
             </div>
@@ -429,8 +380,8 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
 
           <button
             type="button"
-            onClick={() => onRequestFix('SEO & OpenGraph Configuration')}
-            className="w-full py-2.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] hover:text-[#FFFDF8] rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            onClick={() => onRequestFix('SEO, Schema & AEO/GEO Optimization')}
+            className="w-full py-3 soft-pill-primary rounded-2xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Wrench className="w-3.5 h-3.5" />
             <span>Configure Rich Meta Tags &amp; JSON-LD</span>
@@ -440,4 +391,3 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
     </div>
   );
 };
-

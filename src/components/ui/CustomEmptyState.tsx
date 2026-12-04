@@ -23,16 +23,18 @@ export default function CustomEmptyState({
   className = ''
 }: CustomEmptyStateProps) {
   return (
-    <div className={`p-8 sm:p-12 text-center rounded-2xl border border-[#D6B46A]/20 bg-[#FFFDF8] shadow-sm flex flex-col items-center justify-center space-y-4 ${className}`}>
-      <div className="w-14 h-14 rounded-2xl bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/30 flex items-center justify-center shadow-md">
-        {icon || <Sparkles className="w-7 h-7" />}
+    <div
+      className={`p-8 sm:p-12 text-center rounded-[24px] border border-white/90 bg-[#F6F7FA] shadow-[0_20px_44px_-12px_rgba(23,26,36,0.06),0_4px_12px_-2px_rgba(23,26,36,0.03),inset_0_1.5px_0_0_rgba(255,255,255,0.95),0_0_0_1px_rgba(15,23,42,0.06)] flex flex-col items-center justify-center space-y-4 ${className}`}
+    >
+      <div className="w-14 h-14 rounded-[18px] bg-white text-[#6355E8] border border-slate-900/[0.06] flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)]">
+        {icon || <Sparkles className="w-6 h-6" strokeWidth={1.75} />}
       </div>
 
       <div className="max-w-md space-y-1.5">
-        <h4 className="font-display text-base font-bold text-[#111111]">
+        <h4 className="font-display text-base font-bold text-[#171A24]">
           {title}
         </h4>
-        <p className="text-xs text-[#8A8178] leading-relaxed">
+        <p className="text-xs text-[#5B6475] leading-relaxed">
           {description}
         </p>
       </div>
@@ -43,10 +45,10 @@ export default function CustomEmptyState({
             <button
               type="button"
               onClick={onAction}
-              className="px-5 py-2.5 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-md"
+              className="px-5 py-2.5 bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] text-white hover:brightness-110 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
             >
               <span>{actionText}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.85} />
             </button>
           )}
 
@@ -54,9 +56,9 @@ export default function CustomEmptyState({
             <button
               type="button"
               onClick={onSecondaryAction}
-              className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer flex items-center gap-1.5 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.85} />
               <span>{secondaryActionText}</span>
             </button>
           )}

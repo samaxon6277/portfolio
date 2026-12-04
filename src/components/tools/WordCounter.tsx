@@ -4,6 +4,8 @@ import {
   Search, ShieldCheck, Upload, AlertCircle, ArrowUpRight, BarChart2, Check
 } from 'lucide-react';
 import { useCustomUi } from '../../context/CustomUiContext';
+import CustomSelect from '../CustomSelect';
+import CustomCheckbox from '../ui/CustomCheckbox';
 
 // Common English stop words to filter out for meaningful keyword analysis
 const STOP_WORDS = new Set([
@@ -351,17 +353,17 @@ export default function WordCounter() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2 bg-[#111111] text-[#D6B46A] rounded-lg">
+          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
             <FileText className="w-5 h-5" />
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#111111] font-display">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
             Word Counter
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#554F49]">
+        <p className="text-sm sm:text-base text-[#5C6475]">
           Count words, characters, sentences, paragraphs, reading time, speaking time, and keyword frequency in real time.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-md w-fit">
+        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>100% Client-Side: Your text is analyzed strictly in memory. Nothing is sent to a server, logged, or saved.</span>
         </div>
@@ -369,65 +371,65 @@ export default function WordCounter() {
 
       {/* 2. Key Metrics Cards Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Words</p>
-          <p className="text-2xl sm:text-3xl font-bold text-[#111111] font-mono mt-1">{stats.words}</p>
+        <div className="soft-card-elevated p-4 text-center">
+          <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Words</p>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-mono mt-1">{stats.words}</p>
         </div>
 
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Characters</p>
-          <p className="text-2xl sm:text-3xl font-bold text-[#111111] font-mono mt-1">{stats.charactersWithSpaces}</p>
-          <p className="text-[10px] text-neutral-400 font-mono mt-0.5">{stats.charactersNoSpaces} no spaces</p>
+        <div className="soft-card-elevated p-4 text-center">
+          <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Characters</p>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-mono mt-1">{stats.charactersWithSpaces}</p>
+          <p className="text-[10px] text-[#8E96A8] font-mono mt-0.5">{stats.charactersNoSpaces} no spaces</p>
         </div>
 
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Sentences</p>
-          <p className="text-2xl sm:text-3xl font-bold text-[#111111] font-mono mt-1">{stats.sentences}</p>
+        <div className="soft-card-elevated p-4 text-center">
+          <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Sentences</p>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-mono mt-1">{stats.sentences}</p>
         </div>
 
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <p className="text-xs font-mono uppercase text-neutral-500 font-bold">Paragraphs</p>
-          <p className="text-2xl sm:text-3xl font-bold text-[#111111] font-mono mt-1">{stats.paragraphs}</p>
+        <div className="soft-card-elevated p-4 text-center">
+          <p className="text-xs font-mono uppercase text-[#5C6475] font-bold">Paragraphs</p>
+          <p className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-mono mt-1">{stats.paragraphs}</p>
         </div>
 
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-neutral-500 font-bold">
-            <Clock className="w-3.5 h-3.5 text-[#A68936]" />
+        <div className="soft-card-elevated p-4 text-center">
+          <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-[#5C6475] font-bold">
+            <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
             <span>Reading</span>
           </div>
-          <p className="text-xl sm:text-2xl font-bold text-[#111111] font-mono mt-1">
+          <p className="text-xl sm:text-2xl font-bold text-[#1A1D24] font-mono mt-1">
             {stats.readingTimeMinutes}m {stats.readingTimeSeconds}s
           </p>
         </div>
 
-        <div className="bg-white border border-[#D6B46A]/30 rounded-xl p-4 shadow-sm text-center">
-          <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-neutral-500 font-bold">
-            <Volume2 className="w-3.5 h-3.5 text-[#A68936]" />
+        <div className="soft-card-elevated p-4 text-center">
+          <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-[#5C6475] font-bold">
+            <Volume2 className="w-3.5 h-3.5 text-[#6355E8]" />
             <span>Speaking</span>
           </div>
-          <p className="text-xl sm:text-2xl font-bold text-[#111111] font-mono mt-1">
+          <p className="text-xl sm:text-2xl font-bold text-[#1A1D24] font-mono mt-1">
             {stats.speakingTimeMinutes}m {stats.speakingTimeSeconds}s
           </p>
         </div>
       </div>
 
       {/* 3. Main Workspace Card (Editor + Controls) */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 shadow-sm space-y-4">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
         
         {/* Editor Toolbar */}
-        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-neutral-100 pb-3">
+        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E1E5EC] pb-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePaste}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-[#111111] text-xs font-bold rounded-lg transition-colors cursor-pointer"
+              className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer"
             >
               Paste
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-[#111111] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Upload TXT</span>
@@ -437,7 +439,7 @@ export default function WordCounter() {
               ref={fileInputRef}
               onChange={handleFileUpload}
               accept=".txt,.md,.text"
-              className="hidden"
+              className="sr-only"
             />
           </div>
 
@@ -446,7 +448,7 @@ export default function WordCounter() {
               type="button"
               onClick={handleCopy}
               disabled={!text.trim()}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 disabled:opacity-50 text-[#111111] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-secondary px-3 py-1.5 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -466,61 +468,62 @@ export default function WordCounter() {
         {/* Textarea */}
         <div className="relative">
           <textarea
+            data-lenis-prevent
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste or type your text here to begin..."
             rows={12}
-            className="w-full p-4 text-sm sm:text-base font-sans text-[#111111] bg-neutral-50/50 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936] focus:bg-white resize-y leading-relaxed"
+            className="w-full p-4 text-sm sm:text-base font-sans text-[#1A1D24] soft-input rounded-2xl focus:outline-none resize-y leading-relaxed"
           />
         </div>
 
         {/* Speed Adjustment Settings */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-neutral-100 text-xs">
-          <div className="space-y-1">
-            <label className="font-bold text-[#111111] flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E1E5EC] text-xs">
+          <div className="space-y-1.5">
+            <div className="font-bold text-[#1A1D24] flex items-center justify-between">
               <span>Estimated Reading Speed</span>
-              <span className="font-mono text-[#A68936]">{readingWpm} wpm</span>
-            </label>
-            <select
-              value={readingWpm}
-              onChange={(e) => setReadingWpm(parseInt(e.target.value, 10))}
-              className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-[#A68936]"
-            >
-              <option value="180">Relaxed / Complex (180 words/min)</option>
-              <option value="225">Average Adult (225 words/min)</option>
-              <option value="275">Fast Skim (275 words/min)</option>
-              <option value="350">Speed Reader (350 words/min)</option>
-            </select>
+              <span className="font-mono text-[#6355E8]">{readingWpm} wpm</span>
+            </div>
+            <CustomSelect
+              value={String(readingWpm)}
+              onChange={(val) => setReadingWpm(parseInt(val, 10))}
+              options={[
+                { value: '180', label: 'Relaxed / Complex (180 words/min)' },
+                { value: '225', label: 'Average Adult (225 words/min)' },
+                { value: '275', label: 'Fast Skim (275 words/min)' },
+                { value: '350', label: 'Speed Reader (350 words/min)' }
+              ]}
+            />
           </div>
 
-          <div className="space-y-1">
-            <label className="font-bold text-[#111111] flex items-center justify-between">
+          <div className="space-y-1.5">
+            <div className="font-bold text-[#1A1D24] flex items-center justify-between">
               <span>Estimated Speaking Speed</span>
-              <span className="font-mono text-[#A68936]">{speakingWpm} wpm</span>
-            </label>
-            <select
-              value={speakingWpm}
-              onChange={(e) => setSpeakingWpm(parseInt(e.target.value, 10))}
-              className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-[#A68936]"
-            >
-              <option value="110">Deliberate Presentation (110 words/min)</option>
-              <option value="140">Standard Speech / Podcast (140 words/min)</option>
-              <option value="170">Conversational Fast (170 words/min)</option>
-            </select>
+              <span className="font-mono text-[#6355E8]">{speakingWpm} wpm</span>
+            </div>
+            <CustomSelect
+              value={String(speakingWpm)}
+              onChange={(val) => setSpeakingWpm(parseInt(val, 10))}
+              options={[
+                { value: '110', label: 'Deliberate Presentation (110 words/min)' },
+                { value: '140', label: 'Standard Speech / Podcast (140 words/min)' },
+                { value: '170', label: 'Conversational Fast (170 words/min)' }
+              ]}
+            />
           </div>
         </div>
 
         {/* Export Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100">
-          <div className="text-xs text-neutral-500 font-mono">
-            Lines: <span className="font-bold text-neutral-800">{stats.lines}</span> · Avg Word: <span className="font-bold text-neutral-800">{stats.avgWordLength}</span> ch · Avg Sentence: <span className="font-bold text-neutral-800">{stats.avgSentenceLength}</span> w
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E1E5EC]">
+          <div className="text-xs text-[#5C6475] font-mono">
+            Lines: <span className="font-bold text-[#1A1D24]">{stats.lines}</span> · Avg Word: <span className="font-bold text-[#1A1D24]">{stats.avgWordLength}</span> ch · Avg Sentence: <span className="font-bold text-[#1A1D24]">{stats.avgSentenceLength}</span> w
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadTxt}
               disabled={!text.trim()}
-              className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-secondary px-4 py-2 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download TXT</span>
@@ -529,7 +532,7 @@ export default function WordCounter() {
               type="button"
               onClick={() => handleExportReport('txt')}
               disabled={!text.trim()}
-              className="px-4 py-2 bg-[#111111] hover:bg-black text-[#D6B46A] disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-primary px-4 py-2 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Export Report</span>
@@ -542,10 +545,10 @@ export default function WordCounter() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* Target Keyword Inspector */}
-        <div className="bg-white border border-neutral-200 rounded-2xl p-6 space-y-4">
+        <div className="soft-card-elevated p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#A68936]" />
-            <h3 className="text-sm font-bold text-[#111111]">Target Keyword Inspector</h3>
+            <Search className="w-4 h-4 text-[#6355E8]" />
+            <h3 className="text-sm font-bold text-[#1A1D24]">Target Keyword Inspector</h3>
           </div>
 
           <div className="space-y-3">
@@ -554,62 +557,56 @@ export default function WordCounter() {
               value={targetKeyword}
               onChange={(e) => setTargetKeyword(e.target.value)}
               placeholder="Enter target keyword (e.g. digital, design)"
-              className="w-full px-3.5 py-2.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936] focus:bg-white"
+              className="w-full px-3.5 py-2.5 text-xs soft-input rounded-xl focus:outline-none"
             />
 
-            <div className="flex items-center gap-4 text-xs text-neutral-600">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={caseSensitiveKeyword}
-                  onChange={(e) => setCaseSensitiveKeyword(e.target.checked)}
-                  className="w-3.5 h-3.5 accent-[#A68936] rounded"
-                />
-                <span>Case sensitive</span>
-              </label>
+            <div className="flex items-center gap-4 text-xs">
+              <CustomCheckbox
+                id="kw-case-sensitive"
+                checked={caseSensitiveKeyword}
+                onChange={setCaseSensitiveKeyword}
+                label="Case sensitive"
+              />
 
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={wholeWordKeyword}
-                  onChange={(e) => setWholeWordKeyword(e.target.checked)}
-                  className="w-3.5 h-3.5 accent-[#A68936] rounded"
-                />
-                <span>Whole word only</span>
-              </label>
+              <CustomCheckbox
+                id="kw-whole-word"
+                checked={wholeWordKeyword}
+                onChange={setWholeWordKeyword}
+                label="Whole word only"
+              />
             </div>
 
             {targetKeyword.trim() && (
-              <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-xl flex items-center justify-between text-xs">
+              <div className="p-3 bg-[#E9ECF1] border border-[#D5DAE4] rounded-xl flex items-center justify-between text-xs shadow-inner">
                 <div>
-                  <span className="text-neutral-500">Occurrences: </span>
-                  <span className="font-mono font-bold text-neutral-900">{stats.keywordCount} times</span>
+                  <span className="text-[#5C6475]">Occurrences: </span>
+                  <span className="font-mono font-bold text-[#1A1D24]">{stats.keywordCount} times</span>
                 </div>
                 <div>
-                  <span className="text-neutral-500">Density: </span>
-                  <span className="font-mono font-bold text-[#A68936]">{stats.keywordDensity}%</span>
+                  <span className="text-[#5C6475]">Density: </span>
+                  <span className="font-mono font-bold text-[#6355E8]">{stats.keywordDensity}%</span>
                 </div>
               </div>
             )}
 
-            <p className="text-[11px] text-neutral-400 italic">
+            <p className="text-[11px] text-[#8E96A8] italic">
               Keyword frequency is informational and does not guarantee search engine ranking.
             </p>
           </div>
         </div>
 
         {/* Top Frequent Meaningful Words */}
-        <div className="bg-white border border-neutral-200 rounded-2xl p-6 space-y-4">
+        <div className="soft-card-elevated p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-[#A68936]" />
-              <h3 className="text-sm font-bold text-[#111111]">Top Frequent Words</h3>
+              <BarChart2 className="w-4 h-4 text-[#6355E8]" />
+              <h3 className="text-sm font-bold text-[#1A1D24]">Top Frequent Words</h3>
             </div>
-            <span className="text-[11px] text-neutral-400 font-mono">Excludes common stop words</span>
+            <span className="text-[11px] text-[#8E96A8] font-mono">Excludes common stop words</span>
           </div>
 
           {stats.topWords.length === 0 ? (
-            <div className="p-8 text-center text-xs text-neutral-400 border border-dashed border-neutral-200 rounded-xl">
+            <div className="p-8 text-center text-xs text-[#8E96A8] border border-dashed border-[#D5DAE4] rounded-xl">
               Type or paste text above to calculate word frequency.
             </div>
           ) : (
@@ -617,12 +614,12 @@ export default function WordCounter() {
               {stats.topWords.map((item, idx) => (
                 <div key={item.word} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-neutral-400 font-bold w-4">{idx + 1}.</span>
-                    <span className="font-medium text-neutral-800 font-mono">{item.word}</span>
+                    <span className="font-mono text-[#8E96A8] font-bold w-4">{idx + 1}.</span>
+                    <span className="font-medium text-[#1A1D24] font-mono">{item.word}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-neutral-400 font-mono">{item.count}x</span>
-                    <span className="font-mono font-bold text-[#A68936] w-12 text-right">{item.percent}%</span>
+                    <span className="text-[#8E96A8] font-mono">{item.count}x</span>
+                    <span className="font-mono font-bold text-[#6355E8] w-12 text-right">{item.percent}%</span>
                   </div>
                 </div>
               ))}
@@ -632,16 +629,16 @@ export default function WordCounter() {
       </div>
 
       {/* 5. Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">How are words counted?</p>
-            <p className="text-neutral-600 mt-0.5">Words are counted using Unicode-aware letter and number boundaries. Hyphenated compound words like "state-of-the-art" count as single word tokens. Empty whitespace is never counted as words.</p>
+            <p className="font-bold text-[#1A1D24]">How are words counted?</p>
+            <p className="mt-0.5">Words are counted using Unicode-aware letter and number boundaries. Hyphenated compound words like "state-of-the-art" count as single word tokens. Empty whitespace is never counted as words.</p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Does Word Counter support Hindi and multilingual scripts?</p>
-            <p className="text-neutral-600 mt-0.5">Yes. Devanagari (Hindi) and standard Unicode character sets are parsed using native regex Unicode categories (\p&#123;L&#125;).</p>
+            <p className="font-bold text-[#1A1D24]">Does Word Counter support Hindi and multilingual scripts?</p>
+            <p className="mt-0.5">Yes. Devanagari (Hindi) and standard Unicode character sets are parsed using native regex Unicode categories (\p&#123;L&#125;).</p>
           </div>
         </div>
       </div>

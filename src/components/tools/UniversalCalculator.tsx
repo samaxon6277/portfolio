@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import SleekLuxurySlider from './SleekLuxurySlider';
 import CustomUnitDropdown from './CustomUnitDropdown';
+import { CustomCheckbox } from '../ui/CustomCheckbox';
 
 type CalcMode = 'scientific' | 'financial' | 'units' | 'programmer' | 'date';
 
@@ -42,16 +43,16 @@ export default function UniversalCalculator() {
   const content = (
     <div className="space-y-6 w-full max-w-6xl mx-auto">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#D6B46A]/25 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl soft-card-elevated">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30 shrink-0">
+          <div className="w-10 h-10 rounded-xl soft-pill-primary text-white flex items-center justify-center shrink-0">
             <Calculator className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-display font-bold text-base sm:text-lg text-[#111111]">
+            <h2 className="font-display font-bold text-base sm:text-lg text-[#14171F]">
               Universal Multi-Paradigm Calculator
             </h2>
-            <p className="text-xs text-[#8A8178]">
+            <p className="text-xs text-[#5A6275]">
               Scientific, Financial EMI & GST, Precision Unit Converter, Programmer Hex/Bin & Date Math.
             </p>
           </div>
@@ -62,14 +63,14 @@ export default function UniversalCalculator() {
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer border ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
               soundEnabled 
-                ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' 
-                : 'bg-white text-[#8A8178] border-[#D6B46A]/25 hover:text-[#111111]'
+                ? 'soft-pill-primary text-white' 
+                : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
             }`}
-            title="Toggle mechanical key audio feedback"
+            aria-label="Toggle mechanical key audio feedback"
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-neutral-400" />}
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-[#8A94A6]" />}
             <span className="hidden sm:inline">Sound</span> {soundEnabled ? 'ON' : 'OFF'}
           </button>
 
@@ -81,14 +82,14 @@ export default function UniversalCalculator() {
       </div>
 
       {/* Mode Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white border border-[#D6B46A]/30 rounded-2xl w-full sm:w-fit shadow-xs overflow-x-auto">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#E9ECF1] rounded-2xl w-full sm:w-fit shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)] overflow-x-auto">
         <button
           type="button"
           onClick={() => { triggerAudio(); setMode('scientific'); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
             mode === 'scientific'
-              ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-              : 'text-[#554F49] hover:text-[#111111] hover:bg-neutral-100/60'
+              ? 'bg-white text-[#6355E8] shadow-xs'
+              : 'text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           <Calculator className="w-3.5 h-3.5" />
@@ -100,8 +101,8 @@ export default function UniversalCalculator() {
           onClick={() => { triggerAudio(); setMode('financial'); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
             mode === 'financial'
-              ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-              : 'text-[#554F49] hover:text-[#111111] hover:bg-neutral-100/60'
+              ? 'bg-white text-[#6355E8] shadow-xs'
+              : 'text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           <DollarSign className="w-3.5 h-3.5" />
@@ -113,8 +114,8 @@ export default function UniversalCalculator() {
           onClick={() => { triggerAudio(); setMode('units'); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
             mode === 'units'
-              ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-              : 'text-[#554F49] hover:text-[#111111] hover:bg-neutral-100/60'
+              ? 'bg-white text-[#6355E8] shadow-xs'
+              : 'text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -126,8 +127,8 @@ export default function UniversalCalculator() {
           onClick={() => { triggerAudio(); setMode('programmer'); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
             mode === 'programmer'
-              ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-              : 'text-[#554F49] hover:text-[#111111] hover:bg-neutral-100/60'
+              ? 'bg-white text-[#6355E8] shadow-xs'
+              : 'text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           <Binary className="w-3.5 h-3.5" />
@@ -139,8 +140,8 @@ export default function UniversalCalculator() {
           onClick={() => { triggerAudio(); setMode('date'); }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
             mode === 'date'
-              ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-              : 'text-[#554F49] hover:text-[#111111] hover:bg-neutral-100/60'
+              ? 'bg-white text-[#6355E8] shadow-xs'
+              : 'text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
@@ -157,34 +158,49 @@ export default function UniversalCalculator() {
         {mode === 'date' && <DateAgeCalculator soundEnabled={soundEnabled} />}
       </div>
       {/* Search-optimized suite capability index */}
-      <div className="w-full max-w-6xl mx-auto p-5 sm:p-6 rounded-2xl bg-white border border-[#D6B46A]/20 text-xs font-mono space-y-3">
-        <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-2.5">
-          <div className="flex items-center gap-2 text-[#111111] font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-[#D6B46A]" />
+      <div className="w-full max-w-6xl mx-auto p-5 sm:p-6 rounded-2xl soft-bento-card text-xs font-mono space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-200/70 pb-2.5">
+          <div className="flex items-center gap-2 text-[#14171F] font-bold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
             <span>High-Precision Calculation Engine Suite</span>
           </div>
-          <span className="text-[10px] text-[#8A8178]">All 5 Modules Synchronized</span>
+          <span className="text-[10px] text-[#5A6275]">All 5 Modules Synchronized</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-[11px] text-[#554F49]">
-          <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D6B46A]/15 space-y-1">
-            <strong className="text-[#111111] block">🔬 Scientific Pro</strong>
-            <p className="text-[10px] text-[#8A8178]">Trig (sin, cos, tan), log, ln, roots, powers, parentheses, DEG/RAD mode, calculation history tape & full-screen workbench.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-[11px] text-[#5A6275]">
+          <div className="p-3 soft-card-elevated rounded-xl space-y-1">
+            <strong className="text-[#14171F] flex items-center gap-1.5">
+              <Calculator className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Scientific Pro</span>
+            </strong>
+            <p className="text-[10px] text-[#5A6275]">Trig (sin, cos, tan), log, ln, roots, powers, parentheses, DEG/RAD mode, calculation history tape & full-screen workbench.</p>
           </div>
-          <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D6B46A]/15 space-y-1">
-            <strong className="text-[#111111] block">💰 Loan EMI & GST</strong>
-            <p className="text-[10px] text-[#8A8178]">Home, Car & Personal Loan EMI with tactile luxury sliders, GST inclusive/exclusive rates (5%, 12%, 18%, 28%) and SIP wealth forecaster.</p>
+          <div className="p-3 soft-card-elevated rounded-xl space-y-1">
+            <strong className="text-[#14171F] flex items-center gap-1.5">
+              <DollarSign className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Loan EMI & GST</span>
+            </strong>
+            <p className="text-[10px] text-[#5A6275]">Home, Car & Personal Loan EMI with tactile luxury sliders, GST inclusive/exclusive rates (5%, 12%, 18%, 28%) and SIP wealth forecaster.</p>
           </div>
-          <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D6B46A]/15 space-y-1">
-            <strong className="text-[#111111] block">📏 Unit Converter</strong>
-            <p className="text-[10px] text-[#8A8178]">Real-time Length, Weight/Mass, Temperature, Digital Storage (GB/MB), Speed and Area conversion matrix.</p>
+          <div className="p-3 soft-card-elevated rounded-xl space-y-1">
+            <strong className="text-[#14171F] flex items-center gap-1.5">
+              <ArrowRightLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Unit Converter</span>
+            </strong>
+            <p className="text-[10px] text-[#5A6275]">Real-time Length, Weight/Mass, Temperature, Digital Storage (GB/MB), Speed and Area conversion matrix.</p>
           </div>
-          <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D6B46A]/15 space-y-1">
-            <strong className="text-[#111111] block">💻 Programmer Math</strong>
-            <p className="text-[10px] text-[#8A8178]">Live Decimal, Hexadecimal, Binary, Octal conversion, bitwise AND, OR, XOR, NOT, shift operators & 32-bit register viewer.</p>
+          <div className="p-3 soft-card-elevated rounded-xl space-y-1">
+            <strong className="text-[#14171F] flex items-center gap-1.5">
+              <Binary className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Programmer Math</span>
+            </strong>
+            <p className="text-[10px] text-[#5A6275]">Live Decimal, Hexadecimal, Binary, Octal conversion, bitwise AND, OR, XOR, NOT, shift operators & 32-bit register viewer.</p>
           </div>
-          <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D6B46A]/15 space-y-1">
-            <strong className="text-[#111111] block">🎂 Age & Date Chronometer</strong>
-            <p className="text-[10px] text-[#8A8178]">Exact chronological age from DOB, exam cutoff eligibility date, next birthday countdown, working days & date differences.</p>
+          <div className="p-3 soft-card-elevated rounded-xl space-y-1">
+            <strong className="text-[#14171F] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Age & Date Chronometer</span>
+            </strong>
+            <p className="text-[10px] text-[#5A6275]">Exact chronological age from DOB, exam cutoff eligibility date, next birthday countdown, working days & date differences.</p>
           </div>
         </div>
       </div>
@@ -220,7 +236,6 @@ function evaluateMathExpression(rawExpr: string, isRad: boolean): string {
     if (!sanitized) return '0';
 
     // 1. Auto-insert implicit multiplication
-    // E.g.: 5sqrt -> 5*sqrt, 5( -> 5*(, )5 -> )*5, )( -> )*(
     sanitized = sanitized.replace(/(\d+|\)|π|e)\(/g, '$1*(');
     sanitized = sanitized.replace(/\)(\d+|π|e)/g, ')*$1');
     sanitized = sanitized.replace(/\)(sin|cos|tan|sqrt|cbrt|ln|log)/g, ')*$1');
@@ -413,7 +428,6 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   // Keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Avoid capturing when inputs are focused
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)) return;
 
       if (e.key >= '0' && e.key <= '9') press(e.key);
@@ -445,8 +459,8 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       <button type="button" onClick={() => { setDisplayValue(memory.toString()); setExpression(prev => prev + memory.toString()); if (soundEnabled) playKeyAudio(); }} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center">MR</button>
       <button type="button" onClick={() => { const val = parseFloat(displayValue || '0'); if (!isNaN(val)) setMemory(prev => prev + val); if (soundEnabled) playKeyAudio(); }} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center">M+</button>
       <button type="button" onClick={() => { const val = parseFloat(displayValue || '0'); if (!isNaN(val)) setMemory(prev => prev - val); if (soundEnabled) playKeyAudio(); }} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center">M-</button>
-      <button type="button" onClick={backspace} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center text-amber-300 font-bold" title="Backspace">⌫</button>
-      <button type="button" onClick={clearAll} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center bg-rose-950/60 border-rose-600/40 text-rose-300 font-bold hover:bg-rose-900/80" title="Clear All">AC</button>
+      <button type="button" onClick={backspace} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center text-amber-700 font-bold" aria-label="Backspace">⌫</button>
+      <button type="button" onClick={clearAll} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center bg-rose-50 border-rose-200 text-rose-700 font-bold hover:bg-rose-100" aria-label="Clear All">AC</button>
 
       {/* Row 2: Trig & Core Operations */}
       <button type="button" onClick={() => press('sin(')} className="calc-fn-key h-11 sm:h-12 flex items-center justify-center">sin</button>
@@ -502,8 +516,8 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       <button 
         type="button" 
         onClick={calculateResult} 
-        className="row-span-2 rounded-2xl bg-gradient-to-r from-[#D6B46A] to-[#BFA15A] text-[#111111] font-mono font-black text-2xl sm:text-3xl hover:brightness-110 active:scale-95 transition-all cursor-pointer shadow-lg flex items-center justify-center border border-[#D6B46A]"
-        title="Calculate Result (Enter)"
+        className="row-span-2 rounded-2xl soft-pill-primary text-white font-mono font-black text-2xl sm:text-3xl hover:brightness-105 active:scale-95 transition-all cursor-pointer shadow-lg flex items-center justify-center"
+        aria-label="Calculate Result (Enter)"
       >
         =
       </button>
@@ -519,8 +533,8 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   // High-Comfort 4-Column Standard Keypad for Rapid Everyday Arithmetic
   const basicKeypadGrid = (
     <div className="grid grid-cols-4 gap-2 sm:gap-3 select-none text-base sm:text-lg">
-      <button type="button" onClick={clearAll} className="calc-fn-key h-13 sm:h-14 flex items-center justify-center bg-rose-950/60 border-rose-600/40 text-rose-300 font-bold hover:bg-rose-900/80">AC</button>
-      <button type="button" onClick={backspace} className="calc-fn-key h-13 sm:h-14 flex items-center justify-center text-amber-300 font-bold">⌫</button>
+      <button type="button" onClick={clearAll} className="calc-fn-key h-13 sm:h-14 flex items-center justify-center bg-rose-50 border-rose-200 text-rose-700 font-bold hover:bg-rose-100">AC</button>
+      <button type="button" onClick={backspace} className="calc-fn-key h-13 sm:h-14 flex items-center justify-center text-amber-700 font-bold">⌫</button>
       <button type="button" onClick={() => press('%')} className="calc-fn-key h-13 sm:h-14 flex items-center justify-center font-bold">%</button>
       <button type="button" onClick={() => press('÷')} className="calc-op-key h-13 sm:h-14 flex items-center justify-center font-black text-2xl">÷</button>
 
@@ -554,7 +568,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       <button 
         type="button" 
         onClick={calculateResult} 
-        className="h-13 sm:h-14 rounded-2xl bg-gradient-to-r from-[#D6B46A] to-[#BFA15A] text-[#111111] font-mono font-black text-2xl hover:brightness-110 active:scale-95 transition-all cursor-pointer shadow-lg flex items-center justify-center border border-[#D6B46A]"
+        className="h-13 sm:h-14 rounded-2xl soft-pill-primary text-white font-mono font-black text-2xl hover:brightness-105 active:scale-95 transition-all cursor-pointer shadow-lg flex items-center justify-center"
       >
         =
       </button>
@@ -562,27 +576,24 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   );
 
   const mainCalculatorBody = (
-    <div className="bg-[#161616] p-5 sm:p-8 rounded-[36px] border border-[#D6B46A]/35 shadow-2xl relative overflow-hidden lg:col-span-8 w-full">
-      {/* Soft Gold Ambient Glow */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-[#D6B46A]/5 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="soft-bento-card p-5 sm:p-8 rounded-[36px] relative overflow-hidden lg:col-span-8 w-full">
       {/* Top Metallic Branding */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#D6B46A]/15 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70 text-xs font-mono">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#D6B46A] shadow-[0_0_8px_#D6B46A]" />
-          <span className="font-bold text-white uppercase tracking-widest text-[11px]">
+          <span className="w-2 h-2 rounded-full bg-[#6355E8] shadow-[0_0_8px_#6355E8]" />
+          <span className="font-bold text-[#14171F] uppercase tracking-widest text-[11px]">
             SAMAXON FX-991 {isBasicMode ? 'BASIC' : 'PRO'}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {/* Mode Switcher: Standard Basic vs Scientific Pro */}
-          <div className="flex items-center bg-[#222222] border border-[#D6B46A]/30 rounded-xl p-0.5">
+          <div className="flex items-center bg-[#E9ECF1] rounded-xl p-0.5 shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
             <button
               type="button"
               onClick={() => { if (soundEnabled) playKeyAudio(); setIsBasicMode(false); }}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
-                !isBasicMode ? 'bg-[#D6B46A] text-[#111111]' : 'text-neutral-300 hover:text-white'
+                !isBasicMode ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
               }`}
             >
               Scientific
@@ -591,7 +602,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               type="button"
               onClick={() => { if (soundEnabled) playKeyAudio(); setIsBasicMode(true); }}
               className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
-                isBasicMode ? 'bg-[#D6B46A] text-[#111111]' : 'text-neutral-300 hover:text-white'
+                isBasicMode ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
               }`}
             >
               Standard
@@ -602,8 +613,8 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             <button
               type="button"
               onClick={() => { if (soundEnabled) playKeyAudio(); setIsRad(!isRad); }}
-              className="px-2.5 py-1 rounded bg-[#222222] border border-[#D6B46A]/30 text-[11px] uppercase font-bold text-[#D6B46A] hover:bg-[#2a2a2a] cursor-pointer active:scale-95 transition-all shadow-xs"
-              title="Toggle Radians / Degrees"
+              className="px-2.5 py-1 rounded-lg soft-pill-secondary text-[11px] uppercase font-bold text-[#6355E8] cursor-pointer active:scale-95 transition-all"
+              aria-label="Toggle Radians / Degrees"
             >
               {isRad ? 'RAD' : 'DEG'}
             </button>
@@ -613,13 +624,13 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setShowHistoryModal(true); }}
-            className="px-2.5 py-1 rounded bg-[#222222] border border-[#D6B46A]/30 text-[11px] font-bold text-white hover:text-[#D6B46A] hover:bg-[#2a2a2a] cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all shadow-xs"
-            title="View Calculation History Tape"
+            className="px-2.5 py-1 rounded-lg soft-pill-secondary text-[11px] font-bold text-[#14171F] hover:text-[#6355E8] cursor-pointer flex items-center gap-1.5 active:scale-95 transition-all"
+            aria-label="View Calculation History Tape"
           >
-            <History className="w-3.5 h-3.5 text-[#D6B46A]" />
+            <History className="w-3.5 h-3.5 text-[#6355E8]" />
             <span>History</span>
             {history.length > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#D6B46A] text-[#111111] text-[9px] font-black flex items-center justify-center">
+              <span className="w-4 h-4 rounded-full bg-[#6355E8] text-white text-[9px] font-black flex items-center justify-center">
                 {history.length}
               </span>
             )}
@@ -632,31 +643,30 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               if (soundEnabled) playKeyAudio();
               setIsSciFullscreen(true);
             }}
-            className="p-1.5 rounded bg-[#222222] border border-[#D6B46A]/30 text-[#D6B46A] hover:bg-[#2a2a2a] hover:text-white cursor-pointer flex items-center justify-center active:scale-95 transition-all shadow-xs"
-            title="Scientific Fullscreen Workbench (Esc to exit)"
-            aria-label="Scientific Fullscreen"
+            className="p-1.5 rounded-lg soft-pill-secondary text-[#6355E8] hover:text-[#14171F] cursor-pointer flex items-center justify-center active:scale-95 transition-all"
+            aria-label="Scientific Fullscreen Workbench (Esc to exit)"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Realistic High-Contrast Display Screen */}
-      <div className="my-5 p-5 sm:p-6 rounded-2xl bg-[#080808] border border-[#D6B46A]/30 text-right shadow-inner relative group">
-        <div className="min-h-5 text-xs sm:text-sm font-mono text-[#8A8178] tracking-wider truncate mb-1">
+      {/* Tactile Soft-3D Recessed LCD Screen */}
+      <div className="my-5 p-5 sm:p-6 rounded-2xl soft-input text-right relative group">
+        <div className="min-h-5 text-xs sm:text-sm font-mono text-[#5A6275] tracking-wider truncate mb-1">
           {expression || '0'}
         </div>
-        <div className="text-3xl sm:text-5xl font-mono font-black text-white tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none">
+        <div className="text-3xl sm:text-5xl font-mono font-black text-[#14171F] tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none">
           {displayValue}
         </div>
 
         <button
           type="button"
           onClick={copyToClipboard}
-          className="absolute top-3 left-3 p-1.5 rounded-lg bg-[#161616] text-[#8A8178] hover:text-[#D6B46A] opacity-75 hover:opacity-100 transition-opacity cursor-pointer flex items-center gap-1 text-[10px] font-mono border border-white/5"
-          title="Copy Result"
+          className="absolute top-3 left-3 p-1.5 rounded-lg bg-white text-[#5A6275] hover:text-[#6355E8] shadow-2xs transition-all cursor-pointer flex items-center gap-1 text-[10px] font-mono border border-slate-200/80"
+          aria-label="Copy Result"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
@@ -667,18 +677,18 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   );
 
   const historyModalContent = showHistoryModal && (
-    <div className="fixed inset-0 z-[10000] bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-      <div className="bg-[#141414] border border-[#D6B46A]/40 rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-5 text-white animate-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-4">
+    <div className="fixed inset-0 z-[10000] bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+      <div className="soft-bento-card rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-5 text-[#14171F] animate-in zoom-in-95 duration-200">
+        <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#222222] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30">
+            <div className="w-8 h-8 rounded-xl soft-pill-secondary text-[#6355E8] flex items-center justify-center">
               <History className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-display font-bold text-base text-white">
+              <h3 className="font-display font-bold text-base text-[#14171F]">
                 Calculation History
               </h3>
-              <span className="text-[11px] font-mono text-[#8A8178]">
+              <span className="text-[11px] font-mono text-[#5A6275]">
                 {history.length} operations recorded
               </span>
             </div>
@@ -687,36 +697,37 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           <button
             type="button"
             onClick={() => setShowHistoryModal(false)}
-            className="w-8 h-8 rounded-full bg-[#222222] text-[#8A8178] hover:text-white hover:bg-[#333333] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full soft-pill-secondary text-[#5A6275] hover:text-[#14171F] flex items-center justify-center cursor-pointer transition-colors"
+            aria-label="Close history modal"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* History Items List */}
-        <div className="max-h-80 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
+        <div data-lenis-prevent className="max-h-80 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
           {history.length === 0 ? (
-            <div className="text-center py-10 text-xs font-mono text-[#8A8178] space-y-1">
+            <div className="text-center py-10 text-xs font-mono text-[#5A6275] space-y-1">
               <p>No calculations recorded yet.</p>
-              <p className="text-[11px] text-[#554F49]">Enter any formula and press = to see history.</p>
+              <p className="text-[11px] text-[#8A94A6]">Enter any formula and press = to see history.</p>
             </div>
           ) : (
             history.map((item, idx) => (
               <div
                 key={idx}
                 onClick={() => restoreHistoryItem(item)}
-                className="p-3.5 rounded-2xl bg-[#1c1c1c] border border-[#D6B46A]/20 hover:border-[#D6B46A] transition-all cursor-pointer flex items-center justify-between group active:scale-[0.98]"
+                className="p-3.5 rounded-2xl soft-card-elevated hover:border-[#6355E8]/40 transition-all cursor-pointer flex items-center justify-between group active:scale-[0.98]"
               >
                 <div className="space-y-1 overflow-hidden pr-2">
-                  <div className="text-xs font-mono text-[#8A8178] truncate">{item.expr} =</div>
-                  <div className="text-base font-mono font-bold text-[#D6B46A] group-hover:text-white transition-colors">
+                  <div className="text-xs font-mono text-[#5A6275] truncate">{item.expr} =</div>
+                  <div className="text-base font-mono font-bold text-[#6355E8] group-hover:text-[#14171F] transition-colors">
                     {item.result}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] font-mono text-[#554F49]">{item.time}</span>
-                  <div className="w-7 h-7 rounded-lg bg-[#252525] text-[#D6B46A] flex items-center justify-center group-hover:bg-[#D6B46A] group-hover:text-[#111111] transition-colors">
+                  <span className="text-[10px] font-mono text-[#8A94A6]">{item.time}</span>
+                  <div className="w-7 h-7 rounded-lg soft-pill-secondary text-[#6355E8] flex items-center justify-center group-hover:bg-[#6355E8] group-hover:text-white transition-colors">
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </div>
                 </div>
@@ -726,11 +737,11 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         </div>
 
         {history.length > 0 && (
-          <div className="flex justify-between items-center pt-3 border-t border-[#D6B46A]/15">
+          <div className="flex justify-between items-center pt-3 border-t border-slate-200/70">
             <button
               type="button"
               onClick={() => setHistory([])}
-              className="px-3 py-1.5 rounded-xl bg-rose-950/40 text-rose-300 border border-rose-500/30 text-xs font-mono hover:bg-rose-900/60 cursor-pointer flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-mono hover:bg-rose-100 cursor-pointer flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear All History</span>
@@ -739,7 +750,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             <button
               type="button"
               onClick={() => setShowHistoryModal(false)}
-              className="px-4 py-1.5 rounded-xl bg-[#222222] text-white text-xs font-mono font-bold hover:bg-[#333333] cursor-pointer"
+              className="px-4 py-1.5 rounded-xl soft-pill-primary text-white text-xs font-mono font-bold cursor-pointer"
             >
               Done
             </button>
@@ -751,15 +762,15 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
   if (isSciFullscreen) {
     return (
-      <div className="fixed inset-0 z-[9999] bg-[#0c0c0c]/98 backdrop-blur-md text-soft-ivory p-3 sm:p-6 overflow-y-auto w-screen h-screen flex flex-col items-center justify-start">
+      <div data-lenis-prevent className="fixed inset-0 z-[9999] bg-[#EEF0F4] text-[#14171F] p-3 sm:p-6 overflow-y-auto w-screen h-screen flex flex-col items-center justify-start">
         {/* Minimalist Floating Exit Bar */}
-        <div className="w-full max-w-5xl xl:max-w-6xl flex items-center justify-between pb-3 border-b border-[#D6B46A]/20 mb-4 shrink-0">
+        <div className="w-full max-w-5xl xl:max-w-6xl flex items-center justify-between pb-3 border-b border-slate-200/80 mb-4 shrink-0">
           <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D6B46A] shadow-[0_0_10px_#D6B46A]" />
-            <span className="font-mono font-bold text-xs sm:text-sm uppercase tracking-widest text-[#D6B46A]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#6355E8] shadow-[0_0_10px_#6355E8]" />
+            <span className="font-mono font-bold text-xs sm:text-sm uppercase tracking-widest text-[#14171F]">
               SAMAXON FX-991 PRO · FULLSCREEN WORKBENCH
             </span>
-            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-[#D6B46A]/15 text-[#D6B46A] text-[10px] font-mono font-bold">
+            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#6355E8] border border-indigo-200/60 text-[10px] font-mono font-bold">
               PC & Tablet Responsive
             </span>
           </div>
@@ -768,7 +779,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             <button
               type="button"
               onClick={() => { if (soundEnabled) playKeyAudio(); setIsRad(!isRad); }}
-              className="px-2.5 py-1 rounded bg-[#222222] border border-[#D6B46A]/30 text-xs uppercase font-bold text-[#D6B46A] hover:bg-[#2a2a2a] cursor-pointer"
+              className="px-2.5 py-1 rounded-lg soft-pill-secondary text-xs uppercase font-bold text-[#6355E8] cursor-pointer"
             >
               {isRad ? 'RAD' : 'DEG'}
             </button>
@@ -778,8 +789,8 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 if (soundEnabled) playKeyAudio();
                 setIsSciFullscreen(false);
               }}
-              className="px-3 py-1.5 rounded-lg bg-[#1a1a1a] border border-[#D6B46A]/40 text-[#D6B46A] hover:bg-[#D6B46A] hover:text-[#111111] transition-all cursor-pointer flex items-center gap-1.5 text-xs font-mono font-bold shadow-lg"
-              title="Exit Fullscreen (Esc)"
+              className="px-3 py-1.5 rounded-lg soft-pill-primary text-white transition-all cursor-pointer flex items-center gap-1.5 text-xs font-mono font-bold shadow-sm"
+              aria-label="Exit Fullscreen (Esc)"
             >
               <Minimize2 className="w-3.5 h-3.5" />
               <span>Exit (Esc)</span>
@@ -791,20 +802,20 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         <div className="w-full max-w-5xl xl:max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-8">
           {/* Left Column on Desktop / Top on Mobile: Screen & History Tape */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="p-5 sm:p-6 rounded-3xl bg-[#080808] border border-[#D6B46A]/35 text-right shadow-inner relative group">
-              <div className="min-h-6 text-xs sm:text-sm font-mono text-[#8A8178] tracking-wider truncate mb-1">
+            <div className="p-5 sm:p-6 rounded-3xl soft-input text-right relative group">
+              <div className="min-h-6 text-xs sm:text-sm font-mono text-[#5A6275] tracking-wider truncate mb-1">
                 {expression || '0'}
               </div>
-              <div className="text-3xl sm:text-5xl font-mono font-black text-white tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none">
+              <div className="text-3xl sm:text-5xl font-mono font-black text-[#14171F] tracking-tight overflow-x-auto whitespace-nowrap scrollbar-none">
                 {displayValue}
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/5 text-[11px] font-mono text-[#8A8178]">
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-slate-300/60 text-[11px] font-mono text-[#5A6275]">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#D6B46A] font-bold">MODE:</span>
-                  <span className="text-neutral-300">{isRad ? 'Radians' : 'Degrees'}</span>
+                  <span className="text-[#6355E8] font-bold">MODE:</span>
+                  <span className="text-[#14171F]">{isRad ? 'Radians' : 'Degrees'}</span>
                   {memory !== 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#D6B46A]/20 text-[#D6B46A] font-bold">
+                    <span className="px-1.5 py-0.5 rounded bg-indigo-100 text-[#6355E8] font-bold">
                       M = {memory}
                     </span>
                   )}
@@ -813,21 +824,21 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 <button
                   type="button"
                   onClick={copyToClipboard}
-                  className="px-2 py-1 rounded-md bg-[#161616] text-[#8A8178] hover:text-[#D6B46A] transition-colors cursor-pointer flex items-center gap-1 border border-white/5"
-                  title="Copy Result"
+                  className="px-2 py-1 rounded-md bg-white text-[#5A6275] hover:text-[#6355E8] transition-colors cursor-pointer flex items-center gap-1 border border-slate-200"
+                  aria-label="Copy Result"
                 >
-                  {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
             </div>
 
             {/* Embedded Live History Reel in Fullscreen Desktop */}
-            <div className="bg-[#161616] border border-[#D6B46A]/25 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-2">
+            <div className="soft-bento-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
                 <div className="flex items-center gap-2">
-                  <History className="w-3.5 h-3.5 text-[#D6B46A]" />
-                  <span className="font-display font-bold text-xs uppercase text-white tracking-wider">
+                  <History className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <span className="font-display font-bold text-xs uppercase text-[#14171F] tracking-wider">
                     Session History
                   </span>
                 </div>
@@ -835,16 +846,16 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                   <button
                     type="button"
                     onClick={() => setHistory([])}
-                    className="text-[10px] font-mono text-rose-400 hover:underline cursor-pointer"
+                    className="text-[10px] font-mono text-rose-600 hover:underline cursor-pointer"
                   >
                     Clear All
                   </button>
                 )}
               </div>
 
-              <div className="max-h-64 overflow-y-auto space-y-1.5 scrollbar-thin pr-1 text-left">
+              <div data-lenis-prevent className="max-h-64 overflow-y-auto space-y-1.5 scrollbar-thin pr-1 text-left">
                 {history.length === 0 ? (
-                  <div className="text-center py-6 text-xs font-mono text-[#8A8178]">
+                  <div className="text-center py-6 text-xs font-mono text-[#5A6275]">
                     No previous operations yet
                   </div>
                 ) : (
@@ -852,13 +863,13 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                     <div
                       key={idx}
                       onClick={() => restoreHistoryItem(item)}
-                      className="p-2.5 rounded-xl bg-[#202020] hover:bg-[#282828] border border-white/5 hover:border-[#D6B46A]/30 cursor-pointer transition-all flex items-center justify-between text-xs font-mono"
+                      className="p-2.5 rounded-xl soft-card-elevated hover:border-[#6355E8]/30 cursor-pointer transition-all flex items-center justify-between text-xs font-mono"
                     >
                       <div className="truncate pr-2">
-                        <span className="text-[#8A8178] block text-[10px] truncate">{item.expr}</span>
-                        <span className="text-[#D6B46A] font-bold">{item.result}</span>
+                        <span className="text-[#5A6275] block text-[10px] truncate">{item.expr}</span>
+                        <span className="text-[#6355E8] font-bold">{item.result}</span>
                       </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#8A8178] shrink-0" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#5A6275] shrink-0" />
                     </div>
                   ))
                 )}
@@ -867,7 +878,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           </div>
 
           {/* Right Column on Desktop: Full Keypad Grid */}
-          <div className="lg:col-span-7 bg-[#161616] p-4 sm:p-6 rounded-3xl border border-[#D6B46A]/35 shadow-xl">
+          <div className="lg:col-span-7 soft-bento-card p-4 sm:p-6 rounded-3xl">
             {keypadGrid}
           </div>
         </div>
@@ -884,11 +895,11 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {/* Side History & Formulas Reel on Desktop */}
       <div className="lg:col-span-4 space-y-6">
         {/* Desktop History Tape Box */}
-        <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
+        <div className="soft-bento-card rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#D6B46A]" />
-              <h3 className="font-display font-bold text-sm text-[#111111] uppercase tracking-wider">
+              <History className="w-4 h-4 text-[#6355E8]" />
+              <h3 className="font-display font-bold text-sm text-[#14171F] uppercase tracking-wider">
                 Calculation History
               </h3>
             </div>
@@ -904,9 +915,9 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             )}
           </div>
 
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+          <div data-lenis-prevent className="space-y-2 max-h-72 overflow-y-auto pr-1">
             {history.length === 0 ? (
-              <div className="text-center py-8 text-xs font-mono text-[#8A8178]">
+              <div className="text-center py-8 text-xs font-mono text-[#5A6275]">
                 No calculations recorded yet. Key in numbers to begin.
               </div>
             ) : (
@@ -914,14 +925,14 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 <div
                   key={idx}
                   onClick={() => restoreHistoryItem(item)}
-                  className="p-2.5 rounded-xl bg-[#FFFDF8] border border-[#D6B46A]/20 hover:border-[#D6B46A] transition-colors cursor-pointer text-right space-y-0.5 group"
-                  title="Click to restore to calculator"
+                  className="p-2.5 rounded-xl soft-card-elevated hover:border-[#6355E8]/40 transition-colors cursor-pointer text-right space-y-0.5 group"
+                  aria-label="Click to restore to calculator"
                 >
-                  <div className="flex justify-between items-center text-[10px] font-mono text-[#8A8178]">
+                  <div className="flex justify-between items-center text-[10px] font-mono text-[#5A6275]">
                     <span>{item.time}</span>
                     <span className="truncate max-w-[160px]">{item.expr} =</span>
                   </div>
-                  <div className="text-sm font-mono font-bold text-[#111111] group-hover:text-[#BFA15A] transition-colors">
+                  <div className="text-sm font-mono font-bold text-[#14171F] group-hover:text-[#6355E8] transition-colors">
                     {item.result}
                   </div>
                 </div>
@@ -931,15 +942,15 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         </div>
 
         {/* Keyboard Quick Guide */}
-        <div className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-3xl p-6 space-y-3">
-          <span className="text-[10px] font-mono uppercase font-bold text-[#A68936] tracking-wider block">
+        <div className="soft-card-elevated rounded-3xl p-6 space-y-3">
+          <span className="text-[10px] font-mono uppercase font-bold text-[#6355E8] tracking-wider block">
             Keyboard Shortcuts Active
           </span>
-          <div className="grid grid-cols-2 gap-2 text-xs font-mono text-[#554F49]">
-            <div><kbd className="px-1.5 py-0.5 bg-white border border-[#D6B46A]/30 rounded text-[10px]">0-9</kbd> Numbers</div>
-            <div><kbd className="px-1.5 py-0.5 bg-white border border-[#D6B46A]/30 rounded text-[10px]">+-*/</kbd> Operators</div>
-            <div><kbd className="px-1.5 py-0.5 bg-white border border-[#D6B46A]/30 rounded text-[10px]">Enter</kbd> Equals (=)</div>
-            <div><kbd className="px-1.5 py-0.5 bg-white border border-[#D6B46A]/30 rounded text-[10px]">Esc</kbd> Clear All</div>
+          <div className="grid grid-cols-2 gap-2 text-xs font-mono text-[#5A6275]">
+            <div><kbd className="px-1.5 py-0.5 bg-[#E9ECF1] border border-slate-300/70 rounded text-[10px] text-[#14171F]">0-9</kbd> Numbers</div>
+            <div><kbd className="px-1.5 py-0.5 bg-[#E9ECF1] border border-slate-300/70 rounded text-[10px] text-[#14171F]">+-*/</kbd> Operators</div>
+            <div><kbd className="px-1.5 py-0.5 bg-[#E9ECF1] border border-slate-300/70 rounded text-[10px] text-[#14171F]">Enter</kbd> Equals (=)</div>
+            <div><kbd className="px-1.5 py-0.5 bg-[#E9ECF1] border border-slate-300/70 rounded text-[10px] text-[#14171F]">Esc</kbd> Clear All</div>
           </div>
         </div>
       </div>
@@ -951,7 +962,7 @@ function ScientificCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
 // -------------------------------------------------------------
 // 2. FINANCIAL CALCULATOR COMPONENT (LOAN, EMI, GST, SIP)
-// Featuring custom tactile liquid sliders inspired by Video 2
+// Featuring custom tactile liquid sliders
 // -------------------------------------------------------------
 function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   const [finTab, setFinTab] = useState<'emi' | 'gst' | 'sip'>('emi');
@@ -1035,12 +1046,12 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   return (
     <div className="space-y-6">
       {/* Sub-tabs */}
-      <div className="flex gap-2 border-b border-[#D6B46A]/20 pb-4 overflow-x-auto">
+      <div className="flex gap-2 border-b border-slate-200/70 pb-4 overflow-x-auto">
         <button
           type="button"
           onClick={() => setFinTab('emi')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-colors cursor-pointer shrink-0 ${
-            finTab === 'emi' ? 'bg-[#111111] text-[#D6B46A]' : 'bg-white text-[#554F49] hover:text-[#111111]'
+          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer shrink-0 ${
+            finTab === 'emi' ? 'soft-pill-primary text-white' : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           Home & Personal Loan EMI
@@ -1048,8 +1059,8 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         <button
           type="button"
           onClick={() => setFinTab('gst')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-colors cursor-pointer shrink-0 ${
-            finTab === 'gst' ? 'bg-[#111111] text-[#D6B46A]' : 'bg-white text-[#554F49] hover:text-[#111111]'
+          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer shrink-0 ${
+            finTab === 'gst' ? 'soft-pill-primary text-white' : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           GST & Tax Calculator
@@ -1057,8 +1068,8 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         <button
           type="button"
           onClick={() => setFinTab('sip')}
-          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-colors cursor-pointer shrink-0 ${
-            finTab === 'sip' ? 'bg-[#111111] text-[#D6B46A]' : 'bg-white text-[#554F49] hover:text-[#111111]'
+          className={`px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer shrink-0 ${
+            finTab === 'sip' ? 'soft-pill-primary text-white' : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
           }`}
         >
           SIP & Compound Wealth
@@ -1068,8 +1079,8 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {/* 1. EMI CALCULATOR */}
       {finTab === 'emi' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
+          <div className="lg:col-span-7 soft-bento-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <h3 className="font-display font-bold text-xl text-[#14171F]">
               Loan Parameters & Tenure
             </h3>
 
@@ -1117,47 +1128,47 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           </div>
 
           {/* EMI Result Cards */}
-          <div className="lg:col-span-5 bg-[#111111] text-soft-ivory p-6 sm:p-8 rounded-[32px] border border-[#D6B46A]/35 shadow-xl space-y-6">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+          <div className="lg:col-span-5 soft-bento-card p-6 sm:p-8 rounded-[32px] space-y-6">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
               Loan Payment Summary
             </span>
 
             <div className="space-y-1">
-              <span className="text-xs text-[#8A8178] block">Monthly Loan EMI:</span>
-              <div className="text-4xl font-display font-black text-white">
+              <span className="text-xs text-[#5A6275] block">Monthly Loan EMI:</span>
+              <div className="text-4xl font-display font-black text-[#14171F]">
                 ₹{emiData.emi.toLocaleString('en-IN')}
               </div>
-              <span className="text-[11px] font-mono text-emerald-400">Fixed monthly installment</span>
+              <span className="text-[11px] font-mono text-emerald-700 font-bold">Fixed monthly installment</span>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#D6B46A]/20 text-xs font-mono">
+            <div className="space-y-3 pt-4 border-t border-slate-200/70 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">Principal Loan:</span>
-                <span className="text-white font-bold">₹{loanAmount.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">Principal Loan:</span>
+                <span className="text-[#14171F] font-bold">₹{loanAmount.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">Total Interest:</span>
-                <span className="text-[#D6B46A] font-bold">₹{emiData.totalInterest.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">Total Interest:</span>
+                <span className="text-[#6355E8] font-bold">₹{emiData.totalInterest.toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#D6B46A]/10 text-sm">
-                <span className="text-white font-bold">Total Amount Payable:</span>
-                <span className="text-white font-black">₹{emiData.totalPayment.toLocaleString('en-IN')}</span>
+              <div className="flex justify-between pt-2 border-t border-slate-200/70 text-sm">
+                <span className="text-[#14171F] font-bold">Total Amount Payable:</span>
+                <span className="text-[#14171F] font-black">₹{emiData.totalPayment.toLocaleString('en-IN')}</span>
               </div>
             </div>
 
             {/* Proportion Bar */}
             <div className="space-y-1.5 pt-2">
-              <div className="flex justify-between text-[10px] font-mono">
-                <span className="text-white">Principal ({emiData.principalPercent}%)</span>
-                <span className="text-[#D6B46A]">Interest ({emiData.interestPercent}%)</span>
+              <div className="flex justify-between text-[10px] font-mono font-bold">
+                <span className="text-[#14171F]">Principal ({emiData.principalPercent}%)</span>
+                <span className="text-[#6355E8]">Interest ({emiData.interestPercent}%)</span>
               </div>
-              <div className="h-3 w-full bg-[#222222] rounded-full overflow-hidden flex">
+              <div className="h-3 w-full bg-[#E9ECF1] rounded-full overflow-hidden flex shadow-[inset_0_1px_2px_rgba(20,23,31,0.08)]">
                 <div 
-                  className="bg-white transition-all duration-300" 
+                  className="bg-slate-800 transition-all duration-300" 
                   style={{ width: `${emiData.principalPercent}%` }} 
                 />
                 <div 
-                  className="bg-[#D6B46A] transition-all duration-300" 
+                  className="bg-[#6355E8] transition-all duration-300" 
                   style={{ width: `${emiData.interestPercent}%` }} 
                 />
               </div>
@@ -1169,18 +1180,18 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {/* 2. GST CALCULATOR */}
       {finTab === 'gst' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
+          <div className="lg:col-span-7 soft-bento-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <h3 className="font-display font-bold text-xl text-[#14171F]">
               Goods & Services Tax (GST) Calculator
             </h3>
 
             {/* Add vs Remove switch */}
-            <div className="grid grid-cols-2 gap-2 p-1 bg-neutral-100 rounded-2xl">
+            <div className="grid grid-cols-2 gap-2 p-1 bg-[#E9ECF1] rounded-2xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
               <button
                 type="button"
                 onClick={() => setGstType('add')}
                 className={`py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                  gstType === 'add' ? 'bg-[#111111] text-[#D6B46A] shadow-xs' : 'text-[#554F49]'
+                  gstType === 'add' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
                 }`}
               >
                 + Add GST (Exclusive)
@@ -1189,7 +1200,7 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 type="button"
                 onClick={() => setGstType('remove')}
                 className={`py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                  gstType === 'remove' ? 'bg-[#111111] text-[#D6B46A] shadow-xs' : 'text-[#554F49]'
+                  gstType === 'remove' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
                 }`}
               >
                 - Remove GST (Inclusive)
@@ -1212,7 +1223,7 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
             {/* GST Rate Presets */}
             <div className="space-y-1.5">
-              <label className="text-xs font-mono uppercase font-bold text-[#554F49]">
+              <label className="text-xs font-mono uppercase font-bold text-[#5A6275]">
                 GST Slab Rate
               </label>
               <div className="grid grid-cols-5 gap-2">
@@ -1221,10 +1232,10 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                     key={rate}
                     type="button"
                     onClick={() => setGstRate(rate)}
-                    className={`py-2.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border ${
+                    className={`py-2.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
                       gstRate === rate
-                        ? 'bg-[#D6B46A] text-[#111111] border-[#D6B46A] shadow-sm'
-                        : 'bg-[#FFFDF8] text-[#554F49] border-[#D6B46A]/25 hover:border-[#D6B46A]'
+                        ? 'soft-pill-primary text-white shadow-sm'
+                        : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
                     }`}
                   >
                     {rate}%
@@ -1235,34 +1246,34 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           </div>
 
           {/* GST Result Summary */}
-          <div className="lg:col-span-5 bg-[#111111] text-soft-ivory p-6 sm:p-8 rounded-[32px] border border-[#D6B46A]/35 shadow-xl space-y-6">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+          <div className="lg:col-span-5 soft-bento-card p-6 sm:p-8 rounded-[32px] space-y-6">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
               GST Tax Breakdown
             </span>
 
             <div className="space-y-1">
-              <span className="text-xs text-[#8A8178] block">Final Total Invoice Value:</span>
-              <div className="text-4xl font-display font-black text-white">
+              <span className="text-xs text-[#5A6275] block">Final Total Invoice Value:</span>
+              <div className="text-4xl font-display font-black text-[#14171F]">
                 ₹{gstData.finalTotal.toLocaleString('en-IN')}
               </div>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#D6B46A]/20 text-xs font-mono">
+            <div className="space-y-3 pt-4 border-t border-slate-200/70 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">Base Net Amount:</span>
-                <span className="text-white font-bold">₹{gstData.base.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">Base Net Amount:</span>
+                <span className="text-[#14171F] font-bold">₹{gstData.base.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">CGST ({gstRate / 2}%):</span>
-                <span className="text-[#D6B46A] font-bold">₹{gstData.cgst.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">CGST ({gstRate / 2}%):</span>
+                <span className="text-[#6355E8] font-bold">₹{gstData.cgst.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">SGST ({gstRate / 2}%):</span>
-                <span className="text-[#D6B46A] font-bold">₹{gstData.sgst.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">SGST ({gstRate / 2}%):</span>
+                <span className="text-[#6355E8] font-bold">₹{gstData.sgst.toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#D6B46A]/10 text-sm">
-                <span className="text-white font-bold">Total GST Tax:</span>
-                <span className="text-emerald-400 font-bold">₹{gstData.totalTax.toLocaleString('en-IN')}</span>
+              <div className="flex justify-between pt-2 border-t border-slate-200/70 text-sm">
+                <span className="text-[#14171F] font-bold">Total GST Tax:</span>
+                <span className="text-emerald-700 font-bold">₹{gstData.totalTax.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -1272,8 +1283,8 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {/* 3. SIP CALCULATOR */}
       {finTab === 'sip' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
+          <div className="lg:col-span-7 soft-bento-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <h3 className="font-display font-bold text-xl text-[#14171F]">
               Mutual Fund & Stock SIP Wealth Projector
             </h3>
 
@@ -1321,26 +1332,26 @@ function FinancialCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           </div>
 
           {/* SIP Results */}
-          <div className="lg:col-span-5 bg-[#111111] text-soft-ivory p-6 sm:p-8 rounded-[32px] border border-[#D6B46A]/35 shadow-xl space-y-6">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+          <div className="lg:col-span-5 soft-bento-card p-6 sm:p-8 rounded-[32px] space-y-6">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
               Compound Wealth Forecast
             </span>
 
             <div className="space-y-1">
-              <span className="text-xs text-[#8A8178] block">Projected Maturity Value:</span>
-              <div className="text-4xl font-display font-black text-emerald-400">
+              <span className="text-xs text-[#5A6275] block">Projected Maturity Value:</span>
+              <div className="text-4xl font-display font-black text-emerald-700">
                 ₹{sipData.maturity.toLocaleString('en-IN')}
               </div>
             </div>
 
-            <div className="space-y-3 pt-4 border-t border-[#D6B46A]/20 text-xs font-mono">
+            <div className="space-y-3 pt-4 border-t border-slate-200/70 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">Total Invested:</span>
-                <span className="text-white font-bold">₹{sipData.invested.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">Total Invested:</span>
+                <span className="text-[#14171F] font-bold">₹{sipData.invested.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#8A8178]">Estimated Capital Gain:</span>
-                <span className="text-[#D6B46A] font-bold">+₹{sipData.returns.toLocaleString('en-IN')}</span>
+                <span className="text-[#5A6275]">Estimated Capital Gain:</span>
+                <span className="text-[#6355E8] font-bold">+₹{sipData.returns.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
@@ -1425,9 +1436,9 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   }, [valFrom, unitFrom, unitTo, currentUnits]);
 
   return (
-    <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-8 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-4">
-        <h3 className="font-display font-bold text-xl text-[#111111]">
+    <div className="soft-bento-card rounded-3xl p-6 sm:p-8 space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/70 pb-4">
+        <h3 className="font-display font-bold text-xl text-[#14171F]">
           Two-Way High-Precision Unit Converter
         </h3>
 
@@ -1440,8 +1451,8 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               onClick={() => setCategory(key)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
                 category === key
-                  ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                  : 'bg-[#FFFDF8] border border-[#D6B46A]/20 text-[#554F49] hover:text-[#111111]'
+                  ? 'soft-pill-primary text-white shadow-xs'
+                  : 'soft-pill-secondary text-[#5A6275] hover:text-[#14171F]'
               }`}
             >
               {data.label}
@@ -1452,12 +1463,12 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         {/* From Side */}
-        <div className="p-6 rounded-3xl bg-[#FFFDF8] border border-[#D6B46A]/30 space-y-4 shadow-sm">
+        <div className="p-6 rounded-3xl soft-card-elevated space-y-4">
           <div className="flex justify-between items-center">
-            <label className="text-xs font-mono uppercase font-bold text-[#8A8178]">
+            <label className="text-xs font-mono uppercase font-bold text-[#5A6275]">
               From Value
             </label>
-            <span className="text-[10px] font-mono text-[#A68936] font-bold uppercase">
+            <span className="text-[10px] font-mono text-[#6355E8] font-bold uppercase">
               Input
             </span>
           </div>
@@ -1466,12 +1477,12 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             type="number"
             value={valFrom}
             onChange={(e) => setValFrom(parseFloat(e.target.value) || 0)}
-            className="w-full px-4 py-3 bg-white border border-[#D6B46A]/35 rounded-2xl font-mono text-2xl font-black text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+            className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-2xl font-black text-[#14171F] focus:outline-none"
           />
 
-          {/* Custom Bespoke Unit Dropdown (No default OS radio popup!) */}
+          {/* Custom Bespoke Unit Dropdown */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-[#8A8178]">
+            <label className="text-[11px] font-mono uppercase text-[#5A6275]">
               Select Source Unit:
             </label>
             <CustomUnitDropdown
@@ -1485,23 +1496,23 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
         </div>
 
         {/* To Side */}
-        <div className="p-6 rounded-3xl bg-[#111111] text-soft-ivory border border-[#D6B46A]/35 space-y-4 shadow-xl">
+        <div className="p-6 rounded-3xl soft-card-elevated space-y-4">
           <div className="flex justify-between items-center">
-            <label className="text-xs font-mono uppercase font-bold text-[#D6B46A]">
+            <label className="text-xs font-mono uppercase font-bold text-[#6355E8]">
               Equals To
             </label>
-            <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase">
+            <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase">
               Calculated
             </span>
           </div>
 
-          <div className="w-full px-4 py-3 bg-[#080808] border border-[#D6B46A]/30 rounded-2xl font-mono text-2xl font-black text-white overflow-x-auto select-all">
+          <div className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-2xl font-black text-[#6355E8] overflow-x-auto select-all">
             {convertedValue}
           </div>
 
-          {/* Custom Bespoke Unit Dropdown (No default OS radio popup!) */}
+          {/* Custom Bespoke Unit Dropdown */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-mono uppercase text-[#8A8178]">
+            <label className="text-[11px] font-mono uppercase text-[#5A6275]">
               Select Target Unit:
             </label>
             <CustomUnitDropdown
@@ -1509,7 +1520,7 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               selectedId={unitTo}
               options={currentUnits}
               onSelect={setUnitTo}
-              variant="dark"
+              variant="light"
             />
           </div>
         </div>
@@ -1520,7 +1531,6 @@ function UnitConverterCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
 // -------------------------------------------------------------
 // 4. PROGRAMMER CALCULATOR (HEX, DEC, OCT, BIN)
-// High contrast, guaranteed visible dark input with quick keypad
 // -------------------------------------------------------------
 function ProgrammerCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   const [val, setVal] = useState<number>(42);
@@ -1536,52 +1546,51 @@ function ProgrammerCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   };
 
   return (
-    <div className="bg-[#111111] text-soft-ivory border border-[#D6B46A]/35 rounded-3xl p-6 sm:p-8 space-y-8 shadow-2xl">
-      <div className="border-b border-[#D6B46A]/20 pb-4">
-        <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+    <div className="soft-bento-card rounded-3xl p-6 sm:p-8 space-y-8">
+      <div className="border-b border-slate-200/70 pb-4">
+        <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
           Computer Science & Bitwise Arithmetic
         </span>
-        <h3 className="font-display font-bold text-xl text-white">
+        <h3 className="font-display font-bold text-xl text-[#14171F]">
           Multi-Base Synchronized Machine
         </h3>
       </div>
 
       {/* Synchronized Multi-Base Readout */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-        <div className="p-4 rounded-2xl bg-[#080808] border border-[#D6B46A]/30 space-y-1">
-          <span className="text-[10px] uppercase font-bold text-[#D6B46A]">HEX (Hexadecimal)</span>
-          <div className="text-xl font-bold text-white tracking-wider">0x{hexStr}</div>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[10px] uppercase font-bold text-[#6355E8]">HEX (Hexadecimal)</span>
+          <div className="text-xl font-bold text-[#14171F] tracking-wider">0x{hexStr}</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#080808] border border-[#D6B46A]/30 space-y-1">
-          <span className="text-[10px] uppercase font-bold text-emerald-400">DEC (Decimal)</span>
-          <div className="text-xl font-bold text-white tracking-wider">{decStr}</div>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[10px] uppercase font-bold text-emerald-700">DEC (Decimal)</span>
+          <div className="text-xl font-bold text-[#14171F] tracking-wider">{decStr}</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#080808] border border-[#D6B46A]/30 space-y-1">
-          <span className="text-[10px] uppercase font-bold text-sky-400">OCT (Octal)</span>
-          <div className="text-xl font-bold text-white tracking-wider">0o{octStr}</div>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[10px] uppercase font-bold text-sky-700">OCT (Octal)</span>
+          <div className="text-xl font-bold text-[#14171F] tracking-wider">0o{octStr}</div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#080808] border border-[#D6B46A]/30 space-y-1">
-          <span className="text-[10px] uppercase font-bold text-amber-400">BIN (Binary 16-Bit)</span>
-          <div className="text-sm font-bold text-white tracking-widest break-all">{binStr}</div>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[10px] uppercase font-bold text-amber-700">BIN (Binary 16-Bit)</span>
+          <div className="text-sm font-bold text-[#14171F] tracking-widest break-all">{binStr}</div>
         </div>
       </div>
 
       {/* Input controls & bit shifts */}
       <div className="space-y-4">
-        <label className="text-xs font-mono uppercase font-bold text-[#D6B46A] block">
+        <label className="text-xs font-mono uppercase font-bold text-[#14171F] block">
           Modify Value (Decimal Input)
         </label>
         
-        {/* Guaranteed High-Contrast Dark Input (Fix for white-on-white invisible text) */}
         <div className="relative">
           <input
             type="number"
             value={val}
             onChange={(e) => setVal(parseInt(e.target.value, 10) || 0)}
-            className="dark-calc-input w-full px-5 py-4 rounded-2xl font-mono text-2xl font-black !bg-[#0a0a0a] !text-[#D6B46A] !border-2 !border-[#D6B46A]/40 focus:!border-[#D6B46A] focus:!bg-[#141414] focus:!text-white shadow-inner"
+            className="w-full px-5 py-4 rounded-2xl font-mono text-2xl font-black soft-input text-[#14171F]"
             placeholder="Enter integer..."
           />
         </div>
@@ -1591,48 +1600,48 @@ function ProgrammerCalculator({ soundEnabled }: { soundEnabled: boolean }) {
           <button
             type="button"
             onClick={() => addVal(1)}
-            className="px-3 py-1.5 bg-[#1f1f1f] hover:bg-[#2c2c2c] border border-white/10 rounded-xl text-xs font-mono text-white cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono text-[#14171F] cursor-pointer"
           >+1</button>
           <button
             type="button"
             onClick={() => addVal(-1)}
-            className="px-3 py-1.5 bg-[#1f1f1f] hover:bg-[#2c2c2c] border border-white/10 rounded-xl text-xs font-mono text-white cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono text-[#14171F] cursor-pointer"
           >-1</button>
           <button
             type="button"
             onClick={() => addVal(10)}
-            className="px-3 py-1.5 bg-[#1f1f1f] hover:bg-[#2c2c2c] border border-white/10 rounded-xl text-xs font-mono text-white cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono text-[#14171F] cursor-pointer"
           >+10</button>
           <button
             type="button"
             onClick={() => addVal(-10)}
-            className="px-3 py-1.5 bg-[#1f1f1f] hover:bg-[#2c2c2c] border border-white/10 rounded-xl text-xs font-mono text-white cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono text-[#14171F] cursor-pointer"
           >-10</button>
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setVal(v => v << 1); }}
-            className="px-3 py-1.5 bg-[#222222] hover:bg-[#333333] border border-[#D6B46A]/30 rounded-xl text-xs font-mono font-bold text-[#D6B46A] cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono font-bold text-[#6355E8] cursor-pointer"
           >
             LSH (&lt;&lt; 1)
           </button>
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setVal(v => v >> 1); }}
-            className="px-3 py-1.5 bg-[#222222] hover:bg-[#333333] border border-[#D6B46A]/30 rounded-xl text-xs font-mono font-bold text-[#D6B46A] cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono font-bold text-[#6355E8] cursor-pointer"
           >
             RSH (&gt;&gt; 1)
           </button>
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setVal(v => ~v); }}
-            className="px-3 py-1.5 bg-[#222222] hover:bg-[#333333] border border-[#D6B46A]/30 rounded-xl text-xs font-mono font-bold text-[#D6B46A] cursor-pointer"
+            className="px-3 py-1.5 soft-pill-secondary rounded-xl text-xs font-mono font-bold text-[#6355E8] cursor-pointer"
           >
             NOT (~)
           </button>
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setVal(0); }}
-            className="px-3.5 py-1.5 bg-rose-950/40 hover:bg-rose-900 border border-rose-500/30 rounded-xl text-xs font-mono font-bold text-rose-300 cursor-pointer"
+            className="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl text-xs font-mono font-bold text-rose-700 cursor-pointer"
           >
             Reset 0
           </button>
@@ -1694,11 +1703,11 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
     return { name: 'Aries', symbol: '♈', element: 'Fire' };
   };
 
-  // Chinese Zodiac
+  // Chinese Zodiac (text labels, zero default animal emojis)
   const getChineseZodiac = (year: number) => {
     const animals = [
-      'Rat 🐀', 'Ox 🐂', 'Tiger 🐅', 'Rabbit 🐇', 'Dragon 🐉', 'Snake 🐍',
-      'Horse 🐎', 'Goat 🐐', 'Monkey 🐒', 'Rooster 🐓', 'Dog 🐕', 'Pig 🐖'
+      'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake',
+      'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'
     ];
     const index = (year - 4) % 12;
     return animals[index >= 0 ? index : index + 12];
@@ -1827,29 +1836,29 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
   return (
     <div className="space-y-8">
       {/* Top Mode Tabs: DOB vs Date Difference */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-[#D6B46A]/25 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl soft-card-elevated">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30 shrink-0">
+          <div className="w-10 h-10 rounded-xl soft-pill-primary text-white flex items-center justify-center shrink-0">
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-display font-bold text-base sm:text-lg text-[#111111]">
+            <h3 className="font-display font-bold text-base sm:text-lg text-[#14171F]">
               Age & Date Chronometer
             </h3>
-            <p className="text-xs text-[#8A8178]">
+            <p className="text-xs text-[#5A6275]">
               Calculate exact age in years, months, and days, cutoff dates for exams, next birthday countdown & zodiac.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-[#F9F7F1] border border-[#D6B46A]/30 rounded-xl">
+        <div className="flex items-center gap-1.5 p-1 bg-[#E9ECF1] rounded-xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
           <button
             type="button"
             onClick={() => { if (soundEnabled) playKeyAudio(); setSubTab('dob'); }}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
               subTab === 'dob'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                : 'text-[#554F49] hover:text-[#111111]'
+                ? 'bg-white text-[#6355E8] shadow-xs'
+                : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             Chronological Age (DOB)
@@ -1859,8 +1868,8 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             onClick={() => { if (soundEnabled) playKeyAudio(); setSubTab('diff'); }}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
               subTab === 'diff'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                : 'text-[#554F49] hover:text-[#111111]'
+                ? 'bg-white text-[#6355E8] shadow-xs'
+                : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             Date Span & Difference
@@ -1872,23 +1881,23 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {subTab === 'dob' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls Form */}
-          <div className="lg:col-span-6 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+          <div className="lg:col-span-6 soft-bento-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-mono uppercase font-bold text-[#554F49] block mb-1">
+                <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   1. Date of Birth (DOB)
                 </label>
                 <input
                   type="date"
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl font-mono text-base font-bold text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
                 />
               </div>
 
               {/* Quick presets */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-mono text-[#8A8178] block">Quick Age Presets:</span>
+                <span className="text-[11px] font-mono text-[#5A6275] block">Quick Age Presets:</span>
                 <div className="flex flex-wrap gap-2">
                   {[
                     { label: '18 Yrs', years: 18 },
@@ -1906,7 +1915,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                         key={p.label}
                         type="button"
                         onClick={() => { if (soundEnabled) playKeyAudio(); setBirthDate(iso); }}
-                        className="px-2.5 py-1 bg-[#FFFDF8] hover:bg-[#F4EEDC] border border-[#D6B46A]/30 rounded-xl text-xs font-mono text-[#554F49] cursor-pointer transition-colors"
+                        className="px-2.5 py-1 soft-pill-secondary rounded-xl text-xs font-mono text-[#14171F] cursor-pointer transition-colors"
                       >
                         {p.label}
                       </button>
@@ -1916,9 +1925,9 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               </div>
 
               {/* Age As Of Date (Cutoff date for exams/jobs) */}
-              <div className="pt-2 border-t border-[#D6B46A]/20">
+              <div className="pt-2 border-t border-slate-200/70">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-mono uppercase font-bold text-[#554F49] block">
+                  <label className="text-xs font-mono uppercase font-bold text-[#14171F] block">
                     2. Age As Of Date (Cutoff Target)
                   </label>
                   <button
@@ -1927,7 +1936,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                       if (soundEnabled) playKeyAudio();
                       setAsOfDate(new Date().toISOString().split('T')[0]);
                     }}
-                    className="text-[11px] font-mono text-[#A68936] hover:underline cursor-pointer"
+                    className="text-[11px] font-mono font-bold text-[#6355E8] hover:underline cursor-pointer"
                   >
                     Reset to Today
                   </button>
@@ -1936,9 +1945,9 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                   type="date"
                   value={asOfDate}
                   onChange={(e) => setAsOfDate(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl font-mono text-base font-bold text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
                 />
-                <p className="text-[11px] font-mono text-[#8A8178] mt-1">
+                <p className="text-[11px] font-mono text-[#5A6275] mt-1">
                   *Crucial for Govt Exam Age Cutoffs (e.g. UPSC, SSC CGL 01-08-2024 or 01-01-2025).
                 </p>
               </div>
@@ -1947,12 +1956,12 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
 
           {/* Results Display */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="bg-[#111111] text-soft-ivory p-6 sm:p-8 rounded-[32px] border border-[#D6B46A]/35 shadow-xl space-y-6">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-3">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+            <div className="soft-bento-card p-6 sm:p-8 rounded-[32px] space-y-6">
+              <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
                   Chronological Age Precision
                 </span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/30">
+                <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-bold">
                   Verified Accurate
                 </span>
               </div>
@@ -1960,79 +1969,80 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               {ageData && !('error' in ageData) && (
                 <div className="space-y-6">
                   {/* Primary Big Metric */}
-                  <div className="p-4 rounded-2xl bg-[#161616] border border-[#D6B46A]/25">
-                    <div className="text-xs font-mono text-[#8A8178] uppercase mb-1">Exact Current Age</div>
-                    <div className="flex flex-wrap items-baseline gap-2 text-white">
-                      <span className="text-4xl sm:text-5xl font-display font-black text-[#D6B46A]">
+                  <div className="p-4 rounded-2xl soft-card-elevated">
+                    <div className="text-xs font-mono text-[#5A6275] uppercase mb-1">Exact Current Age</div>
+                    <div className="flex flex-wrap items-baseline gap-2 text-[#14171F]">
+                      <span className="text-4xl sm:text-5xl font-display font-black text-[#6355E8]">
                         {ageData.years}
                       </span>
-                      <span className="text-sm font-mono text-neutral-300">Years</span>
-                      <span className="text-3xl sm:text-4xl font-display font-black text-white ml-2">
+                      <span className="text-sm font-mono text-[#5A6275]">Years</span>
+                      <span className="text-3xl sm:text-4xl font-display font-black text-[#14171F] ml-2">
                         {ageData.months}
                       </span>
-                      <span className="text-sm font-mono text-neutral-300">Months</span>
-                      <span className="text-2xl sm:text-3xl font-display font-black text-white ml-2">
+                      <span className="text-sm font-mono text-[#5A6275]">Months</span>
+                      <span className="text-2xl sm:text-3xl font-display font-black text-[#14171F] ml-2">
                         {ageData.days}
                       </span>
-                      <span className="text-sm font-mono text-neutral-300">Days</span>
+                      <span className="text-sm font-mono text-[#5A6275]">Days</span>
                     </div>
                   </div>
 
                   {/* Secondary Metrics Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Total Months</span>
-                      <span className="text-white font-bold text-base">{ageData.totalMonths.toLocaleString('en-IN')}</span>
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Total Months</span>
+                      <span className="text-[#14171F] font-bold text-base">{ageData.totalMonths.toLocaleString('en-IN')}</span>
                     </div>
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Weeks & Days</span>
-                      <span className="text-white font-bold text-sm">{ageData.totalWeeks} Wks + {ageData.remDays} D</span>
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Weeks & Days</span>
+                      <span className="text-[#14171F] font-bold text-sm">{ageData.totalWeeks} Wks + {ageData.remDays} D</span>
                     </div>
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Total Days</span>
-                      <span className="text-[#D6B46A] font-bold text-base">{ageData.totalDays.toLocaleString('en-IN')}</span>
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Total Days</span>
+                      <span className="text-[#6355E8] font-bold text-base">{ageData.totalDays.toLocaleString('en-IN')}</span>
                     </div>
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Total Hours</span>
-                      <span className="text-white font-bold text-sm">{ageData.totalHours.toLocaleString('en-IN')}</span>
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Total Hours</span>
+                      <span className="text-[#14171F] font-bold text-sm">{ageData.totalHours.toLocaleString('en-IN')}</span>
                     </div>
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Total Minutes</span>
-                      <span className="text-white font-bold text-sm">{ageData.totalMinutes.toLocaleString('en-IN')}</span>
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Total Minutes</span>
+                      <span className="text-[#14171F] font-bold text-sm">{ageData.totalMinutes.toLocaleString('en-IN')}</span>
                     </div>
-                    <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                      <span className="text-[#8A8178] block text-[10px] uppercase">Seconds Lived</span>
-                      <span className="text-emerald-400 font-bold text-sm font-mono">
+                    <div className="p-3 soft-card-elevated rounded-xl">
+                      <span className="text-[#5A6275] block text-[10px] uppercase">Seconds Lived</span>
+                      <span className="text-emerald-700 font-bold text-sm font-mono">
                         {(ageData.totalDays * 86400 + (currentSeconds % 86400)).toLocaleString('en-IN')}
                       </span>
                     </div>
                   </div>
 
                   {/* Next Birthday & Astrology Banner */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#D6B46A]/20 text-xs font-mono">
-                    <div className="p-3.5 bg-[#181818] rounded-2xl border border-[#D6B46A]/25 space-y-1">
-                      <span className="text-[#D6B46A] font-bold block text-[11px] uppercase">
-                        🎂 Next Birthday
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200/70 text-xs font-mono">
+                    <div className="p-3.5 soft-card-elevated rounded-2xl space-y-1">
+                      <span className="text-[#6355E8] font-bold flex items-center gap-1.5 text-[11px] uppercase">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>Next Birthday</span>
                       </span>
-                      <div className="text-white font-bold text-sm">
+                      <div className="text-[#14171F] font-bold text-sm">
                         {ageData.daysToNextBday} Days Left
                       </div>
-                      <div className="text-[10px] text-[#8A8178]">
-                        Falls on a <span className="text-white font-bold">{ageData.nextBdayDayName}</span> (Turning {ageData.turningAge})
+                      <div className="text-[10px] text-[#5A6275]">
+                        Falls on a <span className="text-[#14171F] font-bold">{ageData.nextBdayDayName}</span> (Turning {ageData.turningAge})
                       </div>
                     </div>
 
-                    <div className="p-3.5 bg-[#181818] rounded-2xl border border-[#D6B46A]/25 space-y-1">
-                      <span className="text-[#D6B46A] font-bold block text-[11px] uppercase">
-                        ✨ Sun Sign & Zodiac
+                    <div className="p-3.5 soft-card-elevated rounded-2xl space-y-1">
+                      <span className="text-[#6355E8] font-bold flex items-center gap-1.5 text-[11px] uppercase">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Sun Sign & Zodiac</span>
                       </span>
-                      <div className="text-white font-bold text-sm flex items-center gap-1.5">
-                        <span>{ageData.zodiac.symbol}</span>
+                      <div className="text-[#14171F] font-bold text-sm flex items-center gap-1.5">
                         <span>{ageData.zodiac.name}</span>
-                        <span className="text-[10px] text-[#8A8178]">({ageData.zodiac.element})</span>
+                        <span className="text-[10px] text-[#5A6275]">({ageData.zodiac.element})</span>
                       </div>
-                      <div className="text-[10px] text-[#8A8178]">
-                        Chinese: <span className="text-white font-bold">{ageData.chinese}</span>
+                      <div className="text-[10px] text-[#5A6275]">
+                        Chinese: <span className="text-[#14171F] font-bold">{ageData.chinese}</span>
                       </div>
                     </div>
                   </div>
@@ -2040,7 +2050,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
               )}
 
               {ageData && 'error' in ageData && (
-                <div className="p-4 rounded-xl bg-rose-950/40 text-rose-300 border border-rose-500/30 text-xs font-mono">
+                <div className="p-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-mono">
                   {ageData.error}
                 </div>
               )}
@@ -2052,85 +2062,83 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       {/* MODE 2: DATE DIFFERENCE */}
       {subTab === 'diff' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-6 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <h4 className="font-display font-bold text-lg text-[#111111]">
+          <div className="lg:col-span-6 soft-bento-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <h4 className="font-display font-bold text-lg text-[#14171F]">
               Difference Between Two Dates
             </h4>
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-mono uppercase font-bold text-[#554F49] block mb-1">
+                <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   Start Date
                 </label>
                 <input
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl font-mono text-base font-bold text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-mono uppercase font-bold text-[#554F49] block mb-1">
+                <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   End Date
                 </label>
                 <input
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-4 py-3 bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl font-mono text-base font-bold text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-mono text-[#554F49] cursor-pointer pt-2">
-                <input
-                  type="checkbox"
+              <div className="pt-2">
+                <CustomCheckbox
                   checked={includeEndDay}
-                  onChange={(e) => setIncludeEndDay(e.target.checked)}
-                  className="rounded border-[#D6B46A]/40 text-[#D6B46A] focus:ring-[#D6B46A]"
+                  onChange={setIncludeEndDay}
+                  label="Include end date in calculation (1 extra day)"
                 />
-                <span>Include end date in calculation (1 extra day)</span>
-              </label>
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6 bg-[#111111] text-soft-ivory p-6 sm:p-8 rounded-[32px] border border-[#D6B46A]/35 shadow-xl space-y-6">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
+          <div className="lg:col-span-6 soft-bento-card p-6 sm:p-8 rounded-[32px] space-y-6">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
               Calculated Duration Span
             </span>
 
             {dateDiffData && (
               <div className="space-y-5">
-                <div className="p-4 rounded-2xl bg-[#161616] border border-[#D6B46A]/25">
-                  <div className="text-xs font-mono text-[#8A8178] uppercase mb-1">Total Duration</div>
-                  <div className="flex flex-wrap items-baseline gap-2 text-white">
-                    <span className="text-3xl sm:text-4xl font-display font-black text-[#D6B46A]">
+                <div className="p-4 rounded-2xl soft-card-elevated">
+                  <div className="text-xs font-mono text-[#5A6275] uppercase mb-1">Total Duration</div>
+                  <div className="flex flex-wrap items-baseline gap-2 text-[#14171F]">
+                    <span className="text-3xl sm:text-4xl font-display font-black text-[#6355E8]">
                       {dateDiffData.years}
                     </span>
-                    <span className="text-xs font-mono text-neutral-300">Yrs</span>
-                    <span className="text-3xl sm:text-4xl font-display font-black text-white ml-2">
+                    <span className="text-xs font-mono text-[#5A6275]">Yrs</span>
+                    <span className="text-3xl sm:text-4xl font-display font-black text-[#14171F] ml-2">
                       {dateDiffData.months}
                     </span>
-                    <span className="text-xs font-mono text-neutral-300">Mos</span>
-                    <span className="text-3xl sm:text-4xl font-display font-black text-white ml-2">
+                    <span className="text-xs font-mono text-[#5A6275]">Mos</span>
+                    <span className="text-3xl sm:text-4xl font-display font-black text-[#14171F] ml-2">
                       {dateDiffData.days}
                     </span>
-                    <span className="text-xs font-mono text-neutral-300">Days</span>
+                    <span className="text-xs font-mono text-[#5A6275]">Days</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 font-mono text-xs">
-                  <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                    <span className="text-[#8A8178] block text-[10px] uppercase">Total Days</span>
-                    <span className="text-[#D6B46A] font-bold text-base">{dateDiffData.totalDays.toLocaleString('en-IN')}</span>
+                  <div className="p-3 soft-card-elevated rounded-xl">
+                    <span className="text-[#5A6275] block text-[10px] uppercase">Total Days</span>
+                    <span className="text-[#6355E8] font-bold text-base">{dateDiffData.totalDays.toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                    <span className="text-[#8A8178] block text-[10px] uppercase">Total Weeks</span>
-                    <span className="text-white font-bold text-base">{dateDiffData.totalWeeks.toLocaleString('en-IN')}</span>
+                  <div className="p-3 soft-card-elevated rounded-xl">
+                    <span className="text-[#5A6275] block text-[10px] uppercase">Total Weeks</span>
+                    <span className="text-[#14171F] font-bold text-base">{dateDiffData.totalWeeks.toLocaleString('en-IN')}</span>
                   </div>
-                  <div className="p-3 bg-[#0a0a0a] rounded-xl border border-[#D6B46A]/20">
-                    <span className="text-[#8A8178] block text-[10px] uppercase">Work Days (M-F)</span>
-                    <span className="text-emerald-400 font-bold text-base">{dateDiffData.workingDays.toLocaleString('en-IN')}</span>
+                  <div className="p-3 soft-card-elevated rounded-xl">
+                    <span className="text-[#5A6275] block text-[10px] uppercase">Work Days (M-F)</span>
+                    <span className="text-emerald-700 font-bold text-base">{dateDiffData.workingDays.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
               </div>
@@ -2140,13 +2148,13 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
       )}
 
       {/* SEO Knowledge & High-Precision Chronometer Guide */}
-      <div className="p-6 rounded-3xl bg-white border border-[#D6B46A]/20 space-y-4 text-xs font-mono text-[#554F49] shadow-xs">
-        <div className="flex items-center gap-2 text-[#A68936] font-bold uppercase tracking-wider text-[11px]">
-          <Sparkles className="w-3.5 h-3.5 text-[#D6B46A]" />
+      <div className="p-6 rounded-3xl soft-bento-card space-y-4 text-xs font-mono text-[#5A6275]">
+        <div className="flex items-center gap-2 text-[#6355E8] font-bold uppercase tracking-wider text-[11px]">
+          <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
           <span>High-Precision Age & Calendar Calculation Guide</span>
         </div>
-        <p className="text-[12px] leading-relaxed text-[#333333]">
-          Whether you are calculating exact age eligibility for competitive recruitment exams like <strong className="text-[#111111]">UPSC, SSC CGL, Banking, or Defense services</strong>, or determining age for visa and insurance applications, this chronometer computes exact calendar age down to the day, month, and year with leap year calibration.
+        <p className="text-[12px] leading-relaxed text-[#5A6275]">
+          Whether you are calculating exact age eligibility for competitive recruitment exams like <strong className="text-[#14171F]">UPSC, SSC CGL, Banking, or Defense services</strong>, or determining age for visa and insurance applications, this chronometer computes exact calendar age down to the day, month, and year with leap year calibration.
         </p>
         <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
           {[
@@ -2154,7 +2162,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
             'exact age cutoff', 'next birthday countdown', 'date difference calculator', 
             'working days calculator', 'zodiac sign by date of birth'
           ].map(k => (
-            <span key={k} className="px-2.5 py-1 bg-[#F9F7F1] border border-[#D6B46A]/25 rounded-lg text-[#665D53]">
+            <span key={k} className="px-2.5 py-1 soft-card-elevated rounded-lg text-[#5A6275]">
               #{k}
             </span>
           ))}

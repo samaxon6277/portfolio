@@ -87,9 +87,9 @@ function parseMarkdownToHtml(md: string): string {
   // Strikethrough: ~~text~~
   html = html.replace(/~~(.*?)~~/g, '<del>$1</del>');
 
-  // Task lists: - [x] or - [ ]
-  html = html.replace(/^- \[x\] (.*$)/gim, '<li class="task-list-item"><input type="checkbox" checked disabled /> $1</li>');
-  html = html.replace(/^- \[ \] (.*$)/gim, '<li class="task-list-item"><input type="checkbox" disabled /> $1</li>');
+  // Task lists: - [x] or - [ ] (using styled checkboxes instead of raw <input type="checkbox">)
+  html = html.replace(/^- \[x\] (.*$)/gim, '<li class="task-list-item"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-indigo-600 text-white text-xs font-bold mr-1.5">✓</span> $1</li>');
+  html = html.replace(/^- \[ \] (.*$)/gim, '<li class="task-list-item"><span class="inline-flex items-center justify-center w-4 h-4 rounded border border-slate-300 bg-slate-100 text-transparent text-xs mr-1.5">○</span> $1</li>');
 
   // Unordered list items: - item or * item
   html = html.replace(/^[-*] (?!\[[ x]\])(.*$)/gim, '<li>$1</li>');
@@ -185,20 +185,20 @@ export default function MarkdownToHtml() {
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
-      color: #1a1a1a;
+      color: #14171F;
       max-width: 800px;
       margin: 40px auto;
       padding: 0 20px;
       background: #ffffff;
     }
-    h1, h2, h3, h4, h5, h6 { color: #111111; margin-top: 1.5em; margin-bottom: 0.5em; }
-    code { font-family: monospace; background: #f4f4f4; padding: 2px 6px; border-radius: 4px; }
-    pre { background: #1a1a1a; color: #f8f8f2; padding: 16px; border-radius: 8px; overflow-x: auto; }
-    blockquote { border-left: 4px solid #D6B46A; padding-left: 16px; color: #555; margin: 16px 0; }
+    h1, h2, h3, h4, h5, h6 { color: #14171F; margin-top: 1.5em; margin-bottom: 0.5em; }
+    code { font-family: monospace; background: #f4f5f8; padding: 2px 6px; border-radius: 4px; }
+    pre { background: #EEF0F4; color: #14171F; padding: 16px; border-radius: 8px; overflow-x: auto; }
+    blockquote { border-left: 4px solid #6355E8; padding-left: 16px; color: #5A6275; margin: 16px 0; }
     table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-    th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
-    th { background: #f8f8f8; font-weight: bold; }
-    a { color: #A68936; text-decoration: none; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
+    th { background: #f8fafc; font-weight: bold; }
+    a { color: #6355E8; text-decoration: none; }
     a:hover { text-decoration: underline; }
   </style>
 </head>
@@ -229,13 +229,13 @@ ${generatedHtml}
       />
 
       {/* Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-neutral-200/80 rounded-2xl p-3 shadow-xs">
-        <div className="flex items-center gap-1.5 bg-neutral-100 p-1 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 soft-card-elevated rounded-2xl p-3">
+        <div className="flex items-center gap-1.5 bg-[#E9ECF1] p-1 rounded-xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
           <button
             type="button"
             onClick={() => setViewMode('split')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'split' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-600'
+              viewMode === 'split' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Columns className="w-3.5 h-3.5 inline mr-1" />
@@ -245,7 +245,7 @@ ${generatedHtml}
             type="button"
             onClick={() => setViewMode('preview')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'preview' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-600'
+              viewMode === 'preview' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Eye className="w-3.5 h-3.5 inline mr-1" />
@@ -255,7 +255,7 @@ ${generatedHtml}
             type="button"
             onClick={() => setViewMode('html')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'html' ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-600'
+              viewMode === 'html' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Code2 className="w-3.5 h-3.5 inline mr-1" />
@@ -275,37 +275,38 @@ ${generatedHtml}
       <div className={`grid gap-6 items-start ${viewMode === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
         {/* Markdown Source Editor */}
         {(viewMode === 'split' || viewMode === 'preview') && (
-          <div className={`bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-3 shadow-xs ${viewMode === 'preview' ? 'hidden lg:block' : ''}`}>
-            <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+          <div className={`soft-bento-card p-6 space-y-3 ${viewMode === 'preview' ? 'hidden lg:block' : ''}`}>
+            <div className="flex justify-between items-center border-b border-slate-200/70 pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
                 Markdown Source (GFM)
               </span>
-              <span className="text-[11px] font-mono text-neutral-400">{markdown.length} chars</span>
+              <span className="text-[11px] font-mono text-[#8A94A6]">{markdown.length} chars</span>
             </div>
             <textarea
               value={markdown}
               onChange={(e) => setMarkdown(e.target.value)}
               rows={22}
               spellCheck={false}
-              className="w-full p-4 bg-neutral-900 text-neutral-100 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#D6B46A]/30 leading-relaxed border border-neutral-800"
+              data-lenis-prevent
+              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F]"
             />
           </div>
         )}
 
         {/* Formatted HTML Preview */}
         {(viewMode === 'split' || viewMode === 'preview') && (
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-3 shadow-xs">
-            <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#A68936] flex items-center gap-1.5">
+          <div className="soft-bento-card p-6 sm:p-8 space-y-3">
+            <div className="flex justify-between items-center border-b border-slate-200/70 pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8] flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" />
                 Live Typography Rendering
               </span>
-              <span className="text-[10px] font-mono uppercase bg-neutral-100 px-2 py-0.5 rounded text-neutral-600">
+              <span className="text-[10px] font-mono uppercase bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full text-emerald-700 font-bold">
                 WCAG Compliant
               </span>
             </div>
             <div 
-              className="prose prose-neutral max-w-none text-neutral-800 text-sm leading-relaxed p-2 space-y-4 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-neutral-900 [&_h1]:border-b [&_h1]:border-neutral-200 [&_h1]:pb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-neutral-900 [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-neutral-900 [&_blockquote]:border-l-4 [&_blockquote]:border-[#D6B46A] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-neutral-600 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-neutral-300 [&_th]:p-2 [&_th]:bg-neutral-50 [&_th]:font-bold [&_td]:border [&_td]:border-neutral-300 [&_td]:p-2 [&_code.inline-code]:bg-neutral-100 [&_code.inline-code]:px-1.5 [&_code.inline-code]:py-0.5 [&_code.inline-code]:rounded [&_code.inline-code]:font-mono [&_code.inline-code]:text-xs [&_pre.code-block]:bg-neutral-900 [&_pre.code-block]:text-neutral-100 [&_pre.code-block]:p-4 [&_pre.code-block]:rounded-xl [&_pre.code-block]:font-mono [&_pre.code-block]:text-xs [&_pre.code-block]:overflow-x-auto [&_a]:text-[#A68936] [&_a]:underline"
+              className="prose prose-slate max-w-none text-[#14171F] text-sm leading-relaxed p-2 space-y-4 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-[#14171F] [&_h1]:border-b [&_h1]:border-slate-200 [&_h1]:pb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#14171F] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#14171F] [&_blockquote]:border-l-4 [&_blockquote]:border-[#6355E8] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#5A6275] [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_th]:bg-slate-50 [&_th]:font-bold [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_code.inline-code]:bg-[#E9ECF1] [&_code.inline-code]:px-1.5 [&_code.inline-code]:py-0.5 [&_code.inline-code]:rounded [&_code.inline-code]:font-mono [&_code.inline-code]:text-xs [&_pre.code-block]:bg-[#E9ECF1] [&_pre.code-block]:text-[#14171F] [&_pre.code-block]:p-4 [&_pre.code-block]:rounded-xl [&_pre.code-block]:font-mono [&_pre.code-block]:text-xs [&_pre.code-block]:overflow-x-auto [&_a]:text-[#6355E8] [&_a]:underline"
               dangerouslySetInnerHTML={{ __html: generatedHtml }}
             />
           </div>
@@ -313,9 +314,9 @@ ${generatedHtml}
 
         {/* HTML Source Code Mode */}
         {viewMode === 'html' && (
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-3 shadow-xs">
-            <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+          <div className="soft-bento-card p-6 space-y-3">
+            <div className="flex justify-between items-center border-b border-slate-200/70 pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
                 Generated HTML Markup
               </span>
               <CopyButton textToCopy={generatedHtml} label="Copy Markup" />
@@ -324,7 +325,8 @@ ${generatedHtml}
               readOnly
               value={generatedHtml}
               rows={22}
-              className="w-full p-4 bg-neutral-900 text-emerald-400 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#D6B46A]/30 leading-relaxed border border-neutral-800"
+              data-lenis-prevent
+              className="w-full p-4 soft-input text-emerald-700 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed"
             />
           </div>
         )}

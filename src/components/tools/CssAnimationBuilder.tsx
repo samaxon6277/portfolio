@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import ToolHeader from './common/ToolHeader';
 import { CopyButton, DownloadButton, ResetButton } from './common/ToolActions';
+import { useCustomUi } from '../../context/CustomUiContext';
+import CustomSlider from '../ui/CustomSlider';
+import CustomColorPicker from '../ui/CustomColorPicker';
 
 interface KeyframeStep {
   id: string;
@@ -19,12 +22,13 @@ interface KeyframeStep {
 }
 
 const DEFAULT_KEYFRAMES: KeyframeStep[] = [
-  { id: '1', percentage: 0, translateX: 0, translateY: 0, scale: 1, rotate: 0, opacity: 1, borderRadius: 16, bgColor: '#111111' },
-  { id: '2', percentage: 50, translateX: 0, translateY: -40, scale: 1.15, rotate: 180, opacity: 0.9, borderRadius: 32, bgColor: '#D6B46A' },
-  { id: '3', percentage: 100, translateX: 0, translateY: 0, scale: 1, rotate: 360, opacity: 1, borderRadius: 16, bgColor: '#111111' }
+  { id: '1', percentage: 0, translateX: 0, translateY: 0, scale: 1, rotate: 0, opacity: 1, borderRadius: 16, bgColor: '#6355E8' },
+  { id: '2', percentage: 50, translateX: 0, translateY: -40, scale: 1.15, rotate: 180, opacity: 0.9, borderRadius: 32, bgColor: '#38BDF8' },
+  { id: '3', percentage: 100, translateX: 0, translateY: 0, scale: 1, rotate: 360, opacity: 1, borderRadius: 16, bgColor: '#6355E8' }
 ];
 
 export default function CssAnimationBuilder() {
+  const { showToast } = useCustomUi();
   const [animationName, setAnimationName] = useState('samaxonPulse');
   const [duration, setDuration] = useState(2.0);
   const [iteration, setIteration] = useState<'infinite' | '1' | '2' | '3'>('infinite');
@@ -52,7 +56,7 @@ export default function CssAnimationBuilder() {
       rotate: 90,
       opacity: 1,
       borderRadius: 20,
-      bgColor: '#A68936'
+      bgColor: '#10B981'
     };
     const updated = [...keyframes, newStep].sort((a, b) => a.percentage - b.percentage);
     setKeyframes(updated);
@@ -61,7 +65,7 @@ export default function CssAnimationBuilder() {
 
   const deleteKeyframe = (id: string) => {
     if (keyframes.length <= 2) {
-      alert('An animation must have at least 2 keyframes (e.g. 0% and 100%).');
+      showToast('An animation must have at least 2 keyframes (e.g. 0% and 100%).', 'warning');
       return;
     }
     const filtered = keyframes.filter(k => k.id !== id);
@@ -123,16 +127,16 @@ ${keyframeLines}
       {/* Main Grid Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Timeline & Keyframe Property Inspector */}
-        <div className="lg:col-span-6 bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-6 soft-card-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#6355E8]" />
               Timeline Keyframes
             </h3>
             <button
               type="button"
               onClick={addKeyframe}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-[#111111] text-[#D6B46A] cursor-pointer"
+              className="soft-pill-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Keyframe
@@ -140,15 +144,15 @@ ${keyframeLines}
           </div>
 
           {/* Timeline Step Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2">
+          <div data-lenis-prevent className="flex items-center gap-2 overflow-x-auto pb-2">
             {keyframes.sort((a,b)=>a.percentage - b.percentage).map((k) => (
               <div
                 key={k.id}
                 onClick={() => setActiveStepId(k.id)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer shrink-0 ${
                   activeStepId === k.id
-                    ? 'bg-[#111111] text-[#D6B46A] border-neutral-800 shadow-xs'
-                    : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200'
+                    ? 'soft-pill-primary text-white border-transparent shadow-xs'
+                    : 'bg-[#F6F7FA] hover:bg-[#EEF0F4] text-[#171A24] border-slate-900/[0.08]'
                 }`}
               >
                 <span>{k.percentage}%</span>
@@ -159,8 +163,8 @@ ${keyframeLines}
                       e.stopPropagation();
                       deleteKeyframe(k.id);
                     }}
-                    className="opacity-50 hover:opacity-100 text-rose-500"
-                    title="Delete step"
+                    className="opacity-70 hover:opacity-100 text-rose-400"
+                    aria-label="Delete step"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -171,144 +175,92 @@ ${keyframeLines}
 
           {/* Active Step Property Controls */}
           {activeStep && (
-            <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-2xl space-y-4">
+            <div className="p-4 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-2xl space-y-4">
               <div className="flex justify-between items-center text-xs font-mono">
-                <span className="font-bold text-neutral-800">Editing Step @ {activeStep.percentage}%</span>
+                <span className="font-bold text-[#171A24]">Editing Step @ {activeStep.percentage}%</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-neutral-500">Timeline %</span>
+                  <span className="text-[#5B6475]">Timeline %</span>
                   <input
                     type="number"
                     min="0"
                     max="100"
                     value={activeStep.percentage}
                     onChange={(e) => updateActiveStep({ percentage: Number(e.target.value) })}
-                    className="w-16 px-2 py-1 border rounded bg-white font-mono text-xs"
+                    className="soft-input w-16 px-2 py-1 font-mono text-xs"
                   />
                 </div>
               </div>
 
               {/* Translate X & Y */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Translate X</label>
-                    <span className="text-neutral-500">{activeStep.translateX}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-150"
-                    max="150"
-                    value={activeStep.translateX}
-                    onChange={(e) => updateActiveStep({ translateX: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <CustomSlider
+                  label="Translate X"
+                  min={-150}
+                  max={150}
+                  value={activeStep.translateX}
+                  onChange={(val) => updateActiveStep({ translateX: val })}
+                  unit="px"
+                />
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Translate Y</label>
-                    <span className="text-neutral-500">{activeStep.translateY}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-150"
-                    max="150"
-                    value={activeStep.translateY}
-                    onChange={(e) => updateActiveStep({ translateY: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+                <CustomSlider
+                  label="Translate Y"
+                  min={-150}
+                  max={150}
+                  value={activeStep.translateY}
+                  onChange={(val) => updateActiveStep({ translateY: val })}
+                  unit="px"
+                />
               </div>
 
               {/* Scale & Rotate */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Scale</label>
-                    <span className="text-neutral-500">{activeStep.scale}x</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.2"
-                    max="2.5"
-                    step="0.05"
-                    value={activeStep.scale}
-                    onChange={(e) => updateActiveStep({ scale: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <CustomSlider
+                  label="Scale"
+                  min={0.2}
+                  max={2.5}
+                  step={0.05}
+                  value={activeStep.scale}
+                  onChange={(val) => updateActiveStep({ scale: val })}
+                  unit="x"
+                />
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Rotation</label>
-                    <span className="text-neutral-500">{activeStep.rotate}°</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="-360"
-                    max="360"
-                    value={activeStep.rotate}
-                    onChange={(e) => updateActiveStep({ rotate: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+                <CustomSlider
+                  label="Rotation"
+                  min={-360}
+                  max={360}
+                  value={activeStep.rotate}
+                  onChange={(val) => updateActiveStep({ rotate: val })}
+                  unit="°"
+                />
               </div>
 
               {/* Opacity & Border Radius */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Opacity</label>
-                    <span className="text-neutral-500">{activeStep.opacity}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={activeStep.opacity}
-                    onChange={(e) => updateActiveStep({ opacity: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <CustomSlider
+                  label="Opacity"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={activeStep.opacity}
+                  onChange={(val) => updateActiveStep({ opacity: val })}
+                />
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label className="text-neutral-700">Border Radius</label>
-                    <span className="text-neutral-500">{activeStep.borderRadius}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="60"
-                    value={activeStep.borderRadius}
-                    onChange={(e) => updateActiveStep({ borderRadius: Number(e.target.value) })}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+                <CustomSlider
+                  label="Border Radius"
+                  min={0}
+                  max={60}
+                  value={activeStep.borderRadius}
+                  onChange={(val) => updateActiveStep({ borderRadius: val })}
+                  unit="px"
+                />
               </div>
 
               {/* Background Color */}
-              <div className="space-y-1">
-                <div className="flex justify-between text-xs font-mono">
-                  <label className="text-neutral-700">Fill Color</label>
-                  <span className="text-neutral-500">{activeStep.bgColor}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={activeStep.bgColor}
-                    onChange={(e) => updateActiveStep({ bgColor: e.target.value })}
-                    className="w-8 h-8 rounded border border-neutral-300 cursor-pointer"
-                  />
-                  <input
-                    type="text"
-                    value={activeStep.bgColor}
-                    onChange={(e) => updateActiveStep({ bgColor: e.target.value })}
-                    className="flex-1 px-3 py-1.5 border rounded-lg text-xs font-mono"
-                  />
-                </div>
-              </div>
+              <CustomColorPicker
+                label="Fill Color"
+                value={activeStep.bgColor}
+                onChange={(val) => updateActiveStep({ bgColor: val })}
+              />
             </div>
           )}
         </div>
@@ -316,13 +268,13 @@ ${keyframeLines}
         {/* Right Column: Interactive Stage & Code Output */}
         <div className="lg:col-span-6 space-y-6">
           {/* Live Stage */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+          <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="px-3 py-1.5 rounded-xl bg-[#111111] text-[#D6B46A] text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="soft-pill-primary px-3 py-1.5 rounded-xl text-xs font-mono font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -330,14 +282,14 @@ ${keyframeLines}
               </div>
 
               {/* Shape Selector */}
-              <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-[#EEF0F4] p-1 rounded-xl">
                 {(['card', 'circle', 'button'] as const).map(shape => (
                   <button
                     key={shape}
                     type="button"
                     onClick={() => setPreviewShape(shape)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize cursor-pointer ${
-                      previewShape === shape ? 'bg-white text-neutral-900 shadow-2xs' : 'text-neutral-500'
+                      previewShape === shape ? 'bg-white text-[#171A24] shadow-2xs' : 'text-[#5B6475]'
                     }`}
                   >
                     {shape}
@@ -347,7 +299,7 @@ ${keyframeLines}
             </div>
 
             {/* Animation Stage Canvas */}
-            <div className="h-[280px] bg-neutral-50 border border-neutral-200 rounded-2xl flex items-center justify-center relative overflow-hidden">
+            <div className="h-[280px] bg-[#EEF0F4] border border-slate-900/[0.06] rounded-2xl flex items-center justify-center relative overflow-hidden">
               <div
                 className="animated-element flex items-center justify-center p-6 text-center shadow-lg transition-all"
                 style={{
@@ -357,7 +309,7 @@ ${keyframeLines}
                 }}
               >
                 <div className="text-white font-mono text-xs font-bold space-y-1 select-none pointer-events-none">
-                  <Sparkles className="w-5 h-5 mx-auto text-[#D6B46A]" />
+                  <Sparkles className="w-5 h-5 mx-auto text-white" />
                   <span>SamaXon FX</span>
                 </div>
               </div>
@@ -376,7 +328,7 @@ ${keyframeLines}
                   type="button"
                   onClick={() => setTimingPreset(t.val as any)}
                   className={`p-2 rounded-xl text-[10px] font-mono font-bold border transition-all cursor-pointer ${
-                    timingPreset === t.val ? 'bg-[#111111] text-[#D6B46A] border-neutral-800' : 'bg-neutral-50 border-neutral-200 text-neutral-700'
+                    timingPreset === t.val ? 'soft-pill-primary text-white border-transparent' : 'bg-[#F6F7FA] border-slate-900/[0.08] text-[#171A24]'
                   }`}
                 >
                   {t.label}
@@ -386,9 +338,9 @@ ${keyframeLines}
           </div>
 
           {/* Generated CSS Panel */}
-          <div className="bg-[#111111] text-[#FFFDF8] border border-neutral-800 rounded-3xl p-6 space-y-3 shadow-sm">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D6B46A]">
+          <div className="soft-bento-card p-6 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 Generated Keyframes CSS
               </span>
               <div className="flex items-center gap-2">
@@ -396,7 +348,7 @@ ${keyframeLines}
                 <DownloadButton onDownload={handleDownloadCss} label="Download .css" />
               </div>
             </div>
-            <pre className="p-3.5 bg-black/50 border border-neutral-800 rounded-xl font-mono text-xs text-neutral-200 overflow-x-auto leading-relaxed max-h-[220px] selection:bg-[#D6B46A]/30">
+            <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed max-h-[220px] selection:bg-[#6355E8]/20">
               {generatedCss}
             </pre>
           </div>

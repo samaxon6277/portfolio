@@ -6,6 +6,7 @@ import {
 import QRCode from 'qrcode';
 import ToolHeader from './common/ToolHeader';
 import { CopyButton, DownloadButton, ResetButton } from './common/ToolActions';
+import CustomSelect from '../CustomSelect';
 
 interface CountryCode {
   name: string;
@@ -65,7 +66,7 @@ export default function WhatsAppLinkGenerator() {
         width: 240,
         margin: 2,
         color: {
-          dark: buttonTheme === 'whatsapp' ? '#075E54' : '#111111',
+          dark: buttonTheme === 'whatsapp' ? '#075E54' : '#14171F',
           light: '#ffffff'
         }
       }, (err) => {
@@ -77,8 +78,8 @@ export default function WhatsAppLinkGenerator() {
   // Button HTML Snippet
   const buttonHtml = useMemo(() => {
     let style = 'background-color: #25D366; color: #ffffff;';
-    if (buttonTheme === 'dark') style = 'background-color: #111111; color: #D6B46A;';
-    else if (buttonTheme === 'gold') style = 'background-color: #D6B46A; color: #111111;';
+    if (buttonTheme === 'dark') style = 'background-color: #14171F; color: #ffffff;';
+    else if (buttonTheme === 'gold') style = 'background-color: #6355E8; color: #ffffff;';
     else if (buttonTheme === 'outline') style = 'background-color: transparent; color: #25D366; border: 2px solid #25D366;';
 
     return `<a href="${generatedLink}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 9999px; text-decoration: none; font-family: sans-serif; font-weight: bold; font-size: 14px; ${style}">
@@ -110,10 +111,10 @@ export default function WhatsAppLinkGenerator() {
       {/* Main Grid Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Input Form */}
-        <div className="lg:col-span-7 bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-7 soft-bento-card p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#6355E8]" />
               WhatsApp Contact Details
             </h3>
             <ResetButton
@@ -128,26 +129,22 @@ export default function WhatsAppLinkGenerator() {
           <div className="space-y-4">
             {/* Country Selector & Number */}
             <div className="space-y-1.5">
-              <label htmlFor="country-selector" className="text-xs font-mono font-bold text-neutral-800 block">
+              <label className="text-xs font-mono font-bold text-[#14171F] block">
                 Destination Phone Number
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                 <div className="sm:col-span-6">
-                  <select
-                    id="country-selector"
+                  <CustomSelect
                     value={selectedCountry.name}
-                    onChange={(e) => {
-                      const c = COUNTRY_CODES.find(x => x.name === e.target.value);
+                    onChange={(val) => {
+                      const c = COUNTRY_CODES.find(x => x.name === val);
                       if (c) setSelectedCountry(c);
                     }}
-                    className="w-full px-3 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-mono"
-                  >
-                    {COUNTRY_CODES.map((c) => (
-                      <option key={c.name} value={c.name}>
-                        {c.name} {c.dial ? `(+${c.dial})` : ''}
-                      </option>
-                    ))}
-                  </select>
+                    options={COUNTRY_CODES.map((c) => ({
+                      value: c.name,
+                      label: `${c.name} ${c.dial ? `(+${c.dial})` : ''}`,
+                    }))}
+                  />
                 </div>
 
                 {selectedCountry.code === 'XX' && (
@@ -157,8 +154,8 @@ export default function WhatsAppLinkGenerator() {
                       placeholder="e.g. 351"
                       value={customDial}
                       onChange={(e) => setCustomDial(e.target.value)}
-                      className="w-full px-3 py-2.5 border border-neutral-200 rounded-xl text-xs font-mono"
-                      title="Custom country dial code"
+                      className="w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F]"
+                      aria-label="Custom country dial code"
                     />
                   </div>
                 )}
@@ -169,11 +166,11 @@ export default function WhatsAppLinkGenerator() {
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="Local phone number"
-                    className="w-full px-3 py-2.5 border border-neutral-200 rounded-xl text-xs font-mono"
+                    className="w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F]"
                   />
                 </div>
               </div>
-              <span className="text-[11px] font-mono text-neutral-400">
+              <span className="text-[11px] font-mono text-[#5A6275]">
                 Normalized International E.164 target: +{normalizedFullNumber}
               </span>
             </div>
@@ -181,8 +178,8 @@ export default function WhatsAppLinkGenerator() {
             {/* Pre-filled Message */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center text-xs font-mono">
-                <label htmlFor="message-textarea" className="font-bold text-neutral-800">Pre-filled Chat Message (Optional)</label>
-                <span className="text-neutral-400">{message.length} chars</span>
+                <label htmlFor="message-textarea" className="font-bold text-[#14171F]">Pre-filled Chat Message (Optional)</label>
+                <span className="text-[#8A94A6]">{message.length} chars</span>
               </div>
               <textarea
                 id="message-textarea"
@@ -190,37 +187,38 @@ export default function WhatsAppLinkGenerator() {
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write the message that users will automatically have in their chat box..."
                 rows={4}
-                className="w-full p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-mono leading-relaxed focus:outline-none"
+                data-lenis-prevent
+                className="w-full p-3.5 soft-input rounded-xl text-xs font-mono leading-relaxed focus:outline-none text-[#14171F]"
               />
             </div>
 
             {/* CTA Button Customization */}
-            <div className="pt-3 border-t border-neutral-100 space-y-3">
-              <span className="text-xs font-mono font-bold text-neutral-800 uppercase block">
+            <div className="pt-3 border-t border-slate-200/70 space-y-3">
+              <span className="text-xs font-mono font-bold text-[#14171F] uppercase block">
                 CTA Button Customizer
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="cta-label-input" className="text-[11px] font-mono text-neutral-500">Button Label</label>
+                  <label htmlFor="cta-label-input" className="text-[11px] font-mono text-[#5A6275]">Button Label</label>
                   <input
                     id="cta-label-input"
                     type="text"
                     value={buttonText}
                     onChange={(e) => setButtonText(e.target.value)}
-                    className="w-full px-3 py-2 border border-neutral-200 rounded-xl text-xs font-mono"
+                    className="w-full px-3 py-2 soft-input rounded-xl text-xs font-mono text-[#14171F]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-mono text-neutral-500">Theme Style</label>
-                  <div className="grid grid-cols-4 gap-1">
+                  <label className="text-[11px] font-mono text-[#5A6275]">Theme Style</label>
+                  <div className="grid grid-cols-4 gap-1 bg-[#E9ECF1] p-1 rounded-xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
                     {(['whatsapp', 'dark', 'gold', 'outline'] as const).map(th => (
                       <button
                         key={th}
                         type="button"
                         onClick={() => setButtonTheme(th)}
                         className={`py-2 rounded-lg text-[10px] font-mono font-bold capitalize cursor-pointer transition-all ${
-                          buttonTheme === th ? 'bg-[#111111] text-[#D6B46A]' : 'bg-neutral-100 text-neutral-600'
+                          buttonTheme === th ? 'soft-pill-primary text-white shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
                         }`}
                       >
                         {th}
@@ -236,28 +234,28 @@ export default function WhatsAppLinkGenerator() {
         {/* Right Column: QR Code & Link Output */}
         <div className="lg:col-span-5 space-y-6">
           {/* QR Code Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs text-center flex flex-col items-center">
-            <div className="flex items-center justify-between w-full border-b border-neutral-100 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-[#A68936]" />
+          <div className="soft-bento-card p-6 space-y-4 text-center flex flex-col items-center">
+            <div className="flex items-center justify-between w-full border-b border-slate-200/70 pb-3">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-[#6355E8]" />
                 Scannable WhatsApp QR
               </span>
               <DownloadButton onDownload={handleDownloadQr} label="Download PNG" />
             </div>
 
-            <div className="p-4 bg-white border border-neutral-200 rounded-2xl shadow-xs inline-block">
+            <div className="p-4 soft-card-elevated rounded-2xl inline-block">
               <canvas ref={qrCanvasRef} className="rounded-lg" />
             </div>
 
-            <p className="text-[11px] font-mono text-neutral-500 max-w-xs">
+            <p className="text-[11px] font-mono text-[#5A6275] max-w-xs">
               Scan with any mobile camera or WhatsApp app to instantly open the chat dialogue.
             </p>
           </div>
 
           {/* Generated Link Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-3 shadow-xs">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+          <div className="soft-bento-card p-6 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
                 Official Direct Link
               </span>
               <div className="flex items-center gap-2">
@@ -266,27 +264,27 @@ export default function WhatsAppLinkGenerator() {
                   href={generatedLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-mono inline-flex items-center gap-1"
-                  title="Test link in new tab"
+                  className="p-2 rounded-xl soft-pill-secondary text-[#14171F] text-xs font-mono inline-flex items-center gap-1"
+                  aria-label="Test link in new tab"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
-            <div className="p-3 bg-neutral-900 text-[#D6B46A] font-mono text-xs rounded-xl break-all">
+            <div className="p-3 soft-input text-[#6355E8] font-mono text-xs rounded-xl break-all font-bold">
               {generatedLink}
             </div>
           </div>
 
           {/* Embeddable HTML Button Snippet */}
-          <div className="bg-[#111111] text-[#FFFDF8] border border-neutral-800 rounded-3xl p-6 space-y-3 shadow-sm">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D6B46A]">
+          <div className="soft-bento-card p-6 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 Embeddable Button HTML
               </span>
               <CopyButton textToCopy={buttonHtml} label="Copy HTML" />
             </div>
-            <pre className="p-3 bg-black/50 border border-neutral-800 rounded-xl font-mono text-xs text-neutral-200 overflow-x-auto selection:bg-[#D6B46A]/30">
+            <pre data-lenis-prevent className="p-3 soft-input rounded-xl font-mono text-xs text-[#14171F] overflow-x-auto selection:bg-[#6355E8]/20">
               {buttonHtml}
             </pre>
           </div>

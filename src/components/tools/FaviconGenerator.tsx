@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { 
-  Sparkles, Image as ImageIcon, Upload, Download, Copy, RotateCcw, 
-  Eye, Check, Smartphone, Monitor, ShieldCheck, FileArchive, Sliders
+  Eye, Smartphone, Sliders
 } from 'lucide-react';
 import JSZip from 'jszip';
 import ToolHeader from './common/ToolHeader';
-import { CopyButton, DownloadButton, ResetButton, UploadButton } from './common/ToolActions';
+import { CopyButton, DownloadButton, UploadButton } from './common/ToolActions';
+import CustomColorPicker from '../ui/CustomColorPicker';
+import CustomSlider from '../ui/CustomSlider';
+import { useCustomUi } from '../../context/CustomUiContext';
 
 type FitMode = 'contain' | 'cover' | 'stretch';
 
@@ -53,32 +55,28 @@ async function generateIcoBlob(canvas16: HTMLCanvasElement, canvas32: HTMLCanvas
   const buffer = new Uint8Array(totalSize);
   const view = new DataView(buffer.buffer);
 
-  // ICONDIR Header
-  view.setUint16(0, 0, true); // Reserved
-  view.setUint16(2, 1, true); // Type 1 = ICO
-  view.setUint16(4, numImages, true); // Count = 2
+  view.setUint16(0, 0, true);
+  view.setUint16(2, 1, true);
+  view.setUint16(4, numImages, true);
 
-  // Entry 0: 16x16
-  view.setUint8(6, 16); // Width
-  view.setUint8(7, 16); // Height
-  view.setUint8(8, 0);  // Colors
-  view.setUint8(9, 0);  // Reserved
-  view.setUint16(10, 1, true); // Planes
-  view.setUint16(12, 32, true); // BPP
-  view.setUint32(14, png16.length, true); // Size
-  view.setUint32(18, offset0, true); // Offset
+  view.setUint8(6, 16);
+  view.setUint8(7, 16);
+  view.setUint8(8, 0);
+  view.setUint8(9, 0);
+  view.setUint16(10, 1, true);
+  view.setUint16(12, 32, true);
+  view.setUint32(14, png16.length, true);
+  view.setUint32(18, offset0, true);
 
-  // Entry 1: 32x32
-  view.setUint8(22, 32); // Width
-  view.setUint8(23, 32); // Height
-  view.setUint8(24, 0);  // Colors
-  view.setUint8(25, 0);  // Reserved
-  view.setUint16(26, 1, true); // Planes
-  view.setUint16(28, 32, true); // BPP
-  view.setUint32(30, png32.length, true); // Size
-  view.setUint32(34, offset1, true); // Offset
+  view.setUint8(22, 32);
+  view.setUint8(23, 32);
+  view.setUint8(24, 0);
+  view.setUint8(25, 0);
+  view.setUint16(26, 1, true);
+  view.setUint16(28, 32, true);
+  view.setUint32(30, png32.length, true);
+  view.setUint32(34, offset1, true);
 
-  // Copy PNG image buffers
   buffer.set(png16, offset0);
   buffer.set(png32, offset1);
 
@@ -86,6 +84,7 @@ async function generateIcoBlob(canvas16: HTMLCanvasElement, canvas32: HTMLCanvas
 }
 
 export default function FaviconGenerator() {
+  const { showToast } = useCustomUi();
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [appName, setAppName] = useState('SamaXon App');
   const [basePath, setBasePath] = useState('/');
@@ -104,25 +103,22 @@ export default function FaviconGenerator() {
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      // Draw background
-      ctx.fillStyle = '#111111';
+      ctx.fillStyle = '#6355E8';
       ctx.beginPath();
       ctx.roundRect(0, 0, 512, 512, 96);
       ctx.fill();
 
-      // Gold border
-      ctx.strokeStyle = '#D6B46A';
-      ctx.lineWidth = 16;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 14;
       ctx.beginPath();
-      ctx.roundRect(8, 8, 496, 496, 88);
+      ctx.roundRect(10, 10, 492, 492, 86);
       ctx.stroke();
 
-      // Letter "S" in Gold
-      ctx.fillStyle = '#D6B46A';
-      ctx.font = 'bold 300px sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 290px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('S', 256, 260);
+      ctx.fillText('S', 256, 265);
 
       setImageSrc(canvas.toDataURL('image/png'));
     }
@@ -153,7 +149,6 @@ export default function FaviconGenerator() {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Fill background if specified
         if (bgColor && bgColor !== 'transparent') {
           ctx.fillStyle = bgColor;
           ctx.fillRect(0, 0, spec.size, spec.size);
@@ -194,7 +189,6 @@ export default function FaviconGenerator() {
     img.src = imageSrc;
   }, [imageSrc, fitMode, bgColor, paddingPercent]);
 
-  // Generated Webmanifest
   const webManifestJson = useMemo(() => {
     return JSON.stringify({
       name: appName,
@@ -217,7 +211,6 @@ export default function FaviconGenerator() {
     }, null, 2);
   }, [appName, basePath, bgColor]);
 
-  // HTML Head Snippet
   const htmlSnippet = useMemo(() => {
     return `<!-- Favicon & Touch Icon Suite -->
 <link rel="icon" type="image/x-icon" href="${basePath}favicon.ico">
@@ -227,7 +220,6 @@ export default function FaviconGenerator() {
 <link rel="manifest" href="${basePath}site.webmanifest">`;
   }, [basePath]);
 
-  // Real ZIP Compilation & Download
   const handleDownloadZip = async () => {
     if (!imageSrc) return;
     setGeneratingZip(true);
@@ -235,7 +227,6 @@ export default function FaviconGenerator() {
     try {
       const zip = new JSZip();
 
-      // Render individual canvases for ZIP
       const canvas16 = document.createElement('canvas');
       canvas16.width = 16;
       canvas16.height = 16;
@@ -268,15 +259,12 @@ export default function FaviconGenerator() {
         }
       }
 
-      // Generate true binary favicon.ico
       const icoBlob = await generateIcoBlob(canvas16, canvas32);
       const icoBuffer = await icoBlob.arrayBuffer();
       zip.file('favicon.ico', icoBuffer);
 
-      // site.webmanifest
       zip.file('site.webmanifest', webManifestJson);
 
-      // HTML Integration Readme
       zip.file('README-INTEGRATION.html', `<!DOCTYPE html>
 <html>
 <head><title>SamaXon Favicon Suite Instructions</title></head>
@@ -288,7 +276,6 @@ export default function FaviconGenerator() {
 </body>
 </html>`);
 
-      // Download ZIP
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(zipBlob);
       const a = document.createElement('a');
@@ -298,7 +285,7 @@ export default function FaviconGenerator() {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('ZIP generation error:', err);
-      alert('Error generating icon package.');
+      showToast('Error generating icon package.', 'error');
     } finally {
       setGeneratingZip(false);
     }
@@ -318,10 +305,10 @@ export default function FaviconGenerator() {
       {/* Main Grid Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Upload & Options */}
-        <div className="lg:col-span-5 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-5 soft-card-elevated p-6 space-y-6">
+          <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#6355E8]" />
               Icon Source & Config
             </h3>
             <UploadButton onFileSelect={handleFileUpload} accept="image/*" label="Upload Artwork" />
@@ -330,66 +317,50 @@ export default function FaviconGenerator() {
           <div className="space-y-4">
             {/* App Name */}
             <div className="space-y-1.5">
-              <label htmlFor="app-name-input" className="text-xs font-mono font-bold text-neutral-800 block">App / Brand Name</label>
+              <label htmlFor="app-name-input" className="text-xs font-mono font-bold text-[#171A24] block">App / Brand Name</label>
               <input
                 id="app-name-input"
                 type="text"
                 value={appName}
                 onChange={(e) => setAppName(e.target.value)}
-                className="w-full px-3.5 py-2 border border-neutral-200 rounded-xl text-xs font-mono"
+                className="w-full px-3.5 py-2.5 soft-input rounded-xl text-xs font-mono text-[#171A24]"
               />
             </div>
 
             {/* Base Path */}
             <div className="space-y-1.5">
-              <label htmlFor="base-path-input" className="text-xs font-mono font-bold text-neutral-800 block">Assets Base Path</label>
+              <label htmlFor="base-path-input" className="text-xs font-mono font-bold text-[#171A24] block">Assets Base Path</label>
               <input
                 id="base-path-input"
                 type="text"
                 value={basePath}
                 onChange={(e) => setBasePath(e.target.value)}
                 placeholder="/"
-                className="w-full px-3.5 py-2 border border-neutral-200 rounded-xl text-xs font-mono"
+                className="w-full px-3.5 py-2.5 soft-input rounded-xl text-xs font-mono text-[#171A24]"
               />
-              <span className="text-[10px] font-mono text-neutral-400">e.g. / or /assets/icons/</span>
+              <span className="text-[10px] font-mono text-[#8C95A6]">e.g. / or /assets/icons/</span>
             </div>
 
             {/* Background Color */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
-                <label htmlFor="bg-color-picker" className="text-neutral-700 font-bold">Icon Background Color</label>
-                <span className="text-neutral-500">{bgColor}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  id="bg-color-picker"
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="w-10 h-8 rounded-lg cursor-pointer border border-neutral-300"
-                />
-                <input
-                  type="text"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="flex-1 px-3 py-1.5 border border-neutral-200 rounded-lg text-xs font-mono uppercase"
-                />
-              </div>
-            </div>
+            <CustomColorPicker
+              label="Icon Background Color"
+              value={bgColor}
+              onChange={setBgColor}
+            />
 
             {/* Fit Mode */}
             <div className="space-y-1.5">
-              <label className="text-xs font-mono font-bold text-neutral-800 block">Aspect Fit Mode</label>
+              <label className="text-xs font-mono font-bold text-[#171A24] block">Aspect Fit Mode</label>
               <div className="grid grid-cols-3 gap-2">
                 {(['contain', 'cover', 'stretch'] as FitMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setFitMode(mode)}
-                    className={`py-2 rounded-xl text-xs font-mono font-bold capitalize transition-all cursor-pointer ${
+                    className={`py-2 rounded-xl text-xs font-mono font-bold capitalize transition-all cursor-pointer border ${
                       fitMode === mode
-                        ? 'bg-[#111111] text-[#D6B46A]'
-                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
+                        : 'bg-[#F6F7FA] hover:border-[#6355E8]/40 text-[#5B6475] border-[#E3E7EE]'
                     }`}
                   >
                     {mode}
@@ -399,18 +370,15 @@ export default function FaviconGenerator() {
             </div>
 
             {/* Padding Slider */}
-            <div className="space-y-1.5 pt-2 border-t border-neutral-100">
-              <div className="flex justify-between text-xs font-mono">
-                <label htmlFor="padding-slider" className="text-neutral-700">Inner Padding ({paddingPercent}%)</label>
-              </div>
-              <input
-                id="padding-slider"
-                type="range"
-                min="0"
-                max="30"
+            <div className="pt-2 border-t border-[#E3E7EE]">
+              <CustomSlider
+                label="Inner Padding"
                 value={paddingPercent}
-                onChange={(e) => setPaddingPercent(Number(e.target.value))}
-                className="w-full accent-[#111111]"
+                min={0}
+                max={30}
+                step={1}
+                unit="%"
+                onChange={setPaddingPercent}
               />
             </div>
           </div>
@@ -419,10 +387,10 @@ export default function FaviconGenerator() {
         {/* Right Column: Previews & Download */}
         <div className="lg:col-span-7 space-y-6">
           {/* Real Live Device Simulation Previews */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#A68936]" />
+          <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
+            <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
+                <Eye className="w-4 h-4 text-[#6355E8]" />
                 Live In-Context Simulation
               </span>
               <DownloadButton
@@ -434,15 +402,15 @@ export default function FaviconGenerator() {
 
             {/* Desktop Browser Tab Mockup */}
             <div className="space-y-2">
-              <span className="text-[11px] font-mono text-neutral-500 uppercase">Desktop Browser Tab</span>
-              <div className="bg-neutral-100 p-2 rounded-2xl border border-neutral-200">
-                <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-2xs border border-neutral-200/60 max-w-xs">
+              <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Desktop Browser Tab</span>
+              <div className="bg-[#E9ECF1] p-2.5 rounded-2xl border border-[#DDE2EA] shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]">
+                <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-xs border border-[#E3E7EE] max-w-xs">
                   {generatedBlobs['favicon-16x16.png'] ? (
                     <img src={generatedBlobs['favicon-16x16.png']} alt="Tab Favicon" className="w-4 h-4 rounded-xs" />
                   ) : (
-                    <div className="w-4 h-4 bg-neutral-300 rounded-xs" />
+                    <div className="w-4 h-4 bg-[#E3E7EE] rounded-xs" />
                   )}
-                  <span className="text-xs font-sans font-bold text-neutral-900 truncate">
+                  <span className="text-xs font-sans font-bold text-[#171A24] truncate">
                     {appName} — SamaXon
                   </span>
                 </div>
@@ -452,42 +420,42 @@ export default function FaviconGenerator() {
             {/* Mobile Devices Mockup Grid */}
             <div className="grid grid-cols-2 gap-4">
               {/* Apple iOS Home Screen */}
-              <div className="bg-neutral-900 text-white p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
-                <span className="text-[10px] font-mono text-neutral-400 uppercase">iOS Touch Icon (180x180)</span>
-                <div className="w-16 h-16 rounded-[14px] overflow-hidden shadow-lg border border-white/20 my-2">
+              <div className="bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
+                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">iOS Touch Icon (180x180)</span>
+                <div className="w-16 h-16 rounded-[14px] overflow-hidden shadow-md border border-[#E3E7EE] my-2 bg-white">
                   {generatedBlobs['apple-touch-icon.png'] ? (
                     <img src={generatedBlobs['apple-touch-icon.png']} alt="iOS Icon" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-neutral-800" />
+                    <div className="w-full h-full bg-[#E9ECF1]" />
                   )}
                 </div>
-                <span className="text-xs font-sans text-neutral-200 truncate max-w-[100px]">{appName}</span>
+                <span className="text-xs font-sans font-bold text-[#171A24] truncate max-w-[100px]">{appName}</span>
               </div>
 
               {/* Android Chrome PWA Icon */}
-              <div className="bg-neutral-900 text-white p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
-                <span className="text-[10px] font-mono text-neutral-400 uppercase">Android PWA (192x192)</span>
-                <div className="w-16 h-16 rounded-full overflow-hidden shadow-lg border border-white/20 my-2">
+              <div className="bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
+                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">Android PWA (192x192)</span>
+                <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border border-[#E3E7EE] my-2 bg-white">
                   {generatedBlobs['android-chrome-192x192.png'] ? (
                     <img src={generatedBlobs['android-chrome-192x192.png']} alt="Android Icon" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-neutral-800" />
+                    <div className="w-full h-full bg-[#E9ECF1]" />
                   )}
                 </div>
-                <span className="text-xs font-sans text-neutral-200 truncate max-w-[100px]">{appName}</span>
+                <span className="text-xs font-sans font-bold text-[#171A24] truncate max-w-[100px]">{appName}</span>
               </div>
             </div>
           </div>
 
           {/* HTML & WebManifest Snippet */}
-          <div className="bg-[#111111] text-[#FFFDF8] border border-neutral-800 rounded-3xl p-6 space-y-3 shadow-sm">
-            <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D6B46A]">
+          <div className="soft-card-elevated p-6 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-2">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 Required HTML &lt;head&gt; Code
               </span>
               <CopyButton textToCopy={htmlSnippet} label="Copy HTML" />
             </div>
-            <pre className="p-3 bg-black/50 border border-neutral-800 rounded-xl font-mono text-xs text-neutral-200 overflow-x-auto leading-relaxed selection:bg-[#D6B46A]/30">
+            <pre className="p-3.5 bg-[#E9ECF1] border border-[#DDE2EA] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]" data-lenis-prevent>
               {htmlSnippet}
             </pre>
           </div>

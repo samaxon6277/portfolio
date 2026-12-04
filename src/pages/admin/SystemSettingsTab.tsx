@@ -252,15 +252,15 @@ export default function SystemSettingsTab({
     <div className="space-y-6" id="system-settings-manager">
       
       {/* Title Subheader */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-5">
+      <div className="s3d-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-mono uppercase text-[#BFA15A] tracking-widest font-bold">Hardware & Logistics Core</span>
-          <h2 className="font-display text-2xl font-black text-[#111111] tracking-tight mt-0.5">Systems Remote Control</h2>
+          <span className="text-[10px] font-mono uppercase text-[#4F46E5] tracking-widest font-bold">Platform &amp; Identity Core</span>
+          <h2 className="font-display text-2xl font-extrabold text-[#14171F] tracking-tight mt-0.5">Systems Remote Control</h2>
         </div>
 
         {/* System Subtab Navigator */}
         <div className="relative max-w-full overflow-x-auto scrollbar-none py-1">
-          <div className="flex flex-nowrap items-center bg-[#FFFDF8] border border-[#D6B46A]/20 p-1 rounded-xl text-[10px] font-mono font-bold tracking-widest uppercase gap-1 whitespace-nowrap shadow-sm" id="system-sub-navigator">
+          <div className="flex flex-nowrap items-center bg-[#E9ECF1] shadow-[var(--shadow-recessed)] p-1.5 rounded-2xl text-[10px] font-mono font-bold tracking-widest uppercase gap-1 whitespace-nowrap" id="system-sub-navigator">
             {[
               { id: 'media', label: 'Media Library', icon: Image },
               { id: 'analytics', label: 'Full Analytics', icon: BarChart2 },
@@ -274,13 +274,13 @@ export default function SystemSettingsTab({
                 <button
                   key={tab.id}
                   onClick={() => changeSubTab(tab.id as any)}
-                  className={`px-3 py-1.5 rounded-lg transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3.5 py-2 rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                     subTab === tab.id 
-                      ? 'bg-[#111111] text-white shadow-sm' 
-                      : 'text-[#8A8178] hover:text-[#111111] hover:bg-[#F4EFE6]/50'
+                      ? 'bg-white text-[#14171F] shadow-sm border border-white' 
+                      : 'text-[#4A5264] hover:text-[#14171F]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <Icon className="w-3.5 h-3.5 shrink-0 text-[#4F46E5]" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -293,33 +293,33 @@ export default function SystemSettingsTab({
       {subTab === 'media' && (
         <div className="space-y-6 text-left" id="subtab-media-view">
           {/* Simulated File upload panel */}
-          <form onSubmit={handleUploadMedia} className="bg-white border border-[#D6B46A]/15 rounded-3xl p-5 shadow-sm space-y-4">
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-[#111111]">Supabase Storage Emulator Bucket</h4>
+          <form onSubmit={handleUploadMedia} className="s3d-card p-5 space-y-4">
+            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-[#14171F]">Supabase Storage Bucket</h4>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
               <div className="md:col-span-5">
-                <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1">Simulated Asset Name</label>
+                <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1">Asset Name</label>
                 <input 
                   type="text" 
-                  placeholder="branding_lux_vector.webp"
+                  placeholder="branding_vector_asset.webp"
                   value={newMediaName}
                   onChange={e => setNewMediaName(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D6B46A]/20 bg-[#FFFDF8] rounded-xl text-xs" 
+                  className="s3d-input w-full px-3 py-2 text-xs" 
                 />
               </div>
               <div className="md:col-span-5">
-                <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1">Image web url source</label>
+                <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1">Image Web URL Source</label>
                 <input 
                   type="text" 
-                  placeholder="https://images.unsplash.com/photo-..."
+                  placeholder="/assets/media/hero-banner.webp"
                   value={newMediaUrl}
                   onChange={e => setNewMediaUrl(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D6B46A]/20 bg-[#FFFDF8] rounded-xl text-xs" 
+                  className="s3d-input w-full px-3 py-2 text-xs" 
                 />
               </div>
               <div className="md:col-span-2">
                 <button 
                   type="submit"
-                  className="w-full py-2 bg-[#111111] text-[#D6B46A] text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-[#262626] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="s3d-btn-primary w-full py-2.5 text-[10px] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Upload asset
@@ -523,7 +523,7 @@ export default function SystemSettingsTab({
                       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 py-2 border-t border-b border-dashed border-[#D6B46A]/10 text-[11px] text-neutral-800 font-medium">
                         <div>
                           <span className="text-[9px] font-mono text-[#8A8178] block uppercase">Target API URL</span>
-                          <span className="truncate block select-all" title={log.target_url || 'https://api.telegram.org'}>
+                          <span className="truncate block select-all">
                             {log.target_url || '/api/v1/automate'}
                           </span>
                         </div>
@@ -828,29 +828,28 @@ export default function SystemSettingsTab({
                       logoText: 'S',
                       faviconUrl: '/favicon.svg'
                     }));
-                    showToast('Logo restored to default imperial monogram', 'info');
+                    showToast('Logo restored to default monogram', 'info');
                   }}
-                  className="px-3.5 py-2 rounded-xl border border-neutral-200 hover:border-[#D6B46A]/50 bg-neutral-50 hover:bg-white text-neutral-700 hover:text-neutral-900 text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
-                  title="Revert back to default SamaXon luxury monogram"
+                  className="s3d-btn-secondary px-3.5 py-2 text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#BFA15A]" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#4F46E5]" />
                   Reset to Default
                 </button>
               </div>
             </div>
 
             {/* Mode selection toggle */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-[#E9ECF1] shadow-[var(--shadow-recessed)] rounded-2xl">
               <button
                 type="button"
                 onClick={() => setLocalSettings(prev => ({ ...prev, logoType: 'monogram' }))}
                 className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
                   (localSettings.logoType || 'monogram') === 'monogram'
-                    ? 'bg-[#111111] text-[#D6B46A] shadow-md'
-                    : 'text-[#8A8178] hover:text-[#111111]'
+                    ? 'bg-white text-[#14171F] shadow-sm border border-white'
+                    : 'text-[#4A5264] hover:text-[#14171F]'
                 }`}
               >
-                <Crown className="w-4 h-4" />
+                <Crown className="w-4 h-4 text-[#4F46E5]" />
                 <span>Monogram Typography Crest (S)</span>
               </button>
 
@@ -859,11 +858,11 @@ export default function SystemSettingsTab({
                 onClick={() => setLocalSettings(prev => ({ ...prev, logoType: 'image' }))}
                 className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
                   localSettings.logoType === 'image'
-                    ? 'bg-[#111111] text-[#D6B46A] shadow-md'
-                    : 'text-[#8A8178] hover:text-[#111111]'
+                    ? 'bg-white text-[#14171F] shadow-sm border border-white'
+                    : 'text-[#4A5264] hover:text-[#14171F]'
                 }`}
               >
-                <Image className="w-4 h-4" />
+                <Image className="w-4 h-4 text-[#4F46E5]" />
                 <span>Custom Image / Vector Logo</span>
               </button>
             </div>
@@ -874,17 +873,17 @@ export default function SystemSettingsTab({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* File Upload drag/click */}
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1.5">
+                    <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1.5">
                       Upload Logo File (PNG, SVG, JPG, WebP)
                     </label>
-                    <label className="border-2 border-dashed border-[#D6B46A]/35 hover:border-[#D6B46A] bg-[#FFFDF8] rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#D6B46A]/5 text-center group min-h-[140px]">
-                      <Upload className="w-7 h-7 text-[#D6B46A] mb-2 group-hover:scale-110 transition-transform" />
-                      <span className="text-xs font-bold text-[#111111]">Click to Browse or Drag File Here</span>
-                      <span className="text-[10px] text-[#8A8178] font-mono mt-1">Recommended: Transparent PNG or SVG (Max 5MB)</span>
+                    <label className="border-2 border-dashed border-[#4F46E5]/30 hover:border-[#4F46E5] bg-[#F6F7FA] rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#EEF2FF]/40 text-center group min-h-[140px]">
+                      <Upload className="w-7 h-7 text-[#4F46E5] mb-2 group-hover:scale-110 transition-transform" />
+                      <span className="text-xs font-bold text-[#14171F]">Click to Browse or Drag File Here</span>
+                      <span className="text-[10px] text-[#7C8598] font-mono mt-1">Recommended: Transparent PNG or SVG (Max 5MB)</span>
                       <input
                         type="file"
                         accept="image/png, image/svg+xml, image/jpeg, image/webp"
-                        className="hidden"
+                        className="sr-only"
                         onChange={e => {
                           const file = e.target.files?.[0];
                           if (file) {
@@ -910,7 +909,7 @@ export default function SystemSettingsTab({
                   {/* Or enter Direct Image Web URL */}
                   <div className="flex flex-col justify-between">
                     <div>
-                      <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1.5">
+                      <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1.5">
                         Or Enter Direct Logo Image URL / Path
                       </label>
                       <input
@@ -922,15 +921,15 @@ export default function SystemSettingsTab({
                           logoUrl: e.target.value,
                           logoType: 'image'
                         }))}
-                        className="w-full px-3.5 py-2.5 border border-[#D6B46A]/25 bg-[#FFFDF8] rounded-xl text-xs font-mono font-medium focus:outline-none focus:border-[#D6B46A]"
+                        className="s3d-input w-full px-3.5 py-2.5 text-xs font-mono font-medium"
                       />
-                      <span className="text-[10px] text-[#8A8178] block mt-1.5">
+                      <span className="text-[10px] text-[#7C8598] block mt-1.5">
                         Can be an external URL (`https://...`), an internal asset (`/favicon.svg`, `/logo.png`), or uploaded image.
                       </span>
                     </div>
 
-                    <div className="mt-3 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-2xl text-[11px] text-amber-950 leading-relaxed">
-                      💡 <strong>Studio Standard:</strong> For the cleanest aesthetic, use a transparent vector PNG or SVG with gold or white contrast.
+                    <div className="mt-3 p-3.5 bg-[#EEF2FF] border border-[#4F46E5]/15 rounded-2xl text-[11px] text-[#4A5264] leading-relaxed">
+                      <strong className="text-[#14171F]">Studio Standard:</strong> For the cleanest aesthetic, use a transparent vector PNG or SVG.
                     </div>
                   </div>
                 </div>
@@ -938,7 +937,7 @@ export default function SystemSettingsTab({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1.5">
+                  <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1.5">
                     Monogram Letter / Short Initials (1-3 Characters)
                   </label>
                   <input
@@ -955,19 +954,19 @@ export default function SystemSettingsTab({
                       }));
                     }}
                     placeholder="S"
-                    className="w-full px-3.5 py-2.5 border border-[#D6B46A]/25 bg-[#FFFDF8] rounded-xl text-sm font-display font-black tracking-wider text-[#111111]"
+                    className="s3d-input w-full px-3.5 py-2.5 text-sm font-display font-black tracking-wider text-[#14171F]"
                   />
-                  <span className="text-[10px] text-[#8A8178] block mt-1">
-                    Displayed in the royal champagne gold beveled emblem on matte black.
+                  <span className="text-[10px] text-[#7C8598] block mt-1">
+                    Displayed in the Soft-3D monogram badge.
                   </span>
                 </div>
 
-                <div className="p-4 bg-neutral-900 text-neutral-100 rounded-2xl border border-[#D6B46A]/30 flex items-center justify-between shadow-md">
+                <div className="p-4 bg-[#14171F] text-white rounded-2xl border border-white/10 flex items-center justify-between shadow-md">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono text-[#D6B46A] uppercase font-bold tracking-widest block">Current Monogram Style</span>
-                    <p className="text-xs text-neutral-300">Imperial Gold Typography on Matte Black Canvas with subtle gold rim.</p>
+                    <span className="text-[10px] font-mono text-[#818CF8] uppercase font-bold tracking-widest block">Current Monogram Style</span>
+                    <p className="text-xs text-white/75">Soft-3D Monogram Emblem on Deep Slate Canvas.</p>
                   </div>
-                  <div className="w-12 h-12 rounded-xl bg-black border border-[#D6B46A]/60 flex items-center justify-center font-display font-bold text-xl text-[#D6B46A] shadow-lg shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#4F46E5] flex items-center justify-center font-display font-bold text-xl text-white shadow-lg shrink-0">
                     {localSettings.logoText || (localSettings.logoUrl && localSettings.logoUrl.length <= 4 ? localSettings.logoUrl : 'S')}
                   </div>
                 </div>
@@ -975,17 +974,17 @@ export default function SystemSettingsTab({
             )}
 
             {/* PWA App Icon & Favicon Section */}
-            <div className="pt-4 border-t border-[#D6B46A]/15 space-y-3">
+            <div className="pt-4 border-t border-[#E2E6EE] space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-[#8A8178] block">
-                    PWA Installed App Icon & Favicon Source
+                  <label className="text-[10px] uppercase font-bold text-[#7C8598] block">
+                    PWA Installed App Icon &amp; Favicon Source
                   </label>
-                  <span className="text-[10px] text-[#8A8178] block">
+                  <span className="text-[10px] text-[#7C8598] block">
                     The icon that appears on Android/iOS home screens when the user installs the app.
                   </span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/20 font-mono text-[9px] font-bold uppercase">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#10B981]/20 font-mono text-[9px] font-bold uppercase">
                   PWA Ready
                 </span>
               </div>
@@ -997,17 +996,17 @@ export default function SystemSettingsTab({
                     value={localSettings.faviconUrl || '/favicon.svg'}
                     onChange={e => setLocalSettings(prev => ({ ...prev, faviconUrl: e.target.value }))}
                     placeholder="/favicon.svg"
-                    className="w-full px-3 py-2 border border-[#D6B46A]/20 bg-[#FFFDF8] rounded-xl text-xs font-mono"
+                    className="s3d-input w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
                 <div className="sm:col-span-4 flex items-center gap-2">
-                  <label className="w-full py-2 px-3 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl text-xs font-bold uppercase tracking-wider text-center cursor-pointer transition-colors flex items-center justify-center gap-1.5 shadow-sm">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="s3d-btn-secondary w-full py-2 px-3 text-xs font-bold uppercase tracking-wider text-center cursor-pointer flex items-center justify-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-[#4F46E5]" />
                     <span>Upload Icon</span>
                     <input
                       type="file"
                       accept="image/*"
-                      className="hidden"
+                      className="sr-only"
                       onChange={e => {
                         const file = e.target.files?.[0];
                         if (file) {

@@ -1,14 +1,15 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { 
-  FileText, Upload, Download, Trash2, RotateCw, 
-  ArrowLeft, ArrowRight, ShieldCheck, Check, AlertCircle, 
-  Layers, Split, Plus, RefreshCw, Eye, CheckSquare, Square,
-  MoveLeft, MoveRight, Loader2, Sparkles
+  FileText, Download, Trash2, RotateCw, 
+  ArrowLeft, ArrowRight, ShieldCheck, AlertCircle, 
+  Layers, Split, Plus, RefreshCw, CheckSquare, Square,
+  MoveLeft, MoveRight, Loader2
 } from 'lucide-react';
 import { PDFDocument, degrees } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { CustomDropzone } from '../ui/CustomDropzone';
 
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -36,8 +37,6 @@ interface MergeFileItem {
 
 export default function PdfTools() {
   const { showToast, showConfirm } = useCustomUi();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const mergeInputRef = useRef<HTMLInputElement>(null);
 
   // Active Tool Mode
   const [activeMode, setActiveMode] = useState<PdfToolMode>('organize');
@@ -133,18 +132,8 @@ export default function PdfTools() {
     }
   };
 
-  // Handle upload for Organize / Split
-  const handleSingleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      loadPdfDocument(file);
-    }
-    e.target.value = '';
-  };
-
   // Handle Multi-upload for Merge
-  const handleMergeFilesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+  const handleMergeFilesSelected = async (files: File[]) => {
     if (files.length === 0) return;
 
     setIsLoading(true);
@@ -177,7 +166,6 @@ export default function PdfTools() {
     } finally {
       setIsLoading(false);
       setLoadingProgress('');
-      e.target.value = '';
     }
   };
 
@@ -459,34 +447,34 @@ export default function PdfTools() {
   return (
     <div className="space-y-8 text-left max-w-5xl mx-auto" id="pdf-tools-workspace">
       {/* 1. Header & Security Guarantee */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="p-2 bg-[#111111] text-[#D6B46A] rounded-lg">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
             <FileText className="w-5 h-5" />
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#111111] font-display">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#141720] font-display">
             PDF Tools
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#554F49]">
+        <p className="text-sm sm:text-base text-[#5C6475]">
           Merge, split, reorder, rotate, and extract PDF pages entirely in your browser with complete privacy.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-md w-fit">
+        <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>100% Client-Side: Documents are never uploaded to a server, saved, or exposed to third parties.</span>
         </div>
       </div>
 
       {/* 2. Sub-mode Selector Bar */}
-      <div className="flex items-center justify-between border-b border-neutral-200 pb-4 flex-wrap gap-4">
-        <div className="inline-flex p-1 bg-neutral-100 rounded-xl">
+      <div className="flex items-center justify-between border-b border-slate-200/70 pb-4 flex-wrap gap-4">
+        <div className="inline-flex p-1.5 bg-[#E9ECF1] rounded-2xl border border-slate-200/70">
           <button
             type="button"
             onClick={() => setActiveMode('organize')}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'organize' 
-                ? 'bg-white text-[#111111] shadow-sm' 
-                : 'text-neutral-600 hover:text-[#111111]'
+                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -495,10 +483,10 @@ export default function PdfTools() {
           <button
             type="button"
             onClick={() => setActiveMode('merge')}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'merge' 
-                ? 'bg-white text-[#111111] shadow-sm' 
-                : 'text-neutral-600 hover:text-[#111111]'
+                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -507,10 +495,10 @@ export default function PdfTools() {
           <button
             type="button"
             onClick={() => setActiveMode('split')}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2 ${
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'split' 
-                ? 'bg-white text-[#111111] shadow-sm' 
-                : 'text-neutral-600 hover:text-[#111111]'
+                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
             <Split className="w-3.5 h-3.5" />
@@ -522,7 +510,7 @@ export default function PdfTools() {
           <button
             type="button"
             onClick={handleResetWorkspace}
-            className="text-xs text-neutral-500 hover:text-red-600 flex items-center gap-1.5 cursor-pointer"
+            className="text-xs text-[#5C6475] hover:text-rose-600 flex items-center gap-1.5 cursor-pointer font-medium"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Clear Workspace</span>
@@ -534,36 +522,25 @@ export default function PdfTools() {
       {activeMode === 'organize' && (
         <div className="space-y-6">
           {!currentFile ? (
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-neutral-300 hover:border-[#D6B46A] bg-white hover:bg-neutral-50 rounded-2xl p-12 text-center transition-all cursor-pointer space-y-3"
-            >
-              <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto text-neutral-600">
-                <Upload className="w-6 h-6 text-[#A68936]" />
-              </div>
-              <p className="text-base font-bold text-[#111111]">
-                Click or drop a PDF to organize and rotate pages
-              </p>
-              <p className="text-xs text-neutral-500 font-mono">
-                Supports up to 50MB · Multi-page documents
-              </p>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleSingleFileUpload}
-                accept="application/pdf"
-                className="hidden"
-              />
-            </div>
+            <CustomDropzone
+              onFilesSelected={(files) => {
+                if (files[0]) loadPdfDocument(files[0]);
+              }}
+              accept="application/pdf,.pdf"
+              multiple={false}
+              title="Click or drop a PDF to organize and rotate pages"
+              subtitle="Supports up to 50MB · Multi-page documents · 100% browser memory"
+              buttonLabel="Select PDF File"
+            />
           ) : (
-            <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 shadow-sm space-y-6">
+            <div className="soft-card-elevated p-6 space-y-6">
               {/* Document Overview Bar */}
-              <div className="flex items-center justify-between flex-wrap gap-4 border-b border-neutral-100 pb-4">
+              <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200/70 pb-4">
                 <div>
-                  <h3 className="text-base font-bold text-[#111111] truncate max-w-md">
+                  <h3 className="text-base font-bold text-[#141720] truncate max-w-md">
                     {currentFile.name}
                   </h3>
-                  <p className="text-xs text-neutral-500 font-mono">
+                  <p className="text-xs text-[#5C6475] font-mono">
                     {pages.length} pages · {(currentFile.size / (1024 * 1024)).toFixed(2)} MB
                   </p>
                 </div>
@@ -572,7 +549,7 @@ export default function PdfTools() {
                   <button
                     type="button"
                     onClick={() => handleRotateAll(90)}
-                    className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-[#111111] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="soft-pill-secondary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>Rotate All 90°</span>
@@ -581,7 +558,7 @@ export default function PdfTools() {
                   <button
                     type="button"
                     onClick={() => handleSelectAll(selectedPagesCount !== pages.length)}
-                    className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-[#111111] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="soft-pill-secondary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   >
                     {selectedPagesCount === pages.length ? <Square className="w-3.5 h-3.5" /> : <CheckSquare className="w-3.5 h-3.5" />}
                     <span>{selectedPagesCount === pages.length ? 'Deselect All' : 'Select All'}</span>
@@ -592,7 +569,7 @@ export default function PdfTools() {
                       <button
                         type="button"
                         onClick={handleDeleteSelected}
-                        className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete Selected ({selectedPagesCount})</span>
@@ -601,7 +578,7 @@ export default function PdfTools() {
                       <button
                         type="button"
                         onClick={() => handleDownloadOrganizedPdf(true)}
-                        className="px-3 py-1.5 bg-neutral-900 hover:bg-black text-[#D6B46A] text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="soft-pill-primary px-4 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Extract Selected ({selectedPagesCount})</span>
@@ -616,10 +593,10 @@ export default function PdfTools() {
                 {pages.map((p, idx) => (
                   <div 
                     key={p.id}
-                    className={`relative group bg-neutral-50 border rounded-xl p-3 flex flex-col items-center gap-2 transition-all ${
+                    className={`relative group bg-[#F6F7FA] border rounded-2xl p-3 flex flex-col items-center gap-2 transition-all ${
                       p.selected 
-                        ? 'border-[#D6B46A] ring-2 ring-[#D6B46A]/30 bg-[#FFFDF8]' 
-                        : 'border-neutral-200 hover:border-neutral-300'
+                        ? 'border-[#6355E8] ring-2 ring-indigo-500/20 bg-indigo-50/40' 
+                        : 'border-slate-200/80 hover:border-indigo-300'
                     }`}
                   >
                     {/* Top Checkbox & Page Badge */}
@@ -627,21 +604,22 @@ export default function PdfTools() {
                       <button
                         type="button"
                         onClick={() => handleToggleSelectPage(idx)}
-                        className="text-neutral-500 hover:text-[#111111] cursor-pointer"
+                        aria-label={`Select page ${p.displayPageNumber}`}
+                        className="text-[#5C6475] hover:text-[#6355E8] cursor-pointer"
                       >
                         {p.selected ? (
-                          <CheckSquare className="w-4 h-4 text-[#A68936]" />
+                          <CheckSquare className="w-4 h-4 text-[#6355E8]" />
                         ) : (
-                          <Square className="w-4 h-4 text-neutral-400" />
+                          <Square className="w-4 h-4 text-[#8C94A6]" />
                         )}
                       </button>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-white border border-neutral-200 rounded-full text-neutral-600">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-white border border-slate-200/80 rounded-full text-[#5C6475]">
                         Page {p.displayPageNumber}
                       </span>
                     </div>
 
                     {/* Thumbnail Image with CSS Rotation */}
-                    <div className="w-full h-44 flex items-center justify-center overflow-hidden bg-white border border-neutral-100 rounded-lg shadow-2xs">
+                    <div className="w-full h-44 flex items-center justify-center overflow-hidden bg-white border border-slate-200/60 rounded-xl shadow-2xs">
                       <img
                         src={p.thumbnailUrl}
                         alt={`Page ${p.displayPageNumber}`}
@@ -651,14 +629,14 @@ export default function PdfTools() {
                     </div>
 
                     {/* Action Controls for Single Page */}
-                    <div className="w-full flex items-center justify-between pt-1 text-neutral-500">
+                    <div className="w-full flex items-center justify-between pt-1 text-[#5C6475]">
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleMovePage(idx, 'left')}
-                          className="p-1 hover:text-[#111111] hover:bg-neutral-200 rounded disabled:opacity-30 cursor-pointer"
-                          title="Move Left"
+                          className="p-1.5 hover:text-[#141720] hover:bg-slate-200/60 rounded-lg disabled:opacity-30 cursor-pointer"
+                          aria-label="Move Left"
                         >
                           <MoveLeft className="w-3.5 h-3.5" />
                         </button>
@@ -666,8 +644,8 @@ export default function PdfTools() {
                           type="button"
                           disabled={idx === pages.length - 1}
                           onClick={() => handleMovePage(idx, 'right')}
-                          className="p-1 hover:text-[#111111] hover:bg-neutral-200 rounded disabled:opacity-30 cursor-pointer"
-                          title="Move Right"
+                          className="p-1.5 hover:text-[#141720] hover:bg-slate-200/60 rounded-lg disabled:opacity-30 cursor-pointer"
+                          aria-label="Move Right"
                         >
                           <MoveRight className="w-3.5 h-3.5" />
                         </button>
@@ -677,16 +655,16 @@ export default function PdfTools() {
                         <button
                           type="button"
                           onClick={() => handleRotatePage(idx)}
-                          className="p-1 hover:text-[#111111] hover:bg-neutral-200 rounded cursor-pointer"
-                          title="Rotate 90° Clockwise"
+                          className="p-1.5 hover:text-[#6355E8] hover:bg-indigo-50 rounded-lg cursor-pointer"
+                          aria-label="Rotate 90 Degrees Clockwise"
                         >
                           <RotateCw className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeletePage(idx)}
-                          className="p-1 text-red-500 hover:bg-red-50 rounded cursor-pointer"
-                          title="Delete Page"
+                          className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                          aria-label="Delete Page"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -694,7 +672,7 @@ export default function PdfTools() {
                     </div>
 
                     {p.rotation !== 0 && (
-                      <span className="text-[9px] font-mono text-[#A68936] font-bold">
+                      <span className="text-[9px] font-mono text-[#6355E8] font-bold">
                         Rotated {p.rotation}°
                       </span>
                     )}
@@ -703,15 +681,15 @@ export default function PdfTools() {
               </div>
 
               {/* Primary Download Button */}
-              <div className="pt-4 border-t border-neutral-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-xs text-neutral-500 font-mono">
+              <div className="pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs text-[#5C6475] font-mono">
                   {pages.length} total pages ready for export.
                 </p>
                 <button
                   type="button"
                   onClick={() => handleDownloadOrganizedPdf(false)}
                   disabled={isProcessing}
-                  className="w-full sm:w-auto px-6 py-3.5 bg-[#111111] hover:bg-black text-[#D6B46A] text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  className="soft-pill-primary w-full sm:w-auto px-6 py-3.5 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   <span>Download Processed PDF</span>
@@ -725,49 +703,35 @@ export default function PdfTools() {
       {/* 4. MODE: MERGE PDFs */}
       {activeMode === 'merge' && (
         <div className="space-y-6">
-          <div 
-            onClick={() => mergeInputRef.current?.click()}
-            className="border-2 border-dashed border-neutral-300 hover:border-[#D6B46A] bg-white hover:bg-neutral-50 rounded-2xl p-10 text-center transition-all cursor-pointer space-y-3"
-          >
-            <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto text-neutral-600">
-              <Plus className="w-6 h-6 text-[#A68936]" />
-            </div>
-            <p className="text-base font-bold text-[#111111]">
-              Select multiple PDFs to merge together
-            </p>
-            <p className="text-xs text-neutral-500 font-mono">
-              You can reorder the documents before combining
-            </p>
-            <input
-              type="file"
-              ref={mergeInputRef}
-              onChange={handleMergeFilesUpload}
-              accept="application/pdf"
-              multiple
-              className="hidden"
-            />
-          </div>
+          <CustomDropzone
+            onFilesSelected={handleMergeFilesSelected}
+            accept="application/pdf,.pdf"
+            multiple={true}
+            title="Select multiple PDFs to merge together"
+            subtitle="You can reorder the documents in the merge queue before combining"
+            buttonLabel="Add PDFs to Merge Queue"
+          />
 
           {mergeFiles.length > 0 && (
-            <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-                <span className="text-xs font-mono uppercase font-bold text-neutral-500">
+            <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+                <span className="text-xs font-mono uppercase font-bold text-[#5C6475]">
                   Merge Queue ({mergeFiles.length} files)
                 </span>
-                <span className="text-xs font-mono text-neutral-500">
+                <span className="text-xs font-mono text-[#5C6475]">
                   Total Pages: {mergeFiles.reduce((acc, f) => acc + f.pageCount, 0)}
                 </span>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {mergeFiles.map((item, idx) => (
-                  <div key={item.id} className="flex items-center justify-between p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs">
+                  <div key={item.id} className="flex items-center justify-between p-3.5 bg-[#F6F7FA] border border-slate-200/80 rounded-2xl text-xs">
                     <div className="flex items-center gap-3 truncate">
-                      <span className="font-mono text-neutral-400 font-bold w-4">{idx + 1}.</span>
-                      <FileText className="w-4 h-4 text-[#A68936] shrink-0" />
+                      <span className="font-mono text-[#8C94A6] font-bold w-4">{idx + 1}.</span>
+                      <FileText className="w-4 h-4 text-[#6355E8] shrink-0" />
                       <div className="truncate">
-                        <p className="font-bold text-neutral-900 truncate">{item.name}</p>
-                        <p className="text-[10px] text-neutral-500 font-mono">
+                        <p className="font-bold text-[#141720] truncate">{item.name}</p>
+                        <p className="text-[10px] text-[#5C6475] font-mono">
                           {item.pageCount} pages · {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
                         </p>
                       </div>
@@ -778,8 +742,8 @@ export default function PdfTools() {
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleMoveMergeFile(idx, 'up')}
-                        className="p-1 hover:bg-neutral-200 rounded disabled:opacity-30 cursor-pointer"
-                        title="Move Up"
+                        className="p-1.5 hover:bg-slate-200/70 rounded-lg disabled:opacity-30 cursor-pointer text-[#5C6475]"
+                        aria-label="Move Up"
                       >
                         <ArrowLeft className="w-3.5 h-3.5 rotate-90" />
                       </button>
@@ -787,16 +751,16 @@ export default function PdfTools() {
                         type="button"
                         disabled={idx === mergeFiles.length - 1}
                         onClick={() => handleMoveMergeFile(idx, 'down')}
-                        className="p-1 hover:bg-neutral-200 rounded disabled:opacity-30 cursor-pointer"
-                        title="Move Down"
+                        className="p-1.5 hover:bg-slate-200/70 rounded-lg disabled:opacity-30 cursor-pointer text-[#5C6475]"
+                        aria-label="Move Down"
                       >
                         <ArrowRight className="w-3.5 h-3.5 rotate-90" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRemoveMergeFile(item.id)}
-                        className="p-1 text-red-500 hover:bg-red-50 rounded cursor-pointer"
-                        title="Remove"
+                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                        aria-label="Remove File"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -805,12 +769,12 @@ export default function PdfTools() {
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-neutral-100 flex justify-end">
+              <div className="pt-4 border-t border-slate-200/70 flex justify-end">
                 <button
                   type="button"
                   onClick={handleExecuteMerge}
                   disabled={isMerging || mergeFiles.length < 2}
-                  className="w-full sm:w-auto px-6 py-3.5 bg-[#111111] hover:bg-black text-[#D6B46A] disabled:opacity-50 text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  className="soft-pill-primary w-full sm:w-auto px-6 py-3.5 disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isMerging ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />}
                   <span>Merge & Download Combined PDF</span>
@@ -825,38 +789,27 @@ export default function PdfTools() {
       {activeMode === 'split' && (
         <div className="space-y-6">
           {!currentFile ? (
-            <div 
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-neutral-300 hover:border-[#D6B46A] bg-white hover:bg-neutral-50 rounded-2xl p-12 text-center transition-all cursor-pointer space-y-3"
-            >
-              <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto text-neutral-600">
-                <Split className="w-6 h-6 text-[#A68936]" />
-              </div>
-              <p className="text-base font-bold text-[#111111]">
-                Upload a PDF to split by page range
-              </p>
-              <p className="text-xs text-neutral-500 font-mono">
-                Extract page subsets into a fresh document
-              </p>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleSingleFileUpload}
-                accept="application/pdf"
-                className="hidden"
-              />
-            </div>
+            <CustomDropzone
+              onFilesSelected={(files) => {
+                if (files[0]) loadPdfDocument(files[0]);
+              }}
+              accept="application/pdf,.pdf"
+              multiple={false}
+              title="Upload a PDF to split by page range"
+              subtitle="Extract page subsets into a fresh document · Up to 50MB"
+              buttonLabel="Select PDF to Split"
+            />
           ) : (
-            <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
               <div>
-                <h3 className="text-base font-bold text-[#111111]">{currentFile.name}</h3>
-                <p className="text-xs text-neutral-500 font-mono">
+                <h3 className="text-base font-bold text-[#141720]">{currentFile.name}</h3>
+                <p className="text-xs text-[#5C6475] font-mono">
                   Document has {pages.length} total pages.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="page-range-input" className="block text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <label htmlFor="page-range-input" className="block text-xs font-bold uppercase tracking-wider text-[#141720]">
                   Page Range to Extract
                 </label>
                 <input
@@ -865,16 +818,16 @@ export default function PdfTools() {
                   value={splitRangeText}
                   onChange={(e) => setSplitRangeText(e.target.value)}
                   placeholder="e.g., 1-3, 5, 8-10"
-                  className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl font-mono text-sm text-[#111111] focus:outline-none focus:border-[#A68936] focus:bg-white"
+                  className="soft-input w-full px-4 py-3 font-mono text-sm text-[#141720]"
                 />
-                <p className="text-[11px] text-neutral-400 font-mono">
+                <p className="text-[11px] text-[#8C94A6] font-mono">
                   Enter comma-separated page numbers or ranges (e.g. "1-2, 4").
                 </p>
               </div>
 
               {splitError && (
-                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2 text-xs text-red-800">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-xs text-rose-800">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>{splitError}</span>
                 </div>
               )}
@@ -884,7 +837,7 @@ export default function PdfTools() {
                   type="button"
                   onClick={handleDownloadSplitPdf}
                   disabled={isProcessing}
-                  className="w-full sm:w-auto px-6 py-3.5 bg-[#111111] hover:bg-black text-[#D6B46A] disabled:opacity-50 text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  className="soft-pill-primary w-full sm:w-auto px-6 py-3.5 disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   <span>Download Split Range</span>
@@ -897,26 +850,27 @@ export default function PdfTools() {
 
       {/* Loading Overlay */}
       {isLoading && (
-        <div className="p-6 bg-neutral-50 border border-neutral-200 rounded-xl flex items-center justify-center gap-3 text-sm text-neutral-700 font-mono">
-          <Loader2 className="w-5 h-5 animate-spin text-[#A68936]" />
+        <div className="p-6 bg-[#E9ECF1] border border-slate-200/80 rounded-2xl flex items-center justify-center gap-3 text-sm text-[#141720] font-mono">
+          <Loader2 className="w-5 h-5 animate-spin text-[#6355E8]" />
           <span>{loadingProgress || 'Processing PDF document...'}</span>
         </div>
       )}
 
       {/* 6. Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#141720]">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">Are my PDF files uploaded to your server?</p>
-            <p className="text-neutral-600 mt-0.5">No. All PDF operations (merging, splitting, rotating, and rendering) occur strictly in memory in your web browser. Nothing is uploaded or stored.</p>
+            <p className="font-bold text-[#141720]">Are my PDF files uploaded to your server?</p>
+            <p className="text-[#5C6475] mt-0.5">No. All PDF operations (merging, splitting, rotating, and rendering) occur strictly in memory in your web browser. Nothing is uploaded or stored.</p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Can I merge files of different dimensions and orientations?</p>
-            <p className="text-neutral-600 mt-0.5">Yes. The merge engine preserves each document's native dimensions, orientation, and color space.</p>
+            <p className="font-bold text-[#141720]">Can I merge files of different dimensions and orientations?</p>
+            <p className="text-[#5C6475] mt-0.5">Yes. The merge engine preserves each document's native dimensions, orientation, and color space.</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
+

@@ -95,13 +95,13 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
   },
   '8k-graphics': {
     id: '8k-graphics',
-    name: '8K Graphic & Social Launch Campaign Asset Pack',
-    categoryName: 'Comprehensive 8K Graphic Pack',
-    tagline: 'Ultra-HD social media reels, promotional posters, product mockups, and banner suites.',
+    name: 'Brand Creative & Social Launch Campaign Asset Pack',
+    categoryName: 'Comprehensive Brand Creative Pack',
+    tagline: 'High-resolution social media reels, promotional posters, product mockups, and banner suites.',
     basePrice: 5000,
     deliveryDays: '48 Hours Delivery',
     features: [
-      'Ultra-HD 8K (7680×4320) & 4K Master Render Files',
+      'High-Resolution Master Render & Vector Files',
       'Multi-Format Deliverables (1:1 Square, 9:16 Story, 16:9 Banner)',
       'High-Conversion Typography & Color Theory Layouts',
       'Print-Ready 300 DPI Vector PDF & CMYK Color Proofs',
@@ -436,9 +436,9 @@ Please confirm 48-Hour sprint slot availability.`;
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-[#D6B46A]/10 border border-[#D6B46A]/30 text-[#BFA15A] text-[10px] font-mono uppercase font-bold rounded-full flex items-center gap-1.5">
-              <Crown className="w-3.5 h-3.5 text-[#D6B46A]" />
-              ✦ 80% PLATINUM PRIVILEGE APPLIED
+            <span className="px-3 py-1 bg-[#6355E8]/10 border border-[#6355E8]/25 text-[#6355E8] text-[10px] font-mono uppercase font-bold rounded-full flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-[#6355E8]" />
+              48-HOUR CLICKABLE DEMO INCLUDED
             </span>
           </div>
         </div>

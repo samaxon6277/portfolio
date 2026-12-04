@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/404
-// Emits genuine HTTP 404 status code and renders the branded SamaXon 404 HTML template
+// Emits genuine HTTP 404 status code and renders the Tactile Soft-3D SamaXon 404 HTML template
 
 const NOT_FOUND_HTML = `<!doctype html>
 <html lang="en">
@@ -7,21 +7,18 @@ const NOT_FOUND_HTML = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404: Page Not Found | SamaXon Digital Solutions</title>
-    <meta name="description" content="The requested resource or page could not be located on SamaXon Digital Solutions.">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <meta name="theme-color" content="#0E0D0B">
+    <meta name="description" content="The requested page could not be found on SamaXon Digital Solutions." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#EEF0F4" />
 
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
 
     <style>
       *, *::before, *::after {
@@ -30,8 +27,8 @@ const NOT_FOUND_HTML = `<!doctype html>
         padding: 0;
       }
       body {
-        background-color: #FFFDF8;
-        color: #111111;
+        background-color: #EEF0F4;
+        color: #14171F;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         min-height: 100vh;
         display: flex;
@@ -39,78 +36,59 @@ const NOT_FOUND_HTML = `<!doctype html>
         justify-content: center;
         align-items: center;
         padding: 24px;
-        position: relative;
-        overflow-x: hidden;
       }
-      .ambient-glow {
-        position: absolute;
-        top: 35%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 500px;
-        height: 500px;
-        background: radial-gradient(circle, rgba(214, 180, 106, 0.12) 0%, rgba(214, 180, 106, 0) 70%);
-        border-radius: 50%;
-        pointer-events: none;
+      .shell {
+        max-width: 600px;
+        width: 100%;
+        background: #F6F7FA;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 32px;
+        padding: 16px;
+        box-shadow: 0 20px 50px -15px rgba(20, 23, 31, 0.08), inset 0 1px 0 0 #FFFFFF;
       }
       .card {
-        max-width: 640px;
-        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #FFFFFF;
+        border-radius: 24px;
+        padding: 40px 32px;
         text-align: center;
-        position: relative;
-        z-index: 10;
+        box-shadow: 0 10px 28px -8px rgba(20, 23, 31, 0.06);
       }
       .badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 16px;
+        padding: 6px 14px;
         border-radius: 9999px;
-        background-color: rgba(214, 180, 106, 0.12);
-        border: 1px solid rgba(214, 180, 106, 0.28);
-        color: #A68936;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
+        background: #E9ECF1;
+        box-shadow: inset 2px 2px 5px rgba(20, 23, 31, 0.06), inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+        color: #4F46E5;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        margin-bottom: 24px;
-      }
-      .badge-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: #A68936;
-        box-shadow: 0 0 8px rgba(166, 137, 54, 0.6);
+        margin-bottom: 20px;
       }
       .error-code {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: clamp(5rem, 15vw, 8.5rem);
-        font-weight: 900;
+        font-size: clamp(4rem, 12vw, 6rem);
+        font-weight: 800;
         letter-spacing: -0.04em;
         line-height: 1;
-        color: #111111;
-        margin-bottom: 8px;
-      }
-      .error-code span {
-        background: linear-gradient(135deg, #D6B46A 0%, #B89648 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #14171F;
+        margin-bottom: 12px;
       }
       .error-title {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        font-size: clamp(1.4rem, 4vw, 1.875rem);
-        font-weight: 800;
-        color: #111111;
-        letter-spacing: -0.02em;
-        margin-bottom: 16px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #14171F;
+        margin-bottom: 12px;
       }
       .error-desc {
         font-size: 15px;
-        line-height: 1.65;
-        color: #554F49;
-        max-width: 520px;
-        margin: 0 auto 32px;
+        line-height: 1.6;
+        color: #4A5264;
+        max-width: 440px;
+        margin: 0 auto 28px;
       }
       .action-row {
         display: flex;
@@ -118,109 +96,52 @@ const NOT_FOUND_HTML = `<!doctype html>
         align-items: center;
         justify-content: center;
         gap: 12px;
-        margin-bottom: 20px;
       }
       .btn {
         display: inline-flex;
         align-items: center;
         gap: 8px;
         padding: 12px 22px;
-        border-radius: 12px;
+        border-radius: 9999px;
         font-size: 14px;
         font-weight: 600;
         text-decoration: none;
         transition: all 0.2s ease;
-        cursor: pointer;
-        white-space: nowrap;
       }
       .btn-primary {
-        background-color: #111111;
-        color: #FFFDF8;
-        border: 1px solid #111111;
+        background: linear-gradient(180deg, #6366F1 0%, #4F46E5 100%);
+        color: #FFFFFF;
+        box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
       }
       .btn-primary:hover {
-        background-color: #262626;
-        border-color: #262626;
         transform: translateY(-1px);
-      }
-      .btn-primary svg {
-        color: #D6B46A;
       }
       .btn-secondary {
-        background-color: #FFFFFF;
-        color: #111111;
-        border: 1px solid rgba(214, 180, 106, 0.4);
+        background: #FFFFFF;
+        color: #14171F;
+        border: 1px solid #E2E6EE;
+        box-shadow: 0 4px 12px -2px rgba(20, 23, 31, 0.05);
       }
       .btn-secondary:hover {
-        border-color: #D6B46A;
-        background-color: rgba(214, 180, 106, 0.08);
+        background: #F6F7FA;
         transform: translateY(-1px);
-      }
-      .btn-ghost {
-        background: transparent;
-        color: #554F49;
-        border: 1px solid #E5E0D8;
-      }
-      .btn-ghost:hover {
-        color: #111111;
-        border-color: #C2BBB0;
-      }
-      .back-btn {
-        background: none;
-        border: none;
-        color: #8A8178;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-        padding: 8px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        transition: color 0.15s;
-      }
-      .back-btn:hover {
-        color: #111111;
       }
     </style>
   </head>
   <body>
-    <div class="ambient-glow" aria-hidden="true"></div>
-    <div class="card" id="not-found-container">
-      <div class="badge">
-        <span class="badge-dot"></span>
-        <span>HTTP Status • 404 Route Not Found</span>
-      </div>
-
-      <div class="error-code">4<span>0</span>4</div>
-      <h1 class="error-title">Resource Not Located</h1>
-      <p class="error-desc">
-        The destination URL you requested does not exist, has been restructured, or is temporarily unavailable. Please verify the web address or return to our core directories.
-      </p>
-
-      <div class="action-row">
-        <a href="/" class="btn btn-primary" id="not-found-home-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-          <span>Return to Homepage</span>
-        </a>
-
-        <a href="/services" class="btn btn-secondary" id="not-found-services-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A68936" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>Explore Services</span>
-        </a>
-
-        <a href="/contact" class="btn btn-ghost" id="not-found-contact-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-          <span>Direct Contact</span>
-        </a>
-      </div>
-
-      <div>
-        <button onclick="window.history.back()" class="back-btn" id="not-found-back-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-          <span>Return to Previous Screen</span>
-        </button>
+    <div class="shell">
+      <div class="card" id="not-found-container">
+        <div class="badge">404 &middot; Page Not Found</div>
+        <h1 class="error-code">404</h1>
+        <h2 class="error-title">We couldn&rsquo;t find that page.</h2>
+        <p class="error-desc">
+          The link you followed may have moved or no longer exists. Use one of the quick paths below to continue.
+        </p>
+        <div class="action-row">
+          <a href="/" class="btn btn-primary" id="not-found-home-btn">Back to Home</a>
+          <a href="/services" class="btn btn-secondary" id="not-found-services-btn">Explore Services</a>
+          <a href="/tools" class="btn btn-secondary" id="not-found-tools-btn">51 Free Tools</a>
+        </div>
       </div>
     </div>
   </body>

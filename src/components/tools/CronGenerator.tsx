@@ -228,9 +228,9 @@ export default function CronGenerator() {
       />
 
       {/* Main Interactive Expression Workspace */}
-      <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
-          <label htmlFor="cron-input" className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 block">
+          <label htmlFor="cron-input" className="text-xs font-mono font-bold uppercase tracking-wider text-[#1A1D24] block">
             Cron Expression (5 Standard Fields)
           </label>
           <div className="flex flex-col sm:flex-row items-stretch gap-3">
@@ -241,7 +241,7 @@ export default function CronGenerator() {
               onChange={(e) => setExpression(e.target.value)}
               placeholder="e.g. */15 0 1,15 * *"
               spellCheck={false}
-              className="flex-1 px-4 py-3.5 bg-neutral-900 text-neutral-100 font-mono text-base sm:text-lg rounded-2xl focus:outline-none selection:bg-[#D6B46A]/30 border border-neutral-800"
+              className="flex-1 px-4 py-3.5 soft-input text-[#1A1D24] font-mono text-base sm:text-lg rounded-2xl focus:outline-none selection:bg-[#6355E8]/20"
             />
             <div className="flex items-center gap-2">
               <CopyButton textToCopy={expression} label="Copy Cron" />
@@ -257,7 +257,7 @@ export default function CronGenerator() {
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Valid Crontab Schedule</span>
             </div>
-            <p className="text-sm font-display font-bold text-neutral-900 capitalize">
+            <p className="text-sm font-display font-bold text-[#1A1D24] capitalize">
               {parsed.summary}
             </p>
           </div>
@@ -280,10 +280,10 @@ export default function CronGenerator() {
               { label: 'Month (1-12)', data: parsed.fields.month },
               { label: 'Day of Week (0-6)', data: parsed.fields.dow }
             ].map((f, i) => (
-              <div key={i} className="bg-neutral-50 border border-neutral-200 rounded-xl p-3 space-y-1">
-                <span className="text-[10px] font-mono text-neutral-500 uppercase block truncate">{f.label}</span>
-                <p className="font-mono font-bold text-base text-[#111111]">{f.data.raw}</p>
-                <p className="text-[11px] text-neutral-600 truncate capitalize">{f.data.explanation}</p>
+              <div key={i} className="soft-card-elevated p-3 space-y-1">
+                <span className="text-[10px] font-mono text-[#5C6475] uppercase block truncate">{f.label}</span>
+                <p className="font-mono font-bold text-base text-[#1A1D24]">{f.data.raw}</p>
+                <p className="text-[11px] text-[#5C6475] truncate capitalize">{f.data.explanation}</p>
               </div>
             ))}
           </div>
@@ -293,28 +293,28 @@ export default function CronGenerator() {
       {/* Visual Generator & Presets */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Presets List */}
-        <div className="lg:col-span-4 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-            <Sparkles className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-4 soft-bento-card p-6 space-y-4">
+          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#1A1D24] flex items-center gap-2 border-b border-[#E1E5EC] pb-3">
+            <Sparkles className="w-4 h-4 text-[#6355E8]" />
             Common Schedules Presets
           </h3>
-          <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+          <div data-lenis-prevent className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
             {PRESETS.map((preset) => (
               <button
                 key={preset.name}
                 type="button"
                 onClick={() => setExpression(preset.expression)}
-                className={`w-full p-3 rounded-xl text-left border transition-all cursor-pointer ${
+                className={`w-full p-3 rounded-xl text-left transition-all cursor-pointer ${
                   expression === preset.expression
-                    ? 'bg-[#111111] text-[#FFFDF8] border-neutral-800 shadow-xs'
-                    : 'bg-neutral-50 hover:bg-neutral-100 border-neutral-200 text-neutral-800'
+                    ? 'soft-pill-primary'
+                    : 'soft-card-elevated hover:bg-[#F6F7FA]'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs">{preset.name}</span>
-                  <code className="text-[11px] font-mono text-[#D6B46A]">{preset.expression}</code>
+                  <code className={`text-[11px] font-mono ${expression === preset.expression ? 'text-white/90' : 'text-[#6355E8]'}`}>{preset.expression}</code>
                 </div>
-                <p className={`text-[11px] mt-1 ${expression === preset.expression ? 'text-neutral-300' : 'text-neutral-500'}`}>
+                <p className={`text-[11px] mt-1 ${expression === preset.expression ? 'text-white/80' : 'text-[#5C6475]'}`}>
                   {preset.description}
                 </p>
               </button>
@@ -323,32 +323,32 @@ export default function CronGenerator() {
         </div>
 
         {/* Next 5 Execution Times */}
-        <div className="lg:col-span-8 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-            <Calendar className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-8 soft-bento-card p-6 space-y-4">
+          <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#1A1D24] flex items-center gap-2 border-b border-[#E1E5EC] pb-3">
+            <Calendar className="w-4 h-4 text-[#6355E8]" />
             Upcoming Next 5 Executions (Deterministic Calculation)
           </h3>
 
           {parsed.nextDates.length > 0 ? (
             <div className="space-y-2.5">
               {parsed.nextDates.map((date, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3.5 bg-neutral-50 border border-neutral-200 rounded-xl">
+                <div key={idx} className="flex items-center justify-between p-3.5 soft-card-elevated">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full bg-neutral-200 text-neutral-800 flex items-center justify-center text-xs font-mono font-bold">
+                    <span className="w-6 h-6 rounded-full bg-[#E9ECF1] text-[#1A1D24] flex items-center justify-center text-xs font-mono font-bold">
                       {idx + 1}
                     </span>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-neutral-900">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-[#1A1D24]">
                       {date.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
                     </span>
                   </div>
-                  <div className="font-mono text-xs text-[#A68936] font-bold">
+                  <div className="font-mono text-xs text-[#6355E8] font-bold">
                     {date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs font-mono text-neutral-500 py-6 text-center">
+            <p className="text-xs font-mono text-[#5C6475] py-6 text-center">
               No matching upcoming dates found within a 365-day calendar horizon.
             </p>
           )}

@@ -231,23 +231,23 @@ export default function JwtDebugger() {
           <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white/80 border border-current">
             Web Crypto API
           </span>
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white text-neutral-900 border border-neutral-200">
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white text-[#14171F] border border-slate-200">
             Zero Server Leaks
           </span>
         </div>
       </div>
 
       {/* JWT Input Workspace */}
-      <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
-          <label htmlFor="jwt-input-textarea" className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-3">
+          <label htmlFor="jwt-input-textarea" className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
             Encoded JWT Token (Base64Url Format)
           </label>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setToken(SAMPLE_JWT)}
-              className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-neutral-100 hover:bg-neutral-200 text-neutral-800 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold soft-pill-secondary text-[#14171F] cursor-pointer"
             >
               Load Sample Token
             </button>
@@ -262,7 +262,8 @@ export default function JwtDebugger() {
           placeholder="Paste your JSON Web Token (header.payload.signature) here..."
           rows={5}
           spellCheck={false}
-          className="w-full p-4 bg-neutral-900 text-neutral-100 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#D6B46A]/30 leading-relaxed border border-neutral-800 break-all"
+          data-lenis-prevent
+          className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F] break-all"
         />
 
         {decoded.error && (
@@ -277,59 +278,59 @@ export default function JwtDebugger() {
       {decoded.valid && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Header Panel */}
-          <div className="lg:col-span-5 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
+          <div className="lg:col-span-5 soft-bento-card p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-rose-600">
                 HEADER: Algorithm & Token Type
               </span>
               <CopyButton textToCopy={JSON.stringify(decoded.header, null, 2)} label="Copy" />
             </div>
-            <pre className="p-4 bg-neutral-900 text-rose-300 font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#D6B46A]/30">
+            <pre data-lenis-prevent className="p-4 soft-input text-rose-700 font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#6355E8]/20">
               {JSON.stringify(decoded.header, null, 2)}
             </pre>
           </div>
 
           {/* Payload Panel */}
-          <div className="lg:col-span-7 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-purple-600">
+          <div className="lg:col-span-7 soft-bento-card p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 PAYLOAD: Claims & Data
               </span>
               <CopyButton textToCopy={JSON.stringify(decoded.payload, null, 2)} label="Copy" />
             </div>
-            <pre className="p-4 bg-neutral-900 text-purple-300 font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#D6B46A]/30">
+            <pre data-lenis-prevent className="p-4 soft-input text-[#6355E8] font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#6355E8]/20">
               {JSON.stringify(decoded.payload, null, 2)}
             </pre>
           </div>
 
           {/* Claims Inspector Table */}
-          <div className="lg:col-span-12 bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-              <Clock className="w-4 h-4 text-[#A68936]" />
+          <div className="lg:col-span-12 soft-bento-card p-6 sm:p-8 space-y-4">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
+              <Clock className="w-4 h-4 text-[#6355E8]" />
               Claims & Expiration Breakdown
             </h3>
-            <div className="overflow-x-auto">
+            <div data-lenis-prevent className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-neutral-500 uppercase text-[10px]">
+                  <tr className="border-b border-slate-200 text-[#5A6275] uppercase text-[10px]">
                     <th className="pb-3 font-bold">Claim Name</th>
                     <th className="pb-3 font-bold">Raw Value</th>
                     <th className="pb-3 font-bold">Interpreted Meaning / Timestamp</th>
                     <th className="pb-3 font-bold">Evaluation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-slate-200/60">
                   {decoded.claims.map((claim) => (
-                    <tr key={claim.key} className="hover:bg-neutral-50">
-                      <td className="py-3 font-bold text-neutral-900">{claim.standardName}</td>
-                      <td className="py-3 text-neutral-600 max-w-[200px] truncate">
+                    <tr key={claim.key} className="hover:bg-white/60">
+                      <td className="py-3 font-bold text-[#14171F]">{claim.standardName}</td>
+                      <td className="py-3 text-[#5A6275] max-w-[200px] truncate">
                         {typeof claim.value === 'object' ? JSON.stringify(claim.value) : String(claim.value)}
                       </td>
-                      <td className="py-3 text-neutral-700">
+                      <td className="py-3 text-[#14171F]">
                         {claim.isTimestamp ? (
                           <div className="space-y-0.5">
                             <div>UTC: {claim.dateUtc}</div>
-                            <div className="text-neutral-400 text-[10px]">Local: {claim.dateLocal}</div>
+                            <div className="text-[#8A94A6] text-[10px]">Local: {claim.dateLocal}</div>
                           </div>
                         ) : (
                           <span>—</span>
@@ -345,7 +346,7 @@ export default function JwtDebugger() {
                             {claim.statusText}
                           </span>
                         ) : (
-                          <span className="text-neutral-400 text-[10px]">Standard Claim</span>
+                          <span className="text-[#8A94A6] text-[10px]">Standard Claim</span>
                         )}
                       </td>
                     </tr>
@@ -356,17 +357,17 @@ export default function JwtDebugger() {
           </div>
 
           {/* Signature & Verification Panel */}
-          <div className="lg:col-span-12 bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+          <div className="lg:col-span-12 soft-bento-card p-6 sm:p-8 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600 flex items-center gap-2">
                 <Lock className="w-4 h-4 text-sky-600" />
                 HMAC-SHA256 Signature & Cryptographic Verification
               </span>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200">
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white text-[#5A6275] border border-slate-200">
                   Decoded (Claims Inspected)
                 </span>
-                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold border ${
+                <span className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold border ${
                   verifyStatus === 'verified'
                     ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                     : verifyStatus === 'invalid'
@@ -385,25 +386,25 @@ export default function JwtDebugger() {
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] font-mono text-neutral-500 uppercase">
+              <span className="text-[11px] font-mono text-[#5A6275] uppercase">
                 Base64Url Signature Digest (Segment 3)
               </span>
-              <div className="p-3 bg-neutral-900 text-sky-400 font-mono text-xs rounded-xl break-all">
+              <div className="p-3 soft-input text-sky-700 font-mono text-xs rounded-xl break-all font-bold">
                 {decoded.signature}
               </div>
             </div>
 
             {/* In-Browser HMAC Secret Verification */}
-            <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-2xl space-y-3">
+            <div className="p-4 soft-card-elevated rounded-2xl space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="hmac-secret-input" className="text-xs font-mono font-bold text-neutral-800 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-[#A68936]" />
+                <label htmlFor="hmac-secret-input" className="text-xs font-mono font-bold text-[#14171F] flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-[#6355E8]" />
                   Verify HMAC-SHA256 with User Secret Key
                 </label>
                 <button
                   type="button"
                   onClick={() => setSecret('samaxon-secret-key-2026')}
-                  className="text-[11px] font-mono text-[#A68936] hover:underline cursor-pointer"
+                  className="text-[11px] font-mono font-bold text-[#6355E8] hover:underline cursor-pointer"
                 >
                   Use Sample Secret
                 </button>
@@ -416,19 +417,19 @@ export default function JwtDebugger() {
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
                   placeholder="Enter HS256 secret key to compute local cryptographic signature..."
-                  className="w-full pl-3.5 pr-24 py-2.5 bg-white border border-neutral-200 rounded-xl text-xs font-mono text-neutral-900 focus:outline-none focus:border-[#D6B46A]"
+                  className="w-full pl-3.5 pr-24 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowSecret(!showSecret)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-800 flex items-center gap-1 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-mono text-[#5A6275] hover:text-[#14171F] flex items-center gap-1 cursor-pointer"
                 >
                   {showSecret ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   {showSecret ? 'Hide' : 'Show'}
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#5A6275]">
                 <span>Algorithm: {decoded.header?.alg || 'None'}</span>
                 <span>SubtleCrypto · In-Browser Only</span>
               </div>

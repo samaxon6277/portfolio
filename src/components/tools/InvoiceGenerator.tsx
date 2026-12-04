@@ -1,14 +1,13 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
-  FileText, Plus, Trash2, Printer, Download, Save, 
-  RotateCcw, Upload, Check, Copy, DollarSign, Calendar, 
-  Building2, User, CreditCard, ShieldCheck, Sparkles, ArrowRight
+  FileText, Plus, Trash2, Printer, Save, 
+  RotateCcw, Building2, User
 } from 'lucide-react';
 import CustomSelect from '../CustomSelect';
 import FormField from '../ui/FormField';
 import CustomInput from '../ui/CustomInput';
-import CustomTextarea from '../ui/CustomTextarea';
 import CustomBadge from '../ui/CustomBadge';
+import { UploadButton } from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 export interface InvoiceLineItem {
@@ -86,7 +85,6 @@ export default function InvoiceGenerator() {
 
   // Optional Logo
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const logoInputRef = useRef<HTMLInputElement>(null);
 
   // Currency symbol
   const currencySymbol = useMemo(() => {
@@ -152,9 +150,7 @@ export default function InvoiceGenerator() {
   };
 
   // Logo upload
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleLogoFileSelected = (file: File) => {
     if (!file.type.startsWith('image/')) {
       showToast('Please upload an image file (PNG/JPG).', 'error');
       return;
@@ -252,24 +248,22 @@ export default function InvoiceGenerator() {
   return (
     <div className="space-y-10 text-left" id="invoice-generator-tool">
       {/* Hero Header - Hidden on Print */}
-      <div className="print:hidden bg-[#111111] text-[#FFFDF8] border border-[#D6B46A]/25 rounded-[32px] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
-        
+      <div className="print:hidden soft-bento-card p-8 sm:p-12 relative overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <CustomBadge variant="gold" size="md" icon={<FileText className="w-3 h-3" />}>
               Commercial Billing Suite
             </CustomBadge>
-            <span className="text-[10px] font-mono text-[#D6B46A]/80 uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
               Print-Ready Vector Formatting
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Professional Luxury <span className="text-[#D6B46A]">Invoice Generator</span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
+            Professional Commercial <span className="text-[#6355E8]">Invoice Generator</span>
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
             Generate clean, compliant, executive commercial invoices with automatic subtotal and GST/tax calculations. Download as vector PDF, print directly, or save reusable corporate templates.
           </p>
         </div>
@@ -278,26 +272,26 @@ export default function InvoiceGenerator() {
       {/* Main Container: Controls (Left) vs Live Invoice Document Preview (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Form Editor (5 cols) - Hidden on Print */}
-        <div className="print:hidden lg:col-span-5 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-4">
+        <div className="print:hidden lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">Document Editor</span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">Invoice Parameters</h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Document Editor</span>
+              <h3 className="font-display text-lg font-bold text-[#141720]">Invoice Parameters</h3>
             </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleSaveToStorage}
-                className="p-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl transition-all cursor-pointer"
-                title="Save Template"
+                aria-label="Save Template"
+                className="p-2 bg-[#F6F7FA] hover:bg-[#E9ECF1] text-[#141720] border border-slate-200/80 rounded-xl transition-all cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={handleLoadFromStorage}
-                className="p-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl transition-all cursor-pointer"
-                title="Restore Saved Template"
+                aria-label="Restore Saved Template"
+                className="p-2 bg-[#F6F7FA] hover:bg-[#E9ECF1] text-[#141720] border border-slate-200/80 rounded-xl transition-all cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -340,9 +334,9 @@ export default function InvoiceGenerator() {
           </div>
 
           {/* Sender & Recipient Blocks */}
-          <div className="space-y-4 pt-2 border-t border-[#D6B46A]/15">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#D6B46A]" />
+          <div className="space-y-4 pt-2 border-t border-slate-200/70">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720] flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#6355E8]" />
               <span>Seller / Service Provider</span>
             </h4>
             <div className="space-y-2.5">
@@ -370,9 +364,9 @@ export default function InvoiceGenerator() {
             </div>
           </div>
 
-          <div className="space-y-4 pt-2 border-t border-[#D6B46A]/15">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-1.5">
-              <User className="w-4 h-4 text-[#D6B46A]" />
+          <div className="space-y-4 pt-2 border-t border-slate-200/70">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720] flex items-center gap-1.5">
+              <User className="w-4 h-4 text-[#6355E8]" />
               <span>Client / Bill To</span>
             </h4>
             <div className="space-y-2.5">
@@ -401,31 +395,31 @@ export default function InvoiceGenerator() {
           </div>
 
           {/* Line Items Editor */}
-          <div className="space-y-3 pt-2 border-t border-[#D6B46A]/15">
+          <div className="space-y-3 pt-2 border-t border-slate-200/70">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720]">
                 Line Items ({items.length})
               </h4>
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="px-2.5 py-1 bg-[#111111] text-[#D6B46A] hover:text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="soft-pill-primary px-3 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
                 <span>Add Item</span>
               </button>
             </div>
 
-            <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+            <div data-lenis-prevent className="space-y-3 max-h-80 overflow-y-auto pr-1">
               {items.map((item, idx) => (
-                <div key={item.id} className="p-3 bg-[#FAF6F0] border border-[#D6B46A]/20 rounded-xl space-y-2 text-xs">
+                <div key={item.id} className="p-3 bg-[#F6F7FA] border border-slate-200/80 rounded-xl space-y-2 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-bold text-[10px] text-[#85641C]">#{idx + 1}</span>
+                    <span className="font-mono font-bold text-[10px] text-[#6355E8]">#{idx + 1}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(item.id)}
+                      aria-label="Remove item"
                       className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
-                      title="Remove item"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -437,7 +431,7 @@ export default function InvoiceGenerator() {
                   />
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <span className="text-[9px] text-[#8A8178] block">Qty</span>
+                      <span className="text-[9px] text-[#8C94A6] block">Qty</span>
                       <CustomInput
                         type="number"
                         min="1"
@@ -446,7 +440,7 @@ export default function InvoiceGenerator() {
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#8A8178] block">Unit Price</span>
+                      <span className="text-[9px] text-[#8C94A6] block">Unit Price</span>
                       <CustomInput
                         type="number"
                         min="0"
@@ -455,7 +449,7 @@ export default function InvoiceGenerator() {
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#8A8178] block">Tax %</span>
+                      <span className="text-[9px] text-[#8C94A6] block">Tax %</span>
                       <CustomInput
                         type="number"
                         min="0"
@@ -471,25 +465,15 @@ export default function InvoiceGenerator() {
           </div>
 
           {/* Optional Brand Logo Upload */}
-          <div className="p-3 bg-[#FAF6F0] rounded-xl flex items-center justify-between border border-[#D6B46A]/20">
+          <div className="p-3.5 bg-[#F6F7FA] rounded-xl flex items-center justify-between border border-slate-200/80">
             <div>
-              <span className="text-xs font-bold text-[#111111] block">Affix Company Logo</span>
-              <span className="text-[10px] text-[#8A8178]">Appears top-left on printed invoice</span>
+              <span className="text-xs font-bold text-[#141720] block">Affix Company Logo</span>
+              <span className="text-[10px] text-[#5C6475]">Appears top-left on printed invoice</span>
             </div>
-            <button
-              type="button"
-              onClick={() => logoInputRef.current?.click()}
-              className="px-3 py-1.5 bg-[#FFFDF8] border border-[#D6B46A]/40 text-[#111111] hover:border-[#D6B46A] rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <Upload className="w-3 h-3" />
-              <span>{logoUrl ? 'Change' : 'Upload'}</span>
-            </button>
-            <input
-              ref={logoInputRef}
-              type="file"
+            <UploadButton
+              onFileSelected={handleLogoFileSelected}
               accept="image/png,image/jpeg"
-              onChange={handleLogoUpload}
-              className="sr-only"
+              label={logoUrl ? 'Change Logo' : 'Upload Logo'}
             />
           </div>
 
@@ -497,7 +481,7 @@ export default function InvoiceGenerator() {
           <button
             type="button"
             onClick={handleReset}
-            className="w-full py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-xl text-xs font-bold cursor-pointer"
+            className="soft-pill-secondary w-full py-2.5 text-xs font-bold cursor-pointer"
           >
             Reset to Standard Template
           </button>
@@ -506,10 +490,10 @@ export default function InvoiceGenerator() {
         {/* Right Column: Live Printable Invoice Document (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Top Actions Bar (Print, Download) - Hidden on Print */}
-          <div className="print:hidden bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div className="print:hidden soft-card-elevated p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#111111]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#141720]">
                 Live Document Preview
               </span>
             </div>
@@ -518,7 +502,7 @@ export default function InvoiceGenerator() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="px-5 py-2.5 bg-[#111111] text-[#D6B46A] hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 shadow-md hover:shadow-lg"
+                className="soft-pill-primary px-5 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer flex items-center gap-2"
               >
                 <Printer className="w-4 h-4" />
                 <span>Print / Save as PDF</span>
@@ -529,47 +513,47 @@ export default function InvoiceGenerator() {
           {/* Authentic High-End Physical Invoice Document */}
           <div 
             id="samaxon-printable-invoice"
-            className="bg-white border border-[#D6B46A]/30 rounded-2xl sm:rounded-3xl p-8 sm:p-12 shadow-xl print:shadow-none print:border-none print:p-0 text-left space-y-8 min-h-[750px] flex flex-col justify-between"
+            className="soft-card-elevated p-8 sm:p-12 print:shadow-none print:border-none print:p-0 text-left space-y-8 min-h-[750px] flex flex-col justify-between"
           >
             {/* Invoice Top Header */}
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-[#D6B46A]/25 pb-6">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-slate-200/80 pb-6">
                 <div className="space-y-2 max-w-sm">
                   {logoUrl ? (
                     <img src={logoUrl} alt="Logo" className="h-10 object-contain mb-2" />
                   ) : (
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#111111] flex items-center justify-center text-[#D6B46A] font-black text-xs font-display">
+                      <div className="w-7 h-7 rounded-lg bg-[#6355E8] flex items-center justify-center text-white font-black text-xs font-display">
                         S
                       </div>
-                      <span className="font-display font-black text-lg tracking-tight text-[#111111]">
+                      <span className="font-display font-black text-lg tracking-tight text-[#141720]">
                         {fromName}
                       </span>
                     </div>
                   )}
-                  <p className="text-xs text-[#8A8178] leading-relaxed">
+                  <p className="text-xs text-[#5C6475] leading-relaxed">
                     {fromAddress}
                   </p>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5C6475]">
                     {fromEmail}
                   </p>
                   {fromTaxId && (
-                    <p className="text-[10.5px] font-mono text-[#85641C] font-bold">
+                    <p className="text-[10.5px] font-mono text-[#6355E8] font-bold">
                       {fromTaxId}
                     </p>
                   )}
                 </div>
 
                 <div className="text-left sm:text-right space-y-1">
-                  <span className="text-2xl sm:text-3xl font-display font-black uppercase tracking-widest text-[#111111] block">
+                  <span className="text-2xl sm:text-3xl font-display font-black uppercase tracking-widest text-[#141720] block">
                     INVOICE
                   </span>
-                  <p className="text-xs font-mono font-bold text-[#85641C]">
+                  <p className="text-xs font-mono font-bold text-[#6355E8]">
                     #{invoiceNumber}
                   </p>
-                  <div className="pt-2 text-xs text-[#8A8178] space-y-0.5">
-                    <div>Date: <strong className="text-[#111111]">{invoiceDate}</strong></div>
-                    <div>Due Date: <strong className="text-[#111111]">{dueDate}</strong></div>
+                  <div className="pt-2 text-xs text-[#5C6475] space-y-0.5">
+                    <div>Date: <strong className="text-[#141720]">{invoiceDate}</strong></div>
+                    <div>Due Date: <strong className="text-[#141720]">{dueDate}</strong></div>
                   </div>
                 </div>
               </div>
@@ -577,20 +561,20 @@ export default function InvoiceGenerator() {
               {/* Bill To Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold block">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
                     Billed To
                   </span>
-                  <h4 className="font-display text-base font-bold text-[#111111]">
+                  <h4 className="font-display text-base font-bold text-[#141720]">
                     {toName || 'Client Name'}
                   </h4>
-                  <p className="text-xs text-[#8A8178] leading-relaxed">
+                  <p className="text-xs text-[#5C6475] leading-relaxed">
                     {toAddress}
                   </p>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5C6475]">
                     {toEmail}
                   </p>
                   {toTaxId && (
-                    <p className="text-[10.5px] font-mono text-[#85641C]">
+                    <p className="text-[10.5px] font-mono text-[#6355E8]">
                       {toTaxId}
                     </p>
                   )}
@@ -601,7 +585,7 @@ export default function InvoiceGenerator() {
               <div className="pt-4 overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse">
                   <thead>
-                    <tr className="border-b-2 border-[#111111] text-[10px] font-mono font-bold uppercase tracking-wider text-[#111111]">
+                    <tr className="border-b-2 border-[#141720] text-[10px] font-mono font-bold uppercase tracking-wider text-[#141720]">
                       <th className="py-3 px-2">Scope of Services</th>
                       <th className="py-3 px-2 text-center">Qty</th>
                       <th className="py-3 px-2 text-right">Unit Price</th>
@@ -609,12 +593,12 @@ export default function InvoiceGenerator() {
                       <th className="py-3 px-2 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-200">
+                  <tbody className="divide-y divide-slate-200/80">
                     {items.map((item) => {
                       const lineAmt = item.quantity * item.unitPrice;
                       return (
-                        <tr key={item.id} className="text-neutral-800">
-                          <td className="py-3 px-2 font-semibold text-[#111111]">
+                        <tr key={item.id} className="text-[#5C6475]">
+                          <td className="py-3 px-2 font-semibold text-[#141720]">
                             {item.description}
                           </td>
                           <td className="py-3 px-2 text-center font-mono">
@@ -623,10 +607,10 @@ export default function InvoiceGenerator() {
                           <td className="py-3 px-2 text-right font-mono">
                             {formatAmount(item.unitPrice)}
                           </td>
-                          <td className="py-3 px-2 text-right font-mono text-[#8A8178]">
+                          <td className="py-3 px-2 text-right font-mono text-[#8C94A6]">
                             {item.taxPercent}%
                           </td>
-                          <td className="py-3 px-2 text-right font-mono font-bold text-[#111111]">
+                          <td className="py-3 px-2 text-right font-mono font-bold text-[#141720]">
                             {formatAmount(lineAmt)}
                           </td>
                         </tr>
@@ -639,9 +623,9 @@ export default function InvoiceGenerator() {
               {/* Totals Section */}
               <div className="flex flex-col sm:flex-row sm:justify-end pt-4">
                 <div className="w-full sm:w-72 space-y-2 text-xs">
-                  <div className="flex justify-between text-[#8A8178]">
+                  <div className="flex justify-between text-[#5C6475]">
                     <span>Subtotal:</span>
-                    <span className="font-mono text-[#111111] font-semibold">{formatAmount(calculations.subtotal)}</span>
+                    <span className="font-mono text-[#141720] font-semibold">{formatAmount(calculations.subtotal)}</span>
                   </div>
 
                   {calculations.discountAmount > 0 && (
@@ -651,14 +635,14 @@ export default function InvoiceGenerator() {
                     </div>
                   )}
 
-                  <div className="flex justify-between text-[#8A8178]">
+                  <div className="flex justify-between text-[#5C6475]">
                     <span>Tax / GST:</span>
-                    <span className="font-mono text-[#111111] font-semibold">{formatAmount(calculations.totalTax)}</span>
+                    <span className="font-mono text-[#141720] font-semibold">{formatAmount(calculations.totalTax)}</span>
                   </div>
 
-                  <div className="flex justify-between border-t-2 border-[#111111] pt-2 text-sm font-bold text-[#111111]">
+                  <div className="flex justify-between border-t-2 border-[#141720] pt-2 text-sm font-bold text-[#141720]">
                     <span className="font-display">Total Balance Due:</span>
-                    <span className="font-mono text-base font-black text-[#85641C]">
+                    <span className="font-mono text-base font-black text-[#6355E8]">
                       {formatAmount(calculations.grandTotal)}
                     </span>
                   </div>
@@ -667,19 +651,19 @@ export default function InvoiceGenerator() {
             </div>
 
             {/* Bottom Footer: Payment Instructions & Signature */}
-            <div className="border-t border-[#D6B46A]/20 pt-6 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-[#8A8178]">
+            <div className="border-t border-slate-200/80 pt-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-[#5C6475]">
                 <div>
-                  <span className="font-bold text-[#111111] block mb-1 uppercase tracking-wider text-[10px] font-mono">
+                  <span className="font-bold text-[#141720] block mb-1 uppercase tracking-wider text-[10px] font-mono">
                     Payment Instructions & Bank Routing:
                   </span>
-                  <p className="font-mono text-[11px] leading-relaxed text-[#111111]">
+                  <p className="font-mono text-[11px] leading-relaxed text-[#141720]">
                     {paymentTerms}
                   </p>
                 </div>
 
                 <div>
-                  <span className="font-bold text-[#111111] block mb-1 uppercase tracking-wider text-[10px] font-mono">
+                  <span className="font-bold text-[#141720] block mb-1 uppercase tracking-wider text-[10px] font-mono">
                     Terms & Notes:
                   </span>
                   <p className="leading-relaxed">
@@ -688,7 +672,7 @@ export default function InvoiceGenerator() {
                 </div>
               </div>
 
-              <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] font-mono text-[#8A8178] border-t border-neutral-100">
+              <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] font-mono text-[#8C94A6] border-t border-slate-100">
                 <span>Authorized Digital Commercial Document</span>
                 <span>Generated via SamaXon Digital Solutions · https://samaxon.com</span>
               </div>
@@ -699,3 +683,4 @@ export default function InvoiceGenerator() {
     </div>
   );
 }
+

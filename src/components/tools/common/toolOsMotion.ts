@@ -1,45 +1,44 @@
 /**
- * SAMAXON TOOL OS — MOTION SYSTEM & DESIGN TOKENS
- * 
- * Strict performance-calibrated motion presets using GPU-friendly properties
- * (opacity, transform) with full `prefers-reduced-motion` compliance.
+ * SAMAXON TOOL OS — 60FPS GPU MOTION SYSTEM & DESIGN TOKENS
+ *
+ * Strictly GPU-composited properties (opacity, transform) with full
+ * `prefers-reduced-motion` compliance and unified Phase 3 physics.
  */
 
 import { useState, useEffect } from 'react';
 import type { Transition, Variants } from 'motion/react';
 
-// Motion Durations (ms)
+// Motion Durations (s)
 export const DURATION = {
-  micro: 0.12,     // 120ms - hover, tap, icon toggles
-  standard: 0.22,  // 220ms - dropdowns, cards, tab switches
+  micro: 0.14,     // 140ms - hover, tap, icon toggles
+  standard: 0.24,  // 240ms - dropdowns, cards, tab switches
   emphasis: 0.38,  // 380ms - modals, command palette, panel transitions
-  cinematic: 0.65, // 650ms - hero reveals, initial entry
+  cinematic: 0.55, // 550ms - hero reveals, SVG rings
 } as const;
 
-// Easing Curves (Cubic-Bezier)
+// Easing Curves (Cubic-Bezier) & Tactile Springs
 export const EASING = {
-  // Professional smooth instrument decelerations
-  outExpo: [0.16, 1, 0.3, 1],
-  outQuint: [0.22, 1, 0.36, 1],
-  inOutSine: [0.37, 0, 0.63, 1],
-  springTactile: { type: 'spring', stiffness: 400, damping: 28 },
-  springSnappy: { type: 'spring', stiffness: 520, damping: 32 },
-  springGentle: { type: 'spring', stiffness: 260, damping: 24 },
+  outExpo: [0.16, 1, 0.3, 1] as const,
+  outQuint: [0.22, 1, 0.36, 1] as const,
+  inOutSine: [0.37, 0, 0.63, 1] as const,
+  springTactile: { type: 'spring', stiffness: 380, damping: 28, mass: 0.8 } as const,
+  springSnappy: { type: 'spring', stiffness: 460, damping: 32, mass: 0.75 } as const,
+  springGentle: { type: 'spring', stiffness: 260, damping: 24, mass: 0.9 } as const,
 } as const;
 
 // Reusable Transitions
 export const TRANSITIONS = {
   micro: {
     duration: DURATION.micro,
-    ease: EASING.outExpo,
+    ease: EASING.outQuint,
   } as Transition,
   standard: {
     duration: DURATION.standard,
-    ease: EASING.outExpo,
+    ease: EASING.outQuint,
   } as Transition,
   emphasis: {
     duration: DURATION.emphasis,
-    ease: EASING.outExpo,
+    ease: EASING.outQuint,
   } as Transition,
   springPress: EASING.springSnappy as Transition,
   springTactile: EASING.springTactile as Transition,
@@ -63,7 +62,7 @@ export function usePrefersReducedMotion(): boolean {
   return prefersReduced;
 }
 
-// Motion Animation Variants
+// Motion Animation Variants (GPU-only)
 export const VARIANTS = {
   fadeIn: {
     hidden: { opacity: 0 },
@@ -78,41 +77,41 @@ export const VARIANTS = {
   } as Variants,
 
   fadeScale: {
-    hidden: { opacity: 0, scale: 0.97 },
+    hidden: { opacity: 0, scale: 0.96 },
     visible: { opacity: 1, scale: 1, transition: TRANSITIONS.standard },
-    exit: { opacity: 0, scale: 0.98, transition: TRANSITIONS.micro },
+    exit: { opacity: 0, scale: 0.97, transition: TRANSITIONS.micro },
   } as Variants,
 
   cardHover: {
     rest: { y: 0, transition: TRANSITIONS.standard },
-    hover: { y: -3, transition: TRANSITIONS.standard },
+    hover: { y: -4, transition: TRANSITIONS.standard },
   } as Variants,
 
   commandPalette: {
-    hidden: { opacity: 0, scale: 0.98, y: -10 },
-    visible: { 
-      opacity: 1, 
-      scale: 1, 
-      y: 0, 
-      transition: { duration: DURATION.standard, ease: EASING.outExpo } 
+    hidden: { opacity: 0, scale: 0.97, y: -10 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: { duration: DURATION.standard, ease: EASING.outQuint },
     },
-    exit: { 
-      opacity: 0, 
-      scale: 0.98, 
-      y: -8, 
-      transition: { duration: DURATION.micro, ease: 'easeIn' } 
+    exit: {
+      opacity: 0,
+      scale: 0.97,
+      y: -8,
+      transition: { duration: DURATION.micro, ease: 'easeIn' },
     },
   } as Variants,
 
   resultPulse: {
     idle: { scale: 1 },
-    success: { 
-      scale: [1, 1.03, 1], 
-      transition: { duration: 0.3, ease: 'easeInOut' } 
+    success: {
+      scale: [1, 1.03, 1],
+      transition: { duration: 0.28, ease: 'easeInOut' },
     },
-    error: { 
-      x: [0, -4, 4, -4, 4, 0], 
-      transition: { duration: 0.35, ease: 'easeInOut' } 
-    }
+    error: {
+      x: [0, -4, 4, -4, 4, 0],
+      transition: { duration: 0.32, ease: 'easeInOut' },
+    },
   } as Variants,
 };

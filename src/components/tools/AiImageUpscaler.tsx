@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { 
-  Sparkles, Upload, Download, Eye, Sliders, CheckCircle2, 
-  ShieldCheck, RefreshCw, ZoomIn, Layers, Zap, Image as ImageIcon
+  Sparkles, Download, Eye, Sliders, CheckCircle2, 
+  ShieldCheck, Zap, ArrowLeftRight
 } from 'lucide-react';
 import SleekLuxurySlider from './SleekLuxurySlider';
+import CustomDropzone from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 export default function AiImageUpscaler() {
@@ -11,7 +12,7 @@ export default function AiImageUpscaler() {
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [upscaledUrl, setUpscaledUrl] = useState<string | null>(null);
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [, setIsProcessing] = useState<boolean>(false);
   const [progressStatus, setProgressStatus] = useState<string>('');
 
   // Original & Target Dimensions
@@ -21,7 +22,7 @@ export default function AiImageUpscaler() {
   // Enhancement Settings
   const [scaleFactor, setScaleFactor] = useState<2 | 4 | 8>(4); // 2x, 4x, 8x
   const [sharpness, setSharpness] = useState<number>(45); // 0 to 100
-  const [denoiseLevel, setDenoiseLevel] = useState<number>(20); // 0 to 60
+  const [denoiseLevel] = useState<number>(20); // 0 to 60
   const [exportFormat, setExportFormat] = useState<'png' | 'jpeg' | 'webp'>('png');
 
   // Split Comparison Slider & View Controls
@@ -61,7 +62,7 @@ export default function AiImageUpscaler() {
     img: HTMLImageElement,
     scale: number,
     sharp: number,
-    denoise: number
+    _denoise: number
   ) => {
     setIsProcessing(true);
     setProgressStatus(`Synthesizing 4K sub-pixels (${scale}x magnification)...`);
@@ -71,34 +72,28 @@ export default function AiImageUpscaler() {
         const origW = img.naturalWidth;
         const origH = img.naturalHeight;
         
-        // Cap max dimension to safe 4096px to prevent browser canvas memory exhaustion
         const targetW = Math.min(4096, origW * scale);
         const targetH = Math.min(4096, origH * scale);
         setTargetDimensions({ width: targetW, height: targetH });
 
-        // Stage 1: High-precision interpolation
         const canvas = document.createElement('canvas');
         canvas.width = targetW;
         canvas.height = targetH;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) return;
 
-        // Use highest quality image smoothing
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, targetW, targetH);
 
-        // Stage 2: Unsharp Masking & Detail Sharpening
         if (sharp > 0) {
           const imgData = ctx.getImageData(0, 0, targetW, targetH);
           const data = imgData.data;
 
-          // Simple 3x3 sharpening convolution matrix
-          const weight = sharp / 100; // 0 to 1
+          const weight = sharp / 100;
           const factor = 1 + (4 * weight);
           const neg = -weight;
 
-          // Process interior pixels with clamping
           const rowStride = targetW * 4;
           for (let y = 1; y < targetH - 1; y++) {
             for (let x = 1; x < targetW - 1; x++) {
@@ -120,12 +115,10 @@ export default function AiImageUpscaler() {
           ctx.putImageData(imgData, 0, 0);
         }
 
-        // Stage 3: Generate result
         const mimeType = exportFormat === 'png' ? 'image/png' : exportFormat === 'webp' ? 'image/webp' : 'image/jpeg';
         const finalUrl = canvas.toDataURL(mimeType, 0.95);
         setUpscaledUrl(finalUrl);
 
-        // Estimate file size
         const head = `data:${mimeType};base64,`;
         const base64Len = finalUrl.length - head.length;
         setUpscaledFileSize(Math.round((base64Len * 3) / 4));
@@ -157,20 +150,21 @@ export default function AiImageUpscaler() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto text-left" id="ai-image-upscaler-tool">
       {/* Header Banner */}
-      <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D6B46A]/20 text-[#A68936] text-[10px] font-mono uppercase font-bold">
-              ✦ SMR Super-Resolution
+      <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+              <Sparkles className="w-3 h-3" />
+              SMR Super-Resolution
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">
+            <span className="text-xs font-mono text-[#8C95A6]">
               4K Ultra-HD Upscaler · Edge Sharpening · Zero Server Latency
             </span>
           </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111111]">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
             AI Image 4K Upscaler & Enhancer
           </h2>
-          <p className="text-xs sm:text-sm text-[#554F49]">
+          <p className="text-xs sm:text-sm text-[#5B6475]">
             Enhance low-resolution photos, graphics, and artwork up to 4K resolution with micro-texture restoration.
           </p>
         </div>
@@ -186,7 +180,7 @@ export default function AiImageUpscaler() {
               link.click();
               document.body.removeChild(link);
             }}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#D6B46A] to-[#BFA15A] hover:brightness-110 text-[#111111] font-mono text-xs uppercase font-black tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+            className="px-5 py-3.5 rounded-2xl soft-pill-primary font-mono text-xs uppercase font-bold tracking-wider flex items-center gap-2 cursor-pointer shrink-0"
           >
             <Download className="w-4 h-4" />
             <span>Download 4K ({targetDimensions.width}×{targetDimensions.height})</span>
@@ -196,39 +190,19 @@ export default function AiImageUpscaler() {
 
       {!originalUrl ? (
         /* Upload Box */
-        <div className="bg-white border-2 border-dashed border-[#D6B46A]/40 hover:border-[#D6B46A] rounded-3xl p-12 text-center space-y-5 transition-all shadow-xs group">
-          <div className="w-16 h-16 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center mx-auto shadow-md group-hover:scale-105 transition-transform">
-            <Sparkles className="w-8 h-8" />
-          </div>
+        <div className="soft-bento-card p-8 sm:p-12 space-y-6">
+          <CustomDropzone
+            onFilesSelected={(files) => {
+              if (files[0]) handleUpload(files[0]);
+            }}
+            accept="image/png,image/jpeg,image/webp"
+            label="Select Image to Upscale to 4K"
+            sublabel="Accepts low-res icons, avatars, photos, and digital art. Upscales 2x, 4x, or 8x with crystal-clear edges."
+          />
 
-          <div className="space-y-2 max-w-md mx-auto">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
-              Select Image to Upscale to 4K
-            </h3>
-            <p className="text-xs text-[#8A8178] leading-relaxed">
-              Accepts low-res icons, avatars, photos, and digital art. Upscales 2x, 4x, or 8x with crystal-clear edges.
-            </p>
-          </div>
-
-          <div>
-            <label className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] font-mono text-xs uppercase font-bold rounded-2xl cursor-pointer shadow-md active:scale-95 transition-all">
-              <Upload className="w-4 h-4" />
-              <span>Browse Image File</span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleUpload(f);
-                }}
-              />
-            </label>
-          </div>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#8A8178]">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D6B46A]" />
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
               Zero Server Uploads
             </span>
             <span>·</span>
@@ -243,9 +217,9 @@ export default function AiImageUpscaler() {
           {/* Left: Upscale Factor & Polish Controls */}
           <div className="lg:col-span-4 space-y-6">
             {/* Scale Factor Selector */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-4">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Zap className="w-4 h-4 text-[#6355E8]" />
                 <span>Magnification Factor</span>
               </h4>
 
@@ -264,21 +238,21 @@ export default function AiImageUpscaler() {
                     }}
                     className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
                       scaleFactor === item.factor
-                        ? 'bg-[#111111] text-[#D6B46A] border-[#111111] shadow-sm'
-                        : 'border-[#D6B46A]/25 text-[#554F49] hover:bg-[#F9F7F1]'
+                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-sm'
+                        : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
                     }`}
                   >
                     <div className="font-display font-black text-sm">{item.label}</div>
-                    <div className="text-[10px] font-mono opacity-70">{item.desc}</div>
+                    <div className="text-[10px] font-mono opacity-80">{item.desc}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Micro-Texture & Sharpening Controls */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-5 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-5">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Sliders className="w-4 h-4 text-[#6355E8]" />
                 <span>Clarity & Contrast Boost</span>
               </h4>
 
@@ -295,7 +269,7 @@ export default function AiImageUpscaler() {
               />
 
               <div className="pt-2">
-                <label className="text-xs font-mono uppercase font-bold text-[#554F49] block mb-2">
+                <label className="text-xs font-mono uppercase font-bold text-[#5B6475] block mb-2">
                   Output Format
                 </label>
                 <div className="grid grid-cols-3 gap-2 text-xs font-mono uppercase font-bold">
@@ -307,8 +281,8 @@ export default function AiImageUpscaler() {
                         setExportFormat(fmt);
                         setTimeout(() => recompute(), 50);
                       }}
-                      className={`p-2 rounded-xl border text-center cursor-pointer ${
-                        exportFormat === fmt ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49]'
+                      className={`p-2 rounded-xl border text-center cursor-pointer transition-all ${
+                        exportFormat === fmt ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                       }`}
                     >
                       {fmt.toUpperCase()}
@@ -319,19 +293,20 @@ export default function AiImageUpscaler() {
             </div>
 
             {/* Dimension Breakdown Card */}
-            <div className="bg-[#111111] text-white p-5 rounded-3xl border border-[#D6B46A]/30 space-y-3 shadow-md">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#D6B46A] font-bold block">
-                ✦ Resolution Transformation
+            <div className="soft-card-elevated p-5 space-y-3 bg-[#F6F7FA]">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] font-bold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Resolution Transformation
               </span>
 
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#8A8178]">Original:</span>
-                <span className="font-bold">{origDimensions.width} × {origDimensions.height} px ({formatBytes(origFileSize)})</span>
+                <span className="text-[#8C95A6]">Original:</span>
+                <span className="font-bold text-[#171A24]">{origDimensions.width} × {origDimensions.height} px ({formatBytes(origFileSize)})</span>
               </div>
 
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#D6B46A]">Upscaled 4K:</span>
-                <span className="text-emerald-400 font-bold">{targetDimensions.width} × {targetDimensions.height} px ({formatBytes(upscaledFileSize)})</span>
+                <span className="text-[#6355E8]">Upscaled 4K:</span>
+                <span className="text-[#0F9F6E] font-bold">{targetDimensions.width} × {targetDimensions.height} px ({formatBytes(upscaledFileSize)})</span>
               </div>
             </div>
 
@@ -342,30 +317,30 @@ export default function AiImageUpscaler() {
                 setOriginalUrl(null);
                 setUpscaledUrl(null);
               }}
-              className="w-full py-3 rounded-2xl bg-[#F9F7F1] border border-[#D6B46A]/30 text-xs font-mono text-[#554F49] hover:text-[#111111] cursor-pointer"
+              className="w-full py-3 rounded-2xl soft-pill-secondary text-xs font-mono font-bold cursor-pointer"
             >
               Upload Different Image
             </button>
           </div>
 
           {/* Right: Interactive Split Comparison Viewport */}
-          <div className="lg:col-span-8 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
+          <div className="lg:col-span-8 soft-card-elevated p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#A68936]" />
-                <h4 className="font-display font-bold text-base text-[#111111]">
+                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <h4 className="font-display font-bold text-base text-[#171A24]">
                   Split Comparison: Original 1x vs Enhanced 4K
                 </h4>
               </div>
 
               <div className="flex items-center gap-2">
                 {/* Zoom Toggle */}
-                <div className="flex items-center bg-[#F9F7F1] border border-[#D6B46A]/30 rounded-xl p-0.5 text-[11px] font-mono">
+                <div className="flex items-center bg-[#E9ECF1] border border-[#DDE2EA] rounded-xl p-0.5 text-[11px] font-mono">
                   <button
                     type="button"
                     onClick={() => setZoomLevel(1)}
-                    className={`px-2 py-1 rounded-lg cursor-pointer font-bold transition-all ${
-                      zoomLevel === 1 ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#7A7167]'
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer font-bold transition-all ${
+                      zoomLevel === 1 ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
                     }`}
                   >
                     1× Fit
@@ -373,14 +348,14 @@ export default function AiImageUpscaler() {
                   <button
                     type="button"
                     onClick={() => setZoomLevel(2)}
-                    className={`px-2 py-1 rounded-lg cursor-pointer font-bold transition-all ${
-                      zoomLevel === 2 ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#7A7167]'
+                    className={`px-2.5 py-1 rounded-lg cursor-pointer font-bold transition-all ${
+                      zoomLevel === 2 ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
                     }`}
                   >
                     2× Loupe
                   </button>
                 </div>
-                <span className="text-xs font-mono text-[#8A8178] hidden sm:inline">
+                <span className="text-xs font-mono text-[#8C95A6] hidden sm:inline">
                   Drag divider left/right
                 </span>
               </div>
@@ -388,7 +363,7 @@ export default function AiImageUpscaler() {
 
             {/* Split Comparison Canvas Container with pointer capture */}
             <div
-              className="relative w-full aspect-[4/3] max-h-[520px] bg-[#111111] rounded-2xl overflow-hidden border-2 border-[#D6B46A]/30 select-none cursor-ew-resize flex items-center justify-center touch-none"
+              className="relative w-full aspect-[4/3] max-h-[520px] bg-[#E9ECF1] rounded-2xl overflow-hidden border border-[#DDE2EA] select-none cursor-ew-resize flex items-center justify-center touch-none shadow-[inset_0_2px_6px_rgba(23,26,36,0.06)]"
               onPointerDown={(e) => {
                 (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -405,7 +380,7 @@ export default function AiImageUpscaler() {
                 try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch {}
               }}
             >
-              {/* Bottom Layer: Original Image (rendered pixelated to highlight true low-res pixel blocks) */}
+              {/* Bottom Layer: Original Image */}
               <div 
                 className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-transform duration-150 ${
                   zoomLevel === 2 ? 'scale-[2.2]' : 'scale-100'
@@ -440,30 +415,30 @@ export default function AiImageUpscaler() {
 
               {/* Slider Divider Bar */}
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-[#D6B46A] shadow-2xl pointer-events-none z-20"
+                className="absolute top-0 bottom-0 w-0.5 bg-[#6355E8] shadow-2xl pointer-events-none z-20"
                 style={{ left: `${splitPos}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#111111] border-2 border-[#D6B46A] text-[#D6B46A] flex items-center justify-center shadow-2xl text-[10px] font-mono font-bold">
-                  ↔
+                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#6355E8] text-[#6355E8] flex items-center justify-center shadow-lg">
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
                 </div>
               </div>
 
               {/* Floating Status Badges */}
-              <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/80 backdrop-blur-xs text-white border border-white/10 rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none">
+              <div className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#171A24] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                 Original 1× ({origDimensions.width}×{origDimensions.height})
               </div>
-              <div className="absolute top-3 right-3 px-2.5 py-1 bg-[#111111]/90 backdrop-blur-xs text-[#D6B46A] border border-[#D6B46A]/50 rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none">
-                ✦ 4K Enhanced ({targetDimensions.width}×{targetDimensions.height})
+              <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
+                4K Enhanced ({targetDimensions.width}×{targetDimensions.height})
               </div>
             </div>
 
             {/* Footer */}
-            <div className="p-3 bg-[#F9F7F1] rounded-2xl border border-[#D6B46A]/20 flex flex-wrap items-center justify-between text-xs font-mono text-[#554F49]">
+            <div className="p-3.5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] flex flex-wrap items-center justify-between text-xs font-mono text-[#5B6475]">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{progressStatus || 'Ready for 4K export'}</span>
               </span>
-              <span className="text-[#A68936] font-bold">
+              <span className="text-[#6355E8] font-bold">
                 100% Client-Side GPU Resampling
               </span>
             </div>

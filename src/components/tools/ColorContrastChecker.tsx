@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import ToolHeader from './common/ToolHeader';
 import { CopyButton, ResetButton } from './common/ToolActions';
+import CustomColorPicker from '../ui/CustomColorPicker';
 
 // WCAG 2.1 Standard Luminance and Contrast Calculation
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
@@ -113,8 +114,8 @@ function findAccessibleVariant(fgHex: string, bgHex: string, targetRatio: number
 }
 
 export default function ColorContrastChecker() {
-  const [fgColor, setFgColor] = useState('#111111');
-  const [bgColor, setBgColor] = useState('#D6B46A');
+  const [fgColor, setFgColor] = useState('#171A24');
+  const [bgColor, setBgColor] = useState('#EEF0F4');
 
   const ratio = useMemo(() => {
     return parseFloat(calculateContrastRatio(fgColor, bgColor).toFixed(2));
@@ -170,16 +171,16 @@ export default function ColorContrastChecker() {
       {/* Main Grid Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Color Pickers & Ratio Card */}
-        <div className="lg:col-span-5 bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#6355E8]" />
               Color Pair Configuration
             </h3>
             <button
               type="button"
               onClick={handleSwap}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-xs font-mono font-bold text-neutral-800 transition-colors cursor-pointer"
+              className="soft-pill-secondary inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
               Swap
@@ -188,59 +189,27 @@ export default function ColorContrastChecker() {
 
           <div className="space-y-4">
             {/* Foreground Input */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
-                <label htmlFor="fg-color-picker" className="font-bold text-neutral-800">Foreground (Text / Icon)</label>
-                <span className="text-neutral-500">{fgColor}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  id="fg-color-picker"
-                  type="color"
-                  value={fgColor}
-                  onChange={(e) => setFgColor(e.target.value)}
-                  className="w-10 h-9 rounded-lg border border-neutral-300 cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={fgColor}
-                  onChange={(e) => setFgColor(e.target.value)}
-                  className="flex-1 px-3 py-2 border border-neutral-200 rounded-xl text-xs font-mono uppercase"
-                />
-              </div>
-            </div>
+            <CustomColorPicker
+              label="Foreground (Text / Icon)"
+              value={fgColor}
+              onChange={setFgColor}
+            />
 
             {/* Background Input */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs font-mono">
-                <label htmlFor="bg-color-picker" className="font-bold text-neutral-800">Background (Canvas / Card)</label>
-                <span className="text-neutral-500">{bgColor}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <input
-                  id="bg-color-picker"
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="w-10 h-9 rounded-lg border border-neutral-300 cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  className="flex-1 px-3 py-2 border border-neutral-200 rounded-xl text-xs font-mono uppercase"
-                />
-              </div>
-            </div>
+            <CustomColorPicker
+              label="Background (Canvas / Card)"
+              value={bgColor}
+              onChange={setBgColor}
+            />
           </div>
 
           {/* Contrast Score Big Badge */}
-          <div className="p-6 rounded-2xl bg-neutral-900 text-white text-center space-y-2 border border-neutral-800 shadow-sm">
-            <span className="text-[10px] font-mono uppercase text-neutral-400">Contrast Ratio</span>
-            <div className="font-display font-black text-4xl sm:text-5xl text-[#D6B46A]">
+          <div className="p-6 rounded-2xl bg-[#F6F7FA] text-[#171A24] text-center space-y-2 border border-slate-900/[0.08] shadow-inner">
+            <span className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Contrast Ratio</span>
+            <div className="font-display font-black text-4xl sm:text-5xl text-[#6355E8]">
               {ratio}:1
             </div>
-            <p className="text-xs font-mono text-neutral-300">
+            <p className="text-xs font-mono text-[#5B6475]">
               {ratio >= 7.0
                 ? 'Enhanced Contrast (Passes all WCAG AAA)'
                 : ratio >= 4.5
@@ -264,7 +233,7 @@ export default function ColorContrastChecker() {
               <button
                 type="button"
                 onClick={() => setFgColor(suggestedFix)}
-                className="w-full py-2 bg-[#111111] text-[#D6B46A] rounded-xl font-mono font-bold hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="soft-pill-primary w-full py-2 rounded-xl font-mono font-bold transition-colors cursor-pointer"
               >
                 Apply Accessible Color
               </button>
@@ -275,9 +244,9 @@ export default function ColorContrastChecker() {
         {/* Right Column: WCAG Breakdown & Real Context Simulation */}
         <div className="lg:col-span-7 space-y-6">
           {/* WCAG Compliance Matrix */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-              <ShieldCheck className="w-4 h-4 text-[#A68936]" />
+          <div className="soft-card-elevated p-6 space-y-4">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
+              <ShieldCheck className="w-4 h-4 text-[#6355E8]" />
               WCAG 2.1 Criteria Evaluation
             </span>
 
@@ -316,14 +285,14 @@ export default function ColorContrastChecker() {
           </div>
 
           {/* Real Context Simulation */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-              <Eye className="w-4 h-4 text-[#A68936]" />
+          <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
+              <Eye className="w-4 h-4 text-[#6355E8]" />
               Real Component Rendering
             </span>
 
             <div
-              className="p-6 sm:p-8 rounded-2xl space-y-4 transition-colors border border-neutral-200/60"
+              className="p-6 sm:p-8 rounded-2xl space-y-4 transition-colors border border-slate-900/[0.08]"
               style={{ backgroundColor: bgColor, color: fgColor }}
             >
               <h2 className="font-display font-black text-xl sm:text-2xl">
@@ -351,9 +320,9 @@ export default function ColorContrastChecker() {
           </div>
 
           {/* Color Harmonies */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2 border-b border-neutral-100 pb-3">
-              <Palette className="w-4 h-4 text-[#A68936]" />
+          <div className="soft-card-elevated p-6 space-y-4">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
+              <Palette className="w-4 h-4 text-[#6355E8]" />
               Harmonized Palette Coordinates
             </span>
 
@@ -361,19 +330,19 @@ export default function ColorContrastChecker() {
               {harmonies.map((h) => {
                 const harmRatio = calculateContrastRatio(h.hex, bgColor).toFixed(1);
                 return (
-                  <div key={h.name} className="p-3 bg-neutral-50 border border-neutral-200 rounded-xl flex items-center justify-between">
+                  <div key={h.name} className="p-3 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-xl flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-full border border-neutral-300" style={{ backgroundColor: h.hex }} />
+                      <div className="w-6 h-6 rounded-full border border-slate-900/15" style={{ backgroundColor: h.hex }} />
                       <div>
-                        <div className="text-xs font-mono font-bold text-neutral-900">{h.hex}</div>
-                        <div className="text-[10px] text-neutral-500">{h.name}</div>
+                        <div className="text-xs font-mono font-bold text-[#171A24]">{h.hex}</div>
+                        <div className="text-[10px] text-[#5B6475]">{h.name}</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <button
                         type="button"
                         onClick={() => setFgColor(h.hex)}
-                        className="text-[10px] font-mono text-[#A68936] hover:underline font-bold"
+                        className="text-[10px] font-mono text-[#6355E8] hover:underline font-bold cursor-pointer"
                       >
                         Use ({harmRatio}:1)
                       </button>

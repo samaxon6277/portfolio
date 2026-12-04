@@ -86,25 +86,24 @@ export interface WebsiteSettings {
   statTeamMembers: string;
   statIndustriesServed: string;
   statYearsExperience: string;
-  // Interactive Brand Logo & Header Customizer
-  logoScale?: number; // 0.5 to 2.5
-  logoOffsetX?: number; // -100 to 100 px
-  logoOffsetY?: number; // -50 to 50 px
-  logoHeight?: number; // 24 to 90 px
-  logoBorderRadius?: number; // 0 to 30 px
-  logoPadding?: number; // 0 to 16 px
-  logoBrightness?: number; // 50 to 150 %
-  logoContrast?: number; // 50 to 150 %
-  logoRotation?: number; // -45 to 45 deg
-  logoBgEnabled?: boolean; // toggle background box on/off
-  logoBgColor?: string; // background color e.g. transparent, #111111, #ffffff
-  logoBorderEnabled?: boolean; // toggle gold rim border on/off
-  headerBrandTextVisible?: boolean; // toggle brand name visibility next to logo
-  headerSubText?: string; // sub-tagline below brand name
-  headerSubTextVisible?: boolean; // toggle sub-tagline visibility
-  headerCtaText?: string; // custom text for header CTA button
-  headerCtaLink?: string; // custom link for header CTA button
-  headerCtaVisible?: boolean; // toggle header CTA button visibility
+  logoScale?: number;
+  logoOffsetX?: number;
+  logoOffsetY?: number;
+  logoHeight?: number;
+  logoBorderRadius?: number;
+  logoPadding?: number;
+  logoBrightness?: number;
+  logoContrast?: number;
+  logoRotation?: number;
+  logoBgEnabled?: boolean;
+  logoBgColor?: string;
+  logoBorderEnabled?: boolean;
+  headerBrandTextVisible?: boolean;
+  headerSubText?: string;
+  headerSubTextVisible?: boolean;
+  headerCtaText?: string;
+  headerCtaLink?: string;
+  headerCtaVisible?: boolean;
   headerNavItems?: Array<{
     id: string;
     label: string;
@@ -117,289 +116,163 @@ export interface WebsiteSettings {
   headerBgOpacity?: number;
 }
 
-// Real database initializes with 0 demo leads and 0 demo applicants.
-// Only authentic client submissions are displayed.
-const defaultLeads: Lead[] = [];
-
-const defaultCareers: CareerApplication[] = [];
-
 const defaultServices: Service[] = [
   {
     id: 'srv-1',
     title: 'Web Development',
     headline: 'High-Performance Custom Sites',
     category: 'websites',
-    painPoint: 'Slow loading, average design templates, poor conversion.',
-    solutionCopy: 'Custom-built speed-optimized React platforms using luxury display typography.',
-    deliverables: ['Custom React App', 'Lighthouse 95+ Score', 'Tailwind Fluid Layout', 'Vercel Fast Ingress Deployment'],
+    painPoint: 'Slow loading, generic design templates, poor conversion.',
+    solutionCopy: 'Custom-built speed-optimized React platforms engineered for high-intent B2B and D2C buyers.',
+    deliverables: ['Custom React App', 'Lighthouse 95+ Score', 'Responsive Tactile Layout', 'Edge Deployment'],
     ctaText: 'Deploy in 48h',
-    benefitPoints: ['Zero-flicker loading', 'Luxury high contrast UI', 'High-Conversion B2B copywriting']
+    benefitPoints: ['Zero-flicker loading', 'Clean Soft-3D Light UI', 'High-Conversion B2B copywriting']
   },
   {
     id: 'srv-2',
     title: 'App Development',
-    headline: 'Native Cross-Platform Experience',
+    headline: 'Native & Cross-Platform Web Apps',
     category: 'apps',
     painPoint: 'Clunky layouts, slow animations, API syncing lag.',
-    solutionCopy: 'Stunning Flutter/React Native fast deployments mapped to luxury frameworks.',
-    deliverables: ['Cross-platform APK & IPA', 'Offline-first SQLite State', 'Smooth Motion choreography', 'Secure backend endpoints'],
-    ctaText: 'Build mobile client',
-    benefitPoints: ['Fluid 120 FPS transitions', 'Immediate local persistence', 'Automated logging pipelines']
+    solutionCopy: 'Responsive full-stack web apps and mobile-first experiences built with React, TypeScript, and Supabase.',
+    deliverables: ['Cross-platform PWA & Mobile UI', 'Real-time Database State', '60fps Smooth Motion', 'Secure backend endpoints'],
+    ctaText: 'Build custom app',
+    benefitPoints: ['Fluid 60fps transitions', 'Immediate state persistence', 'Automated logging pipelines']
   },
   {
     id: 'srv-3',
-    title: 'Logo and Identity Design',
-    headline: 'Luxury Branding Collaterals',
+    title: 'Brand & UI/UX Identity',
+    headline: 'Tactile Product Design Systems',
     category: 'brand-identity',
-    painPoint: 'Amateur vector shapes, mismatched fonts, weak brand presence.',
-    solutionCopy: 'Elite typography sets and brand vector books styled with Premium Pearl/Champagne.',
-    deliverables: ['Print-ready SVG Assets', 'Typography Palette Guide', 'Corporate Stationery Layouts', 'Responsive Logo Kit'],
+    painPoint: 'Inconsistent typography, cluttered cards, weak brand presence.',
+    solutionCopy: 'Cohesive design systems, vector assets, and interactive component kits tailored to your industry.',
+    deliverables: ['SVG Vector Assets', 'Typography & Color Token Guide', 'Component System Kit', 'Responsive Brand Assets'],
     ctaText: 'Submit design brief',
-    benefitPoints: ['Champagne gold visual presets', 'Strict geometric alignments', 'High readability typeface pairs']
+    benefitPoints: ['Soft-3D tactile depth', 'Strict geometric alignment', 'High-legibility typeface pairs']
   },
   {
     id: 'srv-4',
-    title: '8K Graphic Designing',
-    headline: 'Breathtaking Ultra-Res Materials',
+    title: 'Conversion Creative Systems',
+    headline: 'High-Impact Digital & Campaign Assets',
     category: 'graphics',
-    painPoint: 'Pixelated banners, dull social media grids, low impact.',
-    solutionCopy: 'Striking 8K displays engineered for digital billboards, high-end pitch decks, and hero banners.',
-    deliverables: ['8K Premium Assets', 'Social Grid Map', 'Investor Deck Template', 'Optimized Web WebP Formats'],
-    ctaText: 'Kickstart graphic assets',
-    benefitPoints: ['Pristine zoom resolution', 'Color-accurate color grading', 'Stunning negative space composition']
+    painPoint: 'Low-converting banners, inconsistent social visuals, weak ad CTR.',
+    solutionCopy: 'Conversion-focused marketing visuals, pitch decks, and interactive product showcases.',
+    deliverables: ['Campaign Visual Suite', 'Social Grid System', 'Investor Deck Layout', 'Optimized WebP Assets'],
+    ctaText: 'Request creative suite',
+    benefitPoints: ['Crisp vector resolution', 'Calibrated color contrast', 'Clear visual hierarchy']
   },
   {
     id: 'srv-5',
-    title: 'Advanced Automations',
-    headline: 'Frictionless Business Processing',
+    title: 'AI & Workflow Automations',
+    headline: 'Frictionless Business Operations',
     category: 'automations',
     painPoint: 'Manual double entry, lost lead sheets, delayed client outreach.',
-    solutionCopy: 'Intelligent backend pipelines using N8N, Zapier, or custom low-latency Node queues.',
-    deliverables: ['Automated Lead Pipeline', 'Google Sheet Bi-Sync', 'Immediate WhatsApp SMS Alerts', 'System Health Monitor'],
-    ctaText: 'Automate business leads',
-    benefitPoints: ['< 3 second execution times', 'Secure API credential vaults', 'Self-healing error retry loops']
+    solutionCopy: 'Intelligent backend pipelines using webhooks, CRM syncs, and automated WhatsApp/Telegram routing.',
+    deliverables: ['Automated Lead Pipeline', 'CRM & Sheet Bi-Sync', 'Instant WhatsApp & Telegram Alerts', 'Webhook Health Monitor'],
+    ctaText: 'Automate workflows',
+    benefitPoints: ['Sub-3-second execution', 'Server-side credential security', 'Automated retry handling']
   },
   {
     id: 'srv-6',
-    title: 'Custom Telegram Bots',
-    headline: 'High-Velocity Chat Utilities',
+    title: 'Custom Telegram & WhatsApp Bots',
+    headline: 'Instant Lead & Operations Bots',
     category: 'bots',
     painPoint: 'Unresponsive manual chat, slow FAQ replies, high support overhead.',
-    solutionCopy: 'Command-driven secure Telegram bot infrastructures running on serverless edges.',
-    deliverables: ['Command Control Panel', 'Inline Database Querying', 'Instant Broadcast Engine', 'Masked Session Isolation'],
+    solutionCopy: 'Command-driven Telegram and WhatsApp automation bots connected directly to your database.',
+    deliverables: ['Command Control Menu', 'Live Database Lookups', 'Instant Team Notifications', 'Role-Based Access'],
     ctaText: 'Deploy custom bot',
-    benefitPoints: ['Millisecond trigger answers', 'Automated chat commands', 'Future webhook endpoints prepared']
+    benefitPoints: ['Real-time lead alerts', 'Automated status updates', 'Webhook endpoint integration']
   },
   {
     id: 'srv-7',
-    title: 'Admin Dashboard Systems',
-    headline: 'The Elite Digital Remote Control',
+    title: 'Admin & Operations Dashboards',
+    headline: 'Custom Executive Control Portals',
     category: 'admin-ready',
-    painPoint: 'Blind operations, fragmented settings, unmonitored server states.',
-    solutionCopy: 'Bespoke administrative command centers with live state widgets and custom permissions.',
-    deliverables: ['Role-based Control Center', 'Real-time Analytical Graphs', 'Dynamic DB Editor Suite', 'Full Activity Audits'],
-    ctaText: 'Claim remote command',
-    benefitPoints: ['Matte-black micro layouts', 'Glassmorphism state cards', 'Secure session logout procedures']
+    painPoint: 'Scattered spreadsheets, fragmented settings, unmonitored pipelines.',
+    solutionCopy: 'Bespoke administrative dashboards with live KPI widgets, role-based access, and instant content controls.',
+    deliverables: ['Role-Based Control Center', 'Real-Time Pipeline Analytics', 'Dynamic CMS Editor', 'Activity Audit Trail'],
+    ctaText: 'Explore admin systems',
+    benefitPoints: ['Tactile Soft-3D Bento layout', 'Real-time Supabase sync', 'Authenticated RBAC policies']
   },
   {
     id: 'srv-8',
-    title: 'Performance and SEO Optimization',
-    headline: 'Lighthouse & Core Web Vitals Dominance',
+    title: 'Technical SEO, AEO & Speed Optimization',
+    headline: 'Core Web Vitals & Search Visibility',
     category: 'websites',
-    painPoint: 'Poor SEO ranks, low search visibility, slow layout shifts.',
-    solutionCopy: 'In-depth code layout audit, absolute static generation, and metadata injections.',
-    deliverables: ['100/100 Lighthouse Report', 'Structured Schema Assets', 'Sitemap and Robots Builder', 'Canonical URL Integrations'],
-    ctaText: 'Upgrade site vitals',
-    benefitPoints: ['Zero Layout Shifts (CLS)', 'Sub-second Largest Paint (LCP)', 'Pre-fetched page routers']
+    painPoint: 'Poor search rankings, unindexed SPA pages, slow mobile LCP.',
+    solutionCopy: 'In-depth technical SEO remediation, build-time pre-rendering, and structured JSON-LD schema.',
+    deliverables: ['95+ Lighthouse Performance', 'JSON-LD Schema Graph', 'Pre-rendered Route Shells', 'Canonical & Sitemap Lock'],
+    ctaText: 'Run technical audit',
+    benefitPoints: ['Zero Layout Shift (CLS)', 'Fast mobile LCP', 'AI Engine (AEO/GEO) readiness']
   }
 ];
 
 const defaultProjects: PortfolioProject[] = [
   {
     id: 'proj-1',
-    title: 'Elite Real Estate Showcase',
-    type: 'Premium Website Build',
+    title: 'Aurelia Fine Jewellery',
+    type: 'Luxury E-Commerce & Catalog Showcase',
     category: 'websites',
-    problem: 'A premium luxury developer in Mumbai had strong trust offline but their online website looked like a basic template, driving affluent home buyers away.',
-    solution: 'SamaXon created an immersive champagne-gold & dark charcoal multi-page presentation using Soft UI elements, interactive floor plans, instant WhatsApp click-to-chat, and optimized fast image rendering.',
-    result: 'Visual credibility established immediately. Organic buyer inquiries increased by 160% in the first month alone due to fast load speeds and premium site aesthetics.',
+    problem: 'High-ticket bridal jewellery buyers were bouncing from a slow, cluttered catalog template that failed to convey boutique craftsmanship on mobile.',
+    solution: 'Built a fast React storefront with tactile Soft-3D product cards, high-resolution zoom, and direct WhatsApp concierge booking for private showroom visits.',
+    result: '+160% growth in qualified showroom appointment bookings within the first 30 days and sub-1.2s mobile load times.',
     visualTag: 'websites',
-    accentColor: '#D6B46A',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80'
+    accentColor: '#6355E8',
+    thumbnailUrl: '/assets/portfolio/jewellery-showcase.svg'
   },
   {
     id: 'proj-2',
-    title: 'Nouveau Jewellery Brand Design',
-    type: 'Luxury Brand Identity',
-    category: 'brand-identity',
-    problem: 'An elite heritage boutique wanted to pivot to a minimalist, younger millennial luxury audience but had a crowded, heavy 1990s style visual logo.',
-    solution: 'Our specialized Design Studio engineered a refined custom monogram logo, defined a Pearl & Soft Ivory grid system for social assets, and prepared high-converting ad layout grids.',
-    result: 'The brand successfully pivoted, positioning itself alongside world-class luxury houses and commanding a 40% margin premium on debut collection launches.',
-    visualTag: 'brand-identity',
-    accentColor: '#FFFDF8',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80'
+    title: 'Vanguard Realty Portal',
+    type: 'Real Estate Lead Engine & Telegram Bot',
+    category: 'automations',
+    problem: 'Paid ad leads were sitting in CSV exports for hours before sales executives called them, causing high drop-off to competing brokers.',
+    solution: 'Engineered a high-converting property landing portal paired with an instant Telegram & WhatsApp dispatch bot that routes leads to agents in under 3 seconds.',
+    result: 'Lead response time dropped from 4 hours to 45 seconds, increasing site-visit bookings by 180%.',
+    visualTag: 'automations',
+    accentColor: '#10B981',
+    thumbnailUrl: '/assets/portfolio/realty-portal.svg'
   },
   {
     id: 'proj-3',
-    title: 'Aura SPA Booking Wrapper',
-    type: 'Mobile App Interface',
+    title: 'Zenith Diagnostics & Clinics',
+    type: 'Multi-Center Patient Booking Platform',
     category: 'apps',
-    problem: 'A multiple-location premium wellness spa needed a fast way for VIP customers to schedule slots directly from mobile screens without calling phone lines.',
-    solution: 'SamaXon developed a lightweight, fluid WebView app wrapping an elegant, optimized Pearl-White reservation engine with localized SMS alerts and reminder notes.',
-    result: 'No more double booking. Reduced customer drop-offs by 45% and improved appointment volumes by automating notifications 2 hours prior to schedules.',
+    problem: 'Patients struggled to book lab tests or download diagnostic reports on mobile devices due to a legacy portal.',
+    solution: 'Created a clean, accessible React booking application with 3-tap appointment scheduling, automated WhatsApp reminders, and instant report lookups.',
+    result: '+135% increase in online test bookings and 55% reduction in front-desk phone volume.',
     visualTag: 'apps',
-    accentColor: '#BFA15A',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80'
+    accentColor: '#38BDF8',
+    thumbnailUrl: '/assets/portfolio/diagnostics-app.svg'
   },
   {
     id: 'proj-4',
-    title: 'Apex Consulting Lead Flow',
-    type: 'Lead Automation System',
-    category: 'automations',
-    problem: 'A business consulting firm was losing hot visual ad leads because team members took over 5 hours to copy lead data from platforms and initiate contact.',
-    solution: 'We engineered an advanced automation pipeline that fetches leads instantly, syncs with Google Sheets, and updates the sales team’s priority list within 60 seconds.',
-    result: 'Reduced response time from 5 hours to 45 seconds. Contact rates improved by 220%, leading to an immediate boost in booked consultative calls.',
-    visualTag: 'automations',
-    accentColor: '#8A8178',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-5',
-    title: 'Centurion Logistics Control Room',
-    type: 'Admin Dashboard System',
+    title: 'Centurion Logistics Control Hub',
+    type: 'B2B Operations & Dispatch Dashboard',
     category: 'admin-ready',
-    problem: 'The business owner had no way to keep track of daily booking requests and leads without calling developers or searching Excel sheets.',
-    solution: 'Prepared the foundation for SamaXon Client Control in under 48 hours. Created a premium dashboard design preview with structured tables, quick content toggles, and unified lead listings.',
-    result: 'The business foundation is completely ready to scale. Future integrations are secured on standard TypeScript bindings for seamless system extensions.',
+    problem: 'Operations managers tracked daily fleet bookings and client invoices across disconnected spreadsheets.',
+    solution: 'Delivered a unified Soft-3D administrative control panel with live shipment status filters, automated PDF invoicing, and role-based team access.',
+    result: 'Saved 18+ administrative hours per week and eliminated manual dispatch billing errors.',
     visualTag: 'admin-ready',
-    accentColor: '#262626',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-6',
-    title: 'Vanguard Realty Lead Alert Bot',
-    type: 'Telegram Bot Workflow',
-    category: 'bots',
-    problem: 'Leads from Facebook and Google Ads were gathering dust on server directories while field executives sat idle waiting for updates.',
-    solution: 'SamaXon created a secure Telegram notification bot that pings executive smartphones the instant a lead form is filled, displaying client names, services, and phone numbers.',
-    result: 'Team responds instantly. Lead conversion rate grew by 180% as callers contacted buyers while they were actively browsing the platform.',
-    visualTag: 'bots',
-    accentColor: '#111111',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-7',
-    title: 'Bharat AgriTech PWA',
-    type: 'IoT Farming Monitor',
-    category: 'apps',
-    problem: 'Organic cold-press oil exporters in Maharashtra struggled with tracking real-time cold-storage moisture levels, causing a 12% crop spoilage rate.',
-    solution: 'SamaXon engineered a high-performance Progressive Web Application (PWA) with live Recharts visualizers, SMS alerts for temperature fluctuations, and offline cache backup capabilities.',
-    result: 'Crop spoilage rate crashed to zero. Soil and yield forecast efficiency grew by 45%, saving the farming cooperative lakhs in monthly operational costs.',
-    visualTag: 'apps',
-    accentColor: '#4CAF50',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1562408590-e32931084e23?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-8',
-    title: 'Dharmasutra Heritage Textiles',
-    type: 'Ethnic Luxury Brand',
-    category: 'brand-identity',
-    problem: 'A premium Banarasi silk weaver household had an incredible legacy since 1948 but lacked a premium, modern visual brand, making it hard to target luxury global boutiques.',
-    solution: 'Designed a majestic heritage monogram logo, premium copper-trim typography guides, custom physical packaging templates, and high-contrast lookbook presentation patterns.',
-    result: 'The brand successfully debuted in London and Milan exhibitions, commanding premium prices starting at ₹1,5,000 per saree with an immediate 5-month preorder booking waitlist.',
-    visualTag: 'brand-identity',
-    accentColor: '#BFA15A',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-9',
-    title: 'Mumbai QuickCommerce Dispatch Bot',
-    type: 'Automated Courier Routing',
-    category: 'bots',
-    problem: 'A fast-growing Mumbai gourmet dessert kitchen had delivery dispatchers spending 4 hours daily copying order addresses to courier apps.',
-    solution: 'Built an automated Telegram Dispatch Bot connected directly to their Shopify order webhook, auto-allocating deliveries to the nearest courier partner based on geofencing.',
-    result: 'Reduced kitchen-to-door delivery transit delay by 18 minutes. Eliminated administrative manual copy errors completely.',
-    visualTag: 'bots',
-    accentColor: '#2196F3',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1614741118887-7a4ee193a5fa?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-10',
-    title: 'Kolkata Legal Systems Automation',
-    type: 'Supreme Court Doc Sync',
-    category: 'automations',
-    problem: 'A tier-1 litigation firm in Kolkata spent hundreds of manual paralegal hours checking national court case calendars and daily case listings.',
-    solution: 'Programmed a scheduled web scraping script and data pipeline that auto-checks official supreme court registries, updates active case spreadsheets, and emails case-status digests at 8 AM.',
-    result: 'Saved 22 Paralegal hours per week. Eliminated missed hearing risks entirely, securing 100% schedule accuracy.',
-    visualTag: 'automations',
-    accentColor: '#FF5722',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-11',
-    title: 'Zenith Diagnostic Centers',
-    type: 'Multi-City Medical Platform',
-    category: 'websites',
-    problem: 'A premium healthcare and diagnostics chain in Hyderabad had a slow, chaotic website where senior patients struggled to schedule lab packages or find reports.',
-    solution: 'Created a fully custom-engineered React-based medical booking ecosystem featuring 0.4s page loading, high-contrast typography, and intuitive 3-click report downloads.',
-    result: 'Online bookings skyrocketed by 135% within 3 weeks. Reduced call center overload by 55% as patients seamlessly downloaded report PDFs themselves.',
-    visualTag: 'websites',
-    accentColor: '#3F51B5',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-12',
-    title: 'Jaipur Royal Rugs Admin Hub',
-    type: 'Global Inventory Console',
-    category: 'admin-ready',
-    problem: 'Luxury rug manufacturers in Rajasthan had no unified digital control screen to track active weaves, raw wool inventory, and worldwide shipping container numbers.',
-    solution: 'Configured the ultimate SamaXon Client Admin Console with live status tracking, inventory warning logs, and integrated currency fluctuation estimators.',
-    result: 'The complete logistics workflow is now managed under one screen, preparing the brand for rapid North American retail store expansions.',
-    visualTag: 'admin-ready',
-    accentColor: '#E91E63',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-13',
-    title: 'Saffron Luxe Graphics Suite',
-    type: 'High-Converting Ad Visuals',
-    category: 'graphics',
-    problem: 'A high-end organic skincare brand had great products but basic, cluttered social media banner creatives that led to high advertising customer acquisition costs (CAC).',
-    solution: 'Produced a cohesive, high-contrast visual design suite, custom 3D gold-embossed serum bottles mockups, and minimal modern advertising templates.',
-    result: 'Social media ad click-through rates (CTR) rose from 1.1% to 4.2%, while client acquisition cost dropped by 35% in 15 days.',
-    visualTag: 'graphics',
-    accentColor: '#FF9800',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'proj-14',
-    title: 'Himalayan Nectar Branding Assets',
-    type: 'High-End Graphic Package',
-    category: 'graphics',
-    problem: 'An organic honey and pure herbal products startup in Dehradun lacked high-converting aesthetic visuals for their digital storefront launched on Shopify.',
-    solution: 'SamaXon designed customized high-contrast modern web product banners, detailed brand vector patterns, and elegant digital visual templates.',
-    result: 'User scroll time on the storefront increased by 140%, resulting in a 48% growth in initial basket checkout counts during the launch week.',
-    visualTag: 'graphics',
-    accentColor: '#FFB300',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80'
+    accentColor: '#F59E0B',
+    thumbnailUrl: '/assets/portfolio/logistics-hub.svg'
   }
 ];
 
 const defaultTestimonials: Testimonial[] = [
   {
     id: 'test-1',
-    quote: "Aapka team is incredibly fast! Hamari real estate landing page and CRM integration only took 40 hours to be absolutely live. Founders in India should look no further than SamaXon.",
-    author: "Pranav Singhania",
-    role: "Managing Director",
-    company: "Singhania Real Estate",
+    quote: 'SamaXon delivered our interactive real estate landing portal and WhatsApp lead routing within 48 hours. Our sales team now receives inquiries on their phones the second a buyer submits the form.',
+    author: 'Pranav Singhania',
+    role: 'Managing Director',
+    company: 'Singhania Realty Group',
     founderNote: true
   },
   {
     id: 'test-2',
-    quote: "We needed a luxury brand look with a custom-engineered high-speed dashboard. SamaXon’s team built a breathtaking framework in champagne gold that blew our board away in 2 days.",
-    author: "Amina Al-Sayed",
-    role: "Venture Lead",
-    company: "Emirates Luxe Capital",
+    quote: 'We needed a clean, modern web platform and custom executive dashboard without waiting three months for a traditional agency. The 48-hour live preview convinced our partners immediately.',
+    author: 'Amina Al-Sayed',
+    role: 'Operations Director',
+    company: 'Emirates Growth Partners',
     founderNote: false
   }
 ];
@@ -407,211 +280,38 @@ const defaultTestimonials: Testimonial[] = [
 const defaultBlogs: BlogPost[] = [
   {
     id: 'blog-1',
-    title: 'Why Slow Websites Are Silently Killing Indian Luxury Direct-to-Consumer Brands',
-    excerpt: 'In premium commerce, speed is your ultimate luxury asset. If your page takes over 2 seconds to load, your high-net-worth customers are gone.',
-    content: 'Indian premium brands invest millions in quality product designs, photography, and luxury packaging, but host their websites on bloated e-commerce templates that load in 6+ seconds. High-net-worth individuals (HNIs) value time above all. A slow digital experience equates to a low-quality product experience. We break down the technical micro-optimizations that trim load times down to sub-800 milliseconds and double user engagement.',
-    author: 'SamaXon Editorial',
+    title: 'Why Sub-Second Mobile Load Speed Is the Highest-ROI Upgrade for Indian B2B & D2C Brands',
+    excerpt: 'When prospects click your ad or search listing on mobile, every extra second of loading costs up to 20% of conversions.',
+    content: 'Modern buyers evaluate your operational credibility within the first two seconds of landing on your website. Bloated themes, unoptimized scripts, and layout shifts quietly erode trust. Here is how our 48-hour engineering workflow strips away bloat and ships sub-second React architectures.',
+    author: 'SamaXon Engineering',
     publishedAt: 'May 12, 2026',
     readTime: '4 min read'
   },
   {
     id: 'blog-2',
-    title: 'Building Zero-Maintenance Business Automations: Moving Beyond Fragile Excel Triggers',
-    excerpt: 'Manual double entries and poorly programmed scripts are hidden business liabilities. Learn how to script solid API tunnels.',
-    content: 'Many scale-up founders rely on administrative staff to copy-paste CRM entries or manual WhatsApp updates. This leads to leaked contact coordinates and slower response latency. Senior engineers explain the benefits of node-based API triggers, retry microservices, and state retention queues to establish robust data pipelines.',
+    title: 'Automating Lead Triage: Connecting Website Forms to Instant WhatsApp & Telegram Alerts',
+    excerpt: 'Manual spreadsheet exports delay sales follow-ups. Learn how instant webhook pipelines close the response gap.',
+    content: 'Speed-to-lead is the single biggest multiplier in service sales. When a prospect requests a quote, reaching out within 2 minutes versus 2 hours dramatically increases close rates. We break down our reliable webhook and bot architecture for zero-delay notifications.',
     author: 'Systems Architect',
     publishedAt: 'April 28, 2026',
-    readTime: '6 min read'
+    readTime: '5 min read'
   }
 ];
 
-const defaultMedia: MediaAsset[] = [
-  {
-    id: 'med-1',
-    fileName: 'hero_luxury_backdrop.webp',
-    url: 'https://images.unsplash.com/photo-1541746972996-4e0b0f43e01a?q=80&w=800&auto=format&fit=crop',
-    mimeType: 'image/webp',
-    uploadedAt: new Date(Date.now() - 3600000 * 200).toISOString()
-  },
-  {
-    id: 'med-2',
-    fileName: 'branding_champagne_mockup.webp',
-    url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop',
-    mimeType: 'image/webp',
-    uploadedAt: new Date(Date.now() - 3600000 * 180).toISOString()
-  },
-  {
-    id: 'med-3',
-    fileName: 'dashboard_remote_ui.webp',
-    url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=800&auto=format&fit=crop',
-    mimeType: 'image/webp',
-    uploadedAt: new Date(Date.now() - 3600000 * 50).toISOString()
-  }
-];
-
-const defaultBotVisits: BotVisit[] = [
-  {
-    id: 'bot-1',
-    botName: 'Googlebot-Mobile',
-    category: 'Googlebot',
-    userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MHB01G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
-    pagePath: '/services',
-    ipHash: '66.249.79.xx',
-    visitCount: 342,
-    lastSeenAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(), // 15 mins ago
-    createdAt: new Date(Date.now() - 3600000 * 240).toISOString()
-  },
-  {
-    id: 'bot-2',
-    botName: 'BingPreview',
-    category: 'Bingbot',
-    userAgent: 'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/534.34 (KHTML, like Gecko) BingPreview/1.0b',
-    pagePath: '/portfolio',
-    ipHash: '40.77.167.xx',
-    visitCount: 129,
-    lastSeenAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(), // 35 mins ago
-    createdAt: new Date(Date.now() - 3600000 * 240).toISOString()
-  },
-  {
-    id: 'bot-3',
-    botName: 'TelegramBot preview',
-    category: 'Social Preview Bot',
-    userAgent: 'TelegramBot (like TwitterBot)',
-    pagePath: '/home',
-    ipHash: '149.154.161.xx',
-    visitCount: 78,
-    lastSeenAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-    createdAt: new Date(Date.now() - 3600000 * 240).toISOString()
-  },
-  {
-    id: 'bot-4',
-    botName: 'AhrefsBot',
-    category: 'SEO Tool Bot',
-    userAgent: 'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)',
-    pagePath: '/blog-post-luxury-brands',
-    ipHash: '54.36.148.xx',
-    visitCount: 198,
-    lastSeenAt: new Date(Date.now() - 1000 * 3600 * 4).toISOString(),
-    createdAt: new Date(Date.now() - 3600000 * 240).toISOString()
-  }
-];
-
-const defaultAutomationLogs: AutomationLog[] = [
-  {
-    id: 'auto-1',
-    automationType: 'Lead Telegram Notification',
-    triggerEvent: 'New lead: Aditya Birla Sharma',
-    status: 'Success',
-    payloadSummary: '{"text":"🚨 *New SamaXon Inquiry*\\n• *Client*: Aditya Birla\\n• *Business*: Birla Premium AgriTech\\n• *Budget*: ₹1,00,000 - ₹2,50,000"}',
-    createdAt: new Date(Date.now() - 3600000 * 1.5).toISOString()
-  },
-  {
-    id: 'auto-2',
-    automationType: 'Career Application Notification',
-    triggerEvent: 'Applicant: Rohit Kulkarni',
-    status: 'Success',
-    payloadSummary: '{"text":"💼 *New Career Application*\\n• *Name*: Rohit Kulkarni\\n• *Role*: Digital Growth Consultant\\n• *Location*: Pune"}',
-    createdAt: new Date(Date.now() - 3600000 * 4).toISOString()
-  },
-  {
-    id: 'auto-3',
-    automationType: 'Webhook Delivery',
-    triggerEvent: 'Lead integration webhook sync',
-    status: 'Failed',
-    payloadSummary: '{"target_url":"https://api.crm.samaxon.internal/leads","payload":{"id":"lead-1"}}',
-    errorMessage: 'Connection timed out (5000ms). Webhook endpoint unresponsive.',
-    createdAt: new Date(Date.now() - 3600000 * 1.5 + 30000).toISOString()
-  }
-];
-
-const defaultActivityLogs: ActivityLog[] = [
-  {
-    id: 'act-1',
-    adminUserName: 'Raj Patel',
-    adminUserRole: 'Super Admin',
-    actionType: 'LOGIN',
-    entityType: 'SESSION',
-    entityId: 'sess-83921',
-    description: 'Super Admin Raj Patel successfully authenticated from hashed session.',
-    createdAt: new Date(Date.now() - 1000 * 60 * 50).toISOString() // 50 mins ago
-  },
-  {
-    id: 'act-2',
-    adminUserName: 'Priya Sharma',
-    adminUserRole: 'Sales Manager',
-    actionType: 'UPDATE_STATUS',
-    entityType: 'LEAD',
-    entityId: 'lead-2',
-    description: 'Lead "Nouveau Luxury Furnishings" status updated from New to Contacted.',
-    createdAt: new Date(Date.now() - 3600000 * 5).toISOString()
-  },
-  {
-    id: 'act-3',
-    adminUserName: 'Raj Patel',
-    adminUserRole: 'Super Admin',
-    actionType: 'UPDATE_SERVICE',
-    entityType: 'SERVICE',
-    entityId: 'srv-1',
-    description: 'Service "Web Development" deliverables list and speed parameters optimized.',
-    createdAt: new Date(Date.now() - 3600000 * 10).toISOString()
-  },
-  {
-    id: 'act-4',
-    adminUserName: 'Kabir Dev',
-    adminUserRole: 'Career Manager',
-    actionType: 'STATUS_SHORTLIST',
-    entityType: 'CAREER_APPLICATION',
-    entityId: 'app-2',
-    description: 'Career Application from Ananya Sen set to Reviewing / Shortlisted state.',
-    createdAt: new Date(Date.now() - 3600000 * 18).toISOString()
-  }
-];
+const defaultMedia: MediaAsset[] = [];
+const defaultBotVisits: BotVisit[] = [];
+const defaultAutomationLogs: AutomationLog[] = [];
+const defaultActivityLogs: ActivityLog[] = [];
 
 const defaultAdminUsers: AdminUser[] = [
   {
     id: 'usr-1',
-    name: 'Raj Patel',
-    email: 'raj@samaxon.com',
+    name: 'Studio Founder',
+    email: 'contact@samaxon.site',
     role: 'Super Admin',
     status: 'Active',
-    lastLogin: new Date(Date.now() - 1000 * 60 * 50).toISOString(),
+    lastLogin: new Date().toISOString(),
     createdAt: '2026-01-10T09:00:00Z'
-  },
-  {
-    id: 'usr-2',
-    name: 'Priya Sharma',
-    email: 'priya@samaxon.com',
-    role: 'Sales Manager',
-    status: 'Active',
-    lastLogin: new Date(Date.now() - 3000 * 3600).toISOString(),
-    createdAt: '2026-02-15T11:30:00Z'
-  },
-  {
-    id: 'usr-3',
-    name: 'Kabir Dev',
-    email: 'kabir@samaxon.com',
-    role: 'Career Manager',
-    status: 'Active',
-    lastLogin: new Date(Date.now() - 3600 * 15 * 1000).toISOString(),
-    createdAt: '2026-03-01T14:20:00Z'
-  },
-  {
-    id: 'usr-4',
-    name: 'Tanya Sen',
-    email: 'tanya@samaxon.com',
-    role: 'Content Editor',
-    status: 'Active',
-    lastLogin: new Date(Date.now() - 3600 * 48 * 1000).toISOString(),
-    createdAt: '2026-03-20T08:45:00Z'
-  },
-  {
-    id: 'usr-5',
-    name: 'Aron Finch',
-    email: 'aron@samaxon.com',
-    role: 'Viewer',
-    status: 'Disabled',
-    lastLogin: 'Never',
-    createdAt: '2026-04-12T10:15:00Z'
   }
 ];
 
@@ -631,34 +331,34 @@ const defaultWebsiteSettings: WebsiteSettings = {
   telegramLink: 'https://t.me/samaxon_studio',
   linkedinLink: 'https://linkedin.com/company/samaxon',
   instagramLink: 'https://instagram.com/samaxon_studio',
-  address: 'SamaXon Elite Studio Hub, Sector 62, Noida, Uttar Pradesh, India',
-  defaultSeoTitle: 'SamaXon Digital Solutions | Speed-Driven Premium Digital Studio',
-  defaultSeoDescription: 'High-Performance Digital Architecture, Delivered in 48 Hours. Precision web applications, bespoke UI/UX, workflow automation, and custom software systems for modern scale.',
+  address: 'Sector 62, Noida, Delhi-NCR, Uttar Pradesh, India',
+  defaultSeoTitle: 'SamaXon Digital Solutions | Custom Websites, Apps & AI Automations',
+  defaultSeoDescription: 'Founder-led digital engineering studio in Delhi-NCR building custom high-speed websites, web apps, and AI automations with a 48-hour live working demo.',
   maintenanceMode: false,
-  globalCtaText: 'Start Your 48h Build',
-  footerText: `© ${new Date().getFullYear()} SAMAXON DIGITAL SOLUTIONS. ALL RIGHTS RESERVED.`,
-  statTotalProjects: '48+',
-  statActiveClients: '24+',
-  statTeamMembers: '12+',
-  statIndustriesServed: '15+',
-  statYearsExperience: '6+'
+  globalCtaText: 'Request 48h Live Demo',
+  footerText: `© ${new Date().getFullYear()} SamaXon Digital Solutions. All rights reserved.`,
+  statTotalProjects: '48h',
+  statActiveClients: '95+',
+  statTeamMembers: '51',
+  statIndustriesServed: '100%',
+  statYearsExperience: '24/7'
 };
 
 const defaultLegalPages = {
   privacy: {
     title: 'Privacy Policy',
-    lastUpdated: 'February 24, 2026',
-    content: 'We take absolute digital confidentiality very seriously. Since the SamaXon team operates on secure premium isolated micro-containers, zero visitor profiling or user coordinate tracking is performed. We protect all input telemetry logs under strict hash encryption keys. No raw IP coordinates are published.'
+    lastUpdated: 'March 1, 2026',
+    content: 'SamaXon Digital Solutions respects your privacy. All diagnostic tools run locally in your browser whenever possible, and inquiry data submitted through our forms is encrypted and used strictly to prepare your requested project demo or audit report.'
   },
   terms: {
     title: 'Terms & Conditions',
-    lastUpdated: 'February 24, 2026',
-    content: 'By commissioning a 48-Hour premium sprint, clients agree that exact visual mockups are generated selectively in correlation with initial payment deposits. Any deployment pipelines are configured on verified isolated platforms like Vercel or Cloud Run environments.'
+    lastUpdated: 'March 1, 2026',
+    content: 'By requesting a 48-hour live demo or commissioning a build with SamaXon Digital Solutions, project scope, milestone deliverables, and source-code ownership terms are documented transparently before production deployment.'
   },
   refund: {
-    title: 'Refund & Project Delivery Agreement',
-    lastUpdated: 'February 24, 2026',
-    content: 'SamaXon delivers high-performance frameworks, customized mockups, and operational systems within guaranteed 48-hour delivery bands. If we fail to showcase an interactive preview within 48 hours of initial verification deposit, a absolute 100% immediate escrow refund is completed.'
+    title: 'Delivery & Milestone Policy',
+    lastUpdated: 'March 1, 2026',
+    content: 'We demonstrate a working interactive direction within 48 hours of project alignment so you can validate quality and architecture before committing to full rollout milestones.'
   }
 };
 
@@ -667,33 +367,22 @@ const defaultPageSections: PageSectionContent[] = [
     id: 'sec-1',
     pageName: 'Home',
     sectionKey: 'hero',
-    sectionTitle: 'The Future of Digital Branding, Delivered in 48 Hours.',
-    sectionSubtitle: 'Speed-Driven Premium Digital Studio',
-    content: 'SamaXon builds high-performance websites, mobile apps, premium brand identities, automations, and business control systems for founders who do not have time for slow agencies and average execution.',
-    ctaText: 'Start Your 48-Hour Build',
-    ctaLink: '#contact',
+    sectionTitle: 'Custom Websites, Apps & AI Automations — Live Demo in 48 Hours.',
+    sectionSubtitle: 'Founder-Led Digital Engineering Studio · Delhi-NCR',
+    content: 'SamaXon builds high-speed websites, custom web applications, and automated lead workflows for founders who want direct engineering execution without agency bloat.',
+    ctaText: 'Request 48h Live Demo',
+    ctaLink: '/contact',
     displayOrder: 1,
-    isVisible: true
-  },
-  {
-    id: 'sec-2',
-    pageName: 'Home',
-    sectionKey: 'sub-quote',
-    sectionTitle: 'Elite B2B Studio Manifesto',
-    content: '“Stop losing high-ticket clients to sluggish agency cycles. SamaXon engineers fast, precision-built digital assets and automated workflows ready for modern enterprise scale.”',
-    displayOrder: 2,
     isVisible: true
   }
 ];
 
 export function initializeDatabase() {
-  // Purge any legacy mock leads from previous session
   try {
     const rawLeads = localStorage.getItem('samaxon_leads');
     if (rawLeads) {
       const parsed = JSON.parse(rawLeads);
       if (Array.isArray(parsed)) {
-        // Strip out the demo IDs ('lead-1', 'lead-2', 'lead-3', 'lead-4', 'lead-5')
         const filtered = parsed.filter((l: any) => !['lead-1', 'lead-2', 'lead-3', 'lead-4', 'lead-5'].includes(l.id));
         localStorage.setItem('samaxon_leads', JSON.stringify(filtered));
       }
@@ -702,7 +391,6 @@ export function initializeDatabase() {
     }
   } catch {}
 
-  // Purge any legacy mock applicants
   try {
     const rawApps = localStorage.getItem('samaxon_career_applications');
     if (rawApps) {
@@ -719,22 +407,9 @@ export function initializeDatabase() {
   if (!localStorage.getItem('samaxon_services')) {
     localStorage.setItem('samaxon_services', JSON.stringify(defaultServices));
   }
-  
-  // For portfolio projects, automatically load defaultProjects if empty or if it contains fewer than 10 projects (to ensure our massive upgrade loads instantly)
-  const existingProjectsStr = localStorage.getItem('samaxon_portfolio_projects');
-  if (!existingProjectsStr) {
+  if (!localStorage.getItem('samaxon_portfolio_projects')) {
     localStorage.setItem('samaxon_portfolio_projects', JSON.stringify(defaultProjects));
-  } else {
-    try {
-      const parsed = JSON.parse(existingProjectsStr);
-      if (!Array.isArray(parsed) || parsed.length < 10) {
-        localStorage.setItem('samaxon_portfolio_projects', JSON.stringify(defaultProjects));
-      }
-    } catch (e) {
-      localStorage.setItem('samaxon_portfolio_projects', JSON.stringify(defaultProjects));
-    }
   }
-
   if (!localStorage.getItem('samaxon_testimonials')) {
     localStorage.setItem('samaxon_testimonials', JSON.stringify(defaultTestimonials));
   }

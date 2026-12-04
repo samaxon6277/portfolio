@@ -23,14 +23,14 @@ interface OgMetadata {
 }
 
 const INITIAL_METADATA: OgMetadata = {
-  title: 'SamaXon Digital Solutions | Bespoke Web Engineering in Noida',
-  description: 'Bypass wedding and hotel aggregator commissions. We build high-conversion booking engines, interactive banquet calculators, and custom platforms in 48 hours.',
+  title: 'SamaXon Digital Solutions | Custom Web, App & AI Automation Studio',
+  description: 'Founder-led digital engineering studio in Delhi-NCR building fast React & TypeScript websites, web apps, and workflow automations with a 48-hour live demo.',
   url: 'https://samaxon.site',
   siteName: 'SamaXon Digital',
-  imageUrl: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1200&h=630&fit=crop&q=80',
+  imageUrl: 'https://samaxon.site/og-image.jpg',
   cardType: 'summary_large_image',
   locale: 'en_US',
-  brandColor: '#D6B46A'
+  brandColor: '#6355E8'
 };
 
 export default function OpenGraphPreviewDesigner() {
@@ -55,30 +55,30 @@ export default function OpenGraphPreviewDesigner() {
     canvas.width = 1200;
     canvas.height = 630;
 
-    // Background fill
-    ctx.fillStyle = '#111111';
+    // Background fill (Soft-3D Light Editorial Banner)
+    ctx.fillStyle = '#F6F7FA';
     ctx.fillRect(0, 0, 1200, 630);
 
     // Decorative gradient glow
     const grad = ctx.createRadialGradient(1000, 150, 50, 1000, 150, 600);
-    grad.addColorStop(0, 'rgba(214, 180, 106, 0.25)');
-    grad.addColorStop(1, 'rgba(17, 17, 17, 0)');
+    grad.addColorStop(0, 'rgba(99, 85, 232, 0.16)');
+    grad.addColorStop(1, 'rgba(246, 247, 250, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1200, 630);
 
     // Border line
-    ctx.strokeStyle = '#D6B46A';
+    ctx.strokeStyle = '#6355E8';
     ctx.lineWidth = 4;
     ctx.strokeRect(30, 30, 1140, 570);
 
     // Tag Pill
-    ctx.fillStyle = '#D6B46A';
+    ctx.fillStyle = '#6355E8';
     ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
     ctx.fillText((meta.siteName || 'SAMAXON').toUpperCase(), 80, 120);
 
     // Title text wrapping
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 52px "Syne", "Playfair Display", serif';
+    ctx.fillStyle = '#181A20';
+    ctx.font = 'bold 52px "Plus Jakarta Sans", sans-serif';
     const titleWords = (meta.title || 'Your Title').split(' ');
     let line = '';
     let y = 220;
@@ -97,7 +97,7 @@ export default function OpenGraphPreviewDesigner() {
     ctx.fillText(line, 80, y);
 
     // Description text wrapping
-    ctx.fillStyle = '#CCCCCC';
+    ctx.fillStyle = '#687082';
     ctx.font = '26px "Plus Jakarta Sans", sans-serif';
     const descWords = (meta.description || 'Description').split(' ');
     let descLine = '';
@@ -116,7 +116,7 @@ export default function OpenGraphPreviewDesigner() {
     ctx.fillText(descLine, 80, descY);
 
     // Domain Footer
-    ctx.fillStyle = '#D6B46A';
+    ctx.fillStyle = '#6355E8';
     ctx.font = 'bold 22px monospace';
     ctx.fillText(meta.url.replace(/^https?:\/\//, ''), 80, 560);
   };
@@ -217,30 +217,30 @@ export default function OpenGraphPreviewDesigner() {
   }, [meta]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="open-graph-preview-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="open-graph-preview-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
             <Share2 className="w-3.5 h-3.5" />
             <span>Social Sharing & Card Design Engine</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20]">
             Open Graph Preview Designer
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#687082] max-w-3xl leading-relaxed">
             Craft, test, and render high-conversion social sharing cards across Twitter/X, Facebook, LinkedIn, Discord, and Google Search. Export pixel-perfect 1200x630px Open Graph banners and production-ready HTML meta tags.
           </p>
         </div>
       </div>
 
       {/* URL Fetch Ingestion Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-3">
+      <div className="soft-card-elevated p-4 sm:p-5 rounded-2xl space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#D6B46A]" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#181A20] flex items-center gap-2">
+            <Globe className="w-4 h-4 text-[#6355E8]" />
             <span>Inspect Existing URL Meta Tags (Optional)</span>
           </h3>
         </div>
@@ -250,17 +250,17 @@ export default function OpenGraphPreviewDesigner() {
             value={ingestUrl}
             onChange={(e) => setIngestUrl(e.target.value)}
             placeholder="e.g. https://yourwebsite.com"
-            className="flex-1 h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+            className="soft-input flex-1 h-11 px-4 text-xs rounded-xl"
             disabled={isIngesting}
           />
           <button
             type="submit"
             disabled={isIngesting || !ingestUrl.trim()}
-            className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0 shadow-md"
+            className="soft-pill-primary h-11 px-6 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
           >
             {isIngesting ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D6B46A]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>Reading Tags...</span>
               </>
             ) : (
@@ -279,12 +279,12 @@ export default function OpenGraphPreviewDesigner() {
       {/* Main Designer Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Form: Inputs (5 Cols) */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-5">
-          <div className="border-b border-neutral-100 pb-3">
-            <h3 className="font-display text-sm font-bold text-neutral-900 uppercase tracking-wider">
+        <div className="lg:col-span-5 soft-card-elevated p-6 rounded-3xl space-y-5">
+          <div className="border-b border-[#E3E6EE] pb-3">
+            <h3 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider">
               Open Graph Parameters
             </h3>
-            <p className="text-xs text-neutral-500">Live adjustments immediately refresh previews.</p>
+            <p className="text-xs text-[#687082]">Live adjustments immediately refresh previews.</p>
           </div>
 
           <FormField
@@ -296,7 +296,7 @@ export default function OpenGraphPreviewDesigner() {
               type="text"
               value={meta.title}
               onChange={(e) => setMeta({ ...meta, title: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
 
@@ -309,7 +309,7 @@ export default function OpenGraphPreviewDesigner() {
               rows={3}
               value={meta.description}
               onChange={(e) => setMeta({ ...meta, description: e.target.value })}
-              className="w-full p-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full p-3 text-xs rounded-xl"
             />
           </FormField>
 
@@ -321,7 +321,7 @@ export default function OpenGraphPreviewDesigner() {
               type="text"
               value={meta.url}
               onChange={(e) => setMeta({ ...meta, url: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs font-mono rounded-xl"
             />
           </FormField>
 
@@ -331,7 +331,7 @@ export default function OpenGraphPreviewDesigner() {
                 type="text"
                 value={meta.siteName}
                 onChange={(e) => setMeta({ ...meta, siteName: e.target.value })}
-                className="w-full h-10 px-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="soft-input w-full h-10 px-3 text-xs rounded-xl"
               />
             </FormField>
 
@@ -354,17 +354,17 @@ export default function OpenGraphPreviewDesigner() {
               type="text"
               value={meta.imageUrl}
               onChange={(e) => setMeta({ ...meta, imageUrl: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs font-mono rounded-xl"
             />
           </FormField>
         </div>
 
         {/* Right Area: Previews & Canvas Generator (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="p-6 rounded-3xl bg-neutral-50 border border-neutral-200 shadow-xs space-y-5">
+          <div className="soft-bento-card p-6 rounded-3xl space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-neutral-900 uppercase tracking-wider flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#D6B46A]" />
+              <h3 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider flex items-center gap-2">
+                <Eye className="w-4 h-4 text-[#6355E8]" />
                 <span>Live Feed Unfurl Simulation</span>
               </h3>
             </div>
@@ -384,9 +384,9 @@ export default function OpenGraphPreviewDesigner() {
 
             {/* Twitter / X Mock */}
             {activePlatform === 'twitter' && (
-              <div className="p-4 bg-white rounded-2xl border border-neutral-200 shadow-xs space-y-2 animate-fade-in max-w-lg mx-auto">
-                <div className="rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100">
-                  <div className="aspect-[1.91/1] w-full bg-neutral-900 relative overflow-hidden flex items-center justify-center">
+              <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
+                <div className="rounded-xl overflow-hidden border border-[#E3E6EE] bg-[#F6F7FA]">
+                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1] relative overflow-hidden flex items-center justify-center">
                     <img 
                       src={meta.imageUrl} 
                       alt={meta.title} 
@@ -395,18 +395,18 @@ export default function OpenGraphPreviewDesigner() {
                         (e.target as HTMLElement).style.display = 'none';
                       }}
                     />
-                    <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/70 text-white rounded text-[10px] font-mono">
+                    <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-[#181A20]/80 text-white rounded text-[10px] font-mono">
                       {meta.siteName}
                     </div>
                   </div>
-                  <div className="p-3 bg-neutral-50">
-                    <span className="text-[11px] text-neutral-500 font-mono block truncate">
+                  <div className="p-3 bg-white">
+                    <span className="text-[11px] text-[#687082] font-mono block truncate">
                       {meta.url.replace(/^https?:\/\//, '')}
                     </span>
-                    <h5 className="font-bold text-xs sm:text-sm text-neutral-900 line-clamp-1 mt-0.5">
+                    <h5 className="font-bold text-xs sm:text-sm text-[#181A20] line-clamp-1 mt-0.5">
                       {meta.title}
                     </h5>
-                    <p className="text-[11.5px] text-neutral-600 line-clamp-2 mt-0.5">
+                    <p className="text-[11.5px] text-[#687082] line-clamp-2 mt-0.5">
                       {meta.description}
                     </p>
                   </div>
@@ -416,23 +416,23 @@ export default function OpenGraphPreviewDesigner() {
 
             {/* Facebook Mock */}
             {activePlatform === 'facebook' && (
-              <div className="p-4 bg-white rounded-2xl border border-neutral-200 shadow-xs space-y-2 animate-fade-in max-w-lg mx-auto">
-                <div className="border border-neutral-200 bg-neutral-50 overflow-hidden">
-                  <div className="aspect-[1.91/1] w-full bg-neutral-900">
+              <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
+                <div className="border border-[#E3E6EE] bg-[#F6F7FA] rounded-xl overflow-hidden">
+                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1]">
                     <img 
                       src={meta.imageUrl} 
                       alt={meta.title} 
                       className="w-full h-full object-cover" 
                     />
                   </div>
-                  <div className="p-3 border-t border-neutral-200">
-                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">
+                  <div className="p-3 border-t border-[#E3E6EE] bg-white">
+                    <span className="text-[10px] font-bold text-[#687082] uppercase tracking-wider block">
                       {meta.siteName.toUpperCase()}
                     </span>
-                    <h5 className="font-bold text-sm text-neutral-900 mt-0.5 line-clamp-1">
+                    <h5 className="font-bold text-sm text-[#181A20] mt-0.5 line-clamp-1">
                       {meta.title}
                     </h5>
-                    <p className="text-xs text-neutral-600 line-clamp-2 mt-0.5">
+                    <p className="text-xs text-[#687082] line-clamp-2 mt-0.5">
                       {meta.description}
                     </p>
                   </div>
@@ -442,9 +442,9 @@ export default function OpenGraphPreviewDesigner() {
 
             {/* LinkedIn Mock */}
             {activePlatform === 'linkedin' && (
-              <div className="p-4 bg-white rounded-2xl border border-neutral-200 shadow-xs space-y-2 animate-fade-in max-w-lg mx-auto">
-                <div className="border border-neutral-200 rounded-lg overflow-hidden bg-neutral-50">
-                  <div className="aspect-[1.91/1] w-full bg-neutral-900">
+              <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
+                <div className="border border-[#E3E6EE] rounded-lg overflow-hidden bg-white">
+                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1]">
                     <img 
                       src={meta.imageUrl} 
                       alt={meta.title} 
@@ -452,10 +452,10 @@ export default function OpenGraphPreviewDesigner() {
                     />
                   </div>
                   <div className="p-3">
-                    <h5 className="font-bold text-xs sm:text-sm text-neutral-900 line-clamp-1">
+                    <h5 className="font-bold text-xs sm:text-sm text-[#181A20] line-clamp-1">
                       {meta.title}
                     </h5>
-                    <span className="text-[11px] text-neutral-500 font-mono block mt-1">
+                    <span className="text-[11px] text-[#687082] font-mono block mt-1">
                       {meta.url.replace(/^https?:\/\//, '').split('/')[0]} &bull; 1 min read
                     </span>
                   </div>
@@ -465,16 +465,16 @@ export default function OpenGraphPreviewDesigner() {
 
             {/* Discord Mock */}
             {activePlatform === 'discord' && (
-              <div className="p-4 bg-[#313338] text-white rounded-2xl shadow-xs space-y-2 animate-fade-in max-w-lg mx-auto">
-                <div className="border-l-4 border-[#D6B46A] pl-3 py-1 space-y-1.5 bg-[#2B2D31] p-3 rounded-r-lg">
-                  <span className="text-[11px] font-bold text-neutral-300 block">{meta.siteName}</span>
-                  <h5 className="text-sm font-bold text-[#00A8FC] hover:underline cursor-pointer">
+              <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
+                <div className="border-l-4 border-[#6355E8] pl-3 py-1 space-y-1.5 bg-[#F6F7FA] p-3 rounded-r-lg border border-[#E3E6EE]">
+                  <span className="text-[11px] font-bold text-[#687082] block">{meta.siteName}</span>
+                  <h5 className="text-sm font-bold text-[#6355E8] hover:underline cursor-pointer">
                     {meta.title}
                   </h5>
-                  <p className="text-xs text-neutral-300 line-clamp-3">
+                  <p className="text-xs text-[#687082] line-clamp-3">
                     {meta.description}
                   </p>
-                  <div className="mt-2 rounded-lg overflow-hidden max-w-sm aspect-[1.91/1]">
+                  <div className="mt-2 rounded-lg overflow-hidden max-w-sm aspect-[1.91/1] border border-[#E3E6EE]">
                     <img src={meta.imageUrl} alt={meta.title} className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -483,20 +483,20 @@ export default function OpenGraphPreviewDesigner() {
 
             {/* Google Search Mock */}
             {activePlatform === 'google' && (
-              <div className="p-5 bg-white rounded-2xl border border-neutral-200 shadow-xs space-y-1 animate-fade-in max-w-lg mx-auto">
+              <div className="soft-card-elevated p-5 rounded-2xl space-y-1 animate-fade-in max-w-lg mx-auto">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-neutral-100 flex items-center justify-center text-xs font-bold text-neutral-700">
+                  <div className="w-6 h-6 rounded-full bg-[#6355E8]/10 flex items-center justify-center text-xs font-bold text-[#6355E8]">
                     S
                   </div>
                   <div>
-                    <span className="block text-xs text-neutral-800 font-medium">{meta.siteName}</span>
-                    <span className="block text-[10px] text-neutral-400 font-mono">{meta.url}</span>
+                    <span className="block text-xs text-[#181A20] font-medium">{meta.siteName}</span>
+                    <span className="block text-[10px] text-[#687082] font-mono">{meta.url}</span>
                   </div>
                 </div>
                 <h5 className="text-base text-[#1a0dab] hover:underline cursor-pointer font-medium pt-1 line-clamp-1">
                   {meta.title}
                 </h5>
-                <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2 pt-0.5">
+                <p className="text-xs text-[#687082] leading-relaxed line-clamp-2 pt-0.5">
                   {meta.description}
                 </p>
               </div>
@@ -504,25 +504,25 @@ export default function OpenGraphPreviewDesigner() {
           </div>
 
           {/* Canvas Dynamic Generator Box */}
-          <div className="p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4">
+          <div className="soft-card-elevated p-6 rounded-3xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h4 className="font-display text-sm font-bold text-neutral-900 uppercase tracking-wider">
+                <h4 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider">
                   Automated 1200x630 Open Graph Banner Render
                 </h4>
-                <p className="text-xs text-neutral-500">Rendered dynamically with high-resolution HTML5 Canvas.</p>
+                <p className="text-xs text-[#687082]">Rendered dynamically with high-resolution HTML5 Canvas.</p>
               </div>
               <button
                 type="button"
                 onClick={handleDownloadBanner}
-                className="px-4 py-2 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-sm shrink-0"
+                className="soft-pill-primary px-4 py-2 text-xs font-bold uppercase rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download PNG</span>
               </button>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-900 shadow-inner">
+            <div className="rounded-2xl overflow-hidden border border-[#E3E6EE] bg-[#F6F7FA] shadow-inner">
               <canvas
                 ref={canvasRef}
                 className="w-full h-auto block"
@@ -533,20 +533,23 @@ export default function OpenGraphPreviewDesigner() {
       </div>
 
       {/* Code Export Box */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4">
+      <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h4 className="font-display text-base font-bold text-neutral-900">
+            <h4 className="font-display text-base font-bold text-[#181A20]">
               HTML Open Graph & Twitter Card Meta Tags
             </h4>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-[#687082]">
               Paste these tags into your HTML &lt;head&gt; container.
             </p>
           </div>
           <CustomCopyButton text={generatedMetaTagsHtml} label="Copy HTML Tags" />
         </div>
 
-        <pre className="p-4 rounded-2xl bg-neutral-900 text-neutral-200 text-xs font-mono overflow-x-auto leading-relaxed">
+        <pre
+          data-lenis-prevent
+          className="soft-input p-4 rounded-2xl text-[#181A20] text-xs font-mono overflow-x-auto leading-relaxed"
+        >
           {generatedMetaTagsHtml}
         </pre>
       </div>

@@ -1,152 +1,218 @@
 import React, { useState, useRef } from 'react';
-import { Upload, FileUp, AlertCircle } from 'lucide-react';
+import { Upload, FileCheck, AlertCircle, X } from 'lucide-react';
 
 export interface CustomDropzoneProps {
-  id?: string;
   onFilesSelected: (files: File[]) => void;
   accept?: string;
   multiple?: boolean;
-  maxSizeBytes?: number;
+  maxSizeMB?: number;
   label?: string;
   sublabel?: string;
-  allowedFormatsText?: string;
+  title?: string;
+  subtitle?: string;
+  buttonLabel?: string;
+  selectedFile?: File | null;
+  onClear?: () => void;
   disabled?: boolean;
+  compact?: boolean;
   className?: string;
 }
 
-export default function CustomDropzone({
-  id,
+export function CustomDropzone({
   onFilesSelected,
-  accept,
+  accept = '*/*',
   multiple = false,
-  maxSizeBytes = 25 * 1024 * 1024, // 25MB default
-  label = 'Drag and drop your files here',
-  sublabel = 'or click to browse from device',
-  allowedFormatsText = 'PNG, JPG, WEBP up to 25MB',
+  maxSizeMB = 25,
+  label,
+  sublabel,
+  title,
+  subtitle,
+  buttonLabel,
+  selectedFile,
+  onClear,
   disabled = false,
+  compact = false,
   className = ''
 }: CustomDropzoneProps) {
-  const [isDragOver, setIsDragOver] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const displayLabel = title || label || 'Drop files here or click to browse';
+  const displaySublabel = subtitle || sublabel || 'Processed 100% locally in your browser';
+  const [isDragging, setIsDragging] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const validateAndEmit = (fileList: FileList | null) => {
+  const validateAndPassFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    setErrorMessage(null);
+    setErrorMsg(null);
 
-    const validFiles: File[] = [];
     const filesArray = Array.from(fileList);
+    const maxBytes = maxSizeMB * 1024 * 1024;
 
-    for (const file of filesArray) {
-      if (file.size > maxSizeBytes) {
-        const mbLimit = (maxSizeBytes / (1024 * 1024)).toFixed(0);
-        setErrorMessage(`"${file.name}" exceeds the maximum ${mbLimit}MB limit.`);
-        return;
-      }
-      validFiles.push(file);
+    const oversized = filesArray.find((f) => f.size > maxBytes);
+    if (oversized) {
+      setErrorMsg(`File "${oversized.name}" exceeds the ${maxSizeMB}MB size limit.`);
+      return;
     }
 
-    if (validFiles.length > 0) {
-      onFilesSelected(validFiles);
-    }
+    onFilesSelected(filesArray);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!disabled) setIsDragOver(true);
+    if (!disabled) setIsDragging(true);
   };
 
   const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragOver(false);
+    setIsDragging(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsDragOver(false);
+    setIsDragging(false);
     if (disabled) return;
-
-    validateAndEmit(e.dataTransfer.files);
+    validateAndPassFiles(e.dataTransfer.files);
   };
 
-  const handleClick = () => {
-    if (!disabled && fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    validateAndEmit(e.target.files);
-    // Reset so same file can be re-uploaded if cleared
-    if (fileInputRef.current) fileInputRef.current.value = '';
+  const formatBytes = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1048576).toFixed(2)} MB`;
   };
 
   return (
-    <div className="w-full space-y-2 text-left">
-      <div
-        id={id}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={handleClick}
-        className={`relative border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center transition-all duration-300 cursor-pointer select-none overflow-hidden ${
-          disabled
-            ? 'opacity-50 cursor-not-allowed bg-neutral-100 border-neutral-300'
-            : isDragOver
-            ? 'border-[#D6B46A] bg-[#FAF6F0] shadow-[0_0_24px_rgba(214,180,106,0.3)] scale-[1.01]'
-            : 'border-[#D6B46A]/30 hover:border-[#D6B46A] bg-[#FFFDF8] hover:bg-[#FAF6F0]/60 shadow-sm'
-        } ${className}`}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          onChange={handleInputChange}
-          className="sr-only"
-        />
+    <div className={`w-full ${className}`}>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        onChange={(e) => validateAndPassFiles(e.target.files)}
+        className="sr-only"
+      />
 
-        {/* Ambient Subtle Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-[#D6B46A]/5 rounded-full blur-2xl pointer-events-none" />
+      {selectedFile ? (
+        <div className="p-4 rounded-[18px] bg-white border border-slate-900/[0.07] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-[14px] bg-[#6355E8]/10 text-[#6355E8] flex items-center justify-center shrink-0">
+              <FileCheck className="w-5 h-5" strokeWidth={1.85} />
+            </div>
+            <div className="min-w-0 text-left">
+              <p className="text-xs font-bold text-[#171A24] truncate">{selectedFile.name}</p>
+              <p className="text-[11px] font-mono text-[#5B6475] mt-0.5">
+                {formatBytes(selectedFile.size)} • Ready
+              </p>
+            </div>
+          </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center space-y-3.5">
-          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-all duration-300 ${
-            isDragOver
-              ? 'bg-[#D6B46A] text-[#111111] border-[#D6B46A] scale-110'
-              : 'bg-[#111111] text-[#D6B46A] border-[#D6B46A]/30 shadow-md'
-          }`}>
-            {isDragOver ? (
-              <FileUp className="w-7 h-7 animate-bounce" />
-            ) : (
-              <Upload className="w-7 h-7" />
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3.5 py-1.5 rounded-full bg-[#E9ECF1] hover:bg-[#dfe3eb] text-xs font-semibold text-[#171A24] transition-colors cursor-pointer"
+            >
+              Change
+            </button>
+            {onClear && (
+              <button
+                type="button"
+                onClick={onClear}
+                className="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Remove file"
+              >
+                <X className="w-4 h-4" strokeWidth={1.85} />
+              </button>
             )}
           </div>
-
-          <div className="space-y-1">
-            <p className="text-sm font-bold text-[#111111]">
-              {label}
-            </p>
-            <p className="text-xs text-[#8A8178]">
-              {sublabel}
-            </p>
-          </div>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#111111]/5 border border-[#D6B46A]/20 rounded-full text-[10px] font-mono font-bold text-[#85641C] uppercase tracking-wider">
-            {allowedFormatsText}
-          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          onClick={() => !disabled && fileInputRef.current?.click()}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`${compact ? 'p-5 sm:p-6' : 'p-8 sm:p-10'} rounded-[18px] border-2 border-dashed transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer select-none ${
+            disabled
+              ? 'opacity-50 cursor-not-allowed bg-[#E9ECF1]/50 border-slate-300'
+              : isDragging
+              ? 'bg-white border-[#6355E8] shadow-[0_0_0_4px_rgba(99,85,232,0.12),0_18px_36px_-8px_rgba(23,26,36,0.08)] scale-[1.005]'
+              : 'bg-[#E9ECF1]/75 hover:bg-white border-slate-900/[0.12] hover:border-[#6355E8]/40 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]'
+          }`}
+        >
+          <div
+            className={`w-13 h-13 rounded-full flex items-center justify-center mb-3.5 transition-all duration-200 ${
+              isDragging
+                ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38)]'
+                : 'bg-white text-[#6355E8] border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.06)]'
+            }`}
+          >
+            <Upload className="w-5 h-5" strokeWidth={1.85} />
+          </div>
 
-      {errorMessage && (
-        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMessage}</span>
+          <p className="text-xs sm:text-sm font-bold text-[#171A24]">{displayLabel}</p>
+          <p className="text-xs text-[#5B6475] mt-1">{displaySublabel}</p>
+          {buttonLabel ? (
+            <span className="mt-3 px-4 py-1.5 rounded-full bg-white text-xs font-semibold text-[#6355E8] border border-slate-900/[0.08] shadow-2xs">
+              {buttonLabel}
+            </span>
+          ) : (
+            <span className="mt-3 px-3 py-1 rounded-full bg-white text-[11px] font-mono font-semibold text-[#5B6475] border border-slate-900/[0.06] shadow-2xs">
+              Max {maxSizeMB}MB
+            </span>
+          )}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="mt-2.5 p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" strokeWidth={2} />
+          <span>{errorMsg}</span>
         </div>
       )}
     </div>
   );
 }
+
+export interface UploadButtonProps {
+  onFileSelected: (file: File) => void;
+  accept?: string;
+  label?: string;
+  className?: string;
+}
+
+export function UploadButton({
+  onFileSelected,
+  accept = 'image/*',
+  label = 'Upload File',
+  className = ''
+}: UploadButtonProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className={className}>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onFileSelected(file);
+        }}
+        className="sr-only"
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        className="px-3.5 py-2 rounded-full bg-white hover:bg-[#F6F7FA] border border-slate-900/[0.08] text-xs font-semibold text-[#171A24] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05)] flex items-center gap-1.5 transition-all cursor-pointer"
+      >
+        <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
+        <span>{label}</span>
+      </button>
+    </div>
+  );
+}
+
+export default CustomDropzone;
+

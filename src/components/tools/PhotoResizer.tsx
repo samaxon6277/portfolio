@@ -1,12 +1,13 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
-  Upload, Download, Crop, Lock, Unlock, RotateCw, RotateCcw, 
-  FlipHorizontal, FlipVertical, Image as ImageIcon, Sliders, 
-  Check, RefreshCw, Layers, Sparkles, ShieldCheck, Zap, ArrowRight, 
-  Maximize2, Eye
+  Download, Crop, Lock, Unlock, RotateCw, RotateCcw, 
+  FlipHorizontal, FlipVertical, 
+  RefreshCw, ShieldCheck, Zap, 
+  Maximize2
 } from 'lucide-react';
 import CustomSelect from '../CustomSelect';
 import CustomSlider from '../ui/CustomSlider';
+import CustomDropzone from '../ui/CustomDropzone';
 
 interface PresetItem {
   name: string;
@@ -61,7 +62,7 @@ export default function PhotoResizer() {
 
   // Fit and crop strategy
   const [fitMode, setFitMode] = useState<'cover' | 'contain' | 'stretch'>('cover');
-  const [bgColor, setBgColor] = useState<string>('#FFFFFF');
+  const [bgColor] = useState<string>('#FFFFFF');
 
   // Transformations
   const [rotation, setRotation] = useState<number>(0); // 0, 90, 180, 270
@@ -71,15 +72,13 @@ export default function PhotoResizer() {
   // Output config
   const [outputFormat, setOutputFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
   const [dpi, setDpi] = useState<number>(300);
-  const [outputQuality, setOutputQuality] = useState<number>(92);
+  const [outputQuality] = useState<number>(92);
 
   // Real-time processed preview
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null);
   const [previewBlob, setPreviewBlob] = useState<Blob | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [showChangeDropzone, setShowChangeDropzone] = useState<boolean>(false);
 
   const formatFileSize = (bytes: number): string => {
     if (bytes <= 0) return '0 B';
@@ -88,26 +87,10 @@ export default function PhotoResizer() {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  // Convert unit to pixels based on chosen DPI
-  const unitToPx = (val: number, u: 'px' | 'cm' | 'mm' | 'in', currentDpi: number): number => {
-    if (u === 'px') return Math.round(val);
-    if (u === 'in') return Math.round(val * currentDpi);
-    if (u === 'cm') return Math.round((val / 2.54) * currentDpi);
-    if (u === 'mm') return Math.round((val / 25.4) * currentDpi);
-    return Math.round(val);
-  };
-
-  const pxToUnit = (px: number, u: 'px' | 'cm' | 'mm' | 'in', currentDpi: number): number => {
-    if (u === 'px') return px;
-    if (u === 'in') return Number((px / currentDpi).toFixed(2));
-    if (u === 'cm') return Number(((px / currentDpi) * 2.54).toFixed(2));
-    if (u === 'mm') return Number(((px / currentDpi) * 25.4).toFixed(1));
-    return px;
-  };
-
   // Handle uploaded image
   const handleImageUpload = (file: File) => {
     if (!file.type.startsWith('image/')) return;
+    setShowChangeDropzone(false);
 
     setImageFile(file);
     setOriginalSize(file.size);
@@ -131,7 +114,6 @@ export default function PhotoResizer() {
     reader.readAsDataURL(file);
   };
 
-  // Update width and handle aspect lock
   const handleWidthChange = (val: number) => {
     setTargetWidth(val);
     if (lockAspectRatio && aspectRatio > 0) {
@@ -139,7 +121,6 @@ export default function PhotoResizer() {
     }
   };
 
-  // Update height and handle aspect lock
   const handleHeightChange = (val: number) => {
     setTargetHeight(val);
     if (lockAspectRatio && aspectRatio > 0) {
@@ -147,7 +128,6 @@ export default function PhotoResizer() {
     }
   };
 
-  // Swap Dimensions
   const handleSwapDimensions = () => {
     const tempW = targetWidth;
     const tempH = targetHeight;
@@ -156,7 +136,6 @@ export default function PhotoResizer() {
     setAspectRatio(tempH / tempW);
   };
 
-  // Apply a preset
   const applyPreset = (preset: PresetItem) => {
     setTargetWidth(preset.width);
     setTargetHeight(preset.height);
@@ -164,7 +143,6 @@ export default function PhotoResizer() {
     setResizeMode('dimensions');
   };
 
-  // Percentage change
   const handlePercentageChange = (pct: number) => {
     setPercentage(pct);
     if (originalWidth > 0 && originalHeight > 0) {
@@ -191,13 +169,11 @@ export default function PhotoResizer() {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        // Background color fill for contain mode or JPEG conversion
         if (fitMode === 'contain' || outputFormat === 'image/jpeg') {
           ctx.fillStyle = bgColor;
           ctx.fillRect(0, 0, targetWidth, targetHeight);
         }
 
-        // Apply transformations (rotation, flip)
         ctx.save();
         ctx.translate(targetWidth / 2, targetHeight / 2);
         ctx.rotate((rotation * Math.PI) / 180);
@@ -207,7 +183,6 @@ export default function PhotoResizer() {
         const imgHeight = img.naturalHeight;
 
         if (fitMode === 'cover') {
-          // Crop to fill exactly
           const imgAspect = imgWidth / imgHeight;
           const targetAspect = targetWidth / targetHeight;
           let drawW = targetWidth;
@@ -221,7 +196,6 @@ export default function PhotoResizer() {
 
           ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         } else if (fitMode === 'contain') {
-          // Fit inside bounds with padding
           const imgAspect = imgWidth / imgHeight;
           const targetAspect = targetWidth / targetHeight;
           let drawW = targetWidth;
@@ -235,13 +209,11 @@ export default function PhotoResizer() {
 
           ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
         } else {
-          // Stretch exactly
           ctx.drawImage(img, -targetWidth / 2, -targetHeight / 2, targetWidth, targetHeight);
         }
 
         ctx.restore();
 
-        // Convert to Blob
         const qFactor = outputFormat === 'image/png' ? undefined : outputQuality / 100;
         canvas.toBlob(
           (blob) => {
@@ -273,14 +245,12 @@ export default function PhotoResizer() {
     outputQuality,
   ]);
 
-  // Debounced real-time processing
   useEffect(() => {
     if (!imageDataUrl) return;
     const timer = setTimeout(processCanvas, 150);
     return () => clearTimeout(timer);
   }, [processCanvas]);
 
-  // Download Resized Image
   const handleDownload = () => {
     if (!previewBlob) return;
     const ext = outputFormat === 'image/webp' ? 'webp' : outputFormat === 'image/png' ? 'png' : 'jpg';
@@ -299,107 +269,80 @@ export default function PhotoResizer() {
     <div className="space-y-8 text-left" id="photo-resizer-engine">
       {/* Upload Zone */}
       {!imageDataUrl ? (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-          onDrop={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-              handleImageUpload(e.dataTransfer.files[0]);
-            }
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          className="bg-white/80 border-2 border-dashed border-[#D6B46A]/35 hover:border-[#D6B46A] rounded-[32px] p-10 sm:p-16 text-center cursor-pointer transition-all duration-300 shadow-sm hover:shadow-[0_12px_32px_rgba(214,180,106,0.15)] group"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,image/bmp"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files[0]) {
-                handleImageUpload(e.target.files[0]);
-              }
+        <div className="soft-bento-card p-6 sm:p-10 space-y-6">
+          <CustomDropzone
+            onFilesSelected={(files) => {
+              if (files[0]) handleImageUpload(files[0]);
             }}
+            accept="image/jpeg,image/png,image/webp,image/avif,image/bmp"
+            label="Upload image to resize, crop & transform"
+            sublabel="Resize by pixels, cm, mm, inch, percentage or one-click official ID & social media presets."
           />
 
-          <div className="max-w-md mx-auto flex flex-col items-center gap-4">
-            <div className="w-20 h-20 rounded-3xl bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/30 flex items-center justify-center shadow-lg group-hover:scale-105 group-hover:border-[#D6B46A] transition-all">
-              <Crop className="w-8 h-8 animate-bounce-slow" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="font-display font-bold text-xl sm:text-2xl text-[#111111] tracking-tight">
-                Upload image to resize, crop & transform
-              </h3>
-              <p className="text-xs sm:text-sm text-[#8A8178] leading-relaxed">
-                Resize by pixels, cm, mm, inch, percentage or one-click official ID & social media presets.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-              <span className="px-3 py-1 bg-champagne-gold/10 border border-champagne-gold/25 text-[#BFA15A] text-[10px] font-mono font-bold uppercase rounded-full">
-                ✦ Indian & US Visa Ready
-              </span>
-              <span className="px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-mono font-bold uppercase rounded-full">
-                ✦ 300 DPI Print Quality
-              </span>
-              <span className="px-3 py-1 bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-mono font-bold uppercase rounded-full">
-                ✦ Zero Blur Resampling
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
+              <Crop className="w-3.5 h-3.5" />
+              Indian & US Visa Ready
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E7F8F0] border border-[#10B981]/20 text-[#0F9F6E] text-[10px] font-mono font-bold uppercase rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              300 DPI Print Quality
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E9F6FE] border border-[#38BDF8]/25 text-[#0284C7] text-[10px] font-mono font-bold uppercase rounded-full">
+              <Zap className="w-3.5 h-3.5" />
+              Zero Blur Resampling
+            </span>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Settings & Parameters (lg:col-span-5) */}
-          <div className="lg:col-span-5 bg-white border border-[#D6B46A]/20 rounded-[28px] p-6 sm:p-7 shadow-sm space-y-6">
+          <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-7 space-y-6">
             {/* Header / Replace file */}
-            <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-4">
+            <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-4">
               <div>
-                <h4 className="font-display font-bold text-sm text-[#111111] uppercase tracking-wider">
+                <h4 className="font-display font-bold text-sm text-[#171A24] uppercase tracking-wider">
                   Resize Engine
                 </h4>
-                <span className="text-[10px] text-[#8A8178] font-mono">
+                <span className="text-[10px] text-[#8C95A6] font-mono">
                   Original: {originalWidth} × {originalHeight} px ({formatFileSize(originalSize)})
                 </span>
               </div>
 
               <button
-                onClick={() => fileInputRef.current?.click()}
-                className="px-3 py-1.5 bg-[#FFFDF8] hover:bg-[#111111] hover:text-[#D6B46A] text-[#111111] border border-[#D6B46A]/30 text-[10px] font-mono font-bold uppercase rounded-lg transition-all cursor-pointer flex items-center gap-1"
+                type="button"
+                onClick={() => setShowChangeDropzone(!showChangeDropzone)}
+                className="soft-pill-secondary px-3 py-1.5 text-[10px] font-mono font-bold uppercase rounded-xl cursor-pointer flex items-center gap-1"
               >
                 Change Photo
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                className="hidden"
-                onChange={(e) => {
-                  if (e.target.files && e.target.files[0]) {
-                    handleImageUpload(e.target.files[0]);
-                  }
-                }}
-              />
             </div>
+
+            {showChangeDropzone && (
+              <CustomDropzone
+                onFilesSelected={(files) => {
+                  if (files[0]) handleImageUpload(files[0]);
+                }}
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                compact
+                label="Select a new photo"
+                sublabel="JPG, PNG, WEBP, AVIF"
+              />
+            )}
 
             {/* Mode Switcher: Presets vs Exact Dimensions vs Percentage */}
             <div className="space-y-2">
-              <label className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
+              <label className="text-[10px] font-mono uppercase font-bold text-[#8C95A6] block">
                 Resize Method
               </label>
-              <div className="grid grid-cols-3 gap-1.5 bg-[#FFFDF8] p-1 border border-[#D6B46A]/20 rounded-xl">
+              <div className="grid grid-cols-3 gap-1.5 bg-[#E9ECF1] p-1 border border-[#DDE2EA] rounded-2xl shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]">
                 <button
                   type="button"
                   onClick={() => setResizeMode('presets')}
-                  className={`py-2 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'presets'
-                      ? 'bg-[#111111] text-white shadow-xs'
-                      : 'text-[#8A8178] hover:text-[#111111]'
+                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
                   Smart Presets
@@ -407,10 +350,10 @@ export default function PhotoResizer() {
                 <button
                   type="button"
                   onClick={() => setResizeMode('dimensions')}
-                  className={`py-2 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'dimensions'
-                      ? 'bg-[#111111] text-white shadow-xs'
-                      : 'text-[#8A8178] hover:text-[#111111]'
+                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
                   Custom Size
@@ -418,10 +361,10 @@ export default function PhotoResizer() {
                 <button
                   type="button"
                   onClick={() => setResizeMode('percentage')}
-                  className={`py-2 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                  className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'percentage'
-                      ? 'bg-[#111111] text-white shadow-xs'
-                      : 'text-[#8A8178] hover:text-[#111111]'
+                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
                   Percentage
@@ -431,8 +374,8 @@ export default function PhotoResizer() {
 
             {/* PRESETS LIST */}
             {resizeMode === 'presets' && (
-              <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1 custom-scrollbar">
-                <span className="text-[9px] font-mono text-[#8A8178] uppercase font-bold block">
+              <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1 custom-scrollbar" data-lenis-prevent>
+                <span className="text-[9px] font-mono text-[#8C95A6] uppercase font-bold block">
                   Click any standard to load exact dimensions:
                 </span>
                 <div className="grid grid-cols-1 gap-2">
@@ -444,26 +387,26 @@ export default function PhotoResizer() {
                         onClick={() => applyPreset(preset)}
                         className={`p-3 rounded-xl border text-left flex items-center justify-between cursor-pointer transition-all ${
                           isSelected
-                            ? 'bg-[#111111] text-white border-[#D6B46A]'
-                            : 'bg-[#FFFDF8] border-[#D6B46A]/15 hover:border-[#D6B46A]/50 text-[#111111]'
+                            ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-sm'
+                            : 'bg-[#F6F7FA] border-[#E3E7EE] hover:border-[#6355E8]/40 text-[#171A24]'
                         }`}
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-xs">{preset.name}</span>
                             <span className={`text-[8px] font-mono uppercase px-1.5 py-0.5 rounded font-bold ${
-                              isSelected ? 'bg-[#D6B46A] text-black' : 'bg-[#D6B46A]/15 text-[#BFA15A]'
+                              isSelected ? 'bg-white text-[#6355E8]' : 'bg-[#EEEBFF] text-[#6355E8]'
                             }`}>
                               {preset.badge}
                             </span>
                           </div>
-                          <p className={`text-[10px] ${isSelected ? 'text-gray-300' : 'text-[#8A8178]'}`}>
+                          <p className={`text-[10px] ${isSelected ? 'text-white/80' : 'text-[#8C95A6]'}`}>
                             {preset.description}
                           </p>
                         </div>
 
                         <span className={`text-xs font-mono font-bold shrink-0 ml-2 ${
-                          isSelected ? 'text-[#D6B46A]' : 'text-[#111111]'
+                          isSelected ? 'text-white' : 'text-[#171A24]'
                         }`}>
                           {preset.width} × {preset.height}
                         </span>
@@ -476,19 +419,19 @@ export default function PhotoResizer() {
 
             {/* CUSTOM DIMENSIONS INPUTS */}
             {resizeMode === 'dimensions' && (
-              <div className="space-y-4 bg-[#FFFDF8] border border-[#D6B46A]/15 p-4 rounded-2xl">
+              <div className="space-y-4 bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#111111]">Dimension Units</span>
+                  <span className="text-xs font-bold text-[#171A24]">Dimension Units</span>
                   <div className="flex gap-1">
                     {(['px', 'cm', 'mm', 'in'] as const).map((u) => (
                       <button
                         key={u}
                         type="button"
                         onClick={() => setUnit(u)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                        className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
                           unit === u
-                            ? 'bg-[#111111] text-[#D6B46A]'
-                            : 'bg-white text-[#8A8178] border border-[#D6B46A]/20'
+                            ? 'bg-[#6355E8] text-white'
+                            : 'bg-white text-[#5B6475] border border-[#E3E7EE]'
                         }`}
                       >
                         {u}
@@ -499,24 +442,24 @@ export default function PhotoResizer() {
 
                 <div className="grid grid-cols-2 gap-3 items-center">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono uppercase text-[#8A8178] font-bold">Width</label>
+                    <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Width</label>
                     <input
                       type="number"
                       min="1"
                       value={targetWidth}
                       onChange={(e) => handleWidthChange(Math.max(1, Number(e.target.value)))}
-                      className="w-full bg-white border border-[#D6B46A]/30 rounded-xl p-2.5 text-sm font-mono font-bold text-[#111111] outline-none focus:border-[#D6B46A]"
+                      className="w-full soft-input rounded-xl p-2.5 text-sm font-mono font-bold text-[#171A24]"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono uppercase text-[#8A8178] font-bold">Height</label>
+                    <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Height</label>
                     <input
                       type="number"
                       min="1"
                       value={targetHeight}
                       onChange={(e) => handleHeightChange(Math.max(1, Number(e.target.value)))}
-                      className="w-full bg-white border border-[#D6B46A]/30 rounded-xl p-2.5 text-sm font-mono font-bold text-[#111111] outline-none focus:border-[#D6B46A]"
+                      className="w-full soft-input rounded-xl p-2.5 text-sm font-mono font-bold text-[#171A24]"
                     />
                   </div>
                 </div>
@@ -525,10 +468,10 @@ export default function PhotoResizer() {
                   <button
                     type="button"
                     onClick={() => setLockAspectRatio(!lockAspectRatio)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-mono font-bold transition-all cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-mono font-bold transition-all cursor-pointer ${
                       lockAspectRatio
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-white text-[#8A8178] border-[#D6B46A]/20'
+                        ? 'bg-[#E7F8F0] text-[#0F9F6E] border-[#10B981]/25'
+                        : 'bg-white text-[#5B6475] border-[#E3E7EE]'
                     }`}
                   >
                     {lockAspectRatio ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
@@ -538,7 +481,7 @@ export default function PhotoResizer() {
                   <button
                     type="button"
                     onClick={handleSwapDimensions}
-                    className="text-[10px] font-mono font-bold text-[#BFA15A] hover:underline cursor-pointer"
+                    className="text-[10px] font-mono font-bold text-[#6355E8] hover:underline cursor-pointer"
                   >
                     Swap (W ⇄ H)
                   </button>
@@ -548,7 +491,7 @@ export default function PhotoResizer() {
 
             {/* PERCENTAGE RESIZE */}
             {resizeMode === 'percentage' && (
-              <div className="space-y-3 bg-[#FFFDF8] border border-[#D6B46A]/15 p-4 rounded-2xl">
+              <div className="space-y-3 bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl">
                 <CustomSlider
                   min={10}
                   max={250}
@@ -566,10 +509,10 @@ export default function PhotoResizer() {
                       key={p}
                       type="button"
                       onClick={() => handlePercentageChange(p)}
-                      className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg border transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-xl border transition-all cursor-pointer ${
                         percentage === p
-                          ? 'bg-[#111111] text-white border-[#111111]'
-                          : 'bg-white text-[#8A8178] border-[#D6B46A]/20 hover:border-[#D6B46A]'
+                          ? 'bg-[#6355E8] text-white border-[#6355E8]'
+                          : 'bg-white text-[#5B6475] border-[#E3E7EE] hover:border-[#6355E8]/40'
                       }`}
                     >
                       {p}%
@@ -581,7 +524,7 @@ export default function PhotoResizer() {
 
             {/* Fit & Crop Strategy */}
             <div className="space-y-2">
-              <label className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
+              <label className="text-[10px] font-mono uppercase font-bold text-[#8C95A6] block">
                 Fit & Aspect Handling
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -594,14 +537,14 @@ export default function PhotoResizer() {
                     key={m.id}
                     type="button"
                     onClick={() => setFitMode(m.id as any)}
-                    className={`py-2 px-2 rounded-xl text-left border transition-all cursor-pointer ${
+                    className={`py-2 px-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                       fitMode === m.id
-                        ? 'bg-[#111111] text-white border-[#D6B46A]'
-                        : 'bg-[#FFFDF8] text-[#111111] border-[#D6B46A]/20 hover:border-[#D6B46A]'
+                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
+                        : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE] hover:border-[#6355E8]/40'
                     }`}
                   >
                     <span className="block text-[11px] font-bold leading-tight">{m.label}</span>
-                    <span className="block text-[9px] text-[#8A8178] mt-0.5">{m.desc}</span>
+                    <span className={`block text-[9px] mt-0.5 ${fitMode === m.id ? 'text-white/80' : 'text-[#8C95A6]'}`}>{m.desc}</span>
                   </button>
                 ))}
               </div>
@@ -609,37 +552,37 @@ export default function PhotoResizer() {
 
             {/* Rotate & Flip Tools */}
             <div className="space-y-2">
-              <label className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
+              <label className="text-[10px] font-mono uppercase font-bold text-[#8C95A6] block">
                 Quick Transformations
               </label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  aria-label="Rotate -90 degrees"
                   onClick={() => setRotation((r) => (r - 90 + 360) % 360)}
-                  className="p-2.5 bg-[#FFFDF8] hover:bg-white border border-[#D6B46A]/20 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                  title="Rotate -90°"
+                  className="p-2.5 bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] rounded-xl text-xs font-mono font-bold text-[#171A24] flex items-center gap-1.5 cursor-pointer transition-all"
                 >
-                  <RotateCcw className="w-4 h-4 text-[#BFA15A]" />
+                  <RotateCcw className="w-4 h-4 text-[#6355E8]" />
                   <span>-90°</span>
                 </button>
 
                 <button
                   type="button"
+                  aria-label="Rotate +90 degrees"
                   onClick={() => setRotation((r) => (r + 90) % 360)}
-                  className="p-2.5 bg-[#FFFDF8] hover:bg-white border border-[#D6B46A]/20 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
-                  title="Rotate +90°"
+                  className="p-2.5 bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] rounded-xl text-xs font-mono font-bold text-[#171A24] flex items-center gap-1.5 cursor-pointer transition-all"
                 >
-                  <RotateCw className="w-4 h-4 text-[#BFA15A]" />
+                  <RotateCw className="w-4 h-4 text-[#6355E8]" />
                   <span>+90°</span>
                 </button>
 
                 <button
                   type="button"
+                  aria-label="Flip Horizontal"
                   onClick={() => setFlipH(!flipH)}
                   className={`p-2.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                    flipH ? 'bg-[#111111] text-white border-black' : 'bg-[#FFFDF8] text-[#111111] border-[#D6B46A]/20'
+                    flipH ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
                   }`}
-                  title="Flip Horizontal"
                 >
                   <FlipHorizontal className="w-4 h-4" />
                   <span>Flip H</span>
@@ -647,11 +590,11 @@ export default function PhotoResizer() {
 
                 <button
                   type="button"
+                  aria-label="Flip Vertical"
                   onClick={() => setFlipV(!flipV)}
                   className={`p-2.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                    flipV ? 'bg-[#111111] text-white border-black' : 'bg-[#FFFDF8] text-[#111111] border-[#D6B46A]/20'
+                    flipV ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
                   }`}
-                  title="Flip Vertical"
                 >
                   <FlipVertical className="w-4 h-4" />
                   <span>Flip V</span>
@@ -660,9 +603,9 @@ export default function PhotoResizer() {
             </div>
 
             {/* Export Format & DPI Selection */}
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#D6B46A]/15">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#E3E7EE]">
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#8A8178] font-bold">Format</label>
+                <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Format</label>
                 <CustomSelect<string>
                   value={outputFormat}
                   onChange={(val) => setOutputFormat(val as any)}
@@ -675,7 +618,7 @@ export default function PhotoResizer() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#8A8178] font-bold">Print DPI</label>
+                <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Print DPI</label>
                 <CustomSelect<number>
                   value={dpi}
                   onChange={(val) => setDpi(Number(val))}
@@ -691,13 +634,13 @@ export default function PhotoResizer() {
 
           {/* RIGHT: Live Processed Canvas Preview (lg:col-span-7) */}
           <div className="lg:col-span-7 space-y-5">
-            <div className="bg-white border border-[#D6B46A]/20 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-4">
+            <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E3E7EE] pb-4">
                 <div>
-                  <h3 className="font-display font-bold text-base text-[#111111]">
+                  <h3 className="font-display font-bold text-base text-[#171A24]">
                     Live Resized Output
                   </h3>
-                  <p className="text-xs text-[#8A8178] font-mono mt-0.5">
+                  <p className="text-xs text-[#8C95A6] font-mono mt-0.5">
                     Target: {targetWidth} × {targetHeight} px · {dpi} DPI
                   </p>
                 </div>
@@ -705,15 +648,15 @@ export default function PhotoResizer() {
                 <div className="flex items-center gap-3">
                   {previewBlob && (
                     <div className="text-right">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Est. Size</span>
-                      <span className="text-sm font-display font-black text-[#111111]">
+                      <span className="text-[10px] font-mono uppercase text-[#8C95A6] block">Est. Size</span>
+                      <span className="text-sm font-display font-black text-[#171A24]">
                         {formatFileSize(previewBlob.size)}
                       </span>
                     </div>
                   )}
 
                   {isProcessing && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#BFA15A] font-mono animate-pulse">
+                    <div className="flex items-center gap-1.5 text-xs text-[#6355E8] font-mono animate-pulse">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       Rendering...
                     </div>
@@ -722,27 +665,28 @@ export default function PhotoResizer() {
               </div>
 
               {/* Viewport Frame */}
-              <div className="w-full h-[360px] sm:h-[460px] bg-[#111111] rounded-2xl overflow-hidden border border-[#D6B46A]/20 flex items-center justify-center p-4 relative shadow-inner">
+              <div className="w-full h-[360px] sm:h-[460px] bg-[#E9ECF1] rounded-2xl overflow-hidden border border-[#DDE2EA] flex items-center justify-center p-4 relative shadow-[inset_0_2px_6px_rgba(23,26,36,0.06)]">
                 {previewDataUrl ? (
                   <img
                     src={previewDataUrl}
                     alt="Resized Result"
-                    className="max-w-full max-h-full object-contain rounded shadow-lg"
+                    className="max-w-full max-h-full object-contain rounded-xl shadow-md"
                   />
                 ) : (
-                  <div className="text-[#8A8178] text-xs font-mono">Generating render...</div>
+                  <div className="text-[#8C95A6] text-xs font-mono">Generating render...</div>
                 )}
 
-                <div className="absolute bottom-3 right-3 px-3 py-1 bg-black/80 backdrop-blur-md text-[#D6B46A] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#D6B46A]/30">
+                <div className="absolute bottom-3 right-3 px-3 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#E3E7EE] shadow-xs">
                   {targetWidth} × {targetHeight} PX · {fitMode.toUpperCase()}
                 </div>
               </div>
 
               {/* Action Button */}
               <button
+                type="button"
                 onClick={handleDownload}
                 disabled={!previewBlob || isProcessing}
-                className="w-full py-4 bg-[#111111] text-[#D6B46A] hover:bg-black hover:text-white font-bold uppercase tracking-widest text-xs rounded-2xl border border-[#D6B46A]/40 shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer font-display disabled:opacity-50"
+                className="w-full py-4 soft-pill-primary font-bold uppercase tracking-widest text-xs rounded-2xl flex items-center justify-center gap-2 cursor-pointer font-display disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 Download Resized Image ({targetWidth} × {targetHeight})
@@ -753,33 +697,33 @@ export default function PhotoResizer() {
       )}
 
       {/* Highlights Footer */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#D6B46A]/15 text-left">
-        <div className="p-4 bg-white/60 border border-[#D6B46A]/15 rounded-2xl space-y-1">
-          <div className="flex items-center gap-2 text-[#111111] font-display font-bold text-xs">
-            <ShieldCheck className="w-4 h-4 text-[#BFA15A]" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#E3E7EE] text-left">
+        <div className="p-5 soft-card-elevated space-y-1.5">
+          <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
+            <ShieldCheck className="w-4 h-4 text-[#10B981]" />
             Passport & Visa Spec Accurate
           </div>
-          <p className="text-[11px] text-[#8A8178] leading-relaxed">
+          <p className="text-[11px] text-[#5B6475] leading-relaxed">
             One-click presets for Indian 3.5×4.5cm photos, US 2×2 inch Visas, and exam portal signatures.
           </p>
         </div>
 
-        <div className="p-4 bg-white/60 border border-[#D6B46A]/15 rounded-2xl space-y-1">
-          <div className="flex items-center gap-2 text-[#111111] font-display font-bold text-xs">
-            <Zap className="w-4 h-4 text-[#BFA15A]" />
+        <div className="p-5 soft-card-elevated space-y-1.5">
+          <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
+            <Zap className="w-4 h-4 text-[#6355E8]" />
             High-Fidelity Resampling
           </div>
-          <p className="text-[11px] text-[#8A8178] leading-relaxed">
+          <p className="text-[11px] text-[#5B6475] leading-relaxed">
             Smooth bicubic canvas filtering preserves crisp edges, text legibility, and skin tone fidelity.
           </p>
         </div>
 
-        <div className="p-4 bg-white/60 border border-[#D6B46A]/15 rounded-2xl space-y-1">
-          <div className="flex items-center gap-2 text-[#111111] font-display font-bold text-xs">
-            <Maximize2 className="w-4 h-4 text-[#BFA15A]" />
+        <div className="p-5 soft-card-elevated space-y-1.5">
+          <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
+            <Maximize2 className="w-4 h-4 text-[#0284C7]" />
             Aspect Ratio Safety
           </div>
-          <p className="text-[11px] text-[#8A8178] leading-relaxed">
+          <p className="text-[11px] text-[#5B6475] leading-relaxed">
             Lock aspect ratio to prevent squashing or stretching, or use smart Cover Crop to fill target dimensions.
           </p>
         </div>

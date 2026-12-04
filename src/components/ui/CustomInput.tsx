@@ -1,63 +1,86 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 
 export interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  startIcon?: React.ReactNode;
-  endIcon?: React.ReactNode;
+  label?: string;
+  description?: string;
+  error?: string;
   hasError?: boolean;
-  dark?: boolean;
+  leftIcon?: React.ReactNode;
+  startIcon?: React.ReactNode;
+  rightElement?: React.ReactNode;
+  endIcon?: React.ReactNode;
+  containerClassName?: string;
 }
 
-export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(({
+export default function CustomInput({
+  id,
+  label,
+  description,
+  error,
+  hasError = false,
+  leftIcon,
   startIcon,
+  rightElement,
   endIcon,
-  hasError,
-  dark = false,
+  containerClassName = '',
   className = '',
+  required,
   disabled,
   ...props
-}, ref) => {
+}: CustomInputProps) {
+  const resolvedLeftIcon = leftIcon || startIcon;
+  const resolvedRightElement = rightElement || endIcon;
+  const isError = Boolean(error) || hasError;
+
   return (
-    <div className="relative w-full flex items-center">
-      {startIcon && (
-        <div className={`absolute left-3.5 flex items-center pointer-events-none ${
-          dark ? 'text-neutral-400' : 'text-[#8A8178]'
-        }`}>
-          {startIcon}
-        </div>
+    <div className={`w-full text-left ${containerClassName}`}>
+      {label && (
+        <label
+          htmlFor={id}
+          className="block text-xs font-semibold text-[#171A24] tracking-tight mb-1.5"
+        >
+          {label} {required && <span className="text-[#6355E8]">*</span>}
+        </label>
       )}
 
-      <input
-        ref={ref}
-        disabled={disabled}
-        className={`w-full text-xs font-semibold rounded-xl transition-all duration-200 ${
-          startIcon ? 'pl-10' : 'pl-3.5'
-        } ${endIcon ? 'pr-10' : 'pr-3.5'} py-2.5 outline-none ${
-          dark
-            ? `bg-[#181818] text-white border ${
-                hasError
-                  ? 'border-rose-500/80 focus:border-rose-500 shadow-[0_0_0_3px_rgba(244,63,94,0.2)]'
-                  : 'border-white/15 hover:border-[#D6B46A]/50 focus:border-[#D6B46A] focus:shadow-[0_0_0_3px_rgba(214,180,106,0.2)]'
-              } placeholder:text-neutral-500`
-            : `bg-[#FFFDF8] text-[#111111] border ${
-                hasError
-                  ? 'border-rose-400 focus:border-rose-500 shadow-[0_0_0_3px_rgba(244,63,94,0.15)]'
-                  : 'border-[#D6B46A]/25 hover:border-[#D6B46A]/50 focus:border-[#D6B46A] focus:shadow-[0_0_0_3.5px_rgba(214,180,106,0.18)]'
-              } placeholder:text-[#8A8178]/60 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)]`
-        } ${disabled ? 'opacity-50 cursor-not-allowed bg-neutral-100' : 'cursor-text'} ${className}`}
-        {...props}
-      />
+      {description && !label && (
+        <p className="text-xs text-[#5B6475] mb-1.5">{description}</p>
+      )}
 
-      {endIcon && (
-        <div className={`absolute right-3.5 flex items-center ${
-          dark ? 'text-neutral-400' : 'text-[#8A8178]'
-        }`}>
-          {endIcon}
-        </div>
+      <div className="relative flex items-center">
+        {resolvedLeftIcon && (
+          <div className="absolute left-3.5 text-[#8C96A8] pointer-events-none flex items-center">
+            {resolvedLeftIcon}
+          </div>
+        )}
+
+        <input
+          id={id}
+          disabled={disabled}
+          required={required}
+          className={`w-full rounded-[14px] text-xs font-medium text-[#171A24] placeholder-[#8C96A8] transition-all duration-200 ${
+            resolvedLeftIcon ? 'pl-10' : 'pl-3.5'
+          } ${resolvedRightElement ? 'pr-10' : 'pr-3.5'} py-2.5 ${
+            disabled
+              ? 'bg-[#E9ECF1]/60 text-[#8C96A8] border border-slate-900/5 cursor-not-allowed opacity-60'
+              : isError
+              ? 'bg-white border border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15'
+              : 'bg-[#E9ECF1] border border-slate-900/[0.06] hover:border-[#6355E8]/30 focus:bg-white focus:border-[#6355E8] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)] focus:shadow-[0_0_0_3.5px_rgba(99,85,232,0.14),0_10px_24px_-6px_rgba(23,26,36,0.05)]'
+          } ${className}`}
+          {...props}
+        />
+
+        {resolvedRightElement && (
+          <div className="absolute right-2.5 flex items-center">
+            {resolvedRightElement}
+          </div>
+        )}
+      </div>
+
+      {error && <p className="mt-1.5 text-[11px] font-medium text-rose-600">{error}</p>}
+      {description && label && !error && (
+        <p className="mt-1.5 text-[11px] text-[#5B6475]">{description}</p>
       )}
     </div>
   );
-});
-
-CustomInput.displayName = 'CustomInput';
-
-export default CustomInput;
+}

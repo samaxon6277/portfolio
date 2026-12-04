@@ -1,22 +1,26 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate, Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { 
-  Minimize2, Crop, Sparkles, LayoutGrid, ArrowLeft, 
-  ShieldCheck, Zap, Lock, ChevronRight, RefreshCw, Calculator,
-  Wand2, FileText, Image as ImageIcon, ChevronDown, AlertTriangle,
-  CheckCircle2
+import {
+  Sparkles,
+  LayoutGrid,
+  ArrowLeft,
+  ShieldCheck,
+  ChevronRight,
+  ChevronDown,
+  AlertTriangle,
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ToolsOverview from '../components/tools/ToolsOverview';
 import { CategoryDetailView } from '../components/tools/CategoryDetailView';
 import { getCategoryBySlug, getCategoryForTool } from '../data/toolsCatalog';
 import { getToolsConfig, ToolItemConfig } from '../utils/toolsConfig';
-import { 
-  getToolSeoMetadata, 
-  generateToolJsonLdSchema, 
-  generateToolFaqSchema, 
-  generateToolHowToSchema 
+import { resetScrollToTop, resizeSmoothScroll } from '../utils/motion';
+import {
+  getToolSeoMetadata,
+  generateToolJsonLdSchema,
+  generateToolFaqSchema,
+  generateToolHowToSchema,
 } from '../data/toolsSeoKeywords';
 
 // Code-split all heavy tool engines so they only load on demand
@@ -76,18 +80,18 @@ const SeoGeoAeoResearchTool = React.lazy(() => import('../components/tools/SeoGe
 
 function ToolLoadingSkeleton() {
   return (
-    <div className="bg-white/80 backdrop-blur-sm border border-[#D6B46A]/20 rounded-[32px] p-8 sm:p-12 text-center space-y-4 max-w-xl mx-auto shadow-sm animate-pulse">
-      <div className="w-12 h-12 rounded-2xl bg-[#D6B46A]/15 mx-auto flex items-center justify-center">
-        <Sparkles className="w-6 h-6 text-[#D6B46A]/60 animate-spin" />
+    <div className="soft-bento-card p-8 sm:p-12 text-center space-y-4 max-w-xl mx-auto animate-pulse">
+      <div className="w-12 h-12 rounded-2xl bg-white border border-slate-900/[0.06] shadow-xs mx-auto flex items-center justify-center">
+        <Sparkles className="w-5 h-5 text-[#6355E8]" />
       </div>
-      <div className="h-5 bg-neutral-200 rounded-full w-48 mx-auto" />
-      <div className="h-3 bg-neutral-100 rounded-full w-64 mx-auto" />
+      <div className="h-5 bg-[#E9ECF1] rounded-full w-48 mx-auto" />
+      <div className="h-3 bg-white rounded-full w-64 mx-auto" />
     </div>
   );
 }
 
-export type ToolTab = 
-  | 'overview' 
+export type ToolTab =
+  | 'overview'
   | 'website-launch-readiness'
   | 'website-project-scope-builder'
   | 'design-system-generator'
@@ -120,9 +124,9 @@ export type ToolTab =
   | 'qr-generator'
   | 'business-name-generator'
   | 'invoice-generator'
-  | 'compressor' 
-  | 'resizer' 
-  | 'converter' 
+  | 'compressor'
+  | 'resizer'
+  | 'converter'
   | 'calculator'
   | 'bg-remover'
   | 'upscaler'
@@ -155,7 +159,6 @@ export default function Tools() {
     return () => window.removeEventListener('samaxon_tools_status_updated', handleUpdate);
   }, []);
 
-  // Close switch menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (switchMenuRef.current && !switchMenuRef.current.contains(e.target as Node)) {
@@ -168,33 +171,67 @@ export default function Tools() {
 
   const { toolId, categoryId } = useParams<{ toolId?: string; categoryId?: string }>();
 
-  // Determine if URL is targeting a category view
-  const categorySlug = categoryId || (
-    location.pathname.startsWith('/tools/category/')
+  const categorySlug =
+    categoryId ||
+    (location.pathname.startsWith('/tools/category/')
       ? location.pathname.replace('/tools/category/', '').split('/')[0].split('?')[0]
-      : null
-  );
+      : null);
 
   const matchedCategory = categorySlug ? getCategoryBySlug(categorySlug) : null;
 
-  // Determine active tab based on pathname or query
   const getTabFromPath = (): ToolTab => {
     const validTabs: ToolTab[] = [
-      'website-launch-readiness', 'website-project-scope-builder', 'design-system-generator',
-      'website-accessibility-auditor', 'website-content-brief-generator', 'open-graph-preview-designer',
-      'internal-link-planner', 'responsive-breakpoint-tester', 'seo-competitor-gap-analyzer',
+      'website-launch-readiness',
+      'website-project-scope-builder',
+      'design-system-generator',
+      'website-accessibility-auditor',
+      'website-content-brief-generator',
+      'open-graph-preview-designer',
+      'internal-link-planner',
+      'responsive-breakpoint-tester',
+      'seo-competitor-gap-analyzer',
       'website-privacy-policy-builder',
-      'canonical-url-validator', 'api-request-builder', 'client-discovery-questionnaire',
-      'pdf-tools', 'pdf-to-word-converter', 'password-generator', 'word-counter', 'age-calculator',
-      'json-formatter-validator', 'utm-campaign-url-builder', 'time-zone-converter', 'text-diff-checker', 'url-encoder-decoder',
+      'canonical-url-validator',
+      'api-request-builder',
+      'client-discovery-questionnaire',
+      'pdf-tools',
+      'pdf-to-word-converter',
+      'password-generator',
+      'word-counter',
+      'age-calculator',
+      'json-formatter-validator',
+      'utm-campaign-url-builder',
+      'time-zone-converter',
+      'text-diff-checker',
+      'url-encoder-decoder',
       'image-steganography',
-      'website-seo-audit', 'website-speed-checker', 'website-project-brief',
-      'roi-calculator', 'qr-generator', 'business-name-generator', 'invoice-generator',
-      'analyzer', 'compressor', 'resizer', 'converter', 'calculator',
-      'bg-remover', 'upscaler', 'vectorizer', 'pdf-tool',
-      'glassmorphism-neumorphism-generator', 'svg-optimizer', 'cron-generator', 'regex-tester',
-      'markdown-to-html', 'jwt-debugger', 'favicon-generator', 'whatsapp-link-generator',
-      'css-animation-builder', 'color-contrast-checker', 'seo-geo-aeo-research'
+      'website-seo-audit',
+      'website-speed-checker',
+      'website-project-brief',
+      'roi-calculator',
+      'qr-generator',
+      'business-name-generator',
+      'invoice-generator',
+      'analyzer',
+      'compressor',
+      'resizer',
+      'converter',
+      'calculator',
+      'bg-remover',
+      'upscaler',
+      'vectorizer',
+      'pdf-tool',
+      'glassmorphism-neumorphism-generator',
+      'svg-optimizer',
+      'cron-generator',
+      'regex-tester',
+      'markdown-to-html',
+      'jwt-debugger',
+      'favicon-generator',
+      'whatsapp-link-generator',
+      'css-animation-builder',
+      'color-contrast-checker',
+      'seo-geo-aeo-research',
     ];
 
     if (toolId && validTabs.includes(toolId as ToolTab)) {
@@ -202,7 +239,6 @@ export default function Tools() {
     }
 
     if (location.pathname.includes('seo-geo-aeo') || location.pathname.includes('/tools/seo-geo-aeo-research')) return 'seo-geo-aeo-research';
-
     if (location.pathname.includes('glassmorphism') || location.pathname.includes('neumorphism')) return 'glassmorphism-neumorphism-generator';
     if (location.pathname.includes('svg-optimizer') || location.pathname.includes('svg-minifier')) return 'svg-optimizer';
     if (location.pathname.includes('cron-generator') || location.pathname.includes('cron-explainer')) return 'cron-generator';
@@ -266,78 +302,44 @@ export default function Tools() {
 
   const activeTab = getTabFromPath();
 
-  // Track scroll position continuously when browsing tools overview
-  useEffect(() => {
-    if (activeTab === 'overview') {
-      const handleScroll = () => {
-        const y = window.scrollY || document.documentElement.scrollTop || 0;
-        if (y > 40) {
-          sessionStorage.setItem('samaxon_tools_scroll_pos', y.toString());
-        }
-      };
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      return () => window.removeEventListener('scroll', handleScroll);
-    }
-  }, [activeTab]);
+  useLayoutEffect(() => {
+    resetScrollToTop();
+    const raf = window.requestAnimationFrame(() => {
+      resetScrollToTop();
+      resizeSmoothScroll();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [activeTab, categorySlug, location.pathname]);
 
-  // Restore scroll position when navigating back to tools overview
-  useEffect(() => {
-    if (activeTab === 'overview') {
-      const savedPosStr = sessionStorage.getItem('samaxon_tools_scroll_pos');
-      const lastToolId = sessionStorage.getItem('samaxon_last_tool_id');
-      const top = savedPosStr ? parseInt(savedPosStr, 10) : 0;
-
-      if (lastToolId || (!isNaN(top) && top > 0)) {
-        const performRestore = () => {
-          if (lastToolId) {
-            const cardEl = document.getElementById(`tool-card-${lastToolId}`);
-            if (cardEl) {
-              cardEl.scrollIntoView({ behavior: 'instant', block: 'center' });
-              return;
-            }
-          }
-          if (top > 0) {
-            window.scrollTo({ top, left: 0, behavior: 'instant' });
-            document.documentElement.scrollTop = top;
-            document.body.scrollTop = top;
-          }
-        };
-
-        const timer1 = setTimeout(performRestore, 30);
-        const timer2 = setTimeout(performRestore, 120);
-        const timer3 = setTimeout(performRestore, 280);
-        return () => {
-          clearTimeout(timer1);
-          clearTimeout(timer2);
-          clearTimeout(timer3);
-        };
-      }
-    }
-  }, [activeTab]);
-
-  // If viewing a category detail page, render CategoryDetailView
   if (categorySlug) {
     if (matchedCategory) {
       return <CategoryDetailView category={matchedCategory} />;
     }
     return (
-      <div className="min-h-screen bg-[#FFFDF8] pt-28 sm:pt-32 pb-24 text-left" id="samaxon-tools-category-not-found">
-        <div className="max-w-xl mx-auto px-4 text-center space-y-6 py-20">
-          <div className="w-16 h-16 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center mx-auto border border-[#D6B46A]/30">
-            <LayoutGrid className="w-8 h-8" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="font-display font-bold text-2xl text-[#111111]">Category Not Found</h1>
-            <p className="text-sm text-[#554F49]">The requested tool category could not be located or may have been reorganized.</p>
-          </div>
-          <div>
-            <Link
-              to="/tools"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] text-[#D6B46A] text-xs font-mono uppercase font-bold hover:bg-[#222222] transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Explore All Categories
-            </Link>
+      <div
+        className="min-h-screen bg-[#EEF0F4] pt-28 sm:pt-32 pb-24 text-left"
+        id="samaxon-tools-category-not-found"
+      >
+        <div className="max-w-xl mx-auto px-4 text-center space-y-6 py-16">
+          <div className="soft-bento-card p-8 sm:p-10 space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-white text-[#6355E8] flex items-center justify-center mx-auto border border-slate-900/[0.06] shadow-sm">
+              <LayoutGrid className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-display font-bold text-2xl text-[#171A24]">Category Not Found</h1>
+              <p className="text-sm text-[#5B6475]">
+                The requested tool category could not be located or may have been reorganized.
+              </p>
+            </div>
+            <div>
+              <Link
+                to="/tools"
+                className="soft-pill-primary inline-flex items-center gap-2 px-6 py-3 text-xs font-bold"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Explore All Categories</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -347,34 +349,16 @@ export default function Tools() {
   const handleTabChange = (tab: ToolTab) => {
     setSwitchMenuOpen(false);
     const targetUrl = tab === 'overview' ? '/tools' : `/tools/${tab}`;
-    if (tab !== 'overview') {
-      const scrollPos = window.scrollY || document.documentElement.scrollTop || 0;
-      sessionStorage.setItem('samaxon_tools_scroll_pos', scrollPos.toString());
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    } else {
-      const savedPosStr = sessionStorage.getItem('samaxon_tools_scroll_pos');
-      if (savedPosStr) {
-        const top = parseInt(savedPosStr, 10);
-        if (!isNaN(top) && top > 0) {
-          setTimeout(() => {
-            window.scrollTo({ top, left: 0, behavior: 'instant' });
-            document.documentElement.scrollTop = top;
-            document.body.scrollTop = top;
-          }, 40);
-        }
-      }
-    }
+    resetScrollToTop();
     navigate(targetUrl);
   };
 
-  const currentToolConfig = toolsConfig.find(t => t.id === activeTab);
+  const currentToolConfig = toolsConfig.find((t) => t.id === activeTab);
   const currentToolSeo = getToolSeoMetadata(activeTab);
   const toolSchemas = [
     generateToolJsonLdSchema(currentToolSeo),
     generateToolFaqSchema(currentToolSeo),
-    generateToolHowToSchema(currentToolSeo)
+    generateToolHowToSchema(currentToolSeo),
   ];
 
   const getToolTitle = () => {
@@ -385,7 +369,7 @@ export default function Tools() {
   const toolCategory = activeTab !== 'overview' ? getCategoryForTool(activeTab) : null;
 
   return (
-    <div className="min-h-screen bg-[#FFFDF8] pt-28 sm:pt-32 pb-24 text-left" id="samaxon-tools-hub">
+    <div className="min-h-screen bg-[#EEF0F4] pt-28 sm:pt-32 pb-24 text-left text-[#171A24]" id="samaxon-tools-hub">
       <SEO
         title={currentToolSeo.pageTitle}
         description={currentToolSeo.metaDescription}
@@ -394,26 +378,31 @@ export default function Tools() {
         schemas={toolSchemas}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-        {/* Navigation Breadcrumb / Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-5">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-xs sm:text-sm font-mono text-[#554F49] overflow-x-auto py-1">
-            <Link to="/" className="hover:text-[#111111] transition-colors shrink-0">Home</Link>
-            <ChevronRight className="w-4 h-4 text-[#D6B46A] shrink-0" />
-            <Link 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        {/* Soft-3D Breadcrumb & Privacy Status Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-900/[0.06]">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B6475] overflow-x-auto py-1"
+          >
+            <Link to="/" className="hover:text-[#171A24] transition-colors shrink-0">
+              Home
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+            <Link
               to="/tools"
-              className={`hover:text-[#111111] transition-colors shrink-0 ${
-                activeTab === 'overview' ? 'text-[#111111] font-bold' : 'text-[#8A6D3B] font-bold'
+              className={`hover:text-[#171A24] transition-colors shrink-0 ${
+                activeTab === 'overview' ? 'text-[#171A24] font-bold' : 'text-[#6355E8] font-bold'
               }`}
             >
-              TOOLS
+              Tools
             </Link>
             {activeTab !== 'overview' && toolCategory && (
               <>
-                <ChevronRight className="w-4 h-4 text-[#D6B46A] shrink-0" />
-                <Link 
+                <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+                <Link
                   to={`/tools/category/${toolCategory.slug}`}
-                  className="hover:text-[#111111] transition-colors shrink-0 max-w-[180px] sm:max-w-none truncate"
+                  className="hover:text-[#171A24] transition-colors shrink-0 max-w-[180px] sm:max-w-none truncate"
                 >
                   {toolCategory.name}
                 </Link>
@@ -421,8 +410,8 @@ export default function Tools() {
             )}
             {activeTab !== 'overview' && (
               <>
-                <ChevronRight className="w-4 h-4 text-[#D6B46A] shrink-0" />
-                <span className="text-[#111111] font-bold uppercase truncate max-w-[180px] sm:max-w-none shrink-0">
+                <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+                <span className="text-[#171A24] font-bold truncate max-w-[180px] sm:max-w-none shrink-0">
                   {currentToolConfig?.shortName || getToolTitle()}
                 </span>
               </>
@@ -430,63 +419,51 @@ export default function Tools() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-2 px-3.5 py-1.5 bg-[#D6B46A]/15 border border-[#D6B46A]/35 text-[#A68936] text-xs font-mono uppercase font-bold rounded-full">
-              <ShieldCheck className="w-4 h-4 text-[#A68936]" />
-              100% Client-Side Privacy
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] text-xs font-semibold text-[#5B6475]">
+              <span className="w-2 h-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.85} />
+              <span>100% Client-Side Privacy</span>
             </span>
           </div>
         </div>
 
-        {/* View Header: Active Tool Top Bar */}
+        {/* Active Tool Workspace Top Bar */}
         {activeTab !== 'overview' && (
-          /* Active Tool Top Action Bar: Back to Category/Tools + Switch Tool Dropdown */
-          <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="soft-card-elevated p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
               {toolCategory ? (
                 <Link
                   to={`/tools/category/${toolCategory.slug}`}
-                  className="group flex items-center gap-2 px-4 py-2.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] border border-[#D6B46A]/40 rounded-2xl text-xs font-mono uppercase font-bold cursor-pointer transition-all shadow-sm active:scale-95"
+                  className="soft-pill-secondary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5"
                 >
-                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                  <span>Back to {toolCategory.name}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={2} />
+                  <span>{toolCategory.name}</span>
                 </Link>
               ) : (
                 <Link
                   to="/tools"
-                  onClick={() => {
-                    const savedPosStr = sessionStorage.getItem('samaxon_tools_scroll_pos');
-                    if (savedPosStr) {
-                      const top = parseInt(savedPosStr, 10);
-                      if (!isNaN(top) && top > 0) {
-                        setTimeout(() => {
-                          window.scrollTo({ top, left: 0, behavior: 'instant' });
-                          document.documentElement.scrollTop = top;
-                          document.body.scrollTop = top;
-                        }, 20);
-                      }
-                    }
-                  }}
-                  className="group flex items-center gap-2 px-4 py-2.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] border border-[#D6B46A]/40 rounded-2xl text-xs font-mono uppercase font-bold cursor-pointer transition-all shadow-sm active:scale-95"
+                  onClick={() => resetScrollToTop()}
+                  className="soft-pill-secondary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5"
                 >
-                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={2} />
                   <span>All Tools</span>
                 </Link>
               )}
 
               <Link
                 to="/tools"
-                className="flex items-center gap-1.5 px-3 py-2 bg-[#FFFDF8] hover:bg-neutral-100 text-[#554F49] border border-neutral-200 rounded-2xl text-xs font-mono transition-colors"
-                title="View All Categories"
+                className="soft-pill-secondary px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
+                aria-label="View All Categories"
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">All Categories</span>
+                <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+                <span className="hidden sm:inline">All Tools</span>
               </Link>
 
-              <div>
-                <span className="text-[10px] font-mono uppercase font-bold text-[#A68936] tracking-widest block">
-                  {toolCategory ? toolCategory.name : 'Studio Tool'}
+              <div className="pl-1">
+                <span className="text-[11px] font-mono font-bold uppercase text-[#6355E8] tracking-wider block">
+                  {toolCategory ? toolCategory.name : 'Browser Workspace'}
                 </span>
-                <h1 className="font-display font-bold text-lg sm:text-xl text-[#111111]">
+                <h1 className="font-display font-bold text-lg sm:text-xl text-[#171A24]">
                   {getToolTitle()}
                 </h1>
               </div>
@@ -496,34 +473,48 @@ export default function Tools() {
             <div className="relative" ref={switchMenuRef}>
               <button
                 type="button"
-                onClick={() => setSwitchMenuOpen(prev => !prev)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#FFFDF8] hover:bg-neutral-50 border border-[#D6B46A]/35 text-[#111111] rounded-2xl text-xs font-mono font-bold cursor-pointer transition-all"
+                onClick={() => setSwitchMenuOpen((prev) => !prev)}
+                className="soft-pill-secondary px-4 py-2.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
               >
-                <LayoutGrid className="w-4 h-4 text-[#A68936]" />
-                <span>Switch Tool</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-[#8A8178] transition-transform ${switchMenuOpen ? 'rotate-180' : ''}`} />
+                <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+                <span>Switch Tool ({toolsConfig.length})</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#8C95A6] transition-transform duration-200 ${
+                    switchMenuOpen ? 'rotate-180 text-[#6355E8]' : ''
+                  }`}
+                />
               </button>
 
               {switchMenuOpen && (
-                <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] bg-white border border-[#D6B46A]/30 rounded-2xl shadow-2xl py-2 z-50 text-left">
-                  <div className="px-3.5 py-1.5 border-b border-neutral-100 text-[10px] font-mono uppercase tracking-wider text-[#8A8178] font-bold">
+                <div
+                  data-lenis-prevent
+                  className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] bg-white border border-slate-900/[0.08] rounded-[20px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16)] py-2 z-50 text-left"
+                >
+                  <div className="px-3.5 py-2 border-b border-slate-900/[0.06] text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-bold">
                     Select a Studio Tool
                   </div>
-                  <div className="max-h-80 overflow-y-auto custom-scrollbar">
+                  <div data-lenis-prevent className="max-h-80 overflow-y-auto custom-scrollbar">
                     {toolsConfig.map((t) => (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => handleTabChange(t.id)}
-                        className={`w-full px-3.5 py-2.5 text-xs font-mono flex items-center justify-between hover:bg-[#FFFDF8] cursor-pointer transition-colors ${
-                          activeTab === t.id ? 'bg-[#D6B46A]/15 text-[#111111] font-bold' : 'text-[#554F49]'
+                        className={`w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[#F6F7FA] cursor-pointer transition-colors ${
+                          activeTab === t.id
+                            ? 'bg-[#6355E8]/10 text-[#6355E8] font-bold'
+                            : 'text-[#171A24]'
                         }`}
                       >
                         <span className="truncate pr-2">{t.name}</span>
                         {t.enabled ? (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Online" />
+                          <span
+                            className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
+                            aria-label="Online"
+                          />
                         ) : (
-                          <span className="text-[9px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-bold shrink-0">Maintenance</span>
+                          <span className="text-[9px] px-1.5 py-0.5 bg-[#F59E0B]/15 text-[#D97706] rounded font-bold shrink-0">
+                            Maintenance
+                          </span>
                         )}
                       </button>
                     ))}
@@ -534,29 +525,28 @@ export default function Tools() {
           </div>
         )}
 
-        {/* Tab Content Display */}
-        <div className="pt-2">
+        {/* Active View Content */}
+        <div className="pt-1">
           {activeTab === 'overview' && (
-            <ToolsOverview 
-              onSelectTool={(tool) => handleTabChange(tool)} 
-            />
+            <ToolsOverview onSelectTool={(tool) => handleTabChange(tool)} />
           )}
 
           {/* Maintenance Guard for Individual Tools */}
           {activeTab !== 'overview' && currentToolConfig && !currentToolConfig.enabled ? (
-            <div className="bg-white border border-amber-300 rounded-[32px] p-8 sm:p-12 text-center space-y-5 max-w-xl mx-auto shadow-md">
-              <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto shadow-sm">
+            <div className="soft-bento-card p-8 sm:p-12 text-center space-y-5 max-w-xl mx-auto">
+              <div className="w-16 h-16 rounded-2xl bg-[#F59E0B]/10 text-[#D97706] border border-[#F59E0B]/25 flex items-center justify-center mx-auto">
                 <AlertTriangle className="w-8 h-8" />
               </div>
               <div className="space-y-2">
-                <span className="px-3 py-1 bg-amber-100 text-amber-800 text-[10px] font-mono uppercase font-bold rounded-full">
+                <span className="px-3 py-1 bg-[#F59E0B]/10 text-[#D97706] text-[10px] font-mono uppercase font-bold rounded-full">
                   Under Scheduled Maintenance
                 </span>
-                <h3 className="font-display font-bold text-2xl text-[#111111]">
+                <h3 className="font-display font-bold text-2xl text-[#171A24]">
                   {currentToolConfig.name} is Temporarily Offline
                 </h3>
-                <p className="text-sm text-[#8A8178] leading-relaxed">
-                  {currentToolConfig.maintenanceNotice || 'Our engineers are currently updating the client-side engine for this tool. It will be restored shortly.'}
+                <p className="text-sm text-[#5B6475] leading-relaxed">
+                  {currentToolConfig.maintenanceNotice ||
+                    'Our engineers are currently updating the client-side engine for this tool. It will be restored shortly.'}
                 </p>
               </div>
 
@@ -564,7 +554,7 @@ export default function Tools() {
                 <button
                   type="button"
                   onClick={() => handleTabChange('overview')}
-                  className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-mono uppercase font-bold cursor-pointer transition-all shadow-md"
+                  className="soft-pill-primary w-full sm:w-auto px-6 py-3 text-xs font-bold cursor-pointer"
                 >
                   Explore Other Available Tools
                 </button>
@@ -576,212 +566,60 @@ export default function Tools() {
                 key={activeTab}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full"
               >
-                {activeTab === 'website-launch-readiness' && (
-                  <WebsiteLaunchReadinessChecker />
-                )}
-
-              {activeTab === 'website-project-scope-builder' && (
-                <WebsiteProjectScopeBuilder />
-              )}
-
-              {activeTab === 'design-system-generator' && (
-                <DesignSystemGenerator />
-              )}
-
-              {activeTab === 'website-accessibility-auditor' && (
-                <WebsiteAccessibilityAuditor />
-              )}
-
-              {activeTab === 'website-content-brief-generator' && (
-                <WebsiteContentBriefGenerator />
-              )}
-
-              {activeTab === 'open-graph-preview-designer' && (
-                <OpenGraphPreviewDesigner />
-              )}
-
-              {activeTab === 'internal-link-planner' && (
-                <InternalLinkPlanner />
-              )}
-
-              {activeTab === 'responsive-breakpoint-tester' && (
-                <ResponsiveBreakpointTester />
-              )}
-
-              {activeTab === 'seo-competitor-gap-analyzer' && (
-                <SeoCompetitorGapAnalyzer />
-              )}
-
-              {activeTab === 'website-privacy-policy-builder' && (
-                <WebsitePrivacyInformationBuilder />
-              )}
-
-              {activeTab === 'canonical-url-validator' && (
-                <CanonicalUrlValidator />
-              )}
-
-              {activeTab === 'api-request-builder' && (
-                <ApiRequestBuilder />
-              )}
-
-              {activeTab === 'client-discovery-questionnaire' && (
-                <ClientDiscoveryQuestionnaire />
-              )}
-
-              {activeTab === 'pdf-tools' && (
-                <PdfTools />
-              )}
-
-              {activeTab === 'pdf-to-word-converter' && (
-                <PdfToWordConverter />
-              )}
-
-              {activeTab === 'password-generator' && (
-                <PasswordGenerator />
-              )}
-
-              {activeTab === 'word-counter' && (
-                <WordCounter />
-              )}
-
-              {activeTab === 'age-calculator' && (
-                <AgeCalculator />
-              )}
-
-              {activeTab === 'json-formatter-validator' && (
-                <JsonFormatterValidator />
-              )}
-
-              {activeTab === 'utm-campaign-url-builder' && (
-                <UtmCampaignUrlBuilder />
-              )}
-
-              {activeTab === 'time-zone-converter' && (
-                <TimeZoneConverter />
-              )}
-
-              {activeTab === 'text-diff-checker' && (
-                <TextDiffChecker />
-              )}
-
-              {activeTab === 'url-encoder-decoder' && (
-                <UrlEncoderDecoder />
-              )}
-
-              {activeTab === 'image-steganography' && (
-                <ImageSteganography />
-              )}
-
-              {activeTab === 'website-seo-audit' && (
-                <WebsiteSeoAudit />
-              )}
-
-              {activeTab === 'website-speed-checker' && (
-                <WebsiteSpeedChecker />
-              )}
-
-              {activeTab === 'website-project-brief' && (
-                <AiProjectBriefGenerator />
-              )}
-
-              {activeTab === 'roi-calculator' && (
-                <WebsiteRoiCalculator />
-              )}
-
-              {activeTab === 'qr-generator' && (
-                <QrCodeGenerator />
-              )}
-
-              {activeTab === 'business-name-generator' && (
-                <BusinessNameGenerator />
-              )}
-
-              {activeTab === 'invoice-generator' && (
-                <InvoiceGenerator />
-              )}
-
-              {activeTab === 'analyzer' && (
-                <WebsiteAnalyzer />
-              )}
-
-              {activeTab === 'pdf-tool' && (
-                <PdfReducerSigner />
-              )}
-
-              {activeTab === 'bg-remover' && (
-                <AiBackgroundRemover />
-              )}
-
-              {activeTab === 'upscaler' && (
-                <AiImageUpscaler />
-              )}
-
-              {activeTab === 'vectorizer' && (
-                <VectorSvgConverter />
-              )}
-
-              {activeTab === 'converter' && (
-                <ImageConverter />
-              )}
-
-              {activeTab === 'calculator' && (
-                <UniversalCalculator />
-              )}
-
-              {activeTab === 'compressor' && (
-                <PhotoCompressor />
-              )}
-
-              {activeTab === 'resizer' && (
-                <PhotoResizer />
-              )}
-
-              {activeTab === 'glassmorphism-neumorphism-generator' && (
-                <GlassmorphismNeumorphismGenerator />
-              )}
-
-              {activeTab === 'svg-optimizer' && (
-                <SvgOptimizer />
-              )}
-
-              {activeTab === 'cron-generator' && (
-                <CronGenerator />
-              )}
-
-              {activeTab === 'regex-tester' && (
-                <RegexTester />
-              )}
-
-              {activeTab === 'markdown-to-html' && (
-                <MarkdownToHtml />
-              )}
-
-              {activeTab === 'jwt-debugger' && (
-                <JwtDebugger />
-              )}
-
-              {activeTab === 'favicon-generator' && (
-                <FaviconGenerator />
-              )}
-
-              {activeTab === 'whatsapp-link-generator' && (
-                <WhatsAppLinkGenerator />
-              )}
-
-              {activeTab === 'css-animation-builder' && (
-                <CssAnimationBuilder />
-              )}
-
-              {activeTab === 'color-contrast-checker' && (
-                <ColorContrastChecker />
-              )}
-
-              {activeTab === 'seo-geo-aeo-research' && (
-                <SeoGeoAeoResearchTool />
-              )}
+                {activeTab === 'website-launch-readiness' && <WebsiteLaunchReadinessChecker />}
+                {activeTab === 'website-project-scope-builder' && <WebsiteProjectScopeBuilder />}
+                {activeTab === 'design-system-generator' && <DesignSystemGenerator />}
+                {activeTab === 'website-accessibility-auditor' && <WebsiteAccessibilityAuditor />}
+                {activeTab === 'website-content-brief-generator' && <WebsiteContentBriefGenerator />}
+                {activeTab === 'open-graph-preview-designer' && <OpenGraphPreviewDesigner />}
+                {activeTab === 'internal-link-planner' && <InternalLinkPlanner />}
+                {activeTab === 'responsive-breakpoint-tester' && <ResponsiveBreakpointTester />}
+                {activeTab === 'seo-competitor-gap-analyzer' && <SeoCompetitorGapAnalyzer />}
+                {activeTab === 'website-privacy-policy-builder' && <WebsitePrivacyInformationBuilder />}
+                {activeTab === 'canonical-url-validator' && <CanonicalUrlValidator />}
+                {activeTab === 'api-request-builder' && <ApiRequestBuilder />}
+                {activeTab === 'client-discovery-questionnaire' && <ClientDiscoveryQuestionnaire />}
+                {activeTab === 'pdf-tools' && <PdfTools />}
+                {activeTab === 'pdf-to-word-converter' && <PdfToWordConverter />}
+                {activeTab === 'password-generator' && <PasswordGenerator />}
+                {activeTab === 'word-counter' && <WordCounter />}
+                {activeTab === 'age-calculator' && <AgeCalculator />}
+                {activeTab === 'json-formatter-validator' && <JsonFormatterValidator />}
+                {activeTab === 'utm-campaign-url-builder' && <UtmCampaignUrlBuilder />}
+                {activeTab === 'time-zone-converter' && <TimeZoneConverter />}
+                {activeTab === 'text-diff-checker' && <TextDiffChecker />}
+                {activeTab === 'url-encoder-decoder' && <UrlEncoderDecoder />}
+                {activeTab === 'image-steganography' && <ImageSteganography />}
+                {activeTab === 'website-seo-audit' && <WebsiteSeoAudit />}
+                {activeTab === 'website-speed-checker' && <WebsiteSpeedChecker />}
+                {activeTab === 'website-project-brief' && <AiProjectBriefGenerator />}
+                {activeTab === 'roi-calculator' && <WebsiteRoiCalculator />}
+                {activeTab === 'qr-generator' && <QrCodeGenerator />}
+                {activeTab === 'business-name-generator' && <BusinessNameGenerator />}
+                {activeTab === 'invoice-generator' && <InvoiceGenerator />}
+                {activeTab === 'analyzer' && <WebsiteAnalyzer />}
+                {activeTab === 'pdf-tool' && <PdfReducerSigner />}
+                {activeTab === 'bg-remover' && <AiBackgroundRemover />}
+                {activeTab === 'upscaler' && <AiImageUpscaler />}
+                {activeTab === 'vectorizer' && <VectorSvgConverter />}
+                {activeTab === 'converter' && <ImageConverter />}
+                {activeTab === 'calculator' && <UniversalCalculator />}
+                {activeTab === 'compressor' && <PhotoCompressor />}
+                {activeTab === 'resizer' && <PhotoResizer />}
+                {activeTab === 'glassmorphism-neumorphism-generator' && <GlassmorphismNeumorphismGenerator />}
+                {activeTab === 'svg-optimizer' && <SvgOptimizer />}
+                {activeTab === 'cron-generator' && <CronGenerator />}
+                {activeTab === 'regex-tester' && <RegexTester />}
+                {activeTab === 'markdown-to-html' && <MarkdownToHtml />}
+                {activeTab === 'jwt-debugger' && <JwtDebugger />}
+                {activeTab === 'favicon-generator' && <FaviconGenerator />}
+                {activeTab === 'whatsapp-link-generator' && <WhatsAppLinkGenerator />}
+                {activeTab === 'css-animation-builder' && <CssAnimationBuilder />}
+                {activeTab === 'color-contrast-checker' && <ColorContrastChecker />}
+                {activeTab === 'seo-geo-aeo-research' && <SeoGeoAeoResearchTool />}
               </motion.div>
             </React.Suspense>
           )}

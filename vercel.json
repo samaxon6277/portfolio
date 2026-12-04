@@ -1,20 +1,43 @@
 {
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/start-project",
       "destination": "/contact",
       "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/interior-designer-website-design",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/interior-design-website-development",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/website-design-for-hotels-delhi",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/gaming-website-development-india",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/business-automation-lead-generation-services",
+      "destination": "/services",
+      "permanent": true
     }
   ],
   "rewrites": [
-    {
-      "source": "/(about|services|projects|portfolio|edge|control|careers|contact|privacy|terms|refund|founder|team|company|case-studies|pricing|select-direction|partner|partner-program|guides|cost-guide|contract-checklist|updates|changelog|system-updates|tools|analyzer|website-analyzer|audit-fix|audit-fix-request|service-request|service-portal|admin|banquet-hall-website-design|resort-website-design|hotel-website-design|gym-website-design|restaurant-website-design|business-website-design|school-website-design|clinic-website-design|interior-designer-website-design|website-design-for-hotels-delhi|interior-design-website-development|gaming-website-development-india|business-automation-lead-generation-services|website-development-delhi)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/(tools|case-study)/:path*",
-      "destination": "/index.html"
-    },
     {
       "source": "/api/tools/seo-audit",
       "destination": "/api/tools-seo-audit"
@@ -28,7 +51,7 @@
       "destination": "/api/tools-generate-brief"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|manifest\\.json$|site\\.webmanifest$|favicon\\.svg$|favicon\\.png$|og-image\\.jpg$|google6c3bb0a21048c8cf\\.html$|services$|projects$|work$|pricing$|about$|contact$|partner$|careers$|tools$|guides$|case-studies$).*)",
       "destination": "/index.html"
     }
   ],
@@ -71,19 +94,20 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/admin",
       "headers": [
         {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate, max-age=0"
-        },
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/control",
+      "headers": [
         {
-          "key": "Pragma",
-          "value": "no-cache"
-        },
-        {
-          "key": "Expires",
-          "value": "0"
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },

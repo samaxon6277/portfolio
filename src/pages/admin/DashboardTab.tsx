@@ -1,10 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { 
-  Users, Bot, FileCheck, CheckCircle2, Briefcase, 
-  ArrowUpRight, Activity, Calendar, Chrome, Smartphone, Globe, 
-  Monitor, Compass, ShieldAlert, TrendingUp, Layers, ExternalLink,
-  MessageSquare, Sparkles, Filter, Check, Clock
+  Users, Bot, Briefcase, ArrowUpRight, Activity, Calendar, 
+  Smartphone, Globe, Monitor, TrendingUp, Layers, Sparkles, Clock
 } from 'lucide-react';
 import { Lead, JobApplication } from '../../types';
 import { analytics } from '../../utils/analytics';
@@ -17,6 +15,31 @@ interface DashboardTabProps {
   onNavigateTo: (targetTab: string) => void;
 }
 
+function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    let frame: number;
+    const duration = 550;
+    const start = performance.now();
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(value * eased));
+      if (progress < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return (
+    <span className="tabular-nums">
+      {prefix}
+      {display.toLocaleString('en-IN')}
+      {suffix}
+    </span>
+  );
+}
+
 export default function DashboardTab({ 
   leads = [], 
   careers = [], 
@@ -26,7 +49,6 @@ export default function DashboardTab({
 }: DashboardTabProps) {
   const [timelineView, setTimelineView] = useState<'all' | 'human' | 'bot'>('all');
 
-  // Compute stats strictly from real database records
   const analyticsData = useMemo(() => {
     const rawEvents = (activityLogs || []).map(l => ({
       ...l,
@@ -40,17 +62,15 @@ export default function DashboardTab({
     return analytics.computeStatsFromDatabase(rawEvents, rawBots, leads.length, careers.length);
   }, [leads.length, careers.length, botVisits, activityLogs]);
 
-  // Aggregate authentic pipeline and deals
   const totalLeads = leads.length;
-  const newLeads = leads.filter(l => (l.status as string || '').toLowerCase() === 'new').length;
-  const contactedLeads = leads.filter(l => (l.status as string || '').toLowerCase() === 'contacted').length;
+  const newLeads = leads.filter(l => ((l.status as string) || '').toLowerCase() === 'new').length;
+  const contactedLeads = leads.filter(l => ((l.status as string) || '').toLowerCase() === 'contacted').length;
   const qualifiedLeads = leads.filter(l => {
-    const s = (l.status as string || '').toLowerCase();
+    const s = ((l.status as string) || '').toLowerCase();
     return s === 'negotiating' || s === 'won' || s === 'qualified' || s === 'demo sent';
   }).length;
-  const wonLeads = leads.filter(l => (l.status as string || '').toLowerCase() === 'won').length;
+  const wonLeads = leads.filter(l => ((l.status as string) || '').toLowerCase() === 'won').length;
 
-  // Real pipeline valuation estimated strictly from authentic client budget selections
   const pipelineValuation = useMemo(() => {
     let totalEst = 0;
     leads.forEach(l => {
@@ -68,19 +88,16 @@ export default function DashboardTab({
       } else if (budget.includes('25,000')) {
         totalEst += 25000;
       }
-      // Zero mock padding if not specified
     });
     return totalEst;
   }, [leads]);
 
-  // Authentic Careers Breakdown
   const totalApplicants = careers.length;
   const pendingCareers = careers.filter(c => {
-    const s = (c.status as string || '').toLowerCase();
+    const s = ((c.status as string) || '').toLowerCase();
     return s === 'new' || s === 'submitted' || s === 'reviewing' || s === 'shortlisted';
   }).length;
 
-  // Real Devices aggregation from activityLogs
   const deviceStats = useMemo(() => {
     let mobile = 0;
     let desktop = 0;
@@ -110,7 +127,6 @@ export default function DashboardTab({
     };
   }, [activityLogs]);
 
-  // Real Browser aggregation
   const browserStats = useMemo(() => {
     let chrome = 0;
     let safari = 0;
@@ -131,29 +147,12 @@ export default function DashboardTab({
     return { chrome, safari, firefox, edge, other, total };
   }, [activityLogs]);
 
-  // Real Top Visited Routes from activity logs
-  const topRoutes = useMemo(() => {
-    const counts: Record<string, number> = {};
-    activityLogs.forEach(log => {
-      const desc = log.description || '';
-      const match = desc.match(/Path:\s*([^\s,]+)/i);
-      const path = match ? match[1] : (log.entityType || '/');
-      counts[path] = (counts[path] || 0) + 1;
-    });
-    return Object.entries(counts)
-      .map(([path, count]) => ({ path, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
-  }, [activityLogs]);
-
-  // Authentic Conversion Rate calculation
   const totalHumanImpressions = analyticsData.pageViews || activityLogs.length;
   const totalSubmissions = totalLeads + totalApplicants;
   const conversionRate = totalHumanImpressions > 0 
-    ? ((totalSubmissions / totalHumanImpressions) * 100).toFixed(1)
-    : '0.0';
+    ? Number(((totalSubmissions / totalHumanImpressions) * 100).toFixed(1))
+    : 0;
 
-  // Real AI vs Indexer Bots categorization
   const botBreakdown = useMemo(() => {
     let aiBotsCount = 0;
     let searchBotsCount = 0;
@@ -183,13 +182,11 @@ export default function DashboardTab({
     };
   }, [botVisits]);
 
-  // 7-day Traffic Curves (real counts)
   const chartData = analyticsData.chartData;
   const chartBots = analyticsData.chartBots;
   const days = ['6d ago', '5d ago', '4d ago', '3d ago', '2d ago', 'Yesterday', 'Today'];
   const isChartEmpty = chartData.reduce((a, b) => a + b, 0) === 0 && chartBots.reduce((a, b) => a + b, 0) === 0;
 
-  // Pure SVG Line Graph Renderer - High Contrast Technical Curve
   const maxVal = Math.max(8, ...chartData, ...chartBots);
   const width = 640;
   const height = 190;
@@ -207,136 +204,158 @@ export default function DashboardTab({
     return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
   }).join(' ');
 
-  // Top metric cards
   const kpis = [
     {
-      title: 'Active Inquiries',
-      value: totalLeads,
-      meta: newLeads > 0 ? `${newLeads} new awaiting review` : 'All inquiries triaged',
+      title: 'Client Inquiries',
+      numericValue: totalLeads,
+      prefix: '',
+      suffix: '',
+      meta: newLeads > 0 ? `${newLeads} new awaiting triage` : 'All inquiries reviewed',
       icon: Users,
-      color: '#D6B46A',
+      tintClass: 'bg-[#6355E8]/10 text-[#6355E8]',
+      pillClass: 'bg-[#6355E8]/10 text-[#6355E8]',
       linkTo: 'leads',
       trend: `${contactedLeads} in discussion`
     },
     {
       title: 'Estimated Pipeline',
-      value: pipelineValuation > 0 
-        ? `₹${(pipelineValuation / 1000).toLocaleString('en-IN')}k`
-        : '₹0',
-      meta: totalLeads > 0 
-        ? `${qualifiedLeads} qualified of ${totalLeads} real inquiries`
-        : 'No active inquiries',
+      numericValue: Math.round(pipelineValuation / 1000),
+      prefix: '₹',
+      suffix: pipelineValuation > 0 ? 'k' : '',
+      meta: totalLeads > 0 ? `${qualifiedLeads} qualified of ${totalLeads} inquiries` : 'No active pipeline yet',
       icon: TrendingUp,
-      color: '#BFA15A',
+      tintClass: 'bg-emerald-500/10 text-emerald-600',
+      pillClass: 'bg-emerald-500/10 text-emerald-700',
       linkTo: 'leads',
-      trend: `${wonLeads} closed deals`
+      trend: `${wonLeads} won deals`
     },
     {
-      title: 'Conversion Ratio',
-      value: `${conversionRate}%`,
-      meta: `${totalSubmissions} submissions / ${totalHumanImpressions} visits`,
+      title: 'Conversion Rate',
+      numericValue: conversionRate,
+      prefix: '',
+      suffix: '%',
+      meta: `${totalSubmissions} submissions · ${totalHumanImpressions} sessions`,
       icon: Activity,
-      color: '#10B981',
+      tintClass: 'bg-sky-500/10 text-sky-600',
+      pillClass: 'bg-sky-500/10 text-sky-700',
       linkTo: 'leads',
       trend: 'Session to inquiry'
     },
     {
       title: 'Talent Applications',
-      value: totalApplicants,
-      meta: pendingCareers > 0 ? `${pendingCareers} candidates pending` : 'All candidates reviewed',
+      numericValue: totalApplicants,
+      prefix: '',
+      suffix: '',
+      meta: pendingCareers > 0 ? `${pendingCareers} candidates awaiting review` : 'All candidates triaged',
       icon: Briefcase,
-      color: '#8A8178',
+      tintClass: 'bg-amber-500/10 text-amber-600',
+      pillClass: 'bg-amber-500/10 text-amber-700',
       linkTo: 'careers',
-      trend: 'Active growth roles'
+      trend: 'Active hiring pipeline'
     },
     {
-      title: 'Crawler Interceptions',
-      value: botVisits.length,
-      meta: `${botBreakdown.ai} AI bots • ${botBreakdown.search} indexers`,
+      title: 'Crawler Visits',
+      numericValue: botVisits.length,
+      prefix: '',
+      suffix: '',
+      meta: `${botBreakdown.ai} AI engines · ${botBreakdown.search} search bots`,
       icon: Bot,
-      color: '#F43F5E',
+      tintClass: 'bg-[#6355E8]/10 text-[#6355E8]',
+      pillClass: 'bg-[#E9ECF1] text-[#5B6475]',
       linkTo: 'bot-logs',
-      trend: 'Server bot compass'
+      trend: 'AEO & search indexers'
     },
     {
-      title: 'Telemetry Stream',
-      value: activityLogs.length,
-      meta: 'Synchronized to Supabase',
+      title: 'Workspace Events',
+      numericValue: activityLogs.length,
+      prefix: '',
+      suffix: '',
+      meta: 'Synchronized with Supabase',
       icon: Layers,
-      color: '#111111',
+      tintClass: 'bg-slate-500/10 text-[#171A24]',
+      pillClass: 'bg-[#E9ECF1] text-[#5B6475]',
       linkTo: 'activity-logs',
-      trend: 'Verified site events'
+      trend: 'Audit log records'
     }
   ];
 
+  const getStatusBadgeStyle = (status: string) => {
+    const s = (status || 'new').toLowerCase();
+    if (s === 'won' || s === 'qualified') {
+      return 'bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white shadow-[0_4px_10px_-2px_rgba(16,185,129,0.3)]';
+    }
+    if (s === 'contacted' || s === 'demo sent') {
+      return 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_4px_10px_-2px_rgba(99,85,232,0.3)]';
+    }
+    if (s === 'negotiating' || s === 'follow-up') {
+      return 'bg-[linear-gradient(135deg,#FBBF24_0%,#F59E0B_100%)] text-amber-950 shadow-[0_4px_10px_-2px_rgba(245,158,11,0.3)]';
+    }
+    return 'bg-[linear-gradient(135deg,#7CC4FA_0%,#38BDF8_100%)] text-sky-950 shadow-[0_4px_10px_-2px_rgba(56,189,248,0.28)]';
+  };
+
   return (
-    <div className="space-y-8 text-left" id="dashboard-tab-panel">
+    <div className="space-y-6 text-left" id="dashboard-tab-panel">
       
-      {/* Title block */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-5">
+      {/* Top Executive Bento Header Card */}
+      <div className="bg-[#F6F7FA] border border-white/90 rounded-[28px] p-5 sm:p-6 shadow-[0_18px_38px_-10px_rgba(23,26,36,0.06),inset_0_1px_0_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase text-[#BFA15A] tracking-widest font-black">
-              Executive Telemetry & CRM
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          </div>
-          <h2 className="font-display text-2xl font-black text-[#111111] tracking-tight mt-0.5">
-            Operating Overview & Metrics
+          <span className="text-xs font-semibold text-[#6355E8] tracking-tight block">
+            SamaXon Studio Operations
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-tight mt-0.5">
+            Executive Overview & Pipeline
           </h2>
         </div>
         
-        <div className="flex items-center gap-3">
-          <div className="bg-white border border-[#D6B46A]/20 rounded-xl px-3.5 py-2 flex items-center gap-2 text-xs font-semibold text-[#111111] shadow-sm">
-            <Calendar className="w-3.5 h-3.5 text-[#D6B46A]" />
-            <span>{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="bg-white border border-slate-900/[0.06] rounded-full px-4 py-2 flex items-center gap-2 text-xs font-semibold text-[#171A24] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.04)]">
+            <Calendar className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+            <span>{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
           </div>
 
           <button 
+            type="button"
             onClick={() => onNavigateTo('leads')}
-            className="px-4 py-2 bg-[#111111] text-white hover:text-[#D6B46A] hover:bg-[#222222] text-xs font-bold uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 duration-200 cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2 rounded-full bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white text-xs font-semibold shadow-[0_10px_22px_-6px_rgba(99,85,232,0.4),inset_0_1px_0_rgba(255,255,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] transition-all cursor-pointer flex items-center gap-1.5"
           >
-            <span>Open Pipeline</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Open Client Pipeline</span>
+            <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
           </button>
         </div>
       </div>
 
       {/* Primary KPI Bento Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {kpis.map((kpi, i) => {
           const Icon = kpi.icon;
           return (
             <motion.div
               key={kpi.title}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.04 }}
+              transition={{ delay: i * 0.04, duration: 0.25 }}
               onClick={() => onNavigateTo(kpi.linkTo)}
-              className="bg-white hover:bg-[#FFFDF8] border border-[#D6B46A]/20 hover:border-[#D6B46A]/50 rounded-2xl p-5 transition-all duration-300 cursor-pointer group shadow-sm flex flex-col justify-between relative overflow-hidden"
+              className="bg-white border border-slate-900/[0.06] rounded-[22px] p-5 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05),0_2px_6px_-1px_rgba(23,26,36,0.03),inset_0_1px_0_0_rgba(255,255,255,1)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-8px_rgba(23,26,36,0.08)] transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between border-b border-neutral-100 pb-3 mb-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A8178]">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-900/[0.05]">
+                <span className="text-xs font-semibold text-[#5B6475]">
                   {kpi.title}
                 </span>
-                <div 
-                  className="w-9 h-9 rounded-xl flex items-center justify-center border border-[#D6B46A]/20 bg-[#FFFDF8] shadow-xs"
-                  style={{ color: kpi.color }}
-                >
-                  <Icon className="w-4 h-4" />
+                <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center ${kpi.tintClass}`}>
+                  <Icon className="w-4 h-4" strokeWidth={1.85} />
                 </div>
               </div>
 
               <div>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-3xl font-black text-[#111111] font-display">
-                    {kpi.value}
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-3xl font-bold text-[#171A24] font-display tracking-tight tabular-nums">
+                    <AnimatedCounter value={kpi.numericValue} prefix={kpi.prefix} suffix={kpi.suffix} />
                   </span>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#BFA15A] bg-[#BFA15A]/10 px-2 py-0.5 rounded-md">
+                  <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${kpi.pillClass}`}>
                     {kpi.trend}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#8A8178] mt-2 font-medium">
+                <p className="text-xs text-[#5B6475] mt-2">
                   {kpi.meta}
                 </p>
               </div>
@@ -345,155 +364,133 @@ export default function DashboardTab({
         })}
       </div>
 
-      {/* Interactive 4-Step Conversion Funnel */}
-      <div className="bg-white border border-[#D6B46A]/20 rounded-3xl p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D6B46A]/10 pb-4 mb-5">
+      {/* 4-Stage Acquisition & Conversion Pipeline Bento */}
+      <div className="bg-[#F6F7FA] border border-white/90 rounded-[28px] p-5 sm:p-6 shadow-[0_18px_38px_-10px_rgba(23,26,36,0.06),inset_0_1px_0_0_rgba(255,255,255,0.95)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-900/[0.06]">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase text-[#BFA15A] tracking-widest font-black">
-                End-to-End Acquisition Stream
-              </span>
-            </div>
-            <h3 className="font-display text-sm font-bold text-[#111111] uppercase tracking-wider mt-0.5">
-              Client Conversion Funnel
+            <h3 className="font-display text-base font-bold text-[#171A24]">
+              Client Acquisition Funnel
             </h3>
+            <p className="text-xs text-[#5B6475]">
+              Real-time progression from initial visit to qualified engagement
+            </p>
           </div>
-          <span className="text-xs font-mono text-[#8A8178]">
-            Authentic Telemetry Pipeline
+          <span className="text-xs font-mono text-[#5B6475] bg-white px-3 py-1 rounded-full border border-slate-900/[0.06] tabular-nums">
+            {totalSubmissions} active conversions
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Stage 1 */}
-          <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/20 flex flex-col justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-[20px] bg-white border border-slate-900/[0.06] shadow-[0_8px_20px_-6px_rgba(23,26,36,0.04)] flex flex-col justify-between">
             <div>
-              <span className="text-[9px] font-mono uppercase font-bold text-[#8A8178] block">Step 01 • Traffic</span>
-              <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider mt-1">Page Impressions</h4>
-              <p className="text-2xl font-black font-display text-[#111111] mt-2">{totalHumanImpressions}</p>
+              <span className="text-[11px] font-mono font-semibold text-[#8C96A8] block">01 · Ingress</span>
+              <h4 className="text-xs font-bold text-[#171A24] mt-1">Page Sessions</h4>
+              <p className="text-2xl font-bold font-display text-[#171A24] mt-2 tabular-nums">{totalHumanImpressions}</p>
             </div>
-            <div className="pt-3 border-t border-[#D6B46A]/10 mt-3 text-[10px] font-mono text-[#8A8178]">
-              100% Ingress Top-of-Funnel
+            <div className="pt-3 border-t border-slate-900/[0.05] mt-3 text-[11px] text-[#5B6475]">
+              Top-of-funnel visitors
             </div>
           </div>
 
-          {/* Stage 2 */}
-          <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/20 flex flex-col justify-between">
+          <div className="p-4 rounded-[20px] bg-white border border-slate-900/[0.06] shadow-[0_8px_20px_-6px_rgba(23,26,36,0.04)] flex flex-col justify-between">
             <div>
-              <span className="text-[9px] font-mono uppercase font-bold text-[#8A8178] block">Step 02 • Intent</span>
-              <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider mt-1">CTA & Form Starts</h4>
-              <p className="text-2xl font-black font-display text-[#BFA15A] mt-2">
+              <span className="text-[11px] font-mono font-semibold text-[#6355E8] block">02 · Intent</span>
+              <h4 className="text-xs font-bold text-[#171A24] mt-1">CTA & WhatsApp Clicks</h4>
+              <p className="text-2xl font-bold font-display text-[#6355E8] mt-2 tabular-nums">
                 {analyticsData.formStarts + analyticsData.whatsappClickouts}
               </p>
             </div>
-            <div className="pt-3 border-t border-[#D6B46A]/10 mt-3 text-[10px] font-mono text-[#8A8178]">
+            <div className="pt-3 border-t border-slate-900/[0.05] mt-3 text-[11px] text-[#5B6475]">
               {totalHumanImpressions > 0 
-                ? `${Math.round(((analyticsData.formStarts + analyticsData.whatsappClickouts) / Math.max(1, totalHumanImpressions)) * 100)}% Engagement Rate`
-                : 'Direct visitors'}
+                ? `${Math.round(((analyticsData.formStarts + analyticsData.whatsappClickouts) / Math.max(1, totalHumanImpressions)) * 100)}% engagement rate`
+                : 'Direct interactions'}
             </div>
           </div>
 
-          {/* Stage 3 */}
-          <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/20 flex flex-col justify-between">
+          <div className="p-4 rounded-[20px] bg-white border border-slate-900/[0.06] shadow-[0_8px_20px_-6px_rgba(23,26,36,0.04)] flex flex-col justify-between">
             <div>
-              <span className="text-[9px] font-mono uppercase font-bold text-[#8A8178] block">Step 03 • Action</span>
-              <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider mt-1">Inquiries Received</h4>
-              <p className="text-2xl font-black font-display text-[#D6B46A] mt-2">{totalSubmissions}</p>
+              <span className="text-[11px] font-mono font-semibold text-sky-600 block">03 · Submissions</span>
+              <h4 className="text-xs font-bold text-[#171A24] mt-1">Inquiries & Applicants</h4>
+              <p className="text-2xl font-bold font-display text-sky-600 mt-2 tabular-nums">{totalSubmissions}</p>
             </div>
-            <div className="pt-3 border-t border-[#D6B46A]/10 mt-3 text-[10px] font-mono text-[#8A8178]">
-              {totalLeads} Inquiries • {totalApplicants} Applicants
+            <div className="pt-3 border-t border-slate-900/[0.05] mt-3 text-[11px] text-[#5B6475]">
+              {totalLeads} inquiries · {totalApplicants} applicants
             </div>
           </div>
 
-          {/* Stage 4 */}
-          <div className="p-4 rounded-2xl bg-[#111111] text-white border border-[#111111] flex flex-col justify-between">
+          <div className="p-4 rounded-[20px] bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_12px_26px_-6px_rgba(99,85,232,0.38)] flex flex-col justify-between">
             <div>
-              <span className="text-[9px] font-mono uppercase font-bold text-[#D6B46A] block">Step 04 • Closing</span>
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider mt-1">Qualified & Won</h4>
-              <p className="text-2xl font-black font-display text-emerald-400 mt-2">{qualifiedLeads}</p>
+              <span className="text-[11px] font-mono font-semibold text-white/80 block">04 · Qualified</span>
+              <h4 className="text-xs font-bold text-white mt-1">Qualified & Won Deals</h4>
+              <p className="text-2xl font-bold font-display text-white mt-2 tabular-nums">{qualifiedLeads}</p>
             </div>
-            <div className="pt-3 border-t border-white/10 mt-3 text-[10px] font-mono text-white/70">
-              {wonLeads > 0 ? `${wonLeads} contracts closed` : 'Pipeline in active progress'}
+            <div className="pt-3 border-t border-white/15 mt-3 text-[11px] text-white/85">
+              {wonLeads > 0 ? `${wonLeads} contracts closed` : 'Active deal pipeline'}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Traffic Chart & Technology Distribution Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Traffic Timeline & Device/Welcome Bento Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        {/* Real Traffic Timeline Vector Graph */}
-        <div className="lg:col-span-8 bg-white border border-[#D6B46A]/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+        {/* 7-Day Traffic Curve */}
+        <div className="lg:col-span-8 bg-white border border-slate-900/[0.06] rounded-[24px] p-5 sm:p-6 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D6B46A]/10 pb-4 mb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-900/[0.06]">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#111111] uppercase tracking-wider">
-                  Traffic Timeline Analysis
+                <h3 className="font-display text-base font-bold text-[#171A24]">
+                  7-Day Traffic & Crawler Activity
                 </h3>
-                <p className="text-xs text-[#8A8178] mt-0.5">
-                  7-Day Trend: Human Ingress vs. Automated Crawler Scans
+                <p className="text-xs text-[#5B6475]">
+                  Visitor sessions vs. search and AI engine crawlers
                 </p>
               </div>
 
-              {/* View Switcher */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setTimelineView('all')}
-                  className={`px-2.5 py-1 text-[10px] font-mono uppercase font-bold rounded-lg transition-all cursor-pointer ${
-                    timelineView === 'all' 
-                      ? 'bg-[#111111] text-white' 
-                      : 'bg-neutral-100 text-[#8A8178] hover:bg-neutral-200'
-                  }`}
-                >
-                  All ({chartData.reduce((a,b)=>a+b,0) + chartBots.reduce((a,b)=>a+b,0)})
-                </button>
-                <button
-                  onClick={() => setTimelineView('human')}
-                  className={`px-2.5 py-1 text-[10px] font-mono uppercase font-bold rounded-lg transition-all cursor-pointer ${
-                    timelineView === 'human' 
-                      ? 'bg-[#D6B46A] text-[#111111]' 
-                      : 'bg-neutral-100 text-[#8A8178] hover:bg-neutral-200'
-                  }`}
-                >
-                  Human ({chartData.reduce((a,b)=>a+b,0)})
-                </button>
-                <button
-                  onClick={() => setTimelineView('bot')}
-                  className={`px-2.5 py-1 text-[10px] font-mono uppercase font-bold rounded-lg transition-all cursor-pointer ${
-                    timelineView === 'bot' 
-                      ? 'bg-rose-500 text-white' 
-                      : 'bg-neutral-100 text-[#8A8178] hover:bg-neutral-200'
-                  }`}
-                >
-                  Bots ({chartBots.reduce((a,b)=>a+b,0)})
-                </button>
+              <div className="flex items-center gap-1.5 bg-[#E9ECF1] p-1 rounded-full">
+                {(['all', 'human', 'bot'] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    onClick={() => setTimelineView(view)}
+                    className={`px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer capitalize ${
+                      timelineView === view
+                        ? 'bg-white text-[#171A24] shadow-[0_2px_6px_rgba(23,26,36,0.08)]'
+                        : 'text-[#5B6475] hover:text-[#171A24]'
+                    }`}
+                  >
+                    {view === 'all'
+                      ? `All (${chartData.reduce((a, b) => a + b, 0) + chartBots.reduce((a, b) => a + b, 0)})`
+                      : view === 'human'
+                      ? `Visitors (${chartData.reduce((a, b) => a + b, 0)})`
+                      : `Crawlers (${chartBots.reduce((a, b) => a + b, 0)})`}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Vector Chart Display */}
             <div className="relative w-full h-[200px]" id="traffic-curve-display">
               {isChartEmpty && (
-                <div className="absolute inset-0 bg-white/90 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center z-10 rounded-2xl">
-                  <Activity className="w-6 h-6 text-[#D6B46A] mb-2 animate-pulse" />
-                  <h4 className="text-xs font-bold text-[#111111] uppercase tracking-wider">Awaiting Traffic Timeline</h4>
-                  <p className="text-[11px] text-[#8A8178] mt-1 max-w-xs leading-normal">
-                    Database telemetry is active. Sessions will map across the 7-day timeline as visitors access your platform.
+                <div className="absolute inset-0 bg-[#F6F7FA]/90 rounded-[18px] flex flex-col items-center justify-center p-4 text-center z-10">
+                  <Activity className="w-6 h-6 text-[#6355E8] mb-2" />
+                  <h4 className="text-xs font-bold text-[#171A24]">Awaiting Session Telemetry</h4>
+                  <p className="text-xs text-[#5B6475] mt-1 max-w-xs">
+                    Live visitor and crawler activity will populate across the 7-day timeline automatically.
                   </p>
                 </div>
               )}
               
               <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
-                {/* Horizontal Grid lines */}
-                <line x1={padding} y1={padding} x2={width - padding} y2={padding} stroke="#D6B46A" strokeWidth="0.5" strokeDasharray="3,3" opacity="0.2" />
-                <line x1={padding} y1={height/2} x2={width - padding} y2={height/2} stroke="#D6B46A" strokeWidth="0.5" strokeDasharray="3,3" opacity="0.2" />
-                <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#D6B46A" strokeWidth="0.8" opacity="0.35" />
+                <line x1={padding} y1={padding} x2={width - padding} y2={padding} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3,3" />
+                <line x1={padding} y1={height / 2} x2={width - padding} y2={height / 2} stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3,3" />
+                <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#CBD5E1" strokeWidth="1" />
 
-                {/* Human Traffic Line */}
                 {(timelineView === 'all' || timelineView === 'human') && (
                   <>
                     <path 
                       d={pointsHuman} 
                       fill="none" 
-                      stroke="#D6B46A" 
+                      stroke="#6355E8" 
                       strokeWidth="3" 
                       strokeLinecap="round" 
                       strokeLinejoin="round" 
@@ -502,40 +499,35 @@ export default function DashboardTab({
                       const x = padding + (idx * (width - padding * 2)) / (chartData.length - 1);
                       const y = height - padding - (val * (height - padding * 2)) / maxVal;
                       return (
-                        <g key={`h-${idx}`} className="group/dot">
-                          <circle cx={x} cy={y} r="4.5" fill="#FFFDF8" stroke="#D6B46A" strokeWidth="2" />
-                        </g>
+                        <circle key={`h-${idx}`} cx={x} cy={y} r="4.5" fill="#FFFFFF" stroke="#6355E8" strokeWidth="2.5" />
                       );
                     })}
                   </>
                 )}
 
-                {/* Bot Traffic Line */}
                 {(timelineView === 'all' || timelineView === 'bot') && (
                   <>
                     <path 
                       d={pointsBot} 
                       fill="none" 
-                      stroke="#F43F5E" 
-                      strokeWidth="2" 
+                      stroke="#38BDF8" 
+                      strokeWidth="2.5" 
                       strokeDasharray="4,4" 
-                      opacity="0.7" 
                     />
                     {chartBots.map((val, idx) => {
                       const x = padding + (idx * (width - padding * 2)) / (chartBots.length - 1);
                       const y = height - padding - (val * (height - padding * 2)) / maxVal;
                       return (
-                        <circle key={`b-${idx}`} cx={x} cy={y} r="3" fill="#F43F5E" />
+                        <circle key={`b-${idx}`} cx={x} cy={y} r="3.5" fill="#38BDF8" />
                       );
                     })}
                   </>
                 )}
 
-                {/* X labels */}
                 {days.map((d, idx) => {
                   const x = padding + (idx * (width - padding * 2)) / (days.length - 1);
                   return (
-                    <text key={d} x={x} y={height - 4} textAnchor="middle" className="text-[9px] font-mono font-bold tracking-wider fill-[#8A8178]">
+                    <text key={d} x={x} y={height - 4} textAnchor="middle" className="text-[10px] font-mono fill-[#5B6475]">
                       {d}
                     </text>
                   );
@@ -544,251 +536,240 @@ export default function DashboardTab({
             </div>
           </div>
 
-          <div className="border-t border-[#D6B46A]/10 pt-3 mt-4 flex flex-wrap items-center justify-between text-[11px] font-mono text-[#8A8178] gap-2">
-            <div className="flex items-center gap-3">
+          <div className="border-t border-slate-900/[0.06] pt-3 mt-4 flex flex-wrap items-center justify-between text-xs text-[#5B6475] gap-2">
+            <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D6B46A]" />
-                <span className="text-[#111111] font-bold">Human ({chartData[6]} today)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#6355E8]" />
+                <span className="text-[#171A24] font-semibold tabular-nums">Visitors ({chartData[6]} today)</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" />
-                <span className="text-[#111111] font-bold">Bots ({chartBots[6]} today)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8]" />
+                <span className="text-[#171A24] font-semibold tabular-nums">Crawlers ({chartBots[6]} today)</span>
               </span>
             </div>
-            <span className="text-[#BFA15A] font-bold">
-              Telemetries: {activityLogs.length} verified events
+            <span className="font-mono text-[11px] text-[#6355E8] font-semibold tabular-nums">
+              {activityLogs.length} total recorded events
             </span>
           </div>
         </div>
 
-        {/* Real Device Breakdown & AI Radar */}
-        <div className="lg:col-span-4 space-y-6 flex flex-col justify-between">
-          
-          {/* Authentic Device Distribution */}
-          <div className="bg-[#111111] text-white border border-[#111111] rounded-3xl p-6 shadow-xl flex-1 flex flex-col justify-between">
+        {/* Device Distribution & Quick Actions Bento */}
+        <div className="lg:col-span-4 space-y-5 flex flex-col justify-between">
+          <div className="bg-white border border-slate-900/[0.06] rounded-[24px] p-5 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex-1 flex flex-col justify-between">
             <div>
-              <div className="border-b border-white/10 pb-3 mb-4">
-                <span className="text-[10px] font-mono text-[#D6B46A] uppercase tracking-widest font-bold">
-                  Telemetry Hardware Split
-                </span>
-                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white mt-0.5">
-                  Device Distribution
+              <div className="pb-3 mb-4 border-b border-slate-900/[0.06]">
+                <h3 className="font-display text-base font-bold text-[#171A24]">
+                  Device Breakdown
                 </h3>
+                <p className="text-xs text-[#5B6475]">
+                  Session split across viewport types
+                </p>
               </div>
 
               {deviceStats.total === 0 ? (
-                <div className="py-6 text-center text-xs text-[#A89F91]">
-                  Awaiting device sessions from visitor telemetry.
+                <div className="py-6 text-center text-xs text-[#5B6475]">
+                  No device telemetry recorded yet.
                 </div>
               ) : (
                 <div className="space-y-4 my-2">
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <Smartphone className="w-3.5 h-3.5 text-[#D6B46A]" />
-                        <span className="font-medium text-white/90">Mobile Devices</span>
+                      <div className="flex items-center gap-2 text-[#171A24] font-semibold">
+                        <Smartphone className="w-3.5 h-3.5 text-[#6355E8]" />
+                        <span>Mobile</span>
                       </div>
-                      <span className="font-mono text-[#D6B46A] font-bold">
+                      <span className="font-mono text-[#6355E8] font-bold tabular-nums">
                         {deviceStats.mobilePct}% ({deviceStats.mobile})
                       </span>
                     </div>
-                    <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-[#D6B46A] h-full rounded-full" style={{ width: `${deviceStats.mobilePct}%` }} />
+                    <div className="w-full bg-[#E9ECF1] h-2 rounded-full overflow-hidden">
+                      <div className="bg-[#6355E8] h-full rounded-full" style={{ width: `${deviceStats.mobilePct}%` }} />
                     </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <Monitor className="w-3.5 h-3.5 text-white/70" />
-                        <span className="font-medium text-white/90">Desktop / Laptop</span>
+                      <div className="flex items-center gap-2 text-[#171A24] font-semibold">
+                        <Monitor className="w-3.5 h-3.5 text-sky-500" />
+                        <span>Desktop</span>
                       </div>
-                      <span className="font-mono text-white/80 font-bold">
+                      <span className="font-mono text-[#171A24] font-bold tabular-nums">
                         {deviceStats.desktopPct}% ({deviceStats.desktop})
                       </span>
                     </div>
-                    <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-white/60 h-full rounded-full" style={{ width: `${deviceStats.desktopPct}%` }} />
+                    <div className="w-full bg-[#E9ECF1] h-2 rounded-full overflow-hidden">
+                      <div className="bg-sky-500 h-full rounded-full" style={{ width: `${deviceStats.desktopPct}%` }} />
                     </div>
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <Globe className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="font-medium text-white/90">Tablet & Direct Ingress</span>
+                      <div className="flex items-center gap-2 text-[#171A24] font-semibold">
+                        <Globe className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Tablet & Other</span>
                       </div>
-                      <span className="font-mono text-emerald-400 font-bold">
+                      <span className="font-mono text-emerald-600 font-bold tabular-nums">
                         {deviceStats.tabletPct}% ({deviceStats.tablet})
                       </span>
                     </div>
-                    <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div className="bg-emerald-400 h-full rounded-full" style={{ width: `${deviceStats.tabletPct}%` }} />
+                    <div className="w-full bg-[#E9ECF1] h-2 rounded-full overflow-hidden">
+                      <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${deviceStats.tabletPct}%` }} />
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="pt-4 border-t border-white/10 mt-4 flex items-center justify-between text-[10px] font-mono text-[#A89F91]">
-              <span>Chrome: {browserStats.chrome} • Safari: {browserStats.safari}</span>
-              <span className="text-[#D6B46A]">Total: {deviceStats.total} Sessions</span>
+            <div className="pt-3 border-t border-slate-900/[0.06] mt-4 flex items-center justify-between text-[11px] font-mono text-[#5B6475] tabular-nums">
+              <span>Chrome: {browserStats.chrome} · Safari: {browserStats.safari}</span>
+              <span className="text-[#6355E8] font-bold">{deviceStats.total} sessions</span>
             </div>
           </div>
 
-          {/* AI Bot Radar Card */}
-          <div className="bg-white border border-[#D6B46A]/20 rounded-3xl p-5 shadow-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-100 mb-3">
+          {/* AI & Search Crawler Radar Card */}
+          <div className="bg-white border border-slate-900/[0.06] rounded-[24px] p-5 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-900/[0.06]">
               <div className="flex items-center gap-2">
-                <Bot className="w-4 h-4 text-rose-500" />
-                <span className="font-display text-xs font-bold uppercase tracking-wider text-[#111111]">
-                  AI Crawler Radar
+                <Bot className="w-4 h-4 text-[#6355E8]" />
+                <span className="font-display text-sm font-bold text-[#171A24]">
+                  AI & Search Indexers
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => onNavigateTo('bot-logs')}
-                className="text-[10px] font-mono text-[#BFA15A] hover:underline uppercase font-bold cursor-pointer"
+                className="text-xs font-semibold text-[#6355E8] hover:underline cursor-pointer"
               >
                 Inspect Logs
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100">
-                <span className="text-[10px] text-rose-700 font-bold block">AI Engine Bots</span>
-                <span className="text-base font-black text-[#111111] font-display">{botBreakdown.ai} hits</span>
-                <span className="text-[9px] text-[#8A8178] block mt-0.5">GPT, Claude, Perplexity</span>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.05]">
+                <span className="text-[11px] text-[#5B6475] font-semibold block">AI Answer Bots</span>
+                <span className="text-lg font-bold text-[#171A24] font-display tabular-nums">{botBreakdown.ai} hits</span>
+                <span className="text-[10px] text-[#8C96A8] block mt-0.5">GPT, Claude, Perplexity</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-blue-50/50 border border-blue-100">
-                <span className="text-[10px] text-blue-700 font-bold block">Search Indexers</span>
-                <span className="text-base font-black text-[#111111] font-display">{botBreakdown.search} hits</span>
-                <span className="text-[9px] text-[#8A8178] block mt-0.5">Googlebot & Bing</span>
+              <div className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.05]">
+                <span className="text-[11px] text-[#5B6475] font-semibold block">Search Crawlers</span>
+                <span className="text-lg font-bold text-[#171A24] font-display tabular-nums">{botBreakdown.search} hits</span>
+                <span className="text-[10px] text-[#8C96A8] block mt-0.5">Googlebot & Bingbot</span>
               </div>
             </div>
           </div>
-
         </div>
-
       </div>
 
-      {/* Bottom Row: Recent Client Inquiries & Workspace Activity Audit */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Bottom Row: Recent Client Inquiries & Live Audit Trail */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         {/* Recent Client Inquiries CRM Preview */}
-        <div className="lg:col-span-7 bg-white border border-[#D6B46A]/20 rounded-3xl p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/10 pb-4 mb-4">
+        <div className="lg:col-span-7 bg-white border border-slate-900/[0.06] rounded-[24px] p-5 sm:p-6 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+          <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-900/[0.06]">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#111111] uppercase tracking-wider">
+              <h3 className="font-display text-base font-bold text-[#171A24]">
                 Recent Inbound Inquiries
               </h3>
-              <p className="text-xs text-[#8A8178] mt-0.5">
-                Live leads awaiting triage or action in CRM
+              <p className="text-xs text-[#5B6475]">
+                Latest client briefs awaiting triage or follow-up
               </p>
             </div>
             <button
+              type="button"
               onClick={() => onNavigateTo('leads')}
-              className="text-xs font-bold uppercase tracking-widest text-[#BFA15A] hover:text-[#111111] transition-colors flex items-center gap-1 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] text-xs font-semibold text-[#171A24] transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <span>View All ({totalLeads})</span>
+              <span>View all ({totalLeads})</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {leads.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#8A8178]">
-              No active client inquiries recorded yet. Forms and WhatsApp conversions will appear here in real-time.
+            <div className="py-10 text-center text-xs text-[#5B6475] bg-[#F6F7FA] rounded-[18px]">
+              No client inquiries recorded yet. New website and WhatsApp submissions appear here automatically.
             </div>
           ) : (
-            <div className="space-y-3">
-              {leads.slice(0, 4).map((lead) => {
-                const statusStr = (lead.status || 'new').toLowerCase();
-                return (
-                  <div
-                    key={lead.id}
-                    onClick={() => onNavigateTo('leads')}
-                    className="p-3.5 rounded-2xl border border-neutral-100 hover:border-[#D6B46A]/40 bg-[#FFFDF8]/50 hover:bg-[#FFFDF8] transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-[#111111]">
-                          {lead.name || 'Anonymous Client'}
+            <div className="space-y-2.5">
+              {leads.slice(0, 4).map((lead) => (
+                <div
+                  key={lead.id}
+                  onClick={() => onNavigateTo('leads')}
+                  className="p-3.5 rounded-[18px] border border-slate-900/[0.06] hover:border-[#6355E8]/30 bg-[#F6F7FA]/60 hover:bg-white transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-[#171A24]">
+                        {lead.name || 'Prospect'}
+                      </span>
+                      {lead.businessName && (
+                        <span className="text-xs text-[#5B6475]">
+                          · {lead.businessName}
                         </span>
-                        {lead.businessName && (
-                          <span className="text-[10px] text-[#8A8178]">
-                            • {lead.businessName}
-                          </span>
-                        )}
-                        <span className={`text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded-full border ${
-                          statusStr === 'won' 
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : statusStr === 'negotiating'
-                            ? 'bg-[#D6B46A]/15 text-[#BFA15A] border-[#D6B46A]/30'
-                            : statusStr === 'contacted'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border-blue-200'
-                        }`}>
-                          {lead.status || 'New'}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[#8A8178] mt-1 flex items-center gap-2">
-                        <span>{lead.serviceNeeded || 'Web Solution'}</span>
-                        <span>•</span>
-                        <span>{lead.city || 'India'}</span>
-                        <span>•</span>
-                        <span className="font-mono">{lead.desiredTimeline || 'Under 48h'}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold font-mono text-[#111111]">
-                        {lead.budgetRange ? lead.budgetRange.split('(')[0] : 'Custom'}
+                      )}
+                      <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${getStatusBadgeStyle(lead.status || 'New')}`}>
+                        {lead.status || 'New'}
                       </span>
                     </div>
+                    <div className="text-[11px] text-[#5B6475] mt-1 flex flex-wrap items-center gap-1.5">
+                      <span>{lead.serviceNeeded || 'Custom Build'}</span>
+                      <span>·</span>
+                      <span>{lead.city || 'India'}</span>
+                      <span>·</span>
+                      <span className="font-mono">{lead.desiredTimeline || '48h Demo'}</span>
+                    </div>
                   </div>
-                );
-              })}
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-bold font-mono text-[#171A24] bg-white px-3 py-1 rounded-full border border-slate-900/[0.06] tabular-nums">
+                      {lead.budgetRange ? lead.budgetRange.split('(')[0] : 'Custom Scope'}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
 
         {/* Recent Activity Audit Table */}
-        <div className="lg:col-span-5 bg-white border border-[#D6B46A]/20 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white border border-slate-900/[0.06] rounded-[24px] p-5 sm:p-6 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[#D6B46A]/10 pb-4 mb-4">
+            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-900/[0.06]">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#111111] uppercase tracking-wider">
-                  Live Audit Trail
+                <h3 className="font-display text-base font-bold text-[#171A24]">
+                  Workspace Audit Trail
                 </h3>
-                <p className="text-xs text-[#8A8178] mt-0.5">
-                  Chronological workspace events
+                <p className="text-xs text-[#5B6475]">
+                  Chronological administrative & visitor events
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => onNavigateTo('activity-logs')}
-                className="text-xs font-bold uppercase tracking-widest text-[#BFA15A] hover:text-[#111111] transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] text-xs font-semibold text-[#171A24] transition-colors flex items-center gap-1 cursor-pointer"
               >
-                <span>Audit</span>
+                <span>Full Log</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {activityLogs.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#8A8178]">
-                No verified activity events logged yet.
+              <div className="py-10 text-center text-xs text-[#5B6475] bg-[#F6F7FA] rounded-[18px]">
+                No activity events logged yet.
               </div>
             ) : (
               <div className="space-y-3">
                 {activityLogs.slice(0, 4).map((log) => (
-                  <div key={log.id} className="text-xs border-b border-neutral-100 pb-2.5">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[#111111] truncate">
-                        {log.adminUserName || 'Visitor'}
+                  <div key={log.id} className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.04] text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#171A24] truncate">
+                        {log.adminUserName || 'Visitor Session'}
                       </span>
-                      <span className="text-[9px] font-mono text-[#8A8178] shrink-0">
+                      <span className="text-[10px] font-mono text-[#8C96A8] shrink-0 flex items-center gap-1 tabular-nums">
+                        <Clock className="w-3 h-3" />
                         {new Date(log.createdAt || log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#8A8178] line-clamp-1 mt-0.5">
+                    <p className="text-[11px] text-[#5B6475] line-clamp-1 mt-1">
                       {log.description}
                     </p>
                   </div>
@@ -797,14 +778,13 @@ export default function DashboardTab({
             )}
           </div>
 
-          <div className="pt-3 border-t border-neutral-100 mt-3 flex items-center justify-between text-[10px] font-mono text-[#8A8178]">
-            <span>Audit retention: Indefinite</span>
-            <span className="text-[#D6B46A] font-bold">100% Immutable</span>
+          <div className="pt-3 border-t border-slate-900/[0.06] mt-4 flex items-center justify-between text-[11px] font-mono text-[#5B6475]">
+            <span>Supabase event log</span>
+            <span className="text-[#6355E8] font-semibold">Live Sync Active</span>
           </div>
         </div>
 
       </div>
-
     </div>
   );
 }

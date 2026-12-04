@@ -373,13 +373,13 @@ export default function WebsiteProjectScopeBuilder() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="project-scope-builder-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="project-scope-builder-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
               <FileText className="w-3.5 h-3.5" />
               <span>Statement of Work Engineering</span>
             </div>
@@ -387,27 +387,27 @@ export default function WebsiteProjectScopeBuilder() {
               <button
                 type="button"
                 onClick={() => setActiveView(activeView === 'editor' ? 'preview' : 'editor')}
-                className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border border-white/15"
+                className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
-                {activeView === 'editor' ? <Eye className="w-3.5 h-3.5 text-[#D6B46A]" /> : <Edit3 className="w-3.5 h-3.5 text-[#D6B46A]" />}
+                {activeView === 'editor' ? <Eye className="w-3.5 h-3.5 text-[#6355E8]" /> : <Edit3 className="w-3.5 h-3.5 text-[#6355E8]" />}
                 <span>{activeView === 'editor' ? 'Preview Dossier' : 'Edit Inputs'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border border-white/15"
-                title="Reset all inputs"
+                className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                aria-label="Reset all inputs"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+                <RotateCcw className="w-3.5 h-3.5 text-rose-500" />
                 <span>Reset</span>
               </button>
             </div>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#151821]">
             Website Project Scope Builder
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
             Translate client requirements into an ironclad Statement of Work (SOW) detailing deliverable hierarchies, feature specifications, third-party integrations, asset obligations, and boundary exclusions.
           </p>
         </div>
@@ -428,12 +428,12 @@ export default function WebsiteProjectScopeBuilder() {
       {activeView === 'preview' || currentStep === 4 ? (
         /* Preview / Result Mode */
         <div className="space-y-6 animate-fade-in">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl soft-card-elevated">
             <div>
-              <h3 className="font-display text-base font-bold text-neutral-900">
+              <h3 className="font-display text-base font-bold text-[#151821]">
                 Generated Statement of Work & Technical Scope
               </h3>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-[#5A6275]">
                 Structured specification ready for client discovery sign-off or agency quotation.
               </p>
             </div>
@@ -448,9 +448,12 @@ export default function WebsiteProjectScopeBuilder() {
             />
           </div>
 
-          <div className="p-6 sm:p-10 rounded-3xl bg-white border border-neutral-200 shadow-sm text-neutral-800 leading-relaxed space-y-6">
+          <div className="p-6 sm:p-10 rounded-3xl soft-bento-card text-[#151821] leading-relaxed space-y-6">
             <div className="prose prose-sm max-w-none font-sans space-y-4">
-              <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-neutral-800 bg-neutral-50/70 p-6 rounded-2xl border border-neutral-100">
+              <pre
+                data-lenis-prevent
+                className="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-[#151821] soft-input p-6 rounded-2xl overflow-y-auto max-h-[600px]"
+              >
                 {generatedScopeMarkdown}
               </pre>
             </div>
@@ -463,7 +466,7 @@ export default function WebsiteProjectScopeBuilder() {
                 setActiveView('editor');
                 setCurrentStep(3);
               }}
-              className="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-100 text-neutral-800 text-xs font-bold border border-neutral-200 transition-colors cursor-pointer flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-2"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Back to Step 4: Boundaries</span>
@@ -472,15 +475,15 @@ export default function WebsiteProjectScopeBuilder() {
         </div>
       ) : (
         /* Editor Mode */
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-8 animate-fade-in">
+        <div className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-8 animate-fade-in">
           {/* STEP 1: Foundation */}
           {currentStep === 0 && (
             <div className="space-y-6 animate-fade-in">
-              <div className="border-b border-neutral-100 pb-4">
-                <h3 className="font-display text-lg font-bold text-neutral-900">
+              <div className="border-b border-black/[0.06] pb-4">
+                <h3 className="font-display text-lg font-bold text-[#151821]">
                   Step 1: Project Identity & Business Foundation
                 </h3>
-                <p className="text-xs text-neutral-500 mt-1">
+                <p className="text-xs text-[#5A6275] mt-1">
                   Define the core entity, strategic ambition, and delivery parameters.
                 </p>
               </div>
@@ -497,7 +500,7 @@ export default function WebsiteProjectScopeBuilder() {
                     value={formData.businessName}
                     onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                     placeholder="e.g. Royal Mirage Luxury Banquets"
-                    className="w-full h-11 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                    className="w-full h-11 px-3.5 text-xs soft-input rounded-xl focus:outline-none"
                   />
                 </FormField>
 
@@ -512,7 +515,7 @@ export default function WebsiteProjectScopeBuilder() {
                     value={formData.businessCategory}
                     onChange={(e) => setFormData({ ...formData, businessCategory: e.target.value })}
                     placeholder="e.g. Hospitality & Event Venues"
-                    className="w-full h-11 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                    className="w-full h-11 px-3.5 text-xs soft-input rounded-xl focus:outline-none"
                   />
                 </FormField>
 
@@ -557,7 +560,7 @@ export default function WebsiteProjectScopeBuilder() {
                       value={formData.targetAudience}
                       onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value })}
                       placeholder="e.g. High-net-worth wedding planners and corporate event coordinators who demand rapid response and transparent venue specifications."
-                      className="w-full p-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                      className="w-full p-3 text-xs soft-input rounded-xl focus:outline-none"
                     />
                   </FormField>
                 </div>
@@ -592,11 +595,11 @@ export default function WebsiteProjectScopeBuilder() {
           {/* STEP 2: Architecture & Pages */}
           {currentStep === 1 && (
             <div className="space-y-6 animate-fade-in">
-              <div className="border-b border-neutral-100 pb-4">
-                <h3 className="font-display text-lg font-bold text-neutral-900">
+              <div className="border-b border-black/[0.06] pb-4">
+                <h3 className="font-display text-lg font-bold text-[#151821]">
                   Step 2: Information Architecture & Page Inventory
                 </h3>
-                <p className="text-xs text-neutral-500 mt-1">
+                <p className="text-xs text-[#5A6275] mt-1">
                   Select core templates and specify required structural pages.
                 </p>
               </div>
@@ -615,7 +618,7 @@ export default function WebsiteProjectScopeBuilder() {
                 />
 
                 <div>
-                  <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-[#151821] uppercase tracking-wider mb-2">
                     Select In-Scope Page Templates
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -626,14 +629,14 @@ export default function WebsiteProjectScopeBuilder() {
                           key={page}
                           type="button"
                           onClick={() => togglePageSelection(page)}
-                          className={`p-3 rounded-xl text-left text-xs font-medium border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                          className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                             isSelected
-                              ? 'bg-[#111111] text-[#D6B46A] border-[#D6B46A] shadow-xs'
-                              : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200'
+                              ? 'soft-pill-primary text-white'
+                              : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
                           }`}
                         >
                           <span className="truncate">{page}</span>
-                          {isSelected && <Check className="w-4 h-4 text-[#D6B46A] shrink-0" />}
+                          {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
                         </button>
                       );
                     })}
@@ -654,7 +657,7 @@ export default function WebsiteProjectScopeBuilder() {
                     value={formData.customPages}
                     onChange={(e) => setFormData({ ...formData, customPages: e.target.value })}
                     placeholder="e.g. VIP Banquet Booking Portal&#10;Catering Menu Interactive Viewer&#10;Virtual 3D Tour Showcase"
-                    className="w-full p-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                    className="w-full p-3 text-xs soft-input rounded-xl focus:outline-none"
                   />
                 </FormField>
               </div>
@@ -664,18 +667,18 @@ export default function WebsiteProjectScopeBuilder() {
           {/* STEP 3: Features & Conditional Logic */}
           {currentStep === 2 && (
             <div className="space-y-6 animate-fade-in">
-              <div className="border-b border-neutral-100 pb-4">
-                <h3 className="font-display text-lg font-bold text-neutral-900">
+              <div className="border-b border-black/[0.06] pb-4">
+                <h3 className="font-display text-lg font-bold text-[#151821]">
                   Step 3: Functional Modules & Third-Party Integrations
                 </h3>
-                <p className="text-xs text-neutral-500 mt-1">
+                <p className="text-xs text-[#5A6275] mt-1">
                   Activate custom capability modules and external SaaS connections.
                 </p>
               </div>
 
               {/* Core Features */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider">
+                <label className="block text-xs font-bold text-[#151821] uppercase tracking-wider">
                   Core Interactive Features
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -686,14 +689,14 @@ export default function WebsiteProjectScopeBuilder() {
                         key={feat}
                         type="button"
                         onClick={() => toggleFeatureSelection(feat)}
-                        className={`p-3 rounded-xl text-left text-xs font-medium border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                        className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                           isSelected
-                            ? 'bg-[#111111] text-[#D6B46A] border-[#D6B46A] shadow-xs'
-                            : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200'
+                            ? 'soft-pill-primary text-white'
+                            : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
                         }`}
                       >
                         <span>{feat}</span>
-                        {isSelected && <Check className="w-4 h-4 text-[#D6B46A] shrink-0" />}
+                        {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
                       </button>
                     );
                   })}
@@ -701,70 +704,66 @@ export default function WebsiteProjectScopeBuilder() {
               </div>
 
               {/* Major Conditional Modules */}
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
+              <div className="p-4 rounded-2xl soft-input space-y-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#151821] block">
                   Complex Modules (Select to reveal specific questions)
                 </span>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <label className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
-                    formData.hasEcommerce ? 'bg-white border-[#D6B46A] shadow-xs' : 'bg-neutral-100/60 border-neutral-200'
-                  }`}>
-                    <input
-                      type="checkbox"
-                      checked={formData.hasEcommerce}
-                      onChange={(e) => setFormData({ ...formData, hasEcommerce: e.target.checked })}
-                      className="hidden"
-                    />
-                    <ShoppingBag className={`w-5 h-5 ${formData.hasEcommerce ? 'text-[#D6B46A]' : 'text-neutral-400'}`} />
+                  <button
+                    type="button"
+                    aria-pressed={formData.hasEcommerce}
+                    onClick={() => setFormData({ ...formData, hasEcommerce: !formData.hasEcommerce })}
+                    className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
+                      formData.hasEcommerce ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
+                    }`}
+                  >
+                    <ShoppingBag className={`w-5 h-5 ${formData.hasEcommerce ? 'text-white' : 'text-[#6355E8]'}`} />
                     <span className="text-xs font-bold">E-Commerce</span>
-                  </label>
+                  </button>
 
-                  <label className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
-                    formData.hasBooking ? 'bg-white border-[#D6B46A] shadow-xs' : 'bg-neutral-100/60 border-neutral-200'
-                  }`}>
-                    <input
-                      type="checkbox"
-                      checked={formData.hasBooking}
-                      onChange={(e) => setFormData({ ...formData, hasBooking: e.target.checked })}
-                      className="hidden"
-                    />
-                    <Calendar className={`w-5 h-5 ${formData.hasBooking ? 'text-[#D6B46A]' : 'text-neutral-400'}`} />
+                  <button
+                    type="button"
+                    aria-pressed={formData.hasBooking}
+                    onClick={() => setFormData({ ...formData, hasBooking: !formData.hasBooking })}
+                    className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
+                      formData.hasBooking ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
+                    }`}
+                  >
+                    <Calendar className={`w-5 h-5 ${formData.hasBooking ? 'text-white' : 'text-[#6355E8]'}`} />
                     <span className="text-xs font-bold">Reservations</span>
-                  </label>
+                  </button>
 
-                  <label className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
-                    formData.hasAdminPanel ? 'bg-white border-[#D6B46A] shadow-xs' : 'bg-neutral-100/60 border-neutral-200'
-                  }`}>
-                    <input
-                      type="checkbox"
-                      checked={formData.hasAdminPanel}
-                      onChange={(e) => setFormData({ ...formData, hasAdminPanel: e.target.checked })}
-                      className="hidden"
-                    />
-                    <Database className={`w-5 h-5 ${formData.hasAdminPanel ? 'text-[#D6B46A]' : 'text-neutral-400'}`} />
+                  <button
+                    type="button"
+                    aria-pressed={formData.hasAdminPanel}
+                    onClick={() => setFormData({ ...formData, hasAdminPanel: !formData.hasAdminPanel })}
+                    className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
+                      formData.hasAdminPanel ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
+                    }`}
+                  >
+                    <Database className={`w-5 h-5 ${formData.hasAdminPanel ? 'text-white' : 'text-[#6355E8]'}`} />
                     <span className="text-xs font-bold">Admin Portal</span>
-                  </label>
+                  </button>
 
-                  <label className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
-                    formData.hasMultilingual ? 'bg-white border-[#D6B46A] shadow-xs' : 'bg-neutral-100/60 border-neutral-200'
-                  }`}>
-                    <input
-                      type="checkbox"
-                      checked={formData.hasMultilingual}
-                      onChange={(e) => setFormData({ ...formData, hasMultilingual: e.target.checked })}
-                      className="hidden"
-                    />
-                    <Globe className={`w-5 h-5 ${formData.hasMultilingual ? 'text-[#D6B46A]' : 'text-neutral-400'}`} />
+                  <button
+                    type="button"
+                    aria-pressed={formData.hasMultilingual}
+                    onClick={() => setFormData({ ...formData, hasMultilingual: !formData.hasMultilingual })}
+                    className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer text-center transition-all ${
+                      formData.hasMultilingual ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
+                    }`}
+                  >
+                    <Globe className={`w-5 h-5 ${formData.hasMultilingual ? 'text-white' : 'text-[#6355E8]'}`} />
                     <span className="text-xs font-bold">Multilingual</span>
-                  </label>
+                  </button>
                 </div>
               </div>
 
               {/* Dynamic Questions: E-commerce */}
               {formData.hasEcommerce && (
-                <div className="p-5 rounded-2xl bg-amber-50/40 border border-amber-200 space-y-4 animate-fade-in">
-                  <div className="flex items-center gap-2 text-amber-900 font-bold text-xs uppercase tracking-wider">
+                <div className="p-5 rounded-2xl soft-card-elevated border border-amber-200 space-y-4 animate-fade-in">
+                  <div className="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider">
                     <ShoppingBag className="w-4 h-4 text-amber-600" />
                     <span>E-Commerce Scope Specifics</span>
                   </div>
@@ -796,9 +795,9 @@ export default function WebsiteProjectScopeBuilder() {
 
               {/* Dynamic Questions: Booking */}
               {formData.hasBooking && (
-                <div className="p-5 rounded-2xl bg-blue-50/40 border border-blue-200 space-y-4 animate-fade-in">
-                  <div className="flex items-center gap-2 text-blue-900 font-bold text-xs uppercase tracking-wider">
-                    <Calendar className="w-4 h-4 text-blue-600" />
+                <div className="p-5 rounded-2xl soft-card-elevated border border-sky-200 space-y-4 animate-fade-in">
+                  <div className="flex items-center gap-2 text-sky-900 font-bold text-xs uppercase tracking-wider">
+                    <Calendar className="w-4 h-4 text-sky-600" />
                     <span>Reservation & Booking Parameters</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -827,7 +826,7 @@ export default function WebsiteProjectScopeBuilder() {
 
               {/* Third-party Integrations */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-[#111111] uppercase tracking-wider">
+                <label className="block text-xs font-bold text-[#151821] uppercase tracking-wider">
                   Third-Party Integrations
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -838,14 +837,14 @@ export default function WebsiteProjectScopeBuilder() {
                         key={integ}
                         type="button"
                         onClick={() => toggleIntegrationSelection(integ)}
-                        className={`p-3 rounded-xl text-left text-xs font-medium border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                        className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                           isSelected
-                            ? 'bg-[#111111] text-[#D6B46A] border-[#D6B46A] shadow-xs'
-                            : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200'
+                            ? 'soft-pill-primary text-white'
+                            : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
                         }`}
                       >
                         <span className="truncate">{integ}</span>
-                        {isSelected && <Check className="w-4 h-4 text-[#D6B46A] shrink-0" />}
+                        {isSelected && <Check className="w-4 h-4 text-white shrink-0" />}
                       </button>
                     );
                   })}
@@ -857,11 +856,11 @@ export default function WebsiteProjectScopeBuilder() {
           {/* STEP 4: Responsibilities & Boundaries */}
           {currentStep === 3 && (
             <div className="space-y-6 animate-fade-in">
-              <div className="border-b border-neutral-100 pb-4">
-                <h3 className="font-display text-lg font-bold text-neutral-900">
+              <div className="border-b border-black/[0.06] pb-4">
+                <h3 className="font-display text-lg font-bold text-[#151821]">
                   Step 4: Asset Responsibilities & Out-of-Scope Exclusions
                 </h3>
-                <p className="text-xs text-neutral-500 mt-1">
+                <p className="text-xs text-[#5A6275] mt-1">
                   Clarify client vs agency duties to avoid scope creep.
                 </p>
               </div>
@@ -910,7 +909,7 @@ export default function WebsiteProjectScopeBuilder() {
                       value={formData.excludedItems}
                       onChange={(e) => setFormData({ ...formData, excludedItems: e.target.value })}
                       placeholder="e.g. Mobile app development (iOS/Android), ongoing ad spend, content migration for legacy 500 blog posts."
-                      className="w-full p-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                      className="w-full p-3 text-xs soft-input rounded-xl focus:outline-none"
                     />
                   </FormField>
                 </div>
@@ -919,12 +918,12 @@ export default function WebsiteProjectScopeBuilder() {
           )}
 
           {/* Stepper Footer Buttons */}
-          <div className="flex items-center justify-between pt-6 border-t border-neutral-100">
+          <div className="flex items-center justify-between pt-6 border-t border-black/[0.06]">
             {currentStep > 0 ? (
               <button
                 type="button"
                 onClick={handlePrevStep}
-                className="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous Step</span>
@@ -934,7 +933,7 @@ export default function WebsiteProjectScopeBuilder() {
             <button
               type="button"
               onClick={handleNextStep}
-              className="px-6 py-2.5 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 shadow-md"
+              className="px-6 py-2.5 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2"
             >
               <span>{currentStep === 3 ? 'Generate Statement of Work' : 'Continue'}</span>
               <ChevronRight className="w-4 h-4" />

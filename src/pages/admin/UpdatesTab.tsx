@@ -1,888 +1,705 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Clock, Calendar, History, Plus, Edit2, Trash2, CheckCircle2, 
-  Sparkles, RefreshCw, Layers, ShieldCheck, Tag, ArrowUpRight,
-  Search, Filter, Check, X, AlertCircle, Info, Send
-} from 'lucide-react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { WebsiteUpdateLog } from '../../types';
-import { 
-  getSiteUpdates, saveSiteUpdates, addSiteUpdate, 
-  updateSiteUpdate, deleteSiteUpdate, formatTimeAgo, 
-  parseTimestampBreakdown, SITE_UPDATES_EVENT 
-} from '../../utils/siteUpdatesManager';
-import { useCustomUi } from '../../context/CustomUiContext';
-import CustomSelect from '../../components/CustomSelect';
+import {
+  Rocket,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  Layers,
+  Code2,
+  Zap,
+  Shield,
+  ArrowUpRight,
+  Send,
+  Plus,
+  Trash2,
+  Edit3,
+  Check,
+  X,
+  AlertCircle,
+  Terminal,
+  Copy,
+  MessageSquarePlus,
+  Cpu,
+  History,
+  ListTodo,
+  Wand2,
+} from 'lucide-react';
+import CustomSelect from '../../components/ui/CustomSelect';
+import { CustomTooltip } from '../../components/ui/CustomTooltip';
+import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
 
-interface UpdatesTabProps {
-  currentUser?: {
-    id: string;
-    email: string;
-    full_name: string;
-    role: string;
-  } | null;
+interface CompletedUpgrade {
+  id: string;
+  version: string;
+  date: string;
+  title: string;
+  category: 'UI/UX' | 'Tools Hub' | 'Admin & CMS' | 'Backend & SEO' | 'Security';
+  summary: string;
+  highlights: string[];
+  filesTouched: string[];
 }
 
-export default function UpdatesTab({ currentUser }: UpdatesTabProps) {
-  const { showToast, showConfirm } = useCustomUi();
-  const [updates, setUpdates] = useState<WebsiteUpdateLog[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  
-  // Real-time ticking system clock
-  const [currentClock, setCurrentClock] = useState(parseTimestampBreakdown(new Date()));
+interface BacklogTask {
+  id: string;
+  title: string;
+  priority: 'High' | 'Medium' | 'Low';
+  category: 'Feature' | 'UI Polish' | 'Tool Upgrade' | 'SEO / Speed' | 'Bug Fix';
+  notes: string;
+  status: 'Queued' | 'In Progress' | 'Done';
+  createdAt: string;
+}
 
-  // Modal states
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingUpdate, setEditingUpdate] = useState<WebsiteUpdateLog | null>(null);
+const COMPLETED_UPGRADES: CompletedUpgrade[] = [
+  {
+    id: 'v4.5',
+    version: 'v4.5.0 — Tactile Soft-3D Executive Suite',
+    date: 'Current Build',
+    title: 'Tactile Soft-3D Bento Light UI + 51 Tools Hub + Executive Admin Suite',
+    category: 'Admin & CMS',
+    summary:
+      'Unified the entire platform around the Tactile Soft-3D Bento Light UI architecture (#EEF0F4 mist canvas, #F6F7FA bento containers, #FFFFFF elevated floating cards with specular top edge, and zero default browser inputs).',
+    highlights: [
+      'Upgraded all 51 free browser tools and Admin Panel tabs to Tactile Soft-3D Bento Light UI.',
+      'Added real-time Free Tools Visibility Switchboard in Admin Panel -> Tools Control.',
+      'Implemented strict React.lazy() route and tab bundle isolation for Admin Panel.',
+      'Hardened build-time static SEO pre-rendering and single semantic H1 compliance.',
+    ],
+    filesTouched: [
+      'src/pages/AdminPanel.tsx',
+      'src/pages/admin/ToolsControlTab.tsx',
+      'src/pages/Tools.tsx',
+      'src/index.css',
+    ],
+  },
+  {
+    id: 'v4.4',
+    version: 'v4.4.0 — 51 Free Tools Expansion & Dedicated Categories',
+    date: 'Recent Release',
+    title: 'Expanded Free Tools Hub from 17 to 51 Complete Client-Side Utilities',
+    category: 'Tools Hub',
+    summary:
+      'Built 34 brand-new interactive utilities across 6 organized categories (Image Studio, PDF & Docs, Business & GST, Marketing & Growth, Dev & SEO, Security & Privacy) with dedicated modular components.',
+    highlights: [
+      'Added 51 specialized client-side tools with zero server upload latency.',
+      'Created dedicated modular tool components for every single utility.',
+      'Integrated Web Audio API acoustic feedback and unified ToolChrome wrapper.',
+      'Added category tabs, instant search, and tool switcher drawer.',
+    ],
+    filesTouched: [
+      'src/data/toolsCatalog.ts',
+      'src/pages/Tools.tsx',
+      'src/components/tools/*',
+    ],
+  },
+  {
+    id: 'v4.3',
+    version: 'v4.3.0 — Editorial Typography & High-Key Responsive Polish',
+    date: 'Previous Release',
+    title: '60fps Inertia Motion & Diagnostic Audit Funnel Redesign',
+    category: 'UI/UX',
+    summary:
+      'Refined typography, card padding, and mobile responsiveness across Home, Services, Projects, Pricing, About, Contact, and Diagnostic Audit funnels.',
+    highlights: [
+      'Silky 60fps desktop inertia scrolling and spring micro-interactions.',
+      'Redesigned 6-pillar Website, SEO, Speed, AEO, and GEO diagnostic audit workspace.',
+      'Replaced all native browser select, range, checkbox, and color controls with Soft-3D primitives.',
+    ],
+    filesTouched: [
+      'src/index.css',
+      'src/pages/Home.tsx',
+      'src/components/ConversionAuditModal.tsx',
+      'src/components/ui/*',
+    ],
+  },
+  {
+    id: 'v4.2',
+    version: 'v4.2.0 — Technical SEO, Sitemap & Structured Data Architecture',
+    date: 'Foundation Release',
+    title: 'Full JSON-LD Schema Graph, Dynamic SEO Meta & Pre-rendered Routes',
+    category: 'Backend & SEO',
+    summary:
+      'Engineered comprehensive technical SEO infrastructure including canonical tags, OpenGraph metadata, Organization/WebSite JSON-LD schemas, and clean sitemap generation.',
+    highlights: [
+      'Dynamic meta and schema injection via src/components/SEO.tsx.',
+      'Server-side and build-time route pre-rendering for search and AI crawlers.',
+      'Supabase cloud persistence with local fallback for inquiries, audit leads, and settings.',
+    ],
+    filesTouched: [
+      'src/components/SEO.tsx',
+      'server.ts',
+      'public/sitemap.xml',
+      'src/context/SiteSettingsContext.tsx',
+    ],
+  },
+];
 
-  // Form states
-  const [formVersion, setFormVersion] = useState('v2.5.3');
-  const [formTitle, setFormTitle] = useState('');
-  const [formCategory, setFormCategory] = useState<WebsiteUpdateLog['category']>('Feature Release');
-  const [formDate, setFormDate] = useState(new Date().toISOString().split('T')[0]);
-  const [formHour, setFormHour] = useState(new Date().getHours());
-  const [formMinute, setFormMinute] = useState(new Date().getMinutes());
-  const [formSecond, setFormSecond] = useState(new Date().getSeconds());
-  const [formAuthor, setFormAuthor] = useState(currentUser?.full_name || 'Salman Khan (Lead Architect)');
-  const [formSummary, setFormSummary] = useState('');
-  const [formChanges, setFormChanges] = useState<string[]>(['']);
-  const [formModules, setFormModules] = useState<string>('Home, Navigation');
-  const [formStatus, setFormStatus] = useState<'published' | 'draft'>('published');
+const INITIAL_BACKLOG: BacklogTask[] = [
+  {
+    id: 'task-1',
+    title: 'Add bulk CSV export for Audit Leads & Contact Leads',
+    priority: 'Medium',
+    category: 'Feature',
+    notes: 'Allow one-click CSV download directly from LeadsTab and AuditLeadsTab header.',
+    status: 'Queued',
+    createdAt: 'Active Roadmap',
+  },
+  {
+    id: 'task-2',
+    title: 'Add custom presets to Passport Photo Maker & ID Card Studio',
+    priority: 'Low',
+    category: 'Tool Upgrade',
+    notes: 'Include US Visa (2x2 inch), Schengen Visa (35x45mm), and PAN Card dimensions.',
+    status: 'Queued',
+    createdAt: 'Active Roadmap',
+  },
+];
 
-  // Load updates on mount and bind event listener
-  useEffect(() => {
-    const load = () => {
-      setUpdates(getSiteUpdates());
-    };
-    load();
+const STORAGE_KEY = 'samaxon_admin_roadmap_backlog_v1';
 
-    window.addEventListener(SITE_UPDATES_EVENT, load);
-    return () => window.removeEventListener(SITE_UPDATES_EVENT, load);
-  }, []);
+export default function UpdatesTab() {
+  const [activeSubTab, setActiveSubTab] = useState<'changelog' | 'backlog' | 'prompt-builder'>('changelog');
 
-  // Update real-time clock every second
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentClock(parseTimestampBreakdown(new Date()));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Open modal for creating new update
-  const handleOpenCreateModal = () => {
-    const now = new Date();
-    const breakdown = parseTimestampBreakdown(now);
-    
-    // Auto increment version
-    const latest = updates[0];
-    let nextVersion = 'v2.6.0';
-    if (latest && latest.version) {
-      const parts = latest.version.replace('v', '').split('.');
-      if (parts.length === 3) {
-        const patch = parseInt(parts[2], 10) + 1;
-        nextVersion = `v${parts[0]}.${parts[1]}.${patch}`;
+  const [backlog, setBacklog] = useState<BacklogTask[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
+    } catch {
+      // ignore storage errors
     }
-
-    setEditingUpdate(null);
-    setFormVersion(nextVersion);
-    setFormTitle('');
-    setFormCategory('Feature Release');
-    setFormDate(now.toISOString().split('T')[0]);
-    setFormHour(breakdown.exactHour);
-    setFormMinute(breakdown.exactMinute);
-    setFormSecond(breakdown.exactSecond);
-    setFormAuthor(currentUser?.full_name || 'Salman Khan (Executive Lead)');
-    setFormSummary('');
-    setFormChanges(['', '']);
-    setFormModules('Website, Admin Panel');
-    setFormStatus('published');
-    setIsModalOpen(true);
-  };
-
-  // Open modal for editing existing update
-  const handleOpenEditModal = (item: WebsiteUpdateLog) => {
-    setEditingUpdate(item);
-    setFormVersion(item.version);
-    setFormTitle(item.title);
-    setFormCategory(item.category);
-    
-    const d = new Date(item.timestamp);
-    setFormDate(d.toISOString().split('T')[0]);
-    setFormHour(item.exactHour ?? d.getHours());
-    setFormMinute(item.exactMinute ?? d.getMinutes());
-    setFormSecond(d.getSeconds());
-    setFormAuthor(item.author);
-    setFormSummary(item.summary);
-    setFormChanges(item.changes && item.changes.length > 0 ? [...item.changes] : ['']);
-    setFormModules((item.affectedModules || []).join(', '));
-    setFormStatus(item.status === 'internal' ? 'draft' : item.status);
-    setIsModalOpen(true);
-  };
-
-  // Quick helper to fill current exact timestamp into the form
-  const handleSetCurrentTimestamp = () => {
-    const now = new Date();
-    const breakdown = parseTimestampBreakdown(now);
-    setFormDate(now.toISOString().split('T')[0]);
-    setFormHour(breakdown.exactHour);
-    setFormMinute(breakdown.exactMinute);
-    setFormSecond(breakdown.exactSecond);
-    showToast(`Time set to exact current moment: ${breakdown.formatted12Hour}`, 'info');
-  };
-
-  // Dynamic change bullet handlers
-  const handleAddChangeBullet = () => {
-    setFormChanges(prev => [...prev, '']);
-  };
-
-  const handleUpdateChangeBullet = (index: number, val: string) => {
-    setFormChanges(prev => {
-      const next = [...prev];
-      next[index] = val;
-      return next;
-    });
-  };
-
-  const handleRemoveChangeBullet = (index: number) => {
-    setFormChanges(prev => prev.filter((_, i) => i !== index));
-  };
-
-  // Save / Submit update
-  const handleSubmitForm = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!formTitle.trim()) {
-      showToast('Please enter an update title / headline.', 'error');
-      return;
-    }
-
-    // Filter valid change items
-    const validChanges = formChanges.map(c => c.trim()).filter(Boolean);
-    if (validChanges.length === 0) {
-      showToast('Please add at least one specific change point.', 'error');
-      return;
-    }
-
-    // Build the exact timestamp
-    const dateObj = new Date(formDate);
-    dateObj.setHours(formHour);
-    dateObj.setMinutes(formMinute);
-    dateObj.setSeconds(formSecond);
-
-    const breakdown = parseTimestampBreakdown(dateObj);
-
-    const modulesList = formModules
-      .split(',')
-      .map(m => m.trim())
-      .filter(Boolean);
-
-    if (editingUpdate) {
-      // Updating
-      updateSiteUpdate(editingUpdate.id, {
-        version: formVersion,
-        title: formTitle,
-        category: formCategory,
-        timestamp: breakdown.iso,
-        displayDate: breakdown.displayDate,
-        displayDay: breakdown.displayDay,
-        displayTime: breakdown.displayTime,
-        exactHour: breakdown.exactHour,
-        exactMinute: breakdown.exactMinute,
-        author: formAuthor,
-        summary: formSummary || formTitle,
-        changes: validChanges,
-        affectedModules: modulesList,
-        status: formStatus
-      });
-      showToast(`Website Update "${formVersion}" updated successfully.`, 'success');
-    } else {
-      // Adding new
-      addSiteUpdate({
-        version: formVersion,
-        title: formTitle,
-        category: formCategory,
-        timestamp: breakdown.iso,
-        displayDate: breakdown.displayDate,
-        displayDay: breakdown.displayDay,
-        displayTime: breakdown.displayTime,
-        exactHour: breakdown.exactHour,
-        exactMinute: breakdown.exactMinute,
-        author: formAuthor,
-        summary: formSummary || formTitle,
-        changes: validChanges,
-        affectedModules: modulesList,
-        status: formStatus
-      });
-      showToast(`Website Update "${formVersion}" published to live changelog.`, 'success');
-    }
-
-    setIsModalOpen(false);
-  };
-
-  // Delete update handler
-  const handleDelete = (id: string, version: string) => {
-    showConfirm({
-      title: 'Delete Update Log',
-      message: `Are you sure you want to delete update log "${version}"?`,
-      confirmText: 'Delete Log',
-      cancelText: 'Cancel',
-      onConfirm: () => {
-        deleteSiteUpdate(id);
-        showToast(`Update log "${version}" deleted.`, 'info');
-      }
-    });
-  };
-
-  // Filtered updates
-  const filteredUpdates = updates.filter(item => {
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const query = searchQuery.toLowerCase();
-    const matchesSearch = 
-      item.title.toLowerCase().includes(query) ||
-      item.version.toLowerCase().includes(query) ||
-      item.summary.toLowerCase().includes(query) ||
-      item.displayDate.toLowerCase().includes(query) ||
-      item.displayDay.toLowerCase().includes(query) ||
-      item.displayTime.toLowerCase().includes(query) ||
-      item.changes.some(c => c.toLowerCase().includes(query));
-
-    return matchesCategory && matchesSearch;
+    return INITIAL_BACKLOG;
   });
 
-  const latestUpdate = updates[0];
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskPriority, setNewTaskPriority] = useState<BacklogTask['priority']>('High');
+  const [newTaskCategory, setNewTaskCategory] = useState<BacklogTask['category']>('Feature');
+  const [newTaskNotes, setNewTaskNotes] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  // Prompt Builder state
+  const [promptTargetArea, setPromptTargetArea] = useState('Home / Hero Section');
+  const [promptGoal, setPromptGoal] = useState('');
+  const [promptVisualStyle, setPromptVisualStyle] = useState('Keep strict Tactile Soft-3D Bento Light UI (#EEF0F4 canvas, #FFFFFF elevated cards, #4F46E5 indigo accents)');
+  const [promptConstraints, setPromptConstraints] = useState('Do not break any existing routes, Supabase sync, or 51 tools functionality.');
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  const saveBacklog = (items: BacklogTask[]) => {
+    setBacklog(items);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTaskTitle.trim()) return;
+    const item: BacklogTask = {
+      id: `task-${Date.now()}`,
+      title: newTaskTitle.trim(),
+      priority: newTaskPriority,
+      category: newTaskCategory,
+      notes: newTaskNotes.trim(),
+      status: 'Queued',
+      createdAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+    };
+    saveBacklog([item, ...backlog]);
+    setNewTaskTitle('');
+    setNewTaskNotes('');
+  };
+
+  const handleStatusCycle = (id: string) => {
+    const order: BacklogTask['status'][] = ['Queued', 'In Progress', 'Done'];
+    const updated = backlog.map((t) => {
+      if (t.id !== id) return t;
+      const nextIdx = (order.indexOf(t.status) + 1) % order.length;
+      return { ...t, status: order[nextIdx] };
+    });
+    saveBacklog(updated);
+  };
+
+  const handleDeleteTask = (id: string) => {
+    saveBacklog(backlog.filter((t) => t.id !== id));
+  };
+
+  const generatedPrompt = `### UPGRADE REQUEST — SAMAXON DIGITAL SOLUTIONS
+**Target Area / Module:** ${promptTargetArea}
+
+**What to Build / Modify:**
+${promptGoal || '[Describe the exact feature, layout update, or refinement needed...]'}
+
+**Design System & Visual Rules:**
+- ${promptVisualStyle}
+- Ensure smooth 60fps animations and full mobile + desktop responsiveness.
+
+**Preservation & Safety Constraints:**
+- ${promptConstraints}
+- Verify build passes cleanly with zero TypeScript errors.`;
+
+  const handleCopyPrompt = () => {
+    navigator.clipboard.writeText(generatedPrompt);
+    setCopiedPrompt(true);
+    setTimeout(() => setCopiedPrompt(false), 2500);
+  };
+
+  const handleSendBacklogToPrompt = (task: BacklogTask) => {
+    setPromptTargetArea(`${task.category} (${task.priority} Priority)`);
+    setPromptGoal(`${task.title}${task.notes ? `\n\nAdditional Context & Implementation Notes:\n${task.notes}` : ''}`);
+    setActiveSubTab('prompt-builder');
+  };
 
   return (
-    <div className="space-y-8 text-left" id="admin-updates-engine">
-      {/* 1. Header Bar with Real-Time Clock & Action */}
-      <div className="bg-gradient-to-r from-[#111111] via-[#1A1A1A] to-[#111111] p-6 sm:p-8 rounded-3xl border border-[#D6B46A]/25 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#D6B46A]/10 rounded-full blur-[100px] pointer-events-none" />
-        
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-[10px] font-mono font-bold uppercase tracking-widest flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Live Production Changelog Engine
-              </span>
-              <span className="text-white/40 text-xs font-mono">•</span>
-              <span className="text-white/60 text-xs font-mono">Minute-Precision Auditing</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-black tracking-tight text-white">
-              Website Updates & Upgrade History
-            </h2>
-            <p className="text-xs sm:text-sm text-white/70 max-w-2xl leading-relaxed">
-              Real-time chronological timeline tracking when the website was updated, exact date, day, hour and minute, and full granular change points.
-            </p>
+    <div className="space-y-6 pb-20">
+      {/* Top Executive Header Card */}
+      <div className="s3d-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/15 text-[10px] font-bold uppercase tracking-widest">
+            <Rocket className="w-3.5 h-3.5" />
+            <span>Platform Evolution & Release Command</span>
           </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#14171F] tracking-tight font-display">
+            Updates, Roadmap & Upgrade Studio
+          </h2>
+          <p className="text-sm text-[#4A5264] leading-relaxed">
+            Review every completed engineering release across <strong className="text-[#14171F]">samaxon.site</strong>, manage your upcoming feature backlog, or generate structured engineering specs.
+          </p>
+        </div>
 
-          {/* Action Button & Live Clock */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Live Clock Chip */}
-            <div className="px-4 py-2.5 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-3 text-left">
-              <Clock className="w-4 h-4 text-[#D6B46A] shrink-0 animate-spin-slow" />
-              <div>
-                <div className="text-[10px] font-mono uppercase text-[#D6B46A] font-bold tracking-wider">
-                  Live System Clock
-                </div>
-                <div className="text-xs font-mono text-white font-bold tracking-wider">
-                  {currentClock.displayDay}, {currentClock.displayDate} · <span className="text-emerald-400">{currentClock.formatted12Hour}</span>
-                </div>
+        {/* Zero-Glitch Sub-Tab Switcher Pills */}
+        <SlidingPillTrack
+          items={[
+            {
+              id: 'changelog' as const,
+              label: 'Release Log',
+              icon: <History className="w-3.5 h-3.5 text-[#4F46E5]" />,
+            },
+            {
+              id: 'backlog' as const,
+              label: `Roadmap (${backlog.length})`,
+              icon: <ListTodo className="w-3.5 h-3.5 text-[#4F46E5]" />,
+            },
+            {
+              id: 'prompt-builder' as const,
+              label: 'Spec Builder',
+              icon: <Wand2 className="w-3.5 h-3.5 text-[#4F46E5]" />,
+            },
+          ]}
+          activeId={activeSubTab}
+          onChange={setActiveSubTab}
+          ariaLabel="Updates and roadmap tabs"
+          insetY={6}
+          trackClassName="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#E9ECF1] shadow-[var(--shadow-recessed)] shrink-0 overflow-x-auto scrollbar-none"
+          pillClassName="rounded-xl bg-white shadow-sm border border-white"
+          buttonClassName="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider gap-2"
+          activeButtonClassName="text-[#14171F]"
+          inactiveButtonClassName="text-[#4A5264] hover:text-[#14171F]"
+        />
+      </div>
+
+      {/* SUB-TAB 1: COMPLETED RELEASES & ARCHITECTURE LOG */}
+      {activeSubTab === 'changelog' && (
+        <div className="space-y-6">
+          {/* System Health Metrics */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="s3d-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598]">Active Build</span>
+                <Sparkles className="w-4 h-4 text-[#4F46E5]" />
               </div>
+              <div className="text-2xl font-extrabold text-[#14171F] font-display">v4.5.0</div>
+              <div className="text-xs text-[#059669] font-semibold mt-1">Production Ready</div>
             </div>
 
-            <button
-              onClick={handleOpenCreateModal}
-              className="px-5 py-3 bg-[#D6B46A] hover:bg-[#BFA15A] text-[#111111] font-bold text-xs uppercase tracking-wider rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-95 shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              Record Website Upgrade
-            </button>
-          </div>
-        </div>
-      </div>
+            <div className="s3d-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598]">Free Tools Suite</span>
+                <Cpu className="w-4 h-4 text-[#4F46E5]" />
+              </div>
+              <div className="text-2xl font-extrabold text-[#14171F] font-display">51 Utilities</div>
+              <div className="text-xs text-[#4A5264] mt-1">6 Categories + Live Switchboard</div>
+            </div>
 
-      {/* 2. Key Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Kitni der pehle update hui thi */}
-        <div className="p-5 rounded-2xl bg-white border border-[#D6B46A]/20 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#8A8178]">
-            <span className="text-[10px] font-mono uppercase font-bold tracking-wider">Last Upgraded</span>
-            <Clock className="w-4 h-4 text-[#D6B46A]" />
-          </div>
-          <div className="text-xl sm:text-2xl font-display font-black text-[#111111]">
-            {latestUpdate ? formatTimeAgo(latestUpdate.timestamp) : 'N/A'}
-          </div>
-          <p className="text-[11px] text-[#8A8178]">
-            Kitni der pehle website update hui thi
-          </p>
-        </div>
+            <div className="s3d-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598]">Design System</span>
+                <Layers className="w-4 h-4 text-[#10B981]" />
+              </div>
+              <div className="text-2xl font-extrabold text-[#14171F] font-display">Soft-3D Light</div>
+              <div className="text-xs text-[#4A5264] mt-1">#EEF0F4 Mist + Elevated Bentos</div>
+            </div>
 
-        {/* Metric 2: Kaunsi tareek ko update hui thi */}
-        <div className="p-5 rounded-2xl bg-white border border-[#D6B46A]/20 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#8A8178]">
-            <span className="text-[10px] font-mono uppercase font-bold tracking-wider">Exact Date</span>
-            <Calendar className="w-4 h-4 text-emerald-600" />
+            <div className="s3d-card p-5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598]">Cloud & Persistence</span>
+                <Shield className="w-4 h-4 text-[#0EA5E9]" />
+              </div>
+              <div className="text-2xl font-extrabold text-[#14171F] font-display">Supabase + Local</div>
+              <div className="text-xs text-[#4A5264] mt-1">Dual-Layer Resilient Sync</div>
+            </div>
           </div>
-          <div className="text-xl sm:text-2xl font-display font-black text-[#111111]">
-            {latestUpdate ? latestUpdate.displayDate : 'N/A'}
-          </div>
-          <p className="text-[11px] text-emerald-700 font-medium">
-            {latestUpdate ? `${latestUpdate.displayDay}` : 'N/A'}
-          </p>
-        </div>
 
-        {/* Metric 3: Kis time / kitne baje / kitni minute pe */}
-        <div className="p-5 rounded-2xl bg-white border border-[#D6B46A]/20 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#8A8178]">
-            <span className="text-[10px] font-mono uppercase font-bold tracking-wider">Exact Time & Minute</span>
-            <Sparkles className="w-4 h-4 text-[#D6B46A]" />
-          </div>
-          <div className="text-xl sm:text-2xl font-display font-black text-[#111111]">
-            {latestUpdate ? latestUpdate.displayTime.split('(')[0].trim() : 'N/A'}
-          </div>
-          <p className="text-[11px] text-[#8A8178] font-mono">
-            {latestUpdate ? `Hour: ${latestUpdate.exactHour} · Minute: ${latestUpdate.exactMinute}` : 'N/A'}
-          </p>
-        </div>
-
-        {/* Metric 4: Total Logged Releases & Version */}
-        <div className="p-5 rounded-2xl bg-white border border-[#D6B46A]/20 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-[#8A8178]">
-            <span className="text-[10px] font-mono uppercase font-bold tracking-wider">Active Version</span>
-            <Layers className="w-4 h-4 text-[#111111]" />
-          </div>
-          <div className="text-xl sm:text-2xl font-display font-black text-[#111111] flex items-center gap-2">
-            {latestUpdate ? latestUpdate.version : 'v2.5.0'}
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-              Live
-            </span>
-          </div>
-          <p className="text-[11px] text-[#8A8178]">
-            {updates.length} total releases logged
-          </p>
-        </div>
-      </div>
-
-      {/* 3. Search and Category Filter Toolbar */}
-      <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-          <input
-            type="text"
-            placeholder="Search updates by version, date, keyword, or change item..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 hover:bg-neutral-100/80 focus:bg-white border border-neutral-200 focus:border-[#D6B46A] rounded-xl text-xs font-medium text-neutral-900 outline-none transition-all"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 text-xs"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
-        {/* Category Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          {[
-            { id: 'all', label: 'All Updates' },
-            { id: 'Feature Release', label: 'Features' },
-            { id: 'UI/UX Upgrade', label: 'Design' },
-            { id: 'Core Architecture', label: 'Architecture' },
-            { id: 'Performance & Speed', label: 'Speed' },
-            { id: 'Security Patch', label: 'Security' }
-          ].map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-2 rounded-xl text-[11px] font-mono uppercase font-bold whitespace-nowrap transition-all cursor-pointer ${
-                selectedCategory === cat.id
-                  ? 'bg-[#111111] text-[#D6B46A] shadow'
-                  : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. Chronological Updates Timeline / List */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-mono uppercase tracking-widest font-black text-neutral-600">
-            Complete Changelog Audit History ({filteredUpdates.length})
-          </h3>
-          <span className="text-[11px] text-neutral-500 font-mono">
-            Chronological Order · High Precision
-          </span>
-        </div>
-
-        {filteredUpdates.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-3xl border border-dashed border-neutral-300 space-y-3">
-            <Info className="w-8 h-8 text-neutral-400 mx-auto" />
-            <p className="text-sm font-semibold text-neutral-700">No matching updates found</p>
-            <p className="text-xs text-neutral-500">Try adjusting your search query or category filter.</p>
-          </div>
-        ) : (
+          {/* Release Timeline Cards */}
           <div className="space-y-4">
-            {filteredUpdates.map((item, index) => {
-              const timeAgo = formatTimeAgo(item.timestamp);
-              const isLatest = index === 0;
-
-              return (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`p-6 sm:p-7 rounded-3xl bg-white border transition-all hover:shadow-md ${
-                    isLatest 
-                      ? 'border-[#D6B46A]/50 ring-2 ring-[#D6B46A]/15 shadow-sm' 
-                      : 'border-neutral-200/80'
-                  }`}
-                >
-                  {/* Top Bar: Version, Time badges & Action Buttons */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-neutral-100">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      {/* Version Pill */}
-                      <span className="px-3 py-1 rounded-xl bg-[#111111] text-[#D6B46A] font-mono font-black text-xs tracking-wider">
-                        {item.version}
-                      </span>
-
-                      {/* Category Pill */}
-                      <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider ${
-                        item.category === 'Feature Release'
-                          ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                          : item.category === 'UI/UX Upgrade'
-                          ? 'bg-purple-100 text-purple-900 border border-purple-200'
-                          : item.category === 'Core Architecture'
-                          ? 'bg-blue-100 text-blue-900 border border-blue-200'
-                          : item.category === 'Performance & Speed'
-                          ? 'bg-emerald-100 text-emerald-900 border border-emerald-200'
-                          : 'bg-rose-100 text-rose-900 border border-rose-200'
-                      }`}>
-                        {item.category}
-                      </span>
-
-                      {/* Kitni der pehle badge */}
-                      <span className="px-2.5 py-0.5 rounded-lg bg-neutral-100 text-neutral-700 text-[10px] font-mono font-bold flex items-center gap-1.5">
-                        <Clock className="w-3 h-3 text-[#D6B46A]" />
-                        <span>{timeAgo}</span>
-                      </span>
-
-                      {isLatest && (
-                        <span className="px-2 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-mono font-black uppercase tracking-wider">
-                          Current Live Release
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Admin Action Buttons */}
-                    <div className="flex items-center gap-2 self-end sm:self-auto">
-                      <button
-                        onClick={() => handleOpenEditModal(item)}
-                        className="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 transition-colors cursor-pointer"
-                        title="Edit update details"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(item.id, item.version)}
-                        className="p-2 rounded-xl bg-neutral-100 hover:bg-rose-100 text-neutral-700 hover:text-rose-600 transition-colors cursor-pointer"
-                        title="Delete update entry"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Title & Summary */}
-                  <div className="py-4 space-y-2">
-                    <h4 className="text-base sm:text-lg font-bold text-neutral-900 leading-snug">
-                      {item.title}
-                    </h4>
-                    {item.summary && (
-                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                        {item.summary}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Comprehensive Timestamp Breakdown Card (Tareek, Day, Time, Baje, Minute) */}
-                  <div className="p-3.5 rounded-2xl bg-[#FBF9F5] border border-[#D6B46A]/20 grid grid-cols-2 sm:grid-cols-4 gap-3 my-3 text-xs">
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A8178] block font-bold">
-                        Date (Tareek)
-                      </span>
-                      <span className="font-bold text-neutral-900 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#D6B46A]" />
-                        {item.displayDate}
-                      </span>
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A8178] block font-bold">
-                        Day (Din)
-                      </span>
-                      <span className="font-bold text-neutral-900">
-                        {item.displayDay}
-                      </span>
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A8178] block font-bold">
-                        Exact Time (Baje & Minute)
-                      </span>
-                      <span className="font-bold text-emerald-700 font-mono flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                        {item.displayTime}
-                      </span>
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A8178] block font-bold">
-                        Publisher
-                      </span>
-                      <span className="font-bold text-neutral-800 truncate block">
-                        {item.author}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Detailed list of changes ("usmein kya-kya changes hue the") */}
-                  <div className="pt-2 space-y-2">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#8A8178] font-bold block">
-                      Granular Changes & Upgrades ({item.changes.length})
+            {COMPLETED_UPGRADES.map((item, idx) => (
+              <div
+                key={item.id}
+                className="s3d-card p-6 sm:p-7 transition-all"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E6EE]">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span
+                      className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${
+                        idx === 0
+                          ? 's3d-pill-indigo text-white'
+                          : 'bg-[#E9ECF1] text-[#14171F]'
+                      }`}
+                    >
+                      {item.version}
                     </span>
-                    <ul className="space-y-1.5">
-                      {item.changes.map((change, cIdx) => (
-                        <li key={cIdx} className="flex items-start gap-2.5 text-xs text-neutral-700 leading-relaxed">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#D6B46A] shrink-0 mt-0.5" />
-                          <span>{change}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Affected Modules Footer */}
-                  {item.affectedModules && item.affectedModules.length > 0 && (
-                    <div className="pt-4 mt-4 border-t border-neutral-100 flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono uppercase text-neutral-400 font-bold">
-                        Modules Affected:
-                      </span>
-                      {item.affectedModules.map((mod, mIdx) => (
-                        <span 
-                          key={mIdx}
-                          className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 text-[10px] font-mono font-medium"
-                        >
-                          {mod}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* 5. Create / Edit Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white w-full max-w-2xl rounded-3xl border border-[#D6B46A]/40 shadow-2xl overflow-hidden my-8"
-            >
-              {/* Modal Header */}
-              <div className="p-6 bg-[#111111] text-white flex items-center justify-between border-b border-[#D6B46A]/20">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#D6B46A]" />
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold">
-                      {editingUpdate ? 'Modify Log' : 'New Deployment'}
+                    <span className="px-2.5 py-1 rounded-lg bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/15 text-[10px] font-bold uppercase tracking-wider">
+                      {item.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-display font-black text-white">
-                    {editingUpdate ? `Edit Update ${editingUpdate.version}` : 'Record Website Upgrade'}
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-[#7C8598]">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{item.date}</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#14171F] font-display">
+                    {item.title}
                   </h3>
-                </div>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+                  <p className="text-sm text-[#4A5264] leading-relaxed">{item.summary}</p>
 
-              {/* Modal Body / Form */}
-              <form onSubmit={handleSubmitForm} className="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
-                {/* Version & Category */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                      Version Code (e.g. v2.5.3) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formVersion}
-                      onChange={(e) => setFormVersion(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-mono font-bold text-neutral-900 outline-none focus:border-[#D6B46A]"
-                      placeholder="v2.5.3"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                      Upgrade Category *
-                    </label>
-                    <CustomSelect
-                      value={formCategory}
-                      onChange={(val) => setFormCategory(val as any)}
-                      options={[
-                        'Feature Release',
-                        'UI/UX Upgrade',
-                        'Core Architecture',
-                        'Performance & Speed',
-                        'Security Patch',
-                        'Bug Fix'
-                      ]}
-                      placeholder="Select Category"
-                    />
-                  </div>
-                </div>
-
-                {/* Title */}
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                    Update Title / Headline *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formTitle}
-                    onChange={(e) => setFormTitle(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs font-bold text-neutral-900 outline-none focus:border-[#D6B46A]"
-                    placeholder="e.g. Partner Commission Engine & Buyer's Intelligence Suite"
-                  />
-                </div>
-
-                {/* Exact Date & Time Controls with Instant Right Now Button */}
-                <div className="p-4 rounded-2xl bg-[#FBF9F5] border border-[#D6B46A]/30 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-700 font-bold flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#D6B46A]" />
-                      Exact Date, Time, Hour & Minute
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleSetCurrentTimestamp}
-                      className="px-2.5 py-1 bg-[#D6B46A]/20 hover:bg-[#D6B46A]/30 text-[#8B6E23] text-[10px] font-mono uppercase font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
-                    >
-                      <RefreshCw className="w-3 h-3" />
-                      Set Exact Current Time
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-500 font-bold">
-                        Date (Tareek)
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={formDate}
-                        onChange={(e) => setFormDate(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-semibold text-neutral-900"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-500 font-bold">
-                        Hour (0-23)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={23}
-                        required
-                        value={formHour}
-                        onChange={(e) => setFormHour(parseInt(e.target.value, 10) || 0)}
-                        className="w-full px-3 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-mono font-bold text-neutral-900 text-center"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-500 font-bold">
-                        Minute (0-59)
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        max={59}
-                        required
-                        value={formMinute}
-                        onChange={(e) => setFormMinute(parseInt(e.target.value, 10) || 0)}
-                        className="w-full px-3 py-2 bg-white border border-neutral-300 rounded-lg text-xs font-mono font-bold text-neutral-900 text-center"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Author & Summary */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                      Publisher / Author
-                    </label>
-                    <input
-                      type="text"
-                      value={formAuthor}
-                      onChange={(e) => setFormAuthor(e.target.value)}
-                      className="w-full px-4 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs text-neutral-900 outline-none"
-                      placeholder="e.g. Salman Khan (Lead Architect)"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                      Affected Modules (comma-separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={formModules}
-                      onChange={(e) => setFormModules(e.target.value)}
-                      className="w-full px-4 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs text-neutral-900 outline-none"
-                      placeholder="e.g. Partner Hub, Buyer Guides, Navbar"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 font-bold">
-                    Summary Overview
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={formSummary}
-                    onChange={(e) => setFormSummary(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-xs text-neutral-900 outline-none resize-none"
-                    placeholder="Brief description of this deployment..."
-                  />
-                </div>
-
-                {/* Specific Change Points ("usmein kya-kya changes hue the") */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-mono uppercase tracking-wider text-neutral-700 font-bold">
-                      Detailed Changes List (Har ek change point) *
-                    </label>
-                    <button
-                      type="button"
-                      onClick={handleAddChangeBullet}
-                      className="text-[11px] font-mono text-[#8B6E23] hover:text-[#5C4814] font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      Add Change Item
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {formChanges.map((bullet, bIdx) => (
-                      <div key={bIdx} className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono font-bold text-neutral-400 w-5 text-center">
-                          {bIdx + 1}.
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={bullet}
-                          onChange={(e) => handleUpdateChangeBullet(bIdx, e.target.value)}
-                          placeholder={`Change point #${bIdx + 1} (e.g. Added real-time tier calculator)`}
-                          className="flex-1 px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-xl text-xs text-neutral-900 outline-none focus:border-[#D6B46A]"
-                        />
-                        {formChanges.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveChangeBullet(bIdx)}
-                            className="p-2 text-neutral-400 hover:text-rose-500 rounded-lg transition-colors"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
+                    {item.highlights.map((h, i) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F6F7FA] border border-white"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                        <span className="text-xs text-[#14171F] leading-relaxed">{h}</span>
                       </div>
                     ))}
                   </div>
-                </div>
 
-                {/* Status Toggle */}
-                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-100 border border-neutral-200">
-                  <div>
-                    <span className="text-xs font-bold text-neutral-900 block">
-                      Publish to Live Website
+                  <div className="pt-3 flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598] mr-1">
+                      Key Modules:
                     </span>
-                    <span className="text-[11px] text-neutral-500">
-                      Show in the public changelog and update tracker
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setFormStatus('published')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        formStatus === 'published'
-                          ? 'bg-emerald-600 text-white shadow'
-                          : 'bg-neutral-200 text-neutral-700'
-                      }`}
-                    >
-                      Published
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormStatus('draft')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        formStatus === 'draft'
-                          ? 'bg-neutral-800 text-white shadow'
-                          : 'bg-neutral-200 text-neutral-700'
-                      }`}
-                    >
-                      Draft / Internal
-                    </button>
+                    {item.filesTouched.map((file) => (
+                      <code
+                        key={file}
+                        className="px-2.5 py-1 rounded-lg bg-[#E9ECF1] text-[#4A5264] text-[11px] font-mono"
+                      >
+                        {file}
+                      </code>
+                    ))}
                   </div>
                 </div>
-
-                {/* Submit Action */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200">
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl border border-neutral-300 text-xs font-bold text-neutral-700 hover:bg-neutral-100 transition-all cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all shadow-lg cursor-pointer flex items-center gap-2"
-                  >
-                    <Check className="w-4 h-4" />
-                    {editingUpdate ? 'Save Changes' : 'Record & Publish Upgrade'}
-                  </button>
-                </div>
-              </form>
-            </motion.div>
+              </div>
+            ))}
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
+
+      {/* SUB-TAB 2: UPCOMING ROADMAP & FEATURE BACKLOG */}
+      {activeSubTab === 'backlog' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Form: Add New Roadmap Item */}
+          <div className="lg:col-span-5">
+            <form
+              onSubmit={handleAddTask}
+              className="s3d-card p-6 space-y-4 sticky top-24"
+            >
+              <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E6EE]">
+                <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+                  <Plus className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#14171F] font-display">Add Roadmap Item</h3>
+                  <p className="text-xs text-[#7C8598]">Plan your next feature or refinement</p>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                  Upgrade / Feature Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  placeholder="e.g., Add WhatsApp webhook trigger on Audit Modal"
+                  className="s3d-input w-full px-3.5 py-2.5 text-sm text-[#14171F]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                    Priority
+                  </label>
+                  <CustomSelect
+                    value={newTaskPriority}
+                    onChange={(val) => setNewTaskPriority(val as BacklogTask['priority'])}
+                    options={[
+                      { value: 'High', label: 'High Priority' },
+                      { value: 'Medium', label: 'Medium Priority' },
+                      { value: 'Low', label: 'Low Priority' },
+                    ]}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                    Category
+                  </label>
+                  <CustomSelect
+                    value={newTaskCategory}
+                    onChange={(val) => setNewTaskCategory(val as BacklogTask['category'])}
+                    options={[
+                      { value: 'Feature', label: 'Feature' },
+                      { value: 'UI Polish', label: 'UI Polish' },
+                      { value: 'Tool Upgrade', label: 'Tool Upgrade' },
+                      { value: 'SEO / Speed', label: 'SEO / Speed' },
+                      { value: 'Bug Fix', label: 'Bug Fix' },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                  Implementation Notes
+                </label>
+                <textarea
+                  rows={3}
+                  value={newTaskNotes}
+                  onChange={(e) => setNewTaskNotes(e.target.value)}
+                  placeholder="Specify target pages, behavior, or visual details..."
+                  className="s3d-input w-full px-3.5 py-2.5 text-sm text-[#14171F] resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="s3d-btn-primary w-full py-3 px-4 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add to Upgrade Queue</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Right List: Queued Items */}
+          <div className="lg:col-span-7 space-y-4">
+            {backlog.length === 0 ? (
+              <div className="s3d-card p-12 text-center space-y-3">
+                <CheckCircle2 className="w-8 h-8 text-[#10B981] mx-auto" />
+                <div className="text-base font-bold text-[#14171F]">Your upgrade backlog is clear!</div>
+                <p className="text-xs text-[#7C8598]">Add any upcoming ideas using the panel on the left.</p>
+              </div>
+            ) : (
+              backlog.map((task) => (
+                <div
+                  key={task.id}
+                  className="s3d-card p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            task.priority === 'High'
+                              ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#EF4444]/20'
+                              : task.priority === 'Medium'
+                              ? 'bg-[#FFFBEB] text-[#D97706] border border-[#F59E0B]/20'
+                              : 'bg-[#E9ECF1] text-[#4A5264]'
+                          }`}
+                        >
+                          {task.priority}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#F6F7FA] text-[#4A5264] border border-white text-[10px] font-bold uppercase tracking-wider">
+                          {task.category}
+                        </span>
+                        <CustomTooltip content="Click to cycle status">
+                          <button
+                            type="button"
+                            onClick={() => handleStatusCycle(task.id)}
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
+                              task.status === 'Done'
+                                ? 'bg-[#ECFDF5] text-[#059669] border border-[#10B981]/25'
+                                : task.status === 'In Progress'
+                                ? 'bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/25'
+                                : 'bg-[#E9ECF1] text-[#4A5264]'
+                            }`}
+                          >
+                            {task.status}
+                          </button>
+                        </CustomTooltip>
+                      </div>
+                      <h4
+                        className={`text-base font-bold font-display ${
+                          task.status === 'Done' ? 'line-through text-[#7C8598]' : 'text-[#14171F]'
+                        }`}
+                      >
+                        {task.title}
+                      </h4>
+                      {task.notes && (
+                        <p className="text-xs text-[#4A5264] leading-relaxed">{task.notes}</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <CustomTooltip content="Convert to AI Upgrade Prompt">
+                        <button
+                          type="button"
+                          onClick={() => handleSendBacklogToPrompt(task)}
+                          className="p-2 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] transition-colors"
+                          aria-label="Convert to Spec Prompt"
+                        >
+                          <Wand2 className="w-4 h-4" />
+                        </button>
+                      </CustomTooltip>
+                      <CustomTooltip content="Delete item">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTask(task.id)}
+                          className="p-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] transition-colors"
+                          aria-label="Delete task"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </CustomTooltip>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* SUB-TAB 3: STRUCTURED SPEC PROMPT BUILDER */}
+      {activeSubTab === 'prompt-builder' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 s3d-card p-6 space-y-4">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E6EE]">
+              <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+                <Wand2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#14171F] font-display">
+                  Engineering Spec Generator
+                </h3>
+                <p className="text-xs text-[#7C8598]">
+                  Build a structured specification that preserves your Tactile Soft-3D design system
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                1. Target Section / Page / Tool
+              </label>
+              <CustomSelect
+                value={promptTargetArea}
+                onChange={(val) => setPromptTargetArea(val)}
+                options={[
+                  { value: 'Home / Hero Section', label: 'Home / Hero Section' },
+                  { value: 'Free Tools Hub (/tools)', label: 'Free Tools Hub (/tools)' },
+                  { value: 'Services & Pricing Pages', label: 'Services & Pricing Pages' },
+                  { value: 'Projects / Case Studies', label: 'Projects / Case Studies' },
+                  { value: 'Admin Panel & CMS Controls', label: 'Admin Panel & CMS Controls' },
+                  { value: 'SEO, Schema & Performance', label: 'SEO, Schema & Performance' },
+                  { value: 'Global Navbar / Footer / Theme', label: 'Global Navbar / Footer / Theme' },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                2. Exact Feature or Change Needed
+              </label>
+              <textarea
+                rows={4}
+                value={promptGoal}
+                onChange={(e) => setPromptGoal(e.target.value)}
+                placeholder="Describe what you want added, changed, or fixed..."
+                className="s3d-input w-full px-3.5 py-2.5 text-sm text-[#14171F] resize-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                3. Visual & Design Guardrails
+              </label>
+              <input
+                type="text"
+                value={promptVisualStyle}
+                onChange={(e) => setPromptVisualStyle(e.target.value)}
+                className="s3d-input w-full px-3.5 py-2.5 text-sm text-[#14171F]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#4A5264]">
+                4. Safety & Preservation Rules
+              </label>
+              <input
+                type="text"
+                value={promptConstraints}
+                onChange={(e) => setPromptConstraints(e.target.value)}
+                className="s3d-input w-full px-3.5 py-2.5 text-sm text-[#14171F]"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 s3d-card p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Terminal className="w-4 h-4 text-[#4F46E5]" />
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#4A5264]">
+                    Ready-to-Paste Specification
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyPrompt}
+                  className="s3d-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider"
+                >
+                  {copiedPrompt ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Spec</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <pre className="p-4 rounded-2xl bg-[#E9ECF1] shadow-[var(--shadow-recessed)] border border-white/60 text-xs font-mono text-[#14171F] whitespace-pre-wrap leading-relaxed overflow-x-auto">
+                {generatedPrompt}
+              </pre>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#EEF2FF] border border-[#4F46E5]/15 text-xs text-[#4A5264] leading-relaxed">
+              <strong className="text-[#14171F]">Tip:</strong> Copy this structured specification whenever you want to request a new capability while guaranteeing that existing tools, routes, and Soft-3D design tokens remain untouched.
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

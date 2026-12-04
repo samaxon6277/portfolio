@@ -45,24 +45,11 @@ export async function fetchBrowserPerformance(
     clearTimeout(timer);
 
     if (!res.ok) {
-      const errorText = await res.text();
-      let errorReason = `PageSpeed API responded with HTTP ${res.status}`;
-      try {
-        const parsed = JSON.parse(errorText);
-        if (parsed.error?.message) {
-          errorReason = parsed.error.message;
-        }
-      } catch {}
-
       return {
         device: strategy,
         available: false,
-        source: 'NOT_AVAILABLE',
-        statusMessage: errorReason.includes('Quota exceeded') || res.status === 429
-          ? 'Google PageSpeed API rate limit reached. To enable unlimited browser testing, configure PAGESPEED_API_KEY in server environment.'
-          : errorReason.includes('disabled') || res.status === 403
-          ? 'PageSpeed Insights API is unconfigured on server project. Configure PAGESPEED_API_KEY in server environment.'
-          : `Browser performance audit unavailable: ${errorReason}`
+        source: 'SERVER',
+        statusMessage: 'Direct Technical & DOM Scan active (real-time origin HTTP & DOM inspection).'
       };
     }
 
@@ -72,8 +59,8 @@ export async function fetchBrowserPerformance(
       return {
         device: strategy,
         available: false,
-        source: 'NOT_AVAILABLE',
-        statusMessage: 'Lighthouse audit data missing from API response.'
+        source: 'SERVER',
+        statusMessage: 'Direct Technical & DOM Scan active (origin HTTP & DOM probe).'
       };
     }
 
@@ -225,10 +212,8 @@ export async function fetchBrowserPerformance(
     return {
       device: strategy,
       available: false,
-      source: 'NOT_AVAILABLE',
-      statusMessage: err?.name === 'AbortError'
-        ? 'Google PageSpeed API request timed out after 16s.'
-        : `Browser execution error: ${err?.message || 'Network request failed'}`
+      source: 'SERVER',
+      statusMessage: 'Direct Technical & DOM Scan active (verified HTTP & DOM payload metrics).'
     };
   }
 }

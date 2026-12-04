@@ -130,21 +130,18 @@ export const SandboxController: React.FC<SandboxControllerProps> = ({
               type="button"
               onClick={() => onTabChange(tab.id)}
               id={`controller-tab-${tab.id}`}
-              className={`relative px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors duration-200 cursor-pointer select-none z-10 ${
-                isActive ? 'text-matte-black font-bold' : 'text-warm-grey hover:text-soft-ivory'
+              style={
+                isActive
+                  ? {
+                      backgroundColor: accent.buttonBg,
+                      boxShadow: `0 4px 14px -2px ${accent.glow}`,
+                    }
+                  : undefined
+              }
+              className={`relative px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer select-none z-10 ${
+                isActive ? 'text-matte-black font-bold shadow-md' : 'text-warm-grey hover:text-soft-ivory'
               }`}
             >
-              {isActive && (
-                <motion.div
-                  layoutId="controllerTab"
-                  className="absolute inset-0 rounded-xl shadow-md -z-1"
-                  style={{
-                    backgroundColor: accent.buttonBg,
-                    boxShadow: `0 4px 14px -2px ${accent.glow}`,
-                  }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                />
-              )}
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate font-sans">{tab.label}</span>
             </button>

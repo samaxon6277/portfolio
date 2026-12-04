@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { Copy, Check, Download, RotateCcw, Trash2, AlignLeft, Upload, Loader2 } from 'lucide-react';
+import {
+  Copy,
+  Check,
+  Download,
+  RotateCcw,
+  Trash2,
+  AlignLeft,
+  Upload,
+  Loader2,
+} from 'lucide-react';
 
 interface ButtonBaseProps {
   onClick?: () => void;
@@ -10,12 +19,14 @@ interface ButtonBaseProps {
   title?: string;
 }
 
-export const CopyButton: React.FC<ButtonBaseProps & {
-  textToCopy?: string;
-  onCopySuccess?: () => void;
-  label?: string;
-  successLabel?: string;
-}> = ({
+export const CopyButton: React.FC<
+  ButtonBaseProps & {
+    textToCopy?: string;
+    onCopySuccess?: () => void;
+    label?: string;
+    successLabel?: string;
+  }
+> = ({
   textToCopy,
   onClick,
   onCopySuccess,
@@ -24,7 +35,6 @@ export const CopyButton: React.FC<ButtonBaseProps & {
   label = 'Copy',
   successLabel = 'Copied!',
   id,
-  title = 'Copy to clipboard',
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -37,7 +47,6 @@ export const CopyButton: React.FC<ButtonBaseProps & {
         onCopySuccess?.();
         setTimeout(() => setCopied(false), 2000);
       } catch {
-        // Fallback for clipboard API if permissions restricted
         const textarea = document.createElement('textarea');
         textarea.value = textToCopy;
         document.body.appendChild(textarea);
@@ -61,22 +70,21 @@ export const CopyButton: React.FC<ButtonBaseProps & {
       id={id}
       onClick={handleCopy}
       disabled={disabled}
-      title={title}
       aria-label={label}
-      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 ${
+      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
         copied
-          ? 'bg-emerald-600 text-white shadow-xs'
-          : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border border-neutral-200/80'
+          ? 'bg-[#10B981]/15 text-[#059669] border border-[#10B981]/30'
+          : 'soft-pill-secondary'
       } ${className}`}
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+          <Check className="w-3.5 h-3.5 text-[#10B981] stroke-[2.5]" />
           <span>{successLabel}</span>
         </>
       ) : (
         <>
-          <Copy className="w-3.5 h-3.5 text-neutral-600" />
+          <Copy className="w-3.5 h-3.5 text-[#6355E8]" />
           <span>{label}</span>
         </>
       )}
@@ -84,18 +92,19 @@ export const CopyButton: React.FC<ButtonBaseProps & {
   );
 };
 
-export const DownloadButton: React.FC<ButtonBaseProps & {
-  onDownload: () => void;
-  label?: string;
-  loading?: boolean;
-}> = ({
+export const DownloadButton: React.FC<
+  ButtonBaseProps & {
+    onDownload: () => void;
+    label?: string;
+    loading?: boolean;
+  }
+> = ({
   onDownload,
   disabled = false,
   loading = false,
   className = '',
   label = 'Download',
   id,
-  title = 'Download file',
 }) => {
   return (
     <button
@@ -103,9 +112,8 @@ export const DownloadButton: React.FC<ButtonBaseProps & {
       id={id}
       onClick={onDownload}
       disabled={disabled || loading}
-      title={title}
       aria-label={label}
-      className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] border border-[#D6B46A]/40 shadow-xs ${className}`}
+      className={`soft-pill-primary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
       {loading ? (
         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -117,16 +125,17 @@ export const DownloadButton: React.FC<ButtonBaseProps & {
   );
 };
 
-export const ResetButton: React.FC<ButtonBaseProps & {
-  onReset: () => void;
-  label?: string;
-}> = ({
+export const ResetButton: React.FC<
+  ButtonBaseProps & {
+    onReset: () => void;
+    label?: string;
+  }
+> = ({
   onReset,
   disabled = false,
   className = '',
   label = 'Reset',
   id,
-  title = 'Reset to defaults',
 }) => {
   return (
     <button
@@ -134,26 +143,26 @@ export const ResetButton: React.FC<ButtonBaseProps & {
       id={id}
       onClick={onReset}
       disabled={disabled}
-      title={title}
       aria-label={label}
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+      className={`soft-pill-secondary inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
-      <RotateCcw className="w-3.5 h-3.5" />
+      <RotateCcw className="w-3.5 h-3.5 text-[#5B6475]" />
       <span>{label}</span>
     </button>
   );
 };
 
-export const ClearButton: React.FC<ButtonBaseProps & {
-  onClear: () => void;
-  label?: string;
-}> = ({
+export const ClearButton: React.FC<
+  ButtonBaseProps & {
+    onClear: () => void;
+    label?: string;
+  }
+> = ({
   onClear,
   disabled = false,
   className = '',
   label = 'Clear',
   id,
-  title = 'Clear content',
 }) => {
   return (
     <button
@@ -161,9 +170,8 @@ export const ClearButton: React.FC<ButtonBaseProps & {
       id={id}
       onClick={onClear}
       disabled={disabled}
-      title={title}
       aria-label={label}
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-[#DC2626] bg-[#EF5B5B]/10 hover:bg-[#EF5B5B]/15 border border-[#EF5B5B]/20 transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
       <Trash2 className="w-3.5 h-3.5" />
       <span>{label}</span>
@@ -171,16 +179,17 @@ export const ClearButton: React.FC<ButtonBaseProps & {
   );
 };
 
-export const FormatButton: React.FC<ButtonBaseProps & {
-  onFormat: () => void;
-  label?: string;
-}> = ({
+export const FormatButton: React.FC<
+  ButtonBaseProps & {
+    onFormat: () => void;
+    label?: string;
+  }
+> = ({
   onFormat,
   disabled = false,
   className = '',
   label = 'Format',
   id,
-  title = 'Format / Beautify',
 }) => {
   return (
     <button
@@ -188,11 +197,10 @@ export const FormatButton: React.FC<ButtonBaseProps & {
       id={id}
       onClick={onFormat}
       disabled={disabled}
-      title={title}
       aria-label={label}
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-neutral-700 hover:text-neutral-900 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+      className={`soft-pill-secondary inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
-      <AlignLeft className="w-3.5 h-3.5" />
+      <AlignLeft className="w-3.5 h-3.5 text-[#6355E8]" />
       <span>{label}</span>
     </button>
   );
@@ -220,7 +228,6 @@ export const UploadButton: React.FC<{
     if (file) {
       onFileSelect(file);
     }
-    // reset input so same file can be re-selected if needed
     if (inputRef.current) inputRef.current.value = '';
   };
 
@@ -240,9 +247,9 @@ export const UploadButton: React.FC<{
         onClick={() => inputRef.current?.click()}
         disabled={disabled}
         aria-label={label}
-        className={`inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold bg-white hover:bg-neutral-50 text-neutral-800 border border-neutral-200 shadow-2xs transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+        className={`soft-pill-secondary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
       >
-        <Upload className="w-3.5 h-3.5 text-neutral-600" />
+        <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
         <span>{label}</span>
       </button>
     </>

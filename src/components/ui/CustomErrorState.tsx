@@ -25,49 +25,51 @@ export default function CustomErrorState({
   className = ''
 }: CustomErrorStateProps) {
   return (
-    <div className={`p-6 sm:p-8 rounded-2xl border border-rose-200 bg-rose-50/40 text-left space-y-4 shadow-sm animate-fade-in ${className}`}>
+    <div
+      className={`p-6 sm:p-8 rounded-[24px] border border-rose-200/80 bg-[#F6F7FA] text-left space-y-4 shadow-[0_20px_44px_-12px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] animate-fade-in ${className}`}
+    >
       <div className="flex items-start gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
-          <AlertTriangle className="w-5 h-5 stroke-[2.2]" />
+        <div className="w-10 h-10 rounded-[14px] bg-rose-50 border border-rose-200/60 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+          <AlertTriangle className="w-5 h-5" strokeWidth={1.85} />
         </div>
         <div className="min-w-0 flex-1">
-          <h4 className="font-display text-base font-bold text-rose-950">
+          <h4 className="font-display text-base font-bold text-[#171A24]">
             {title}
           </h4>
-          <p className="text-xs text-rose-800/90 mt-1 leading-relaxed">
+          <p className="text-xs text-[#5B6475] mt-1 leading-relaxed">
             {whatWentWrong}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-        <div className="p-3.5 rounded-xl bg-white border border-rose-100/80 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
-            <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
+        <div className="p-4 rounded-[18px] bg-white border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.04)] space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#171A24]">
+            <HelpCircle className="w-3.5 h-3.5 text-amber-500" strokeWidth={2} />
             <span>Why this matters</span>
           </div>
-          <p className="text-[11.5px] text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5B6475] leading-relaxed">
             {whyItMatters}
           </p>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white border border-rose-100/80 space-y-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-800">
-            <RefreshCw className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="p-4 rounded-[18px] bg-white border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.04)] space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#171A24]">
+            <RefreshCw className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2} />
             <span>How to resolve</span>
           </div>
-          <p className="text-[11.5px] text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5B6475] leading-relaxed">
             {howToFix}
           </p>
         </div>
       </div>
 
       {technicalDetails && (
-        <details className="text-[11px] text-neutral-500 bg-white/80 p-2.5 rounded-lg border border-neutral-200/80 cursor-pointer">
-          <summary className="font-mono font-medium text-neutral-700 select-none">
+        <details className="text-xs text-[#5B6475] bg-white p-3 rounded-[14px] border border-slate-900/[0.06] cursor-pointer">
+          <summary className="font-mono font-semibold text-[#171A24] select-none">
             Technical diagnostic details
           </summary>
-          <pre className="mt-2 p-2 bg-neutral-900 text-neutral-200 font-mono text-[10px] rounded overflow-x-auto whitespace-pre-wrap">
+          <pre className="mt-2 p-3 bg-[#E9ECF1] text-[#171A24] font-mono text-[11px] rounded-[12px] overflow-x-auto whitespace-pre-wrap">
             {technicalDetails}
           </pre>
         </details>
@@ -79,9 +81,9 @@ export default function CustomErrorState({
             <button
               type="button"
               onClick={onRetry}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+              className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shadow-[0_8px_18px_-4px_rgba(225,29,72,0.3)]"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.85} />
               <span>{actionText}</span>
             </button>
           )}
@@ -90,9 +92,9 @@ export default function CustomErrorState({
             <button
               type="button"
               onClick={onReset}
-              className="px-4 py-2 bg-white hover:bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.85} />
               <span>Reset & Start Over</span>
             </button>
           )}

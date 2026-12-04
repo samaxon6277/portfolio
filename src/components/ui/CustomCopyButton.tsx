@@ -27,8 +27,7 @@ export default function CustomCopyButton({
       setCopied(true);
       onCopied?.();
       setTimeout(() => setCopied(false), 2200);
-    } catch (err) {
-      // Fallback
+    } catch {
       const textArea = document.createElement('textarea');
       textArea.value = text;
       document.body.appendChild(textArea);
@@ -46,30 +45,35 @@ export default function CustomCopyButton({
       <button
         type="button"
         onClick={handleCopy}
-        className={`p-2 rounded-lg transition-colors cursor-pointer ${
-          copied 
-            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' 
-            : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 border border-neutral-200'
+        className={`p-2 rounded-full transition-all duration-200 cursor-pointer ${
+          copied
+            ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+            : 'bg-white hover:bg-[#F6F7FA] text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.07] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05)]'
         } ${className}`}
         title={copied ? copiedLabel : label}
         aria-label={copied ? copiedLabel : label}
       >
-        {copied ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : <Copy className="w-3.5 h-3.5" />}
+        {copied ? (
+          <Check className="w-3.5 h-3.5" strokeWidth={2.25} />
+        ) : (
+          <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+        )}
       </button>
     );
   }
 
-  const baseStyle = "px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-2";
+  const baseStyle =
+    'px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2';
   const variantStyles = {
     primary: copied
-      ? 'bg-emerald-600 text-white'
-      : 'bg-[#111111] hover:bg-[#222222] text-[#D6B46A] shadow-md',
+      ? 'bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white shadow-[0_8px_18px_-4px_rgba(16,185,129,0.32)]'
+      : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_8px_18px_-4px_rgba(23,26,36,0.22)]',
     secondary: copied
-      ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-      : 'bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs',
+      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+      : 'bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#6355E8]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]',
     ghost: copied
-      ? 'text-emerald-600 bg-emerald-50/50'
-      : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100',
+      ? 'text-emerald-600 bg-emerald-50/70'
+      : 'text-[#5B6475] hover:text-[#171A24] hover:bg-[#E9ECF1]/70',
     'icon-only': ''
   }[variant];
 
@@ -81,12 +85,12 @@ export default function CustomCopyButton({
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 stroke-[2.5] text-emerald-600" />
+          <Check className="w-3.5 h-3.5 text-current" strokeWidth={2.25} />
           <span>{copiedLabel}</span>
         </>
       ) : (
         <>
-          <Copy className="w-3.5 h-3.5 text-neutral-400" />
+          <Copy className="w-3.5 h-3.5 text-[#8C96A8]" strokeWidth={1.75} />
           <span>{label}</span>
         </>
       )}

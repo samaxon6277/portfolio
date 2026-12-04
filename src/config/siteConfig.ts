@@ -1,6 +1,6 @@
 /**
  * Centralized Site Configuration for SamaXon Digital Solutions
- * Tier-1 Digital Studio Architecture & Constants
+ * Founder-Led Custom Web, App & AI Automation Studio — Delhi-NCR, India
  */
 import { useState, useEffect } from 'react';
 
@@ -46,23 +46,24 @@ export interface SiteConfig {
 
 export const SITE_CONFIG: SiteConfig = {
   name: 'SamaXon Digital Solutions',
-  legalName: 'SamaXon Digital Solutions Pvt. Ltd.',
-  tagline: 'Speed-Driven Premium Digital Studio',
-  description: 'High-Performance Digital Architecture, Delivered in 48 Hours. Precision web applications, bespoke UI/UX, workflow automation, and custom software systems for high-growth enterprises.',
+  legalName: 'SamaXon Digital Solutions',
+  tagline: 'Custom Web, App & AI Automation Studio',
+  description:
+    'Founder-led digital engineering studio in Delhi-NCR, India building high-performance web platforms, mobile apps, workflow automations, and interactive prototypes in 48 hours.',
   domain: 'samaxon.site',
   baseUrl: 'https://samaxon.site',
-  supportEmail: 'support@samaxon.site',
-  contactEmail: 'contact@samaxon.site',
-  careersEmail: 'careers@samaxon.site',
-  founderEmail: 'founder@samaxon.site',
+  supportEmail: 'samaxon.official@gmail.com',
+  contactEmail: 'samaxon.official@gmail.com',
+  careersEmail: 'samaxon.official@gmail.com',
+  founderEmail: 'samaxon.official@gmail.com',
   notificationForwarderEmail: 'samaxon6277@gmail.com',
   phoneWhatsapp: '+91 80768 74034',
   phoneWhatsappRaw: '918076874034',
   address: {
-    street: 'SamaXon Elite Studio Hub, Sector 62',
-    locality: 'Sector 62',
-    city: 'Noida',
-    region: 'Uttar Pradesh',
+    street: 'Delhi-NCR Engineering Studio',
+    locality: 'Delhi-NCR',
+    city: 'Delhi-NCR',
+    region: 'Delhi NCR',
     postalCode: '201301',
     country: 'India',
     countryCode: 'IN',
@@ -74,31 +75,31 @@ export const SITE_CONFIG: SiteConfig = {
     telegram: 'https://t.me/samaxon_studio',
     github: 'https://github.com/samaxon-studio',
   },
-  serviceAreas: ['Noida', 'Delhi NCR', 'Gurugram', 'Mumbai', 'Bengaluru', 'Global / International'],
+  serviceAreas: ['Delhi-NCR', 'Noida', 'Gurugram', 'Mumbai', 'Bengaluru', 'Global / Remote'],
   priceRange: '₹₹',
   coreServices: [
     {
       id: 'web-development',
-      name: 'High-Performance Web Development',
-      description: 'Ultra-fast, conversion-engineered web platforms and portals built with modern architectures.',
+      name: 'Custom Web Platforms & SaaS',
+      description: 'High-performance, conversion-engineered web applications and customer portals.',
       path: '/services',
     },
     {
       id: 'app-development',
       name: 'Mobile & Full-Stack Applications',
-      description: 'Native and cross-platform mobile experiences with resilient cloud infrastructure.',
+      description: 'Cross-platform mobile apps and resilient backend architectures.',
       path: '/services',
     },
     {
       id: 'custom-automation',
-      name: 'Bespoke Business Workflow Automation',
-      description: 'Automated CRM pipelines, scheduling synchronization, and custom notification systems.',
+      name: 'Business Workflow Automation',
+      description: 'Automated CRM pipelines, lead routing, and real-time operational sync.',
       path: '/services',
     },
     {
       id: 'ai-bot-integration',
-      name: 'Custom AI & Telegram Bots',
-      description: 'Intelligent customer interaction bots and contextual AI-driven booking systems.',
+      name: 'AI Assistants & Custom Bots',
+      description: 'Intelligent support agents, WhatsApp/Telegram bots, and automated booking flows.',
       path: '/services',
     },
   ],
@@ -109,7 +110,8 @@ export const SITE_CONFIG: SiteConfig = {
  */
 export function getWhatsAppInquiryUrl(message?: string): string {
   const baseNumber = SITE_CONFIG.phoneWhatsappRaw;
-  const defaultMsg = 'Hello SamaXon Team, I would like to discuss a high-performance build for my business.';
+  const defaultMsg =
+    'Hello SamaXon Team, I would like to request a 48-hour interactive prototype for my project.';
   const encodedMsg = encodeURIComponent(message || defaultMsg);
   return `https://wa.me/${baseNumber}?text=${encodedMsg}`;
 }
@@ -124,9 +126,8 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
       '@type': 'Organization',
       '@id': `${SITE_CONFIG.baseUrl}/#organization`,
       name: SITE_CONFIG.name,
-      legalName: SITE_CONFIG.legalName,
       url: SITE_CONFIG.baseUrl,
-      logo: `${SITE_CONFIG.baseUrl}/logo.png`,
+      logo: `${SITE_CONFIG.baseUrl}/favicon.svg`,
       image: `${SITE_CONFIG.baseUrl}/og-image.jpg`,
       email: SITE_CONFIG.contactEmail,
       telephone: SITE_CONFIG.phoneWhatsapp,
@@ -139,10 +140,8 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
       ],
       address: {
         '@type': 'PostalAddress',
-        streetAddress: SITE_CONFIG.address.street,
         addressLocality: SITE_CONFIG.address.city,
         addressRegion: SITE_CONFIG.address.region,
-        postalCode: SITE_CONFIG.address.postalCode,
         addressCountry: SITE_CONFIG.address.countryCode,
       },
     },
@@ -175,10 +174,8 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
       },
       address: {
         '@type': 'PostalAddress',
-        streetAddress: SITE_CONFIG.address.street,
         addressLocality: SITE_CONFIG.address.city,
         addressRegion: SITE_CONFIG.address.region,
-        postalCode: SITE_CONFIG.address.postalCode,
         addressCountry: SITE_CONFIG.address.countryCode,
       },
       geo: {
@@ -195,7 +192,6 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
           'Thursday',
           'Friday',
           'Saturday',
-          'Sunday',
         ],
         opens: '09:00',
         closes: '21:00',
@@ -217,7 +213,6 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
 
 /**
  * Single source of truth for company communications.
- * Respects admin websiteSettings overrides when available.
  */
 export function getCompanyEmails(overrides?: {
   supportEmail?: string;
@@ -237,18 +232,21 @@ export interface NavItemConfig {
   id: string;
   label: string;
   path: string;
+  url?: string;
   badge?: string;
   visible?: boolean;
+  isActive?: boolean;
+  order?: number;
+  openInNewTab?: boolean;
+  isExternal?: boolean;
 }
 
 export const DEFAULT_HEADER_NAV_ITEMS: NavItemConfig[] = [
-  { id: 'services', label: 'Services', path: '/services', visible: true },
+  { id: 'home', label: 'Home', path: '/', visible: true },
   { id: 'portfolio', label: 'Work', path: '/projects', visible: true },
+  { id: 'services', label: 'Services', path: '/services', visible: true },
+  { id: 'tools', label: 'Tools', path: '/tools', badge: '51 Free', visible: true },
   { id: 'pricing', label: 'Pricing', path: '/pricing', visible: true },
-  { id: 'guides', label: 'Guides', path: '/guides', visible: true },
-  { id: 'partner', label: 'Partner', path: '/partner', badge: '20%', visible: true },
-  { id: 'tools', label: 'Tools', path: '/tools', badge: 'Free', visible: true },
-  { id: 'company', label: 'Company', path: '/company', visible: true },
 ];
 
 export interface DynamicWebsiteSettings {
@@ -330,54 +328,81 @@ export function getLiveWebsiteSettings(): DynamicWebsiteSettings {
   return {
     brandName: adminSettings.brandName || SITE_CONFIG.name,
     logoUrl: adminSettings.logoUrl || 'S',
-    logoType: adminSettings.logoType || (adminSettings.logoUrl && adminSettings.logoUrl.length > 5 ? 'image' : 'monogram'),
+    logoType:
+      adminSettings.logoType ||
+      (adminSettings.logoUrl && adminSettings.logoUrl.length > 5 ? 'image' : 'monogram'),
     logoText: adminSettings.logoText || 'S',
     logoScale: adminSettings.logoScale !== undefined ? adminSettings.logoScale : 1.0,
     logoOffsetX: adminSettings.logoOffsetX !== undefined ? adminSettings.logoOffsetX : 0,
     logoOffsetY: adminSettings.logoOffsetY !== undefined ? adminSettings.logoOffsetY : 0,
     logoRotation: adminSettings.logoRotation !== undefined ? adminSettings.logoRotation : 0,
-    logoBorderRadius: adminSettings.logoBorderRadius !== undefined ? adminSettings.logoBorderRadius : 12,
+    logoBorderRadius:
+      adminSettings.logoBorderRadius !== undefined ? adminSettings.logoBorderRadius : 12,
     logoPadding: adminSettings.logoPadding !== undefined ? adminSettings.logoPadding : 4,
-    logoBrightness: adminSettings.logoBrightness !== undefined ? adminSettings.logoBrightness : 100,
+    logoBrightness:
+      adminSettings.logoBrightness !== undefined ? adminSettings.logoBrightness : 100,
     logoContrast: adminSettings.logoContrast !== undefined ? adminSettings.logoContrast : 100,
-    logoBgEnabled: adminSettings.logoBgEnabled !== undefined ? adminSettings.logoBgEnabled : (adminSettings.logoType === 'image' ? false : true),
-    logoBgColor: adminSettings.logoBgColor || '#111111',
-    logoBorderEnabled: adminSettings.logoBorderEnabled !== undefined ? adminSettings.logoBorderEnabled : true,
-    faviconUrl: adminSettings.faviconUrl || '/favicon.ico',
-    contactEmail: (adminSettings.contactEmail && !adminSettings.contactEmail.includes('build@') && adminSettings.contactEmail.includes('@')) 
-      ? adminSettings.contactEmail 
-      : 'contact@samaxon.site',
-    supportEmail: adminSettings.supportEmail || SITE_CONFIG.supportEmail,
-    founderEmail: adminSettings.founderEmail || SITE_CONFIG.founderEmail,
-    careersEmail: adminSettings.careersEmail || SITE_CONFIG.careersEmail,
+    logoBgEnabled:
+      adminSettings.logoBgEnabled !== undefined
+        ? adminSettings.logoBgEnabled
+        : adminSettings.logoType === 'image'
+        ? false
+        : true,
+    logoBgColor: adminSettings.logoBgColor || '#171A24',
+    logoBorderEnabled:
+      adminSettings.logoBorderEnabled !== undefined ? adminSettings.logoBorderEnabled : true,
+    faviconUrl: adminSettings.faviconUrl || '/favicon.svg',
+    contactEmail:
+      adminSettings.contactEmail &&
+      !adminSettings.contactEmail.includes('build@') &&
+      !adminSettings.contactEmail.includes('@samaxon.site') &&
+      adminSettings.contactEmail.includes('@')
+        ? adminSettings.contactEmail
+        : SITE_CONFIG.contactEmail,
+    supportEmail: SITE_CONFIG.supportEmail,
+    founderEmail: SITE_CONFIG.founderEmail,
+    careersEmail: SITE_CONFIG.careersEmail,
     phoneWhatsapp,
     phoneWhatsappRaw: phoneWhatsappRaw || SITE_CONFIG.phoneWhatsappRaw,
     directPhone,
-    cityRegion: adminSettings.cityRegion || 'Delhi-NCR, India · Global Delivery',
-    address: adminSettings.address || `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.city}, ${SITE_CONFIG.address.region}, India`,
+    cityRegion: adminSettings.cityRegion || 'Delhi-NCR, India',
+    address: adminSettings.address || 'Delhi-NCR, India',
     telegramLink: adminSettings.telegramLink || SITE_CONFIG.social.telegram,
     linkedinLink: adminSettings.linkedinLink || SITE_CONFIG.social.linkedin,
     instagramLink: adminSettings.instagramLink || SITE_CONFIG.social.instagram,
     maintenanceMode: Boolean(adminSettings.maintenanceMode),
-    globalCtaText: adminSettings.globalCtaText || 'Start Your 48h Build',
-    footerText: adminSettings.footerText || `© ${new Date().getFullYear()} ${SITE_CONFIG.legalName.toUpperCase()}. ALL RIGHTS RESERVED.`,
+    globalCtaText: adminSettings.globalCtaText || 'Get 48h Demo',
+    footerText:
+      adminSettings.footerText ||
+      `© ${new Date().getFullYear()} ${SITE_CONFIG.name} • Delhi-NCR, India.`,
     statTotalProjects: adminSettings.statTotalProjects || '48+',
     statActiveClients: adminSettings.statActiveClients || '24+',
-    statTeamMembers: adminSettings.statTeamMembers || '12+',
-    statIndustriesServed: adminSettings.statIndustriesServed || '15+',
-    statYearsExperience: adminSettings.statYearsExperience || '6+',
-    headerBrandTextVisible: adminSettings.headerBrandTextVisible !== undefined ? adminSettings.headerBrandTextVisible : true,
-    headerSubText: adminSettings.headerSubText !== undefined ? adminSettings.headerSubText : '48-HR Digital Studio',
-    headerSubTextVisible: adminSettings.headerSubTextVisible !== undefined ? adminSettings.headerSubTextVisible : true,
-    headerCtaText: adminSettings.headerCtaText || 'Start Build',
+    statTeamMembers: adminSettings.statTeamMembers || '8+',
+    statIndustriesServed: adminSettings.statIndustriesServed || '12+',
+    statYearsExperience: adminSettings.statYearsExperience || '5+',
+    headerBrandTextVisible:
+      adminSettings.headerBrandTextVisible !== undefined
+        ? adminSettings.headerBrandTextVisible
+        : true,
+    headerSubText:
+      adminSettings.headerSubText !== undefined ? adminSettings.headerSubText : '48h Build Studio',
+    headerSubTextVisible:
+      adminSettings.headerSubTextVisible !== undefined
+        ? adminSettings.headerSubTextVisible
+        : true,
+    headerCtaText: adminSettings.headerCtaText || 'Get 48h Demo',
     headerCtaLink: adminSettings.headerCtaLink || '/contact',
-    headerCtaVisible: adminSettings.headerCtaVisible !== undefined ? adminSettings.headerCtaVisible : true,
-    headerNavItems: Array.isArray(adminSettings.headerNavItems) && adminSettings.headerNavItems.length > 0 
-      ? adminSettings.headerNavItems 
-      : DEFAULT_HEADER_NAV_ITEMS,
-    headerShowCrown: adminSettings.headerShowCrown !== undefined ? adminSettings.headerShowCrown : true,
+    headerCtaVisible:
+      adminSettings.headerCtaVisible !== undefined ? adminSettings.headerCtaVisible : true,
+    headerNavItems:
+      Array.isArray(adminSettings.headerNavItems) && adminSettings.headerNavItems.length > 0
+        ? adminSettings.headerNavItems
+        : DEFAULT_HEADER_NAV_ITEMS,
+    headerShowCrown:
+      adminSettings.headerShowCrown !== undefined ? adminSettings.headerShowCrown : false,
     headerBlur: adminSettings.headerBlur !== undefined ? adminSettings.headerBlur : true,
-    headerBgOpacity: adminSettings.headerBgOpacity !== undefined ? adminSettings.headerBgOpacity : 90,
+    headerBgOpacity:
+      adminSettings.headerBgOpacity !== undefined ? adminSettings.headerBgOpacity : 92,
   };
 }
 
@@ -402,5 +427,3 @@ export function useLiveWebsiteSettings(): DynamicWebsiteSettings {
 
   return settings;
 }
-
-

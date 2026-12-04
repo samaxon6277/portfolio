@@ -7,6 +7,9 @@ import {
 import { Link } from 'react-router-dom';
 import ToolHeader from './common/ToolHeader';
 import { CopyButton, DownloadButton, ResetButton } from './common/ToolActions';
+import CustomColorPicker from '../ui/CustomColorPicker';
+import CustomSlider from '../ui/CustomSlider';
+import CustomSwitch from '../ui/CustomSwitch';
 
 type GeneratorMode = 'glassmorphism' | 'neumorphism';
 type PreviewComponent = 'card' | 'button' | 'input' | 'badge';
@@ -243,15 +246,15 @@ export default function GlassmorphismNeumorphismGenerator() {
       />
 
       {/* Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-neutral-200/80 rounded-2xl p-2 sm:p-3 shadow-xs">
-        <div className="flex items-center gap-1.5 bg-neutral-100 p-1 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 soft-card-elevated p-2 sm:p-3">
+        <div className="flex items-center gap-1.5 bg-[#EEF0F4] p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setMode('glassmorphism')}
             className={`px-4 py-2 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
               mode === 'glassmorphism'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                : 'text-neutral-600 hover:text-neutral-900'
+                ? 'soft-pill-primary text-white shadow-xs'
+                : 'text-[#5B6475] hover:text-[#171A24]'
             }`}
           >
             Glassmorphism (Frosted Glass)
@@ -261,8 +264,8 @@ export default function GlassmorphismNeumorphismGenerator() {
             onClick={() => setMode('neumorphism')}
             className={`px-4 py-2 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
               mode === 'neumorphism'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                : 'text-neutral-600 hover:text-neutral-900'
+                ? 'soft-pill-primary text-white shadow-xs'
+                : 'text-[#5B6475] hover:text-[#171A24]'
             }`}
           >
             Neumorphism (Soft UI)
@@ -275,220 +278,137 @@ export default function GlassmorphismNeumorphismGenerator() {
       {/* Main Workspace Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Side: Controls Panel */}
-        <div className="lg:col-span-5 bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-            <h2 className="text-sm font-bold font-mono text-neutral-900 uppercase tracking-wider flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#A68936]" />
+        <div className="lg:col-span-5 soft-card-elevated p-6 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
+            <h2 className="text-sm font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[#6355E8]" />
               {mode === 'glassmorphism' ? 'Glass Attributes' : 'Neumorphic Attributes'}
             </h2>
-            <span className="text-[10px] font-mono text-neutral-400 uppercase">Live Controls</span>
+            <span className="text-[10px] font-mono text-[#5B6475] uppercase">Live Controls</span>
           </div>
 
           {mode === 'glassmorphism' ? (
             <div className="space-y-4">
               {/* Color & Opacity */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="glass-bg-color" className="text-neutral-700 font-bold">Surface Color</label>
-                  <span className="text-neutral-500">{glass.bgColor}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="glass-bg-color"
-                    type="color"
-                    value={glass.bgColor}
-                    onChange={(e) => setGlass(g => ({ ...g, bgColor: e.target.value }))}
-                    className="w-10 h-8 rounded-lg cursor-pointer border border-neutral-300"
-                  />
-                  <input
-                    type="text"
-                    value={glass.bgColor}
-                    onChange={(e) => setGlass(g => ({ ...g, bgColor: e.target.value }))}
-                    className="flex-1 px-3 py-1.5 border border-neutral-200 rounded-lg text-xs font-mono uppercase"
-                  />
-                </div>
-              </div>
+              <CustomColorPicker
+                label="Surface Color"
+                value={glass.bgColor}
+                onChange={(val) => setGlass(g => ({ ...g, bgColor: val }))}
+              />
 
               {/* Background Opacity */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="glass-opacity" className="text-neutral-700">Opacity</label>
-                  <span className="text-neutral-500">{glass.bgOpacity}%</span>
-                </div>
-                <input
-                  id="glass-opacity"
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={glass.bgOpacity}
-                  onChange={(e) => setGlass(g => ({ ...g, bgOpacity: Number(e.target.value) }))}
-                  className="w-full accent-[#111111]"
-                />
-              </div>
+              <CustomSlider
+                label="Opacity"
+                min={0}
+                max={100}
+                value={glass.bgOpacity}
+                onChange={(val) => setGlass(g => ({ ...g, bgOpacity: val }))}
+                unit="%"
+              />
 
               {/* Backdrop Blur */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="glass-blur" className="text-neutral-700 font-bold">Backdrop Blur</label>
-                  <span className="text-neutral-500">{glass.backdropBlur}px</span>
-                </div>
-                <input
-                  id="glass-blur"
-                  type="range"
-                  min="0"
-                  max="40"
-                  value={glass.backdropBlur}
-                  onChange={(e) => setGlass(g => ({ ...g, backdropBlur: Number(e.target.value) }))}
-                  className="w-full accent-[#111111]"
-                />
-              </div>
+              <CustomSlider
+                label="Backdrop Blur"
+                min={0}
+                max={40}
+                value={glass.backdropBlur}
+                onChange={(val) => setGlass(g => ({ ...g, backdropBlur: val }))}
+                unit="px"
+              />
 
               {/* Saturation */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="glass-saturation" className="text-neutral-700">Backdrop Saturation</label>
-                  <span className="text-neutral-500">{glass.saturation}%</span>
-                </div>
-                <input
-                  id="glass-saturation"
-                  type="range"
-                  min="50"
-                  max="250"
-                  value={glass.saturation}
-                  onChange={(e) => setGlass(g => ({ ...g, saturation: Number(e.target.value) }))}
-                  className="w-full accent-[#111111]"
-                />
-              </div>
+              <CustomSlider
+                label="Backdrop Saturation"
+                min={50}
+                max={250}
+                value={glass.saturation}
+                onChange={(val) => setGlass(g => ({ ...g, saturation: val }))}
+                unit="%"
+              />
 
               {/* Border Color & Opacity */}
-              <div className="pt-2 border-t border-neutral-100 space-y-3">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="glass-border-color" className="text-neutral-700 font-bold">Border Refraction Line</label>
-                  <span className="text-neutral-500">{glass.borderWidth}px / {glass.borderOpacity}%</span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="glass-border-color"
-                      type="color"
-                      value={glass.borderColor}
-                      onChange={(e) => setGlass(g => ({ ...g, borderColor: e.target.value }))}
-                      className="w-8 h-8 rounded-lg cursor-pointer border border-neutral-300"
-                    />
-                    <span className="text-xs font-mono text-neutral-600">{glass.borderColor}</span>
-                  </div>
-                  <div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={glass.borderOpacity}
-                      onChange={(e) => setGlass(g => ({ ...g, borderOpacity: Number(e.target.value) }))}
-                      className="w-full accent-[#111111]"
-                      title="Border Opacity"
-                    />
-                  </div>
-                </div>
+              <div className="pt-2 border-t border-slate-900/[0.06] space-y-3">
+                <CustomColorPicker
+                  label="Border Refraction Color"
+                  value={glass.borderColor}
+                  onChange={(val) => setGlass(g => ({ ...g, borderColor: val }))}
+                />
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-mono text-neutral-500">Border Width</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="8"
-                      value={glass.borderWidth}
-                      onChange={(e) => setGlass(g => ({ ...g, borderWidth: Number(e.target.value) }))}
-                      className="w-full accent-[#111111]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-mono text-neutral-500">Corner Radius ({glass.borderRadius}px)</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="48"
-                      value={glass.borderRadius}
-                      onChange={(e) => setGlass(g => ({ ...g, borderRadius: Number(e.target.value) }))}
-                      className="w-full accent-[#111111]"
-                    />
-                  </div>
+                <CustomSlider
+                  label="Border Opacity"
+                  min={0}
+                  max={100}
+                  value={glass.borderOpacity}
+                  onChange={(val) => setGlass(g => ({ ...g, borderOpacity: val }))}
+                  unit="%"
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <CustomSlider
+                    label="Border Width"
+                    min={0}
+                    max={8}
+                    value={glass.borderWidth}
+                    onChange={(val) => setGlass(g => ({ ...g, borderWidth: val }))}
+                    unit="px"
+                  />
+                  <CustomSlider
+                    label="Corner Radius"
+                    min={0}
+                    max={48}
+                    value={glass.borderRadius}
+                    onChange={(val) => setGlass(g => ({ ...g, borderRadius: val }))}
+                    unit="px"
+                  />
                 </div>
               </div>
 
               {/* Shadow Controls */}
-              <div className="pt-2 border-t border-neutral-100 space-y-3">
+              <div className="pt-2 border-t border-slate-900/[0.06] space-y-3">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className="text-neutral-700 font-bold">Ambient Drop Shadow</span>
-                  <span className="text-neutral-500">{glass.shadowBlur}px blur</span>
+                  <span className="text-[#171A24] font-bold">Ambient Drop Shadow</span>
+                  <span className="text-[#5B6475]">{glass.shadowBlur}px blur</span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-mono text-neutral-500">Y Offset ({glass.shadowY}px)</span>
-                    <input
-                      type="range"
-                      min="-30"
-                      max="50"
-                      value={glass.shadowY}
-                      onChange={(e) => setGlass(g => ({ ...g, shadowY: Number(e.target.value) }))}
-                      className="w-full accent-[#111111]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-mono text-neutral-500">Opacity ({glass.shadowOpacity}%)</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="60"
-                      value={glass.shadowOpacity}
-                      onChange={(e) => setGlass(g => ({ ...g, shadowOpacity: Number(e.target.value) }))}
-                      className="w-full accent-[#111111]"
-                    />
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <CustomSlider
+                    label="Y Offset"
+                    min={-30}
+                    max={50}
+                    value={glass.shadowY}
+                    onChange={(val) => setGlass(g => ({ ...g, shadowY: val }))}
+                    unit="px"
+                  />
+                  <CustomSlider
+                    label="Shadow Opacity"
+                    min={0}
+                    max={60}
+                    value={glass.shadowOpacity}
+                    onChange={(val) => setGlass(g => ({ ...g, shadowOpacity: val }))}
+                    unit="%"
+                  />
                 </div>
               </div>
 
-              {/* Inner Highlight Checkbox */}
-              <div className="pt-2 border-t border-neutral-100 flex items-center justify-between">
-                <label htmlFor="inner-highlight" className="text-xs font-mono text-neutral-700 flex items-center gap-2 cursor-pointer">
-                  <input
-                    id="inner-highlight"
-                    type="checkbox"
-                    checked={glass.innerHighlight}
-                    onChange={(e) => setGlass(g => ({ ...g, innerHighlight: e.target.checked }))}
-                    className="w-4 h-4 rounded text-[#111111] focus:ring-[#D6B46A]"
-                  />
-                  <span>Inner Specular Top Highlight</span>
-                </label>
-                {glass.innerHighlight && (
-                  <span className="text-[10px] font-mono text-neutral-500">{glass.innerHighlightOpacity}%</span>
-                )}
+              {/* Inner Highlight Switch */}
+              <div className="pt-2 border-t border-slate-900/[0.06]">
+                <CustomSwitch
+                  id="inner-highlight"
+                  checked={glass.innerHighlight}
+                  onChange={(val) => setGlass(g => ({ ...g, innerHighlight: val }))}
+                  label="Inner Specular Top Highlight"
+                  description={`Adds a subtle ${glass.innerHighlightOpacity}% top reflection`}
+                />
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Base Color */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="neumorph-color" className="text-neutral-700 font-bold">Base Canvas Color</label>
-                  <span className="text-neutral-500">{neumorph.baseColor}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <input
-                    id="neumorph-color"
-                    type="color"
-                    value={neumorph.baseColor}
-                    onChange={(e) => setNeumorph(n => ({ ...n, baseColor: e.target.value }))}
-                    className="w-10 h-8 rounded-lg cursor-pointer border border-neutral-300"
-                  />
-                  <input
-                    type="text"
-                    value={neumorph.baseColor}
-                    onChange={(e) => setNeumorph(n => ({ ...n, baseColor: e.target.value }))}
-                    className="flex-1 px-3 py-1.5 border border-neutral-200 rounded-lg text-xs font-mono uppercase"
-                  />
-                </div>
-              </div>
+              <CustomColorPicker
+                label="Base Canvas Color"
+                value={neumorph.baseColor}
+                onChange={(val) => setNeumorph(n => ({ ...n, baseColor: val }))}
+                presets={['#e0e5ec', '#f0f3f8', '#eef0f4', '#2b2d42', '#1e1e24', '#d1d8e0']}
+              />
 
               {/* Preset Palette Chips */}
               <div className="flex items-center gap-2">
@@ -497,16 +417,16 @@ export default function GlassmorphismNeumorphismGenerator() {
                     key={col}
                     type="button"
                     onClick={() => setNeumorph(n => ({ ...n, baseColor: col }))}
-                    className="w-6 h-6 rounded-full border border-neutral-300 cursor-pointer transition-transform hover:scale-110"
+                    className="w-6 h-6 rounded-full border border-slate-900/15 cursor-pointer transition-transform hover:scale-110"
                     style={{ backgroundColor: col }}
-                    title={`Select ${col}`}
+                    aria-label={`Select ${col}`}
                   />
                 ))}
               </div>
 
               {/* Shape / Surface Treatment */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono text-neutral-700 font-bold block">Surface Elevation</label>
+                <label className="text-xs font-mono text-[#171A24] font-bold block">Surface Elevation</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['flat', 'concave', 'convex', 'pressed'] as NeumorphicShape[]).map((shp) => (
                     <button
@@ -515,8 +435,8 @@ export default function GlassmorphismNeumorphismGenerator() {
                       onClick={() => setNeumorph(n => ({ ...n, shape: shp }))}
                       className={`px-3 py-2 rounded-xl text-xs font-mono font-bold capitalize transition-all cursor-pointer ${
                         neumorph.shape === shp
-                          ? 'bg-[#111111] text-[#D6B46A]'
-                          : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                          ? 'soft-pill-primary text-white'
+                          : 'bg-[#EEF0F4] hover:bg-slate-200/80 text-[#171A24]'
                       }`}
                     >
                       {shp}
@@ -527,7 +447,7 @@ export default function GlassmorphismNeumorphismGenerator() {
 
               {/* Light Direction */}
               <div className="space-y-1.5">
-                <label className="text-xs font-mono text-neutral-700 font-bold block">Light Source Angle</label>
+                <label className="text-xs font-mono text-[#171A24] font-bold block">Light Source Angle</label>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(['top-left', 'top-right', 'bottom-right', 'bottom-left'] as LightDirection[]).map((dir) => (
                     <button
@@ -536,8 +456,8 @@ export default function GlassmorphismNeumorphismGenerator() {
                       onClick={() => setNeumorph(n => ({ ...n, lightDirection: dir }))}
                       className={`p-2 rounded-lg text-[10px] font-mono font-bold text-center transition-all cursor-pointer ${
                         neumorph.lightDirection === dir
-                          ? 'bg-[#111111] text-[#D6B46A]'
-                          : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                          ? 'soft-pill-primary text-white'
+                          : 'bg-[#EEF0F4] hover:bg-slate-200/80 text-[#171A24]'
                       }`}
                     >
                       {dir.replace('-', ' ')}
@@ -547,53 +467,34 @@ export default function GlassmorphismNeumorphismGenerator() {
               </div>
 
               {/* Distance & Blur */}
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-neutral-100">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label htmlFor="nm-distance" className="text-neutral-700">Distance</label>
-                    <span className="text-neutral-500">{neumorph.distance}px</span>
-                  </div>
-                  <input
-                    id="nm-distance"
-                    type="range"
-                    min="1"
-                    max="40"
-                    value={neumorph.distance}
-                    onChange={(e) => setNeumorph(n => ({ ...n, distance: Number(e.target.value) }))}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs font-mono">
-                    <label htmlFor="nm-blur" className="text-neutral-700">Blur</label>
-                    <span className="text-neutral-500">{neumorph.blur}px</span>
-                  </div>
-                  <input
-                    id="nm-blur"
-                    type="range"
-                    min="1"
-                    max="60"
-                    value={neumorph.blur}
-                    onChange={(e) => setNeumorph(n => ({ ...n, blur: Number(e.target.value) }))}
-                    className="w-full accent-[#111111]"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-900/[0.06]">
+                <CustomSlider
+                  label="Distance"
+                  min={1}
+                  max={40}
+                  value={neumorph.distance}
+                  onChange={(val) => setNeumorph(n => ({ ...n, distance: val }))}
+                  unit="px"
+                />
+                <CustomSlider
+                  label="Blur"
+                  min={1}
+                  max={60}
+                  value={neumorph.blur}
+                  onChange={(val) => setNeumorph(n => ({ ...n, blur: val }))}
+                  unit="px"
+                />
               </div>
 
               {/* Border Radius */}
-              <div className="space-y-1.5 pt-2 border-t border-neutral-100">
-                <div className="flex justify-between text-xs font-mono">
-                  <label htmlFor="nm-radius" className="text-neutral-700">Corner Radius</label>
-                  <span className="text-neutral-500">{neumorph.borderRadius}px</span>
-                </div>
-                <input
-                  id="nm-radius"
-                  type="range"
-                  min="0"
-                  max="60"
+              <div className="pt-2 border-t border-slate-900/[0.06]">
+                <CustomSlider
+                  label="Corner Radius"
+                  min={0}
+                  max={60}
                   value={neumorph.borderRadius}
-                  onChange={(e) => setNeumorph(n => ({ ...n, borderRadius: Number(e.target.value) }))}
-                  className="w-full accent-[#111111]"
+                  onChange={(val) => setNeumorph(n => ({ ...n, borderRadius: val }))}
+                  unit="px"
                 />
               </div>
             </div>
@@ -603,17 +504,17 @@ export default function GlassmorphismNeumorphismGenerator() {
         {/* Right Side: Live Interactive Preview & Code Output */}
         <div className="lg:col-span-7 space-y-6">
           {/* Live Preview Container */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 space-y-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+          <div className="soft-card-elevated p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-3">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#A68936]" />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-900">
+                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24]">
                   Real-time Component Preview
                 </span>
               </div>
 
               {/* Component Selector */}
-              <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-[#EEF0F4] p-1 rounded-xl">
                 {(['card', 'button', 'input', 'badge'] as PreviewComponent[]).map((comp) => (
                   <button
                     key={comp}
@@ -621,8 +522,8 @@ export default function GlassmorphismNeumorphismGenerator() {
                     onClick={() => setPreviewComp(comp)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold capitalize transition-all cursor-pointer ${
                       previewComp === comp
-                        ? 'bg-white text-neutral-900 shadow-2xs'
-                        : 'text-neutral-500 hover:text-neutral-900'
+                        ? 'bg-white text-[#171A24] shadow-2xs'
+                        : 'text-[#5B6475] hover:text-[#171A24]'
                     }`}
                   >
                     {comp}
@@ -633,7 +534,7 @@ export default function GlassmorphismNeumorphismGenerator() {
 
             {/* Stage Background Chooser */}
             {mode === 'glassmorphism' && (
-              <div className="flex items-center justify-end gap-2 text-xs font-mono text-neutral-500">
+              <div className="flex items-center justify-end gap-2 text-xs font-mono text-[#5B6475]">
                 <span>Backdrop:</span>
                 {(['mesh', 'sunset', 'dark', 'grid'] as const).map(bg => (
                   <button
@@ -641,7 +542,7 @@ export default function GlassmorphismNeumorphismGenerator() {
                     type="button"
                     onClick={() => setBackgroundTheme(bg)}
                     className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold cursor-pointer ${
-                      backgroundTheme === bg ? 'bg-[#111111] text-[#D6B46A]' : 'bg-neutral-100 hover:bg-neutral-200'
+                      backgroundTheme === bg ? 'soft-pill-primary text-white' : 'bg-[#EEF0F4] hover:bg-slate-200/80 text-[#171A24]'
                     }`}
                   >
                     {bg}
@@ -668,7 +569,7 @@ export default function GlassmorphismNeumorphismGenerator() {
                     : backgroundTheme === 'dark'
                     ? {
                         background: '#0d1117',
-                        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(214, 180, 106, 0.25) 0%, transparent 60%)'
+                        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(99, 85, 232, 0.25) 0%, transparent 60%)'
                       }
                     : {
                         background: '#f8fafc',
@@ -686,20 +587,20 @@ export default function GlassmorphismNeumorphismGenerator() {
                   style={mode === 'glassmorphism' ? glassStyle : neumorphStyle}
                   className="max-w-xs w-full p-6 space-y-4 transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#111111]/10 flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-neutral-800" />
+                  <div className="w-10 h-10 rounded-xl bg-slate-900/10 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-slate-800" />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-display font-bold text-neutral-900 text-base">
+                    <h4 className="font-display font-bold text-slate-900 text-base">
                       {mode === 'glassmorphism' ? 'Translucent Surface' : 'Tactile Card'}
                     </h4>
-                    <p className="text-xs text-neutral-700 leading-relaxed">
+                    <p className="text-xs text-slate-700 leading-relaxed">
                       Real optical refraction with calibrated specular highlights.
                     </p>
                   </div>
                   <div className="pt-2 flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-neutral-800">SamaXon Studio</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-900/10 text-neutral-900 font-bold">v3.2</span>
+                    <span className="text-[11px] font-mono font-bold text-slate-800">SamaXon Studio</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-900/10 text-slate-900 font-bold">v3.2</span>
                   </div>
                 </div>
               )}
@@ -708,7 +609,7 @@ export default function GlassmorphismNeumorphismGenerator() {
                 <button
                   type="button"
                   style={mode === 'glassmorphism' ? glassStyle : neumorphStyle}
-                  className="px-8 py-3.5 text-xs font-mono font-bold text-neutral-900 cursor-pointer active:scale-95 transition-transform"
+                  className="px-8 py-3.5 text-xs font-mono font-bold text-slate-900 cursor-pointer active:scale-95 transition-transform"
                 >
                   Interactive Component CTA
                 </button>
@@ -716,12 +617,12 @@ export default function GlassmorphismNeumorphismGenerator() {
 
               {previewComp === 'input' && (
                 <div className="max-w-xs w-full space-y-2">
-                  <label className="text-xs font-mono font-bold text-neutral-800 block">Search Studio</label>
+                  <label className="text-xs font-mono font-bold text-slate-800 block">Search Studio</label>
                   <input
                     type="text"
                     placeholder="Type anything here..."
                     style={mode === 'glassmorphism' ? glassStyle : neumorphStyle}
-                    className="w-full px-4 py-3 text-xs font-mono text-neutral-900 placeholder:text-neutral-500 focus:outline-none transition-all"
+                    className="w-full px-4 py-3 text-xs font-mono text-slate-900 placeholder:text-slate-500 focus:outline-none transition-all"
                   />
                 </div>
               )}
@@ -729,7 +630,7 @@ export default function GlassmorphismNeumorphismGenerator() {
               {previewComp === 'badge' && (
                 <div
                   style={mode === 'glassmorphism' ? glassStyle : neumorphStyle}
-                  className="px-5 py-2 inline-flex items-center gap-2 text-xs font-mono font-bold text-neutral-900 transition-all"
+                  className="px-5 py-2 inline-flex items-center gap-2 text-xs font-mono font-bold text-slate-900 transition-all"
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Production Ready</span>
@@ -739,9 +640,9 @@ export default function GlassmorphismNeumorphismGenerator() {
           </div>
 
           {/* Generated Code Panel */}
-          <div className="bg-[#111111] text-[#FFFDF8] border border-neutral-800 rounded-3xl p-6 space-y-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#D6B46A]">
+          <div className="soft-bento-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-3">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 Generated Code Output
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -753,16 +654,16 @@ export default function GlassmorphismNeumorphismGenerator() {
 
             {/* Standard CSS Snippet */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-mono uppercase text-neutral-400">Vanilla CSS</div>
-              <pre className="p-3.5 bg-black/50 border border-neutral-800 rounded-xl font-mono text-xs text-neutral-200 overflow-x-auto selection:bg-[#D6B46A]/30">
+              <div className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Vanilla CSS</div>
+              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto selection:bg-[#6355E8]/20">
                 {generatedCss}
               </pre>
             </div>
 
             {/* Tailwind Classes Snippet */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-mono uppercase text-neutral-400">Tailwind CSS Classes</div>
-              <pre className="p-3.5 bg-black/50 border border-neutral-800 rounded-xl font-mono text-xs text-[#D6B46A] overflow-x-auto whitespace-pre-wrap selection:bg-[#D6B46A]/30">
+              <div className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Tailwind CSS Classes</div>
+              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#6355E8] overflow-x-auto whitespace-pre-wrap selection:bg-[#6355E8]/20">
                 {generatedTailwind}
               </pre>
             </div>
@@ -772,39 +673,39 @@ export default function GlassmorphismNeumorphismGenerator() {
 
       {/* Educational & Practical Technical Explanations */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 space-y-3">
-          <h3 className="text-xs font-bold font-mono text-neutral-900 uppercase tracking-wider flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-[#A68936]" />
+        <div className="soft-card-elevated p-6 space-y-3">
+          <h3 className="text-xs font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-[#6355E8]" />
             How Glassmorphism Works
           </h3>
-          <p className="text-xs text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5B6475] leading-relaxed">
             Glassmorphism mimics the optical properties of frosted glass in the browser. It combines semi-transparent background fills with <code>backdrop-filter: blur()</code> to diffuse light from underlying page layers, elevated with subtle border gradients that emulate specular edge reflections.
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 space-y-3">
-          <h3 className="text-xs font-bold font-mono text-neutral-900 uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#A68936]" />
+        <div className="soft-card-elevated p-6 space-y-3">
+          <h3 className="text-xs font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#6355E8]" />
             How Neumorphism Works
           </h3>
-          <p className="text-xs text-neutral-600 leading-relaxed">
+          <p className="text-xs text-[#5B6475] leading-relaxed">
             Neumorphism (Soft UI) creates a tactile, extruded appearance by matching the element’s background color identically to the parent container. Two distinct drop shadows (one lighter than the canvas and one darker) are projected at opposing angles, simulating a 45-degree directional light source.
           </p>
         </div>
       </div>
 
       {/* Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200/80 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-base font-bold text-neutral-900 font-display">Frequently Asked Questions</h3>
-        <div className="space-y-4 text-xs text-neutral-600">
+      <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
+        <h3 className="text-base font-bold text-[#171A24] font-display">Frequently Asked Questions</h3>
+        <div className="space-y-4 text-xs text-[#5B6475]">
           <div>
-            <p className="font-bold text-neutral-900">Does Glassmorphism work across all major browsers?</p>
+            <p className="font-bold text-[#171A24]">Does Glassmorphism work across all major browsers?</p>
             <p className="mt-1">
               Yes. Modern versions of Chrome, Safari, Edge, and Firefox support <code>backdrop-filter</code> natively. We automatically include the <code>-webkit-backdrop-filter</code> vendor prefix to guarantee compatibility with iOS Safari and macOS WebKit engines.
             </p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">What are the accessibility considerations for Neumorphism?</p>
+            <p className="font-bold text-[#171A24]">What are the accessibility considerations for Neumorphism?</p>
             <p className="mt-1">
               Because Neumorphism relies on subtle shadow contrasts rather than distinct color boundaries, it can present low-contrast challenges under WCAG standards. We recommend ensuring that text and iconography placed inside neumorphic cards exceed the 4.5:1 contrast ratio.
             </p>

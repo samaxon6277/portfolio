@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import { useCustomUi } from '../../context/CustomUiContext';
 import { PASSPHRASE_DICTIONARY } from '../../utils/wordList';
+import CustomSlider from '../ui/CustomSlider';
+import CustomCheckbox from '../ui/CustomCheckbox';
+import CustomSelect from '../ui/CustomSelect';
 
 type PasswordMode = 'random' | 'passphrase';
 type PasswordStrength = 'Weak' | 'Moderate' | 'Strong' | 'Very strong';
@@ -312,38 +315,38 @@ export default function PasswordGenerator() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2 bg-[#111111] text-[#D6B46A] rounded-lg">
+          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
             <KeyRound className="w-5 h-5" />
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#111111] font-display">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
             Password Generator
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#554F49]">
+        <p className="text-sm sm:text-base text-[#5C6475]">
           Generate strong random passwords and memorable passphrases locally in your browser with cryptographically secure randomness.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-md w-fit">
+        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>100% Client-Side: Generated via window.crypto. Passwords are never sent to a server, logged, or saved.</span>
         </div>
       </div>
 
       {/* 2. Workspace Card */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         
         {/* Mode Selector */}
-        <div className="flex items-center justify-between border-b border-neutral-100 pb-5 flex-wrap gap-4">
-          <span className="text-xs font-mono uppercase tracking-wider font-bold text-[#554F49]">
+        <div className="flex items-center justify-between border-b border-[#E1E5EC] pb-5 flex-wrap gap-4">
+          <span className="text-xs font-mono uppercase tracking-wider font-bold text-[#5C6475]">
             Generation Mode
           </span>
-          <div className="inline-flex p-1 bg-neutral-100 rounded-xl">
+          <div className="inline-flex p-1 bg-[#E9ECF1] rounded-xl border border-[#D5DAE4]">
             <button
               type="button"
               onClick={() => { setMode('random'); setErrorMessage(null); }}
               className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mode === 'random' 
-                  ? 'bg-white text-[#111111] shadow-sm' 
-                  : 'text-neutral-600 hover:text-[#111111]'
+                  ? 'soft-pill-primary' 
+                  : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Random Password
@@ -353,8 +356,8 @@ export default function PasswordGenerator() {
               onClick={() => { setMode('passphrase'); setErrorMessage(null); }}
               className={`px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                 mode === 'passphrase' 
-                  ? 'bg-white text-[#111111] shadow-sm' 
-                  : 'text-neutral-600 hover:text-[#111111]'
+                  ? 'soft-pill-primary' 
+                  : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Memorable Passphrase
@@ -364,13 +367,13 @@ export default function PasswordGenerator() {
 
         {/* Primary Result Preview Box */}
         {passwords.length > 0 && (
-          <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="soft-card-elevated p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className={`px-2.5 py-0.5 text-xs font-bold font-mono border rounded-full ${getStrengthBadge(passwords[0].strength)}`}>
                   {passwords[0].strength}
                 </span>
-                <span className="text-xs text-neutral-500 font-mono">
+                <span className="text-xs text-[#5C6475] font-mono">
                   ~{passwords[0].entropyBits} bits entropy
                 </span>
               </div>
@@ -378,8 +381,7 @@ export default function PasswordGenerator() {
                 <button
                   type="button"
                   onClick={() => setShowValues(!showValues)}
-                  className="p-1.5 text-neutral-600 hover:text-[#111111] hover:bg-neutral-200 rounded-md transition-colors cursor-pointer"
-                  title={showValues ? 'Hide password' : 'Show password'}
+                  className="p-1.5 text-[#5C6475] hover:text-[#1A1D24] hover:bg-[#E9ECF1] rounded-md transition-colors cursor-pointer"
                   aria-label={showValues ? 'Hide password' : 'Show password'}
                 >
                   {showValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -387,18 +389,18 @@ export default function PasswordGenerator() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 bg-white border border-neutral-200/80 rounded-lg p-3">
+            <div className="flex items-center justify-between gap-3 bg-[#E9ECF1] border border-[#D5DAE4] rounded-xl p-3 shadow-inner">
               <span className={`font-mono text-base sm:text-lg tracking-wide break-all select-all ${
-                showValues ? 'text-[#111111] font-semibold' : 'text-neutral-400 tracking-widest'
+                showValues ? 'text-[#1A1D24] font-semibold' : 'text-[#8E96A8] tracking-widest'
               }`}>
                 {showValues ? passwords[0].value : '••••••••••••••••'}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(passwords[0].value, passwords[0].id)}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-[#111111] text-[#D6B46A] hover:bg-black text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 soft-pill-primary text-xs font-bold rounded-lg transition-colors cursor-pointer"
               >
-                {copiedId === passwords[0].id ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedId === passwords[0].id ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedId === passwords[0].id ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -422,75 +424,61 @@ export default function PasswordGenerator() {
             {/* Length Slider */}
             <div className="space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <label htmlFor="pwd-length" className="font-bold text-[#111111]">
-                  Password Length: <span className="font-mono text-[#A68936] text-base">{length}</span> characters
-                </label>
-                <span className="text-xs text-neutral-500 font-mono">Range: 8 - 64</span>
+                <span className="font-bold text-[#1A1D24]">
+                  Password Length: <span className="font-mono text-[#6355E8] text-base">{length}</span> characters
+                </span>
+                <span className="text-xs text-[#5C6475] font-mono">Range: 8 - 64</span>
               </div>
-              <input
+              <CustomSlider
                 id="pwd-length"
-                type="range"
-                min="8"
-                max="64"
+                min={8}
+                max={64}
                 value={length}
-                onChange={(e) => setLength(parseInt(e.target.value, 10))}
-                className="w-full accent-[#A68936] cursor-pointer h-2 bg-neutral-200 rounded-lg"
+                onChange={setLength}
               />
             </div>
 
             {/* Character Set Toggles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="pwd-uppercase"
                   checked={useUppercase}
-                  onChange={(e) => setUseUppercase(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setUseUppercase}
+                  label="Uppercase Letters"
+                  description="A B C D E ..."
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Uppercase Letters</p>
-                  <p className="text-neutral-500 font-mono">A B C D E ...</p>
-                </div>
-              </label>
+              </div>
 
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="pwd-lowercase"
                   checked={useLowercase}
-                  onChange={(e) => setUseLowercase(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setUseLowercase}
+                  label="Lowercase Letters"
+                  description="a b c d e ..."
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Lowercase Letters</p>
-                  <p className="text-neutral-500 font-mono">a b c d e ...</p>
-                </div>
-              </label>
+              </div>
 
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="pwd-numbers"
                   checked={useNumbers}
-                  onChange={(e) => setUseNumbers(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setUseNumbers}
+                  label="Numbers"
+                  description="0 1 2 3 4 5 6 7 8 9"
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Numbers</p>
-                  <p className="text-neutral-500 font-mono">0 1 2 3 4 5 6 7 8 9</p>
-                </div>
-              </label>
+              </div>
 
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="pwd-symbols"
                   checked={useSymbols}
-                  onChange={(e) => setUseSymbols(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setUseSymbols}
+                  label="Symbols"
+                  description="! @ # $ % ^ & * ..."
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Symbols</p>
-                  <p className="text-neutral-500 font-mono">! @ # $ % ^ & * ...</p>
-                </div>
-              </label>
+              </div>
             </div>
           </div>
         ) : (
@@ -498,139 +486,122 @@ export default function PasswordGenerator() {
             {/* Passphrase Word Count */}
             <div className="space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <label htmlFor="passphrase-words" className="font-bold text-[#111111]">
-                  Number of Words: <span className="font-mono text-[#A68936] text-base">{wordCount}</span>
-                </label>
-                <span className="text-xs text-neutral-500 font-mono">Recommended: 4 - 6</span>
+                <span className="font-bold text-[#1A1D24]">
+                  Number of Words: <span className="font-mono text-[#6355E8] text-base">{wordCount}</span>
+                </span>
+                <span className="text-xs text-[#5C6475] font-mono">Recommended: 4 - 6</span>
               </div>
-              <input
+              <CustomSlider
                 id="passphrase-words"
-                type="range"
-                min="3"
-                max="8"
+                min={3}
+                max={8}
                 value={wordCount}
-                onChange={(e) => setWordCount(parseInt(e.target.value, 10))}
-                className="w-full accent-[#A68936] cursor-pointer h-2 bg-neutral-200 rounded-lg"
+                onChange={setWordCount}
               />
             </div>
 
             {/* Separator & Capitalization */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label htmlFor="passphrase-separator" className="text-xs font-bold text-[#111111]">Word Separator</label>
-                <select
-                  id="passphrase-separator"
+                <span className="text-xs font-bold text-[#1A1D24] block">Word Separator</span>
+                <CustomSelect
                   value={separator}
-                  onChange={(e) => setSeparator(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-[#A68936]"
-                >
-                  <option value="-">Hyphen (-)</option>
-                  <option value="_">Underscore (_)</option>
-                  <option value=" ">Space ( )</option>
-                  <option value=".">Period (.)</option>
-                </select>
+                  onChange={setSeparator}
+                  options={[
+                    { value: '-', label: 'Hyphen (-)' },
+                    { value: '_', label: 'Underscore (_)' },
+                    { value: ' ', label: 'Space ( )' },
+                    { value: '.', label: 'Period (.)' }
+                  ]}
+                />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="passphrase-capital" className="text-xs font-bold text-[#111111]">Capitalization</label>
-                <select
-                  id="passphrase-capital"
+                <span className="text-xs font-bold text-[#1A1D24] block">Capitalization</span>
+                <CustomSelect
                   value={capitalization}
-                  onChange={(e) => setCapitalization(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-neutral-200 rounded-lg focus:outline-none focus:border-[#A68936]"
-                >
-                  <option value="title">Title Case (Word-Word)</option>
-                  <option value="lower">lowercase (word-word)</option>
-                  <option value="upper">UPPERCASE (WORD-WORD)</option>
-                </select>
+                  onChange={(v) => setCapitalization(v as 'title' | 'lower' | 'upper')}
+                  options={[
+                    { value: 'title', label: 'Title Case (Word-Word)' },
+                    { value: 'lower', label: 'lowercase (word-word)' },
+                    { value: 'upper', label: 'UPPERCASE (WORD-WORD)' }
+                  ]}
+                />
               </div>
             </div>
 
             {/* Passphrase extras */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="passphrase-number"
                   checked={includeNumber}
-                  onChange={(e) => setIncludeNumber(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setIncludeNumber}
+                  label="Append Random Number"
+                  description="e.g., -42"
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Append Random Number</p>
-                  <p className="text-neutral-500">e.g., -42</p>
-                </div>
-              </label>
+              </div>
 
-              <label className="flex items-center gap-3 p-3 border border-neutral-200 rounded-xl cursor-pointer hover:bg-neutral-50 transition-colors">
-                <input
-                  type="checkbox"
+              <div className="soft-card-elevated p-3">
+                <CustomCheckbox
+                  id="passphrase-symbol"
                   checked={includeSymbol}
-                  onChange={(e) => setIncludeSymbol(e.target.checked)}
-                  className="w-4 h-4 accent-[#A68936] rounded"
+                  onChange={setIncludeSymbol}
+                  label="Append Special Symbol"
+                  description="e.g., # or !"
                 />
-                <div className="text-xs">
-                  <p className="font-bold text-[#111111]">Append Special Symbol</p>
-                  <p className="text-neutral-500">e.g., # or !</p>
-                </div>
-              </label>
+              </div>
             </div>
           </div>
         )}
 
         {/* Advanced Settings Expandable */}
-        <div className="border-t border-neutral-100 pt-4">
+        <div className="border-t border-[#E1E5EC] pt-4">
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-2 text-xs font-bold text-neutral-600 hover:text-[#111111] cursor-pointer"
+            className="flex items-center gap-2 text-xs font-bold text-[#5C6475] hover:text-[#1A1D24] cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5" />
+            <Sliders className="w-3.5 h-3.5 text-[#6355E8]" />
             <span>Advanced Controls</span>
             {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
 
           {showAdvanced && (
-            <div className="mt-4 p-4 bg-neutral-50 border border-neutral-200 rounded-xl space-y-4 text-xs">
+            <div className="mt-4 p-4 soft-card-elevated space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {mode === 'random' && (
                   <>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={excludeAmbiguous}
-                        onChange={(e) => setExcludeAmbiguous(e.target.checked)}
-                        className="w-4 h-4 accent-[#A68936] rounded"
-                      />
-                      <span>Exclude ambiguous characters (l, 1, I, O, 0, |)</span>
-                    </label>
+                    <CustomCheckbox
+                      id="pwd-exclude-ambiguous"
+                      checked={excludeAmbiguous}
+                      onChange={setExcludeAmbiguous}
+                      label="Exclude ambiguous characters (l, 1, I, O, 0, |)"
+                    />
 
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={avoidRepeated}
-                        onChange={(e) => setAvoidRepeated(e.target.checked)}
-                        className="w-4 h-4 accent-[#A68936] rounded"
-                      />
-                      <span>Avoid repeated characters in password</span>
-                    </label>
+                    <CustomCheckbox
+                      id="pwd-avoid-repeated"
+                      checked={avoidRepeated}
+                      onChange={setAvoidRepeated}
+                      label="Avoid repeated characters in password"
+                    />
                   </>
                 )}
 
                 <div className="space-y-1">
-                  <label htmlFor="batch-count" className="font-bold text-[#111111] block">
+                  <span className="font-bold text-[#1A1D24] block">
                     Generate Multiple Passwords
-                  </label>
-                  <select
-                    id="batch-count"
-                    value={batchCount}
-                    onChange={(e) => setBatchCount(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-1.5 font-mono bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-[#A68936]"
-                  >
-                    <option value="1">1 password</option>
-                    <option value="3">3 passwords</option>
-                    <option value="5">5 passwords</option>
-                    <option value="10">10 passwords</option>
-                  </select>
+                  </span>
+                  <CustomSelect
+                    value={String(batchCount)}
+                    onChange={(val) => setBatchCount(parseInt(val, 10))}
+                    options={[
+                      { value: '1', label: '1 password' },
+                      { value: '3', label: '3 passwords' },
+                      { value: '5', label: '5 passwords' },
+                      { value: '10', label: '10 passwords' }
+                    ]}
+                  />
                 </div>
               </div>
             </div>
@@ -642,7 +613,7 @@ export default function PasswordGenerator() {
           <button
             type="button"
             onClick={handleGenerate}
-            className="w-full sm:flex-1 py-3.5 px-6 bg-[#111111] hover:bg-black text-[#D6B46A] text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+            className="w-full sm:flex-1 py-3.5 px-6 soft-pill-primary text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Generate Password</span>
@@ -652,7 +623,7 @@ export default function PasswordGenerator() {
             <button
               type="button"
               onClick={handleCopyAll}
-              className="w-full sm:w-auto py-3.5 px-5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full sm:w-auto py-3.5 px-5 soft-pill-secondary text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Copy className="w-4 h-4" />
               <span>Copy All ({passwords.length})</span>
@@ -662,8 +633,8 @@ export default function PasswordGenerator() {
           <button
             type="button"
             onClick={handleDownloadTxt}
-            className="w-full sm:w-auto py-3.5 px-5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            title="Download plain text file"
+            className="w-full sm:w-auto py-3.5 px-5 soft-pill-secondary text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            aria-label="Download plain text file"
           >
             <Download className="w-4 h-4" />
             <span>Download TXT</span>
@@ -672,8 +643,7 @@ export default function PasswordGenerator() {
           <button
             type="button"
             onClick={handleReset}
-            className="p-3.5 text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 rounded-xl transition-colors cursor-pointer"
-            title="Reset to defaults"
+            className="p-3.5 text-[#8E96A8] hover:text-[#1A1D24] hover:bg-[#E9ECF1] rounded-xl transition-colors cursor-pointer"
             aria-label="Reset generator"
           >
             <Trash2 className="w-4 h-4" />
@@ -682,16 +652,16 @@ export default function PasswordGenerator() {
 
         {/* Multiple Passwords Batch List */}
         {passwords.length > 1 && (
-          <div className="space-y-3 pt-4 border-t border-neutral-100">
-            <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-neutral-500">
+          <div className="space-y-3 pt-4 border-t border-[#E1E5EC]">
+            <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-[#5C6475]">
               Generated Batch ({passwords.length})
             </h3>
             <div className="space-y-2">
               {passwords.map((p, idx) => (
-                <div key={p.id} className="flex items-center justify-between p-3 bg-neutral-50 border border-neutral-200 rounded-lg text-xs">
+                <div key={p.id} className="flex items-center justify-between p-3 soft-card-elevated text-xs">
                   <div className="flex items-center gap-3 overflow-hidden">
-                    <span className="font-mono text-neutral-400 font-bold w-5">{idx + 1}.</span>
-                    <span className="font-mono font-medium text-neutral-900 truncate">
+                    <span className="font-mono text-[#8E96A8] font-bold w-5">{idx + 1}.</span>
+                    <span className="font-mono font-medium text-[#1A1D24] truncate">
                       {showValues ? p.value : '••••••••••••••••'}
                     </span>
                     <span className={`hidden sm:inline px-2 py-0.5 font-mono text-[10px] rounded-full border ${getStrengthBadge(p.strength)}`}>
@@ -701,7 +671,7 @@ export default function PasswordGenerator() {
                   <button
                     type="button"
                     onClick={() => handleCopy(p.value, p.id)}
-                    className="shrink-0 flex items-center gap-1 text-neutral-600 hover:text-[#111111] px-2 py-1 bg-white border border-neutral-200 rounded transition-colors cursor-pointer"
+                    className="shrink-0 flex items-center gap-1 soft-pill-secondary px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                   >
                     {copiedId === p.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId === p.id ? 'Copied' : 'Copy'}</span>
@@ -715,36 +685,36 @@ export default function PasswordGenerator() {
 
       {/* 3. Usage Tips & Security Advice */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-5 bg-white border border-neutral-200 rounded-xl space-y-2">
-          <h4 className="text-xs font-mono uppercase font-bold text-[#A68936]">
+        <div className="p-5 soft-card-elevated space-y-2">
+          <h4 className="text-xs font-mono uppercase font-bold text-[#6355E8]">
             Password Best Practices
           </h4>
-          <p className="text-xs text-[#554F49] leading-relaxed">
+          <p className="text-xs text-[#5C6475] leading-relaxed">
             Never reuse passwords across multiple services. A password manager combined with two-factor authentication (2FA) gives you the highest level of account protection.
           </p>
         </div>
 
-        <div className="p-5 bg-white border border-neutral-200 rounded-xl space-y-2">
-          <h4 className="text-xs font-mono uppercase font-bold text-[#A68936]">
+        <div className="p-5 soft-card-elevated space-y-2">
+          <h4 className="text-xs font-mono uppercase font-bold text-[#6355E8]">
             Why Memorable Passphrases?
           </h4>
-          <p className="text-xs text-[#554F49] leading-relaxed">
+          <p className="text-xs text-[#5C6475] leading-relaxed">
             Passphrases combining 4+ random words are easy for humans to type and remember, while offering equivalent or superior cryptographic entropy against brute-force attacks compared to short random strings.
           </p>
         </div>
       </div>
 
       {/* 4. Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">Are generated passwords sent over the network?</p>
-            <p className="text-neutral-600 mt-0.5">No. All password generation uses your browser's native window.crypto.getRandomValues API. Zero network requests are made, and nothing is logged or saved.</p>
+            <p className="font-bold text-[#1A1D24]">Are generated passwords sent over the network?</p>
+            <p className="mt-0.5">No. All password generation uses your browser's native window.crypto.getRandomValues API. Zero network requests are made, and nothing is logged or saved.</p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">What is entropy?</p>
-            <p className="text-neutral-600 mt-0.5">Entropy measures password randomness in bits. A password with 60+ bits of entropy is computationally infeasible to brute-force with modern hardware.</p>
+            <p className="font-bold text-[#1A1D24]">What is entropy?</p>
+            <p className="mt-0.5">Entropy measures password randomness in bits. A password with 60+ bits of entropy is computationally infeasible to brute-force with modern hardware.</p>
           </div>
         </div>
       </div>

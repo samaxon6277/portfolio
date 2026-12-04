@@ -1,180 +1,141 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, CheckCircle2, AlertTriangle, Loader2, Send } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Send, CheckCircle2, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { usePrefersReducedMotion, DURATION, EASING } from '../../utils/motion';
 
-export type SendButtonState = 'idle' | 'processing' | 'success' | 'error';
+export type SendButtonState = 'idle' | 'processing' | 'submitting' | 'success' | 'error';
 
 export interface SendButtonProps {
-  state: SendButtonState;
-  onClick?: () => void;
+  id?: string;
+  state?: SendButtonState;
+  isSubmitting?: boolean;
+  isSuccess?: boolean;
+  isError?: boolean;
   idleText?: string;
+  submittingText?: string;
   processingText?: string;
   successText?: string;
   errorText?: string;
-  type?: 'button' | 'submit';
   disabled?: boolean;
+  type?: 'submit' | 'button';
+  onClick?: () => void;
+  variant?: 'gold' | 'dark' | 'indigo';
+  size?: 'sm' | 'md' | 'lg' | string;
   fullWidth?: boolean;
   className?: string;
-  id?: string;
-  size?: 'sm' | 'md' | 'lg';
+  icon?: 'send' | 'arrow';
 }
 
 export const SendButton: React.FC<SendButtonProps> = ({
+  id,
   state,
-  onClick,
-  idleText = 'Send Inquiry & Launch Sprint',
-  processingText = 'Transmitting Data...',
-  successText = 'Inquiry Received · 48H Staging Queued',
-  errorText = 'Transmission Failed · Click to Retry',
-  type = 'submit',
+  isSubmitting = false,
+  isSuccess = false,
+  isError = false,
+  idleText = 'Get 48h Interactive Demo',
+  submittingText,
+  processingText,
+  successText = 'Request Dispatched',
+  errorText = 'Submission Failed — Retry',
   disabled = false,
+  type = 'submit',
+  onClick,
+  variant = 'gold',
+  size = 'lg',
   fullWidth = true,
   className = '',
-  id = 'form-send-button',
-  size = 'lg'
+  icon = 'send',
 }) => {
   const prefersReduced = usePrefersReducedMotion();
 
-  const isInteractive = state === 'idle' || state === 'error';
-  const isDisabled = disabled || state === 'processing';
+  const activeSubmitting = isSubmitting || state === 'processing' || state === 'submitting';
+  const activeSuccess = isSuccess || state === 'success';
+  const activeError = isError || state === 'error';
+  const isInactive = disabled || activeSubmitting;
 
-  // State-specific styling
-  const getStateColors = () => {
-    switch (state) {
-      case 'processing':
-        return 'bg-[#181614] text-[#D6B46A] border-[#D6B46A]/60 shadow-[0_4px_20px_rgba(214,180,106,0.25)]';
-      case 'success':
-        return 'bg-[#0E2416] text-[#6EE7B7] border-emerald-500/70 shadow-[0_4px_25px_rgba(16,185,129,0.3)]';
-      case 'error':
-        return 'bg-[#2B1113] text-[#FCA5A5] border-rose-500/80 shadow-[0_4px_20px_rgba(239,68,68,0.25)]';
-      case 'idle':
-      default:
-        return 'bg-[#111111] text-[#F8F4EE] hover:text-[#D6B46A] border-[#D6B46A]/35 hover:border-[#D6B46A] shadow-[0_4px_16px_rgba(17,17,17,0.18)] hover:shadow-[0_8px_30px_rgba(214,180,106,0.3)]';
-    }
-  };
+  const resolvedSubmittingText = processingText || submittingText || 'Transmitting Brief...';
 
-  const getSizeClasses = () => {
-    switch (size) {
-      case 'sm':
-        return 'py-2.5 px-4 text-xs rounded-xl';
-      case 'md':
-        return 'py-3.5 px-5 text-sm rounded-xl';
-      case 'lg':
-      default:
-        return 'py-4 sm:py-5 px-6 text-xs sm:text-sm rounded-2xl';
-    }
-  };
+  const sizeClass =
+    size === 'sm'
+      ? 'py-2.5 px-5 text-xs'
+      : size === 'md'
+      ? 'py-3 px-6 text-xs sm:text-sm'
+      : 'py-3.5 px-7 text-xs sm:text-sm';
 
-  const renderContent = () => {
-    switch (state) {
-      case 'processing':
-        return (
-          <motion.span
-            key="processing"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: DURATION.micro }}
-            className="flex items-center justify-center gap-2.5"
-          >
-            <Loader2 className="w-5 h-5 animate-spin text-[#D6B46A]" />
-            <span className="font-mono uppercase font-bold tracking-wider">{processingText}</span>
-          </motion.span>
-        );
-
-      case 'success':
-        return (
-          <motion.span
-            key="success"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: DURATION.micro }}
-            className="flex items-center justify-center gap-2.5"
-          >
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-            <span className="font-mono uppercase font-bold tracking-wider">{successText}</span>
-          </motion.span>
-        );
-
-      case 'error':
-        return (
-          <motion.span
-            key="error"
-            initial={{ opacity: 0, x: -4 }}
-            animate={{ opacity: 1, x: [0, -4, 4, -2, 2, 0] }}
-            exit={{ opacity: 0, x: 4 }}
-            transition={{ duration: DURATION.standard }}
-            className="flex items-center justify-center gap-2.5"
-          >
-            <AlertTriangle className="w-5 h-5 text-rose-400" />
-            <span className="font-mono uppercase font-bold tracking-wider">{errorText}</span>
-          </motion.span>
-        );
-
-      case 'idle':
-      default:
-        return (
-          <motion.span
-            key="idle"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: DURATION.micro }}
-            className="flex items-center justify-center gap-2.5"
-          >
-            <span className="font-mono uppercase font-bold tracking-wider">{idleText}</span>
-            <ArrowRight className="w-4 h-4 text-[#D6B46A] group-hover:translate-x-1 transition-transform duration-200" />
-          </motion.span>
-        );
-    }
-  };
-
-  const buttonClasses = `
-    group relative border font-mono font-bold tracking-wider
-    transition-all duration-200 cursor-pointer overflow-hidden
-    select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B46A]
-    disabled:opacity-50 disabled:cursor-not-allowed
-    ${getStateColors()}
-    ${getSizeClasses()}
-    ${fullWidth ? 'w-full' : ''}
-    ${className}
-  `.trim().replace(/\s+/g, ' ');
-
-  if (prefersReduced) {
-    return (
-      <button
-        type={type}
-        id={id}
-        disabled={isDisabled}
-        onClick={isInteractive ? onClick : undefined}
-        className={buttonClasses}
-        aria-live="polite"
-      >
-        {renderContent()}
-      </button>
-    );
-  }
+  const baseStyles = activeSuccess
+    ? 'bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white border-emerald-400/40 shadow-[0_10px_22px_-6px_rgba(16,185,129,0.35),inset_0_1px_1px_0_rgba(255,255,255,0.35)]'
+    : activeError
+    ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-500 shadow-[0_10px_22px_-6px_rgba(225,29,72,0.35)]'
+    : variant === 'gold' || variant === 'indigo'
+    ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] hover:brightness-105 text-white border-white/25 shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38),inset_0_1px_1px_0_rgba(255,255,255,0.35)]'
+    : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white border-white/15 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)]';
 
   return (
     <motion.button
-      type={type}
       id={id}
-      disabled={isDisabled}
-      onClick={isInteractive ? onClick : undefined}
-      className={buttonClasses}
-      whileHover={isInteractive ? { y: -2, scale: 1.008 } : undefined}
-      whileTap={isInteractive ? { y: 1, scale: 0.985 } : undefined}
-      transition={EASING.springTactile}
-      aria-live="polite"
+      type={type}
+      onClick={onClick}
+      disabled={isInactive}
+      whileHover={!isInactive && !prefersReduced ? { y: -1.5, scale: 1.008 } : undefined}
+      whileTap={!isInactive && !prefersReduced ? { y: 1, scale: 0.985 } : undefined}
+      transition={{ duration: DURATION.micro, ease: EASING.outExpo }}
+      className={`group relative overflow-hidden ${sizeClass} rounded-full font-semibold tracking-tight border transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer select-none disabled:opacity-60 disabled:cursor-not-allowed ${baseStyles} ${
+        fullWidth ? 'w-full' : ''
+      } ${className}`}
     >
-      {/* Background subtle sheen */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
-
-      <AnimatePresence mode="wait">
-        {renderContent()}
-      </AnimatePresence>
+      {activeSubmitting ? (
+        <motion.div
+          key="submitting"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-2.5"
+        >
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={2} />
+          <span>{resolvedSubmittingText}</span>
+        </motion.div>
+      ) : activeSuccess ? (
+        <motion.div
+          key="success"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex items-center gap-2"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+          <span>{successText}</span>
+        </motion.div>
+      ) : activeError ? (
+        <motion.div
+          key="error"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex items-center gap-2"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+          <span>{errorText}</span>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="idle"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center gap-2"
+        >
+          <span>{idleText}</span>
+          {icon === 'send' ? (
+            <Send
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              strokeWidth={1.85}
+            />
+          ) : (
+            <ArrowRight
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+              strokeWidth={1.85}
+            />
+          )}
+        </motion.div>
+      )}
     </motion.button>
   );
 };
+
+export default SendButton;

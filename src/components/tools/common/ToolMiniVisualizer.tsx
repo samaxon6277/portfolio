@@ -6,320 +6,339 @@ interface ToolMiniVisualizerProps {
 }
 
 export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, className = '' }) => {
+  const baseWell = `relative h-20 w-full rounded-2xl bg-[#E9ECF1] border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(23,26,36,0.05),0_1px_0_rgba(255,255,255,0.85)] p-2.5 overflow-hidden text-[10px] font-mono text-[#5B6475] ${className}`;
+
   switch (toolId) {
-    // 1. SVG Optimizer: Vector nodes transform into simplified, lightweight vector paths
     case 'svg-optimizer':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-between text-[10px] font-mono text-neutral-400 ${className}`}>
-          <div className="flex flex-col items-center gap-1 z-10">
-            <span className="text-[8px] text-rose-400 font-bold uppercase">Sample Raw</span>
-            <svg viewBox="0 0 36 36" className="w-8 h-8 text-neutral-400" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <div className={`${baseWell} flex items-center justify-between`}>
+          <div className="flex flex-col items-center gap-0.5 z-10">
+            <span className="text-[8px] text-[#EF5B5B] font-bold uppercase">Raw SVG</span>
+            <svg viewBox="0 0 36 36" className="w-7 h-7 text-[#5B6475]" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path d="M 6 30 C 6 12, 14 6, 24 14 S 32 30, 18 30 Z" strokeDasharray="2 2" />
-              <circle cx="6" cy="30" r="1.5" fill="#f43f5e" />
-              <circle cx="14" cy="6" r="1.5" fill="#f43f5e" />
-              <circle cx="24" cy="14" r="1.5" fill="#f43f5e" />
-              <circle cx="32" cy="30" r="1.5" fill="#f43f5e" />
+              <circle cx="6" cy="30" r="1.5" fill="#EF5B5B" />
+              <circle cx="14" cy="6" r="1.5" fill="#EF5B5B" />
+              <circle cx="24" cy="14" r="1.5" fill="#EF5B5B" />
             </svg>
-            <span className="text-[8px] text-neutral-500">Illustrative 14KB</span>
+            <span className="text-[8px] text-[#8C95A6]">14 KB</span>
           </div>
 
-          <div className="flex flex-col items-center gap-0.5 text-[#D6B46A] z-10">
+          <div className="flex flex-col items-center gap-0.5 text-[#6355E8] z-10">
             <span className="text-[9px] font-bold tracking-wider">-62%</span>
             <span className="text-xs">→</span>
-            <span className="text-[7.5px] px-1 py-0.2 rounded bg-[#D6B46A]/20 text-[#D6B46A] border border-[#D6B46A]/40 font-bold">CLEAN</span>
+            <span className="text-[7.5px] px-1.5 py-0.2 rounded-full bg-white text-[#6355E8] border border-slate-900/[0.06] font-bold">
+              CLEAN
+            </span>
           </div>
 
-          <div className="flex flex-col items-center gap-1 z-10">
-            <span className="text-[8px] text-emerald-400 font-bold uppercase">Sample Clean</span>
-            <svg viewBox="0 0 36 36" className="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="flex flex-col items-center gap-0.5 z-10">
+            <span className="text-[8px] text-[#059669] font-bold uppercase">Optimized</span>
+            <svg viewBox="0 0 36 36" className="w-7 h-7 text-[#10B981]" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M 6 30 C 8 14, 18 10, 24 14 S 30 30, 18 30 Z" />
-              <circle cx="6" cy="30" r="1.5" fill="#10b981" />
-              <circle cx="24" cy="14" r="1.5" fill="#10b981" />
+              <circle cx="6" cy="30" r="1.5" fill="#10B981" />
+              <circle cx="24" cy="14" r="1.5" fill="#10B981" />
             </svg>
-            <span className="text-[8px] text-emerald-400 font-bold">Illustrative 5KB</span>
+            <span className="text-[8px] text-[#059669] font-bold">5 KB</span>
           </div>
         </div>
       );
 
-    // 2. Regex Tester: Pattern scanner and color-coded match tokens
     case 'regex-tester':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2 overflow-hidden flex flex-col justify-between font-mono text-[10px] ${className}`}>
-          <div className="flex items-center justify-between border-b border-neutral-800/80 pb-1">
-            <div className="flex items-center gap-1 text-[#D6B46A]">
-              <span className="text-neutral-500">/</span>
-              <span className="text-amber-300 font-bold">([a-z]+)</span>
-              <span className="text-neutral-500">:</span>
-              <span className="text-sky-300">\d+</span>
-              <span className="text-neutral-500">/g</span>
+        <div className={`${baseWell} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-1">
+            <div className="flex items-center gap-1 text-[#171A24]">
+              <span className="text-[#8C95A6]">/</span>
+              <span className="text-[#6355E8] font-bold">([a-z]+)</span>
+              <span className="text-[#8C95A6]">:</span>
+              <span className="text-[#0284C7] font-bold">\d+</span>
+              <span className="text-[#8C95A6]">/g</span>
             </div>
-            <span className="text-[7.5px] px-1 rounded bg-neutral-900 text-neutral-400 border border-neutral-800">SAMPLE SPEC</span>
+            <span className="text-[7.5px] px-1.5 py-0.2 rounded-full bg-white text-[#5B6475] border border-slate-900/[0.06] font-bold">
+              LIVE REGEX
+            </span>
           </div>
-          <div className="text-[9.5px] leading-relaxed text-neutral-400 pt-0.5">
-            port:<span className="bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded border border-sky-500/30">8080</span> host:<span className="bg-amber-500/20 text-amber-300 px-1 py-0.5 rounded border border-amber-500/30">api</span>
+          <div className="text-[9.5px] leading-relaxed text-[#5B6475] pt-0.5">
+            port:
+            <span className="bg-[#38BDF8]/20 text-[#0284C7] px-1 py-0.2 rounded font-bold">8080</span> host:
+            <span className="bg-[#6355E8]/15 text-[#6355E8] px-1 py-0.2 rounded font-bold">api</span>
           </div>
-          <div className="flex items-center justify-between text-[8px] text-neutral-500 border-t border-neutral-900 pt-0.5">
+          <div className="flex items-center justify-between text-[8px] text-[#8C95A6]">
             <span>Group: "api"</span>
             <span>Offset: [16, 20]</span>
           </div>
         </div>
       );
 
-    // 3. Cron Generator: POSIX timeline and scheduled execution nodes
     case 'cron-generator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex flex-col justify-between font-mono text-[10px] ${className}`}>
+        <div className={`${baseWell} flex flex-col justify-between`}>
           <div className="flex items-center justify-between">
-            <span className="text-neutral-500 text-[8.5px] uppercase tracking-wider">Sample POSIX Spec</span>
-            <span className="text-[#D6B46A] font-bold text-xs tracking-widest">*/15 09 * * 1-5</span>
+            <span className="text-[#8C95A6] text-[8.5px] uppercase tracking-wider font-semibold">
+              POSIX Schedule
+            </span>
+            <span className="text-[#6355E8] font-bold text-xs tracking-widest">*/15 09 * * 1-5</span>
           </div>
-          {/* Timeline Nodes */}
           <div className="relative w-full py-1">
-            <div className="h-0.5 w-full bg-neutral-800 absolute top-1/2 -translate-y-1/2" />
+            <div className="h-0.5 w-full bg-slate-900/10 absolute top-1/2 -translate-y-1/2" />
             <div className="flex justify-between relative z-10">
               {['09:00', '09:15', '09:30', '09:45', '10:00'].map((time, idx) => (
                 <div key={idx} className="flex flex-col items-center">
-                  <div className={`w-2.5 h-2.5 rounded-full border ${idx === 1 ? 'bg-[#D6B46A] border-white shadow-[0_0_8px_rgba(214,180,106,0.8)]' : 'bg-neutral-900 border-neutral-700'}`} />
-                  <span className={`text-[7.5px] mt-1 ${idx === 1 ? 'text-[#D6B46A] font-bold' : 'text-neutral-500'}`}>{time}</span>
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full border ${
+                      idx === 1
+                        ? 'bg-[#6355E8] border-white shadow-sm'
+                        : 'bg-white border-slate-300'
+                    }`}
+                  />
+                  <span
+                    className={`text-[7.5px] mt-0.5 ${
+                      idx === 1 ? 'text-[#6355E8] font-bold' : 'text-[#8C95A6]'
+                    }`}
+                  >
+                    {time}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="text-[8px] text-neutral-400 truncate">
-            Sample Trigger: Mon 09:15 AM
-          </div>
         </div>
       );
 
-    // 4. JWT Debugger: Header -> Payload -> Signature segmented blocks
     case 'jwt-debugger':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2 overflow-hidden flex flex-col justify-between font-mono text-[9.5px] ${className}`}>
+        <div className={`${baseWell} flex flex-col justify-between`}>
           <div className="flex items-center gap-1 overflow-x-hidden">
-            <span className="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[8px] font-bold">HEADER</span>
-            <span className="text-neutral-600">.</span>
-            <span className="px-1 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[8px] font-bold">PAYLOAD</span>
-            <span className="text-neutral-600">.</span>
-            <span className="px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[8px] font-bold">SIGNATURE</span>
-          </div>
-          <div className="bg-neutral-900/80 rounded-lg p-1.5 text-[8.5px] text-neutral-400 flex items-center justify-between border border-neutral-800">
-            <span className="text-purple-300">"sub": "sample_user"</span>
-            <span className="text-emerald-400 font-bold text-[7.5px] flex items-center gap-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              HS256 SPEC
+            <span className="px-1.5 py-0.5 rounded-md bg-[#EF5B5B]/15 text-[#DC2626] text-[8px] font-bold">
+              HEADER
+            </span>
+            <span className="text-[#8C95A6]">.</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-[#6355E8]/15 text-[#6355E8] text-[8px] font-bold">
+              PAYLOAD
+            </span>
+            <span className="text-[#8C95A6]">.</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-[#38BDF8]/20 text-[#0284C7] text-[8px] font-bold">
+              SIGNATURE
             </span>
           </div>
-          <div className="flex items-center justify-between text-[7.5px] text-neutral-500">
-            <span>Illustrative Token</span>
-            <span className="text-sky-400">Web Crypto API</span>
+          <div className="bg-white rounded-xl px-2.5 py-1.5 text-[8.5px] text-[#171A24] flex items-center justify-between border border-slate-900/[0.05]">
+            <span className="text-[#6355E8] font-semibold">"sub": "usr_9281"</span>
+            <span className="text-[#059669] font-bold text-[7.5px] flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+              HS256 VALID
+            </span>
           </div>
         </div>
       );
 
-    // 5. Color Contrast Checker: Contrast ratio dial & WCAG pass badges
     case 'color-contrast-checker':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-between font-mono ${className}`}>
-          <div className="flex items-center gap-2">
-            <div className="w-11 h-11 rounded-lg bg-[#111111] border border-[#D6B46A]/60 flex items-center justify-center text-[#D6B46A] font-bold text-xs shadow-inner">
+        <div className={`${baseWell} flex items-center justify-between`}>
+          <div className="flex items-center gap-2.5">
+            <div className="w-11 h-11 rounded-xl bg-white border border-slate-900/[0.06] shadow-xs flex items-center justify-center text-[#171A24] font-bold text-xs">
               Aa
             </div>
             <div className="space-y-0.5">
-              <span className="text-[7.5px] text-neutral-500 uppercase block">Sample Pair</span>
-              <span className="text-sm font-bold text-[#D6B46A]">12.4 : 1</span>
+              <span className="text-[7.5px] text-[#8C95A6] uppercase block font-semibold">
+                Contrast Ratio
+              </span>
+              <span className="text-sm font-bold text-[#171A24]">12.4 : 1</span>
             </div>
           </div>
           <div className="flex flex-col items-end gap-1 text-[8.5px]">
-            <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-700/60 font-bold">
+            <span className="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] font-bold">
               WCAG AAA PASS
             </span>
-            <span className="text-[7px] text-neutral-400">Illustrative Ratio</span>
+            <span className="text-[7.5px] text-[#8C95A6]">APCA Ready</span>
           </div>
         </div>
       );
 
-    // 6. Markdown to HTML: Dual-pane markdown syntax to formatted preview
     case 'markdown-to-html':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2 overflow-hidden grid grid-cols-2 gap-2 font-mono text-[9px] ${className}`}>
-          <div className="bg-neutral-900/90 rounded-lg p-1.5 border border-neutral-800/80 text-neutral-400 flex flex-col justify-between">
-            <span className="text-[8px] text-neutral-500 uppercase">Markdown</span>
-            <div className="space-y-0.5">
-              <div className="text-amber-300"># Title</div>
-              <div className="text-neutral-400">**Bold** & `code`</div>
+        <div className={`${baseWell} grid grid-cols-2 gap-2`}>
+          <div className="bg-white/70 rounded-xl p-1.5 border border-slate-900/[0.05] text-[#5B6475] flex flex-col justify-between">
+            <span className="text-[8px] text-[#8C95A6] uppercase font-bold">Markdown</span>
+            <div className="space-y-0.5 text-[8.5px]">
+              <div className="text-[#6355E8] font-bold"># Heading</div>
+              <div>**Bold** &amp; `code`</div>
             </div>
           </div>
-          <div className="bg-white rounded-lg p-1.5 border border-neutral-200 text-neutral-900 flex flex-col justify-between">
-            <span className="text-[8px] text-neutral-400 uppercase">Clean HTML</span>
+          <div className="bg-white rounded-xl p-1.5 border border-slate-900/[0.06] text-[#171A24] flex flex-col justify-between shadow-2xs">
+            <span className="text-[8px] text-[#059669] uppercase font-bold">Clean HTML</span>
             <div className="space-y-0.5">
-              <div className="font-bold text-xs leading-none">Title</div>
-              <div className="text-[8.5px]"><strong className="font-bold">Bold</strong> & <span className="bg-neutral-100 px-0.5 rounded text-[8px]">code</span></div>
+              <div className="font-bold text-[10px] leading-none">Heading</div>
+              <div className="text-[8.5px]">
+                <strong>Bold</strong> &amp;{' '}
+                <span className="bg-[#E9ECF1] px-1 rounded text-[8px]">code</span>
+              </div>
             </div>
           </div>
         </div>
       );
 
-    // 7. Favicon Generator: Master icon -> 16/32/180 device icons
     case 'favicon-generator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-between font-mono text-[9px] ${className}`}>
-          <div className="flex flex-col items-center gap-1">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D6B46A] to-[#85641C] flex items-center justify-center text-white font-bold text-xs shadow-md">
+        <div className={`${baseWell} flex items-center justify-between`}>
+          <div className="flex flex-col items-center gap-0.5">
+            <div className="w-8 h-8 rounded-xl bg-[#6355E8] flex items-center justify-center text-white font-bold text-xs shadow-xs">
               S
             </div>
-            <span className="text-[7.5px] text-neutral-500">Master</span>
+            <span className="text-[7.5px] text-[#8C95A6]">Master</span>
           </div>
-          <span className="text-neutral-500 text-xs">→</span>
+          <span className="text-[#8C95A6] text-xs">→</span>
           <div className="flex items-end gap-1.5">
-            <div className="flex flex-col items-center gap-0.5">
-              <div className="w-3.5 h-3.5 rounded-xs bg-[#D6B46A] text-[6px] text-black font-bold flex items-center justify-center">S</div>
-              <span className="text-[7px] text-neutral-400">16px</span>
-            </div>
-            <div className="flex flex-col items-center gap-0.5">
-              <div className="w-5 h-5 rounded-xs bg-[#D6B46A] text-[8px] text-black font-bold flex items-center justify-center">S</div>
-              <span className="text-[7px] text-neutral-400">32px</span>
-            </div>
-            <div className="flex flex-col items-center gap-0.5">
-              <div className="w-7 h-7 rounded-sm bg-[#D6B46A] text-[10px] text-black font-bold flex items-center justify-center">S</div>
-              <span className="text-[7px] text-neutral-400">180px</span>
-            </div>
+            {[
+              { size: 'w-3.5 h-3.5 text-[6px]', label: '16px' },
+              { size: 'w-5 h-5 text-[8px]', label: '32px' },
+              { size: 'w-7 h-7 text-[10px]', label: '180px' },
+            ].map((item) => (
+              <div key={item.label} className="flex flex-col items-center gap-0.5">
+                <div
+                  className={`${item.size} rounded-md bg-white border border-slate-900/[0.08] text-[#6355E8] font-bold flex items-center justify-center shadow-2xs`}
+                >
+                  S
+                </div>
+                <span className="text-[7px] text-[#8C95A6]">{item.label}</span>
+              </div>
+            ))}
           </div>
-          <div className="text-right text-[8px] text-emerald-400 font-bold">
-            <div>.ICO + ZIP</div>
-            <div className="text-neutral-500 text-[7px]">PWA Ready</div>
+          <div className="text-right text-[8px] text-[#059669] font-bold">
+            <div>.ICO + PWA</div>
+            <div className="text-[#8C95A6] text-[7px]">All Sizes</div>
           </div>
         </div>
       );
 
-    // 8. WhatsApp Link Generator: Message -> wa.me link -> QR code
     case 'whatsapp-link-generator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-between font-mono text-[9px] ${className}`}>
-          <div className="space-y-1 max-w-[130px]">
-            <span className="px-1 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 text-[7.5px] font-bold">
-              wa.me/447...
+        <div className={`${baseWell} flex items-center justify-between`}>
+          <div className="space-y-1 max-w-[140px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#059669] text-[7.5px] font-bold">
+              wa.me/91...
             </span>
-            <div className="text-[8.5px] text-neutral-300 bg-neutral-900 rounded p-1 border border-neutral-800 truncate">
+            <div className="text-[8.5px] text-[#171A24] bg-white rounded-lg px-2 py-1 border border-slate-900/[0.05] truncate">
               "Hi, I'd like a quote..."
             </div>
           </div>
-          <div className="w-11 h-11 bg-white p-1 rounded-lg flex items-center justify-center shadow-xs">
-            <svg viewBox="0 0 24 24" className="w-full h-full text-black" fill="currentColor">
+          <div className="w-11 h-11 bg-white p-1.5 rounded-xl border border-slate-900/[0.06] flex items-center justify-center shadow-2xs">
+            <svg viewBox="0 0 24 24" className="w-full h-full text-[#171A24]" fill="currentColor">
               <path d="M2 2h7v7H2zm2 2v3h3V4zm11-2h7v7h-7zm2 2v3h3V4zM2 15h7v7H2zm2 2v3h3v-3zm9-2h2v2h-2zm3 0h2v2h-2zm2 2h2v2h-2zm-4 2h2v2h-2zm4 2h2v2h-2z" />
             </svg>
           </div>
         </div>
       );
 
-    // 9. CSS Animation Builder: Keyframe timeline & bezier curve
     case 'css-animation-builder':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex flex-col justify-between font-mono text-[9px] ${className}`}>
-          <div className="flex items-center justify-between text-[8px] text-neutral-400">
-            <span className="text-[#D6B46A] font-bold">@keyframes pulse-wave</span>
-            <span>cubic-bezier(0.16, 1, 0.3, 1)</span>
+        <div className={`${baseWell} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between text-[8px]">
+            <span className="text-[#6355E8] font-bold">@keyframes soft-glide</span>
+            <span className="text-[#8C95A6]">cubic-bezier(0.22, 1, 0.36, 1)</span>
           </div>
-          {/* Keyframe step marks */}
           <div className="flex items-center justify-between relative py-1">
-            <div className="h-0.5 w-full bg-neutral-800 absolute top-1/2 -translate-y-1/2" />
+            <div className="h-0.5 w-full bg-slate-900/10 absolute top-1/2 -translate-y-1/2" />
             {['0%', '25%', '50%', '75%', '100%'].map((pct, idx) => (
               <div key={idx} className="flex flex-col items-center z-10">
-                <div className={`w-2 h-2 rounded-xs ${idx % 2 === 0 ? 'bg-[#D6B46A]' : 'bg-neutral-600'}`} />
-                <span className="text-[7px] text-neutral-500 mt-1">{pct}</span>
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    idx % 2 === 0 ? 'bg-[#6355E8]' : 'bg-white border border-slate-300'
+                  }`}
+                />
+                <span className="text-[7px] text-[#8C95A6] mt-0.5">{pct}</span>
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between text-[8px] text-neutral-400">
-            <span>scale(1) → scale(1.15)</span>
-            <span className="text-emerald-400 font-bold">60 FPS Hardware</span>
+          <div className="flex items-center justify-between text-[8px]">
+            <span className="text-[#5B6475]">transform &amp; opacity</span>
+            <span className="text-[#059669] font-bold">60 FPS GPU</span>
           </div>
         </div>
       );
 
-    // 10. Glassmorphism Generator: Frosted glass material with refraction
     case 'glassmorphism-neumorphism-generator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-gradient-to-br from-neutral-900 via-[#221c13] to-neutral-950 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-center font-mono ${className}`}>
-          {/* Background ambient orbs */}
-          <div className="absolute top-1 left-2 w-10 h-10 rounded-full bg-[#D6B46A]/30 blur-md pointer-events-none" />
-          <div className="absolute bottom-1 right-2 w-10 h-10 rounded-full bg-sky-500/20 blur-md pointer-events-none" />
-          
-          {/* Frosted glass slab */}
-          <div className="relative z-10 w-4/5 py-1.5 px-3 rounded-lg bg-white/10 backdrop-blur-md border border-white/25 shadow-lg flex items-center justify-between text-[8.5px]">
+        <div className={`${baseWell} flex items-center justify-center`}>
+          <div className="w-full py-2 px-3 rounded-xl bg-white shadow-[0_6px_14px_-4px_rgba(23,26,36,0.08),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06] flex items-center justify-between text-[8.5px]">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#D6B46A]" />
-              <span className="text-white font-bold tracking-wider">backdrop-blur: 16px</span>
+              <div className="w-2.5 h-2.5 rounded-full bg-[#6355E8]" />
+              <span className="text-[#171A24] font-bold">Soft-3D &amp; Glass CSS</span>
             </div>
-            <span className="text-[#D6B46A] text-[7.5px] font-bold">ALPHA: 0.15</span>
+            <span className="text-[#6355E8] text-[7.5px] font-bold">LIVE TOKENS</span>
           </div>
         </div>
       );
 
-    // 11. JSON Formatter & Validator
     case 'json-formatter-validator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2 overflow-hidden font-mono text-[9px] leading-tight text-neutral-400 flex flex-col justify-between ${className}`}>
-          <div className="flex items-center justify-between text-[8px] border-b border-neutral-800 pb-0.5">
-            <span className="text-emerald-400 font-bold">✓ RFC 8259 VALID</span>
-            <span className="text-neutral-500">Tree View</span>
+        <div className={`${baseWell} flex flex-col justify-between leading-tight`}>
+          <div className="flex items-center justify-between text-[8px] border-b border-slate-900/[0.06] pb-0.5">
+            <span className="text-[#059669] font-bold">RFC 8259 VALID</span>
+            <span className="text-[#8C95A6]">Tree &amp; Minify</span>
           </div>
           <div className="text-[8.5px] space-y-0.5 pl-1">
-            <div><span className="text-purple-300">"status"</span>: <span className="text-emerald-400">"active"</span>,</div>
-            <div><span className="text-purple-300">"nodes"</span>: [<span className="text-sky-300">1</span>, <span className="text-sky-300">2</span>, <span className="text-sky-300">3</span>]</div>
-          </div>
-          <div className="text-[7.5px] text-neutral-500 flex justify-between">
-            <span>Depth: 2 levels</span>
-            <span className="text-[#D6B46A]">Formatted & Minified</span>
+            <div>
+              <span className="text-[#6355E8] font-semibold">"status"</span>:{' '}
+              <span className="text-[#059669] font-semibold">"active"</span>,
+            </div>
+            <div>
+              <span className="text-[#6355E8] font-semibold">"nodes"</span>: [
+              <span className="text-[#0284C7]">1, 2, 3</span>]
+            </div>
           </div>
         </div>
       );
 
-    // 12. Password Generator
     case 'password-generator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex flex-col justify-between font-mono text-[9px] ${className}`}>
-          <div className="flex items-center justify-between text-[8px] text-neutral-400">
-            <span className="text-neutral-500">Sample Spec</span>
-            <span className="text-emerald-400 font-bold">128-BIT ENTROPY</span>
+        <div className={`${baseWell} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between text-[8px]">
+            <span className="text-[#8C95A6]">Web Crypto Entropy</span>
+            <span className="text-[#059669] font-bold">128-BIT STRONG</span>
           </div>
-          <div className="bg-neutral-900 border border-neutral-800 rounded p-1.5 text-center text-xs tracking-wider text-[#D6B46A] font-bold">
+          <div className="bg-white border border-slate-900/[0.06] rounded-xl py-1 px-2 text-center text-xs tracking-wider text-[#171A24] font-bold">
             kX9#vM2$pQ8!wL4@
           </div>
-          <div className="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
-            <div className="bg-emerald-400 h-full w-[95%]" />
+          <div className="w-full bg-white h-1.5 rounded-full overflow-hidden">
+            <div className="bg-[#10B981] h-full w-[94%]" />
           </div>
         </div>
       );
 
-    // 13. Website Speed Checker
     case 'website-speed-checker':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex items-center justify-between font-mono text-[9px] ${className}`}>
+        <div className={`${baseWell} flex items-center justify-between`}>
           <div className="space-y-0.5">
-            <span className="text-[7.5px] text-neutral-500 uppercase block">Sample Benchmark</span>
-            <span className="text-base font-bold text-emerald-400">42 ms</span>
-            <span className="text-[7.5px] text-neutral-400 block">Illustrative Target</span>
+            <span className="text-[7.5px] text-[#8C95A6] uppercase block font-semibold">
+              Server Latency
+            </span>
+            <span className="text-base font-bold text-[#059669]">118 ms</span>
+            <span className="text-[7.5px] text-[#5B6475] block">TTFB &amp; CWV Scan</span>
           </div>
-          <div className="text-right space-y-1 text-[8px]">
-            <div className="text-emerald-400">Target LCP: &lt;1.2s</div>
-            <div className="text-emerald-400">Target CLS: 0.00</div>
-            <div className="text-[#D6B46A]">Target INP: &lt;50ms</div>
+          <div className="text-right space-y-0.5 text-[8px] font-semibold">
+            <div className="text-[#059669]">LCP: &lt;1.8s</div>
+            <div className="text-[#059669]">CLS: 0.01</div>
+            <div className="text-[#6355E8]">Brotli Active</div>
           </div>
         </div>
       );
 
-    // 14. Universal Calculator
     case 'calculator':
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2 overflow-hidden flex items-center justify-between font-mono text-[9px] ${className}`}>
-          <div className="space-y-1">
-            <span className="text-[7.5px] text-neutral-500 block">Sample Calculation</span>
-            <span className="text-sm font-bold text-[#D6B46A]">1,429.50</span>
-            <span className="text-[7.5px] text-neutral-400 block">Illustrative Formula</span>
+        <div className={`${baseWell} flex items-center justify-between`}>
+          <div className="space-y-0.5">
+            <span className="text-[7.5px] text-[#8C95A6] block font-semibold">
+              Scientific &amp; Unit
+            </span>
+            <span className="text-sm font-bold text-[#171A24]">1,429.50</span>
+            <span className="text-[7.5px] text-[#6355E8] font-bold block">Multi-Mode</span>
           </div>
           <div className="grid grid-cols-3 gap-1 w-16">
             {['7', '8', '9', '4', '5', '6'].map((k) => (
-              <div key={k} className="h-4 bg-neutral-900 border border-neutral-800 rounded text-center leading-4 text-[8px] text-neutral-300">
+              <div
+                key={k}
+                className="h-4 bg-white border border-slate-900/[0.06] rounded text-center leading-4 text-[8px] font-bold text-[#171A24] shadow-2xs"
+              >
                 {k}
               </div>
             ))}
@@ -327,21 +346,22 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
         </div>
       );
 
-    // Fallback: Crisp technical telemetry card preview
     default:
       return (
-        <div className={`relative h-20 w-full rounded-xl bg-neutral-950/90 border border-neutral-800 p-2.5 overflow-hidden flex flex-col justify-between font-mono text-[9px] ${className}`}>
-          <div className="flex items-center justify-between text-[8px] text-neutral-500">
-            <span className="uppercase tracking-widest text-[#D6B46A]">SAMAXON INSTRUMENT</span>
-            <span className="text-emerald-400">ONLINE</span>
+        <div className={`${baseWell} flex flex-col justify-between`}>
+          <div className="flex items-center justify-between text-[8px]">
+            <span className="uppercase tracking-widest text-[#6355E8] font-bold">
+              STUDIO WORKSPACE
+            </span>
+            <span className="text-[#059669] font-bold">READY</span>
           </div>
-          <div className="flex items-center justify-between text-[10px] text-neutral-300">
+          <div className="flex items-center justify-between text-[10px] text-[#171A24]">
             <span className="font-bold">100% In-Browser Execution</span>
-            <span className="w-2 h-2 rounded-full bg-[#D6B46A] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#10B981]" />
           </div>
-          <div className="text-[8px] text-neutral-500 flex justify-between">
-            <span>Zero Server Latency</span>
-            <span className="text-neutral-400 font-mono">Web API Native</span>
+          <div className="text-[8px] text-[#8C95A6] flex justify-between">
+            <span>Zero Server Uploads</span>
+            <span>Web API Native</span>
           </div>
         </div>
       );

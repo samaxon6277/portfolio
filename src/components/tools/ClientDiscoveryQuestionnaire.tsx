@@ -249,38 +249,38 @@ export default function ClientDiscoveryQuestionnaire() {
   const hasAi = formData.selectedFeatures.includes('AI-Powered Capabilities');
 
   return (
-    <div className="space-y-10 text-left" id="client-discovery-questionnaire-root">
+    <div className="space-y-10 text-left text-[#151821]" id="client-discovery-questionnaire-root">
       {/* Top Banner */}
-      <div className="bg-[#111111] text-[#FFFDF8] rounded-[28px] p-6 sm:p-10 border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card rounded-[32px] p-6 sm:p-10 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 space-y-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/15 border border-[#D6B46A]/30 text-[#D6B46A] text-[11px] font-mono uppercase tracking-wider font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-[11px] font-mono uppercase tracking-wider font-bold">
             <Target className="w-3.5 h-3.5" />
             <span>Executive Project Discovery · 10-Stage Strategic Blueprint</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[#151821]">
             Client Discovery Questionnaire
           </h2>
 
-          <p className="text-sm text-neutral-300 leading-relaxed">
+          <p className="text-sm text-[#5A6275] leading-relaxed">
             Articulate your brand vision, operational requirements, aesthetic expectations, and functional dependencies prior to initiation. Generate an agency-grade discovery dossier with instant export and milestone alignment.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-mono">
-            <span className="text-neutral-400">
-              Readiness Score: <strong className="text-[#D6B46A]">{readinessResult.score}%</strong> ({readinessResult.rating})
+            <span className="text-[#5A6275]">
+              Readiness Score: <strong className="text-[#6355E8]">{readinessResult.score}%</strong> ({readinessResult.rating})
             </span>
-            <span className="text-neutral-500">•</span>
-            <span className="text-neutral-400">
-              Stage <strong className="text-white">{step} of {STEPS.length}</strong>
+            <span className="text-[#8E96A8]">•</span>
+            <span className="text-[#5A6275]">
+              Stage <strong className="text-[#151821]">{step} of {STEPS.length}</strong>
             </span>
-            <span className="text-neutral-500">•</span>
+            <span className="text-[#8E96A8]">•</span>
             <button
               type="button"
               onClick={handleResetForm}
-              className="text-neutral-400 hover:text-white underline cursor-pointer"
+              className="text-[#5A6275] hover:text-[#6355E8] underline cursor-pointer"
             >
               Reset Answers
             </button>
@@ -290,55 +290,55 @@ export default function ClientDiscoveryQuestionnaire() {
 
       {/* Submission Success Screen */}
       {submissionResult ? (
-        <div className="bg-white rounded-[28px] border border-[#D6B46A]/30 p-8 sm:p-12 shadow-sm space-y-8">
+        <div className="soft-bento-card rounded-[32px] p-8 sm:p-12 space-y-8">
           <div className="text-center space-y-3 max-w-xl mx-auto">
             <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-sm">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#D6B46A]/15 text-[#85641C] text-xs font-mono uppercase font-bold">
+            <span className="px-3 py-1 rounded-full bg-[#6355E8]/10 text-[#6355E8] text-xs font-mono uppercase font-bold">
               Reference: {submissionResult.referenceId}
             </span>
-            <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#111111]">
+            <h3 className="font-display font-bold text-2xl sm:text-3xl text-[#151821]">
               Discovery Dossier Finalized
             </h3>
-            <p className="text-sm text-[#8A8178] leading-relaxed">
+            <p className="text-sm text-[#5A6275] leading-relaxed">
               Your project blueprint has been compiled. You can now copy the strategic markdown summary, download the developer JSON specification, or export a printable client brief.
             </p>
           </div>
 
           {/* Export Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-neutral-100">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-black/[0.06]">
             <button
               type="button"
               onClick={() => handleCopy(generateDiscoveryMarkdownSummary(formData), 'summary-md', 'Markdown Summary')}
-              className="px-5 py-2.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-md"
+              className="px-5 py-2.5 soft-pill-primary text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
-              {copiedKey === 'summary-md' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copiedKey === 'summary-md' ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
               <span>{copiedKey === 'summary-md' ? 'Copied Markdown!' : 'Copy Formatted Summary'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDownloadFile(generateDiscoveryMarkdownSummary(formData), `discovery-summary-${formData.businessName || 'project'}.md`, 'text/markdown')}
-              className="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 soft-pill-secondary text-[#151821] text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Download className="w-4 h-4 text-[#85641C]" />
+              <Download className="w-4 h-4 text-[#6355E8]" />
               <span>Download Brief (.MD)</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDownloadFile(generateDiscoveryJson(formData), `discovery-spec-${formData.businessName || 'project'}.json`, 'application/json')}
-              className="px-5 py-2.5 bg-[#FFFDF8] hover:bg-[#FAF6F0] text-[#111111] border border-[#D6B46A]/40 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+              className="px-5 py-2.5 soft-pill-secondary text-[#151821] text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-[#85641C]" />
+              <FileText className="w-4 h-4 text-[#6355E8]" />
               <span>Download JSON Schema</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2.5 soft-pill-secondary text-[#151821] text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Print Dossier</span>
@@ -346,11 +346,14 @@ export default function ClientDiscoveryQuestionnaire() {
           </div>
 
           {/* Formatted Preview */}
-          <div className="space-y-3 pt-6 border-t border-neutral-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+          <div className="space-y-3 pt-6 border-t border-black/[0.06]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
               Live Document Preview
             </h4>
-            <pre className="font-mono text-xs bg-[#FAF8F5] text-neutral-800 p-6 rounded-2xl border border-[#D6B46A]/20 overflow-x-auto max-h-[450px] leading-relaxed select-all">
+            <pre
+              data-lenis-prevent
+              className="font-mono text-xs soft-input text-[#151821] p-6 rounded-2xl overflow-x-auto max-h-[450px] leading-relaxed select-all"
+            >
               {generateDiscoveryMarkdownSummary(formData)}
             </pre>
           </div>
@@ -358,10 +361,12 @@ export default function ClientDiscoveryQuestionnaire() {
       ) : (
         <div className="space-y-8">
           {/* Progress Stepper Bar */}
-          <div className="bg-white rounded-2xl border border-[#D6B46A]/25 p-4 shadow-xs overflow-x-auto">
+          <div
+            data-lenis-prevent
+            className="soft-card-elevated rounded-2xl p-4 overflow-x-auto"
+          >
             <div className="flex items-center justify-between min-w-[700px] gap-2">
               {STEPS.map((s) => {
-                const Icon = s.icon;
                 const isCurrent = step === s.num;
                 const isPassed = step > s.num;
 
@@ -372,18 +377,18 @@ export default function ClientDiscoveryQuestionnaire() {
                     onClick={() => setStep(s.num)}
                     className={`flex items-center gap-2 py-2 px-3 rounded-xl transition-all text-xs cursor-pointer ${
                       isCurrent
-                        ? 'bg-[#111111] text-[#D6B46A] font-bold shadow-xs'
+                        ? 'soft-pill-primary text-white font-bold'
                         : isPassed
-                        ? 'text-neutral-800 hover:bg-neutral-100 font-semibold'
-                        : 'text-neutral-400 hover:text-neutral-600'
+                        ? 'text-[#151821] hover:bg-white/80 font-semibold'
+                        : 'text-[#8E96A8] hover:text-[#5A6275]'
                     }`}
                   >
                     <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                       isCurrent
-                        ? 'bg-[#D6B46A] text-[#111111]'
+                        ? 'bg-white text-[#6355E8]'
                         : isPassed
                         ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-neutral-200 text-neutral-600'
+                        : 'bg-[#E9ECF1] text-[#5A6275]'
                     }`}>
                       {isPassed ? '✓' : s.num}
                     </div>
@@ -395,15 +400,15 @@ export default function ClientDiscoveryQuestionnaire() {
           </div>
 
           {/* Active Step Content Container */}
-          <div className="bg-white rounded-[24px] border border-[#D6B46A]/25 p-6 sm:p-10 shadow-sm space-y-8">
+          <div className="soft-bento-card rounded-[28px] p-6 sm:p-10 space-y-8">
             {/* STEP 1: Business Overview */}
             {step === 1 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     1. Business & Brand Overview
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Establish the commercial foundation, legal entity name, and operational footprint.
                   </p>
                 </div>
@@ -476,17 +481,17 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 2: Project Objectives */}
             {step === 2 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     2. Strategic Project Objectives
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Define measurable business outcomes and key performance targets.
                   </p>
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-xs font-bold text-[#111111] uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-[#151821] uppercase tracking-wider block">
                     Select All Desired Outcomes
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -517,12 +522,12 @@ export default function ClientDiscoveryQuestionnaire() {
                           }}
                           className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center gap-3 select-none ${
                             isSelected
-                              ? 'bg-[#111111] border-[#D6B46A] text-white shadow-xs'
-                              : 'bg-[#FFFDF8] border-neutral-200 text-neutral-800 hover:border-[#D6B46A]/50'
+                              ? 'soft-pill-primary text-white border-transparent'
+                              : 'soft-card-elevated border-white/80 text-[#151821] hover:border-[#6355E8]/30'
                           }`}
                         >
                           <div className={`w-4 h-4 rounded flex items-center justify-center ${
-                            isSelected ? 'bg-[#D6B46A] text-[#111111]' : 'border border-neutral-300 bg-white'
+                            isSelected ? 'bg-white text-[#6355E8]' : 'border border-black/15 bg-white'
                           }`}>
                             {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                           </div>
@@ -556,11 +561,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 3: Target Audience */}
             {step === 3 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     3. Target Audience & Visitor Dynamics
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Calibrate tone, user journey friction, and behavioral triggers for your ideal customer.
                   </p>
                 </div>
@@ -584,7 +589,7 @@ export default function ClientDiscoveryQuestionnaire() {
                 </div>
 
                 <div className="space-y-3 pt-2">
-                  <label className="text-xs font-bold text-[#111111] uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-[#151821] uppercase tracking-wider block">
                     Client Commercial Segment
                   </label>
                   <div className="flex flex-wrap gap-2.5">
@@ -599,7 +604,7 @@ export default function ClientDiscoveryQuestionnaire() {
                             else updateField('customerType', [...formData.customerType, seg]);
                           }}
                           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                            sel ? 'bg-[#111111] text-[#D6B46A]' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                            sel ? 'soft-pill-primary text-white' : 'soft-pill-secondary text-[#5A6275] hover:text-[#151821]'
                           }`}
                         >
                           {seg}
@@ -628,7 +633,7 @@ export default function ClientDiscoveryQuestionnaire() {
                             else updateField('desiredCustomerActions', [...formData.desiredCustomerActions, act]);
                           }}
                           className={`p-3 rounded-xl border text-xs font-semibold cursor-pointer select-none transition-all ${
-                            sel ? 'bg-[#FAF8F5] border-[#D6B46A] text-[#85641C]' : 'bg-white border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+                            sel ? 'soft-card-elevated border-[#6355E8]/40 text-[#6355E8] bg-[#6355E8]/[0.04]' : 'soft-card-elevated border-white/80 text-[#5A6275] hover:text-[#151821]'
                           }`}
                         >
                           {act}
@@ -643,11 +648,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 4: Website Pages */}
             {step === 4 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     4. Required Page Architecture & Sitemap
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Select pages to include in your navigational structure. Add custom specialized pages if needed.
                   </p>
                 </div>
@@ -661,10 +666,10 @@ export default function ClientDiscoveryQuestionnaire() {
                         key={page}
                         type="button"
                         onClick={() => togglePage(page)}
-                        className={`p-3 rounded-xl text-xs font-semibold transition-all border text-left flex items-center justify-between cursor-pointer ${
+                        className={`p-3 rounded-xl text-xs font-semibold transition-all text-left flex items-center justify-between cursor-pointer ${
                           isSelected
-                            ? 'bg-[#111111] text-[#D6B46A] border-[#D6B46A] shadow-xs'
-                            : 'bg-[#FFFDF8] text-neutral-800 border-neutral-200 hover:border-[#D6B46A]/50'
+                            ? 'soft-pill-primary text-white'
+                            : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
                         }`}
                       >
                         <span className="truncate">{page}</span>
@@ -686,21 +691,21 @@ export default function ClientDiscoveryQuestionnaire() {
                   <button
                     type="button"
                     onClick={addCustomPage}
-                    className="px-4 py-2.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold rounded-xl cursor-pointer shadow-xs shrink-0"
+                    className="px-4 py-2.5 soft-pill-primary text-white text-xs font-bold rounded-xl cursor-pointer shrink-0"
                   >
                     Add Page
                   </button>
                 </div>
 
                 {/* Selected Sitemap List & Notes */}
-                <div className="space-y-3 pt-3 border-t border-neutral-100">
-                  <span className="text-xs font-bold text-[#111111] uppercase tracking-wider block">
+                <div className="space-y-3 pt-3 border-t border-black/[0.06]">
+                  <span className="text-xs font-bold text-[#151821] uppercase tracking-wider block">
                     Configured Pages in Scope ({formData.selectedPages.length})
                   </span>
-                  <div className="divide-y divide-neutral-100 border border-neutral-200 rounded-2xl overflow-hidden">
+                  <div className="divide-y divide-black/[0.05] soft-card-elevated rounded-2xl overflow-hidden">
                     {formData.selectedPages.map((pageItem) => (
-                      <div key={pageItem.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-neutral-50">
-                        <span className="text-xs font-bold text-[#111111] sm:w-1/3 truncate">
+                      <div key={pageItem.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/60">
+                        <span className="text-xs font-bold text-[#151821] sm:w-1/3 truncate">
                           {pageItem.name}
                         </span>
                         <div className="sm:w-2/3 flex items-center gap-2">
@@ -718,7 +723,8 @@ export default function ClientDiscoveryQuestionnaire() {
                           <button
                             type="button"
                             onClick={() => togglePage(pageItem.name)}
-                            className="text-neutral-400 hover:text-rose-600 p-1.5 cursor-pointer"
+                            className="text-[#8E96A8] hover:text-rose-600 p-1.5 cursor-pointer"
+                            aria-label={`Remove ${pageItem.name}`}
                           >
                             ✕
                           </button>
@@ -733,11 +739,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 5: Features & Architecture */}
             {step === 5 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     5. Technical Capabilities & Integrations
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Select dynamic features. Selecting advanced capabilities automatically reveals tailored architectural specifications.
                   </p>
                 </div>
@@ -752,21 +758,21 @@ export default function ClientDiscoveryQuestionnaire() {
                         onClick={() => toggleFeature(feat.name)}
                         className={`p-4 rounded-xl border transition-all cursor-pointer select-none space-y-1 ${
                           isSelected
-                            ? 'bg-[#111111] border-[#D6B46A] text-white shadow-xs'
-                            : 'bg-[#FFFDF8] border-neutral-200 text-neutral-800 hover:border-[#D6B46A]/50'
+                            ? 'soft-pill-primary text-white border-transparent'
+                            : 'soft-card-elevated border-white/80 text-[#151821] hover:border-[#6355E8]/30'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className={`text-[10px] font-mono uppercase font-bold ${
-                            isSelected ? 'text-[#D6B46A]' : 'text-neutral-400'
+                            isSelected ? 'text-white/80' : 'text-[#8E96A8]'
                           }`}>
                             {feat.category}
                           </span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-[#D6B46A] stroke-[3]" />}
+                          {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[3]" />}
                         </div>
                         <h5 className="text-xs font-bold leading-snug">{feat.name}</h5>
                         <p className={`text-[11px] leading-relaxed ${
-                          isSelected ? 'text-neutral-300' : 'text-[#8A8178]'
+                          isSelected ? 'text-white/90' : 'text-[#5A6275]'
                         }`}>
                           {feat.description}
                         </p>
@@ -777,10 +783,10 @@ export default function ClientDiscoveryQuestionnaire() {
 
                 {/* SMART FOLLOW-UP 1: E-Commerce */}
                 {hasEcommerce && (
-                  <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/30 space-y-4">
-                    <div className="flex items-center gap-2 border-b border-[#D6B46A]/20 pb-2">
-                      <ShoppingCart className="w-4 h-4 text-[#85641C]" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  <div className="p-5 rounded-2xl soft-card-elevated border border-[#6355E8]/20 space-y-4">
+                    <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
+                      <ShoppingCart className="w-4 h-4 text-[#6355E8]" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
                         E-Commerce Specification Parameters
                       </h4>
                     </div>
@@ -849,10 +855,10 @@ export default function ClientDiscoveryQuestionnaire() {
 
                 {/* SMART FOLLOW-UP 2: Online Booking */}
                 {hasBooking && (
-                  <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/30 space-y-4">
-                    <div className="flex items-center gap-2 border-b border-[#D6B46A]/20 pb-2">
-                      <Calendar className="w-4 h-4 text-[#85641C]" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  <div className="p-5 rounded-2xl soft-card-elevated border border-[#6355E8]/20 space-y-4">
+                    <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
+                      <Calendar className="w-4 h-4 text-[#6355E8]" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
                         Online Booking & Appointment Parameters
                       </h4>
                     </div>
@@ -900,10 +906,10 @@ export default function ClientDiscoveryQuestionnaire() {
 
                 {/* SMART FOLLOW-UP 3: AI Capabilities */}
                 {hasAi && (
-                  <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/30 space-y-3">
-                    <div className="flex items-center gap-2 border-b border-[#D6B46A]/20 pb-2">
-                      <Sparkles className="w-4 h-4 text-[#85641C]" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#111111]">
+                  <div className="p-5 rounded-2xl soft-card-elevated border border-[#6355E8]/20 space-y-3">
+                    <div className="flex items-center gap-2 border-b border-black/[0.06] pb-2">
+                      <Sparkles className="w-4 h-4 text-[#6355E8]" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
                         Artificial Intelligence Functionality Scope
                       </h4>
                     </div>
@@ -927,11 +933,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 6: Design & Brand */}
             {step === 6 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     6. Creative Aesthetic & Brand Direction
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Inform the visual architecture, typography pairing, and emotional resonance of the site.
                   </p>
                 </div>
@@ -967,7 +973,7 @@ export default function ClientDiscoveryQuestionnaire() {
 
                 <FormField id="disc-brand-colors" label="Brand Color Palette Preferences">
                   <CustomInput
-                    placeholder="e.g. Deep Charcoal #111111, Brushed Gold #D6B46A, Off-White #FFFDF8"
+                    placeholder="e.g. Soft Indigo #6355E8, Cool Mist #EEF0F4, Crisp White #FFFFFF"
                     value={formData.brandColors}
                     onChange={(e) => updateField('brandColors', e.target.value)}
                   />
@@ -996,9 +1002,9 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 7: Content Readiness */}
             {step === 7 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display font-bold text-xl text-[#111111]">
+                    <h3 className="font-display font-bold text-xl text-[#151821]">
                       7. Content & Asset Readiness Matrix
                     </h3>
                     <div className="flex items-center gap-2">
@@ -1007,37 +1013,37 @@ export default function ClientDiscoveryQuestionnaire() {
                       </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-mono font-bold uppercase ${
                         readinessResult.score >= 70 ? 'bg-emerald-100 text-emerald-800' :
-                        readinessResult.score >= 40 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-800'
+                        readinessResult.score >= 40 ? 'bg-amber-100 text-amber-800' : 'bg-[#E9ECF1] text-[#151821]'
                       }`}>
                         {readinessResult.score}% ({readinessResult.rating})
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Evaluate content assets to determine whether copy sprint or photography acquisition is needed.
                   </p>
                 </div>
 
-                <div className="divide-y divide-neutral-100 border border-neutral-200 rounded-2xl overflow-hidden">
+                <div className="divide-y divide-black/[0.05] soft-card-elevated rounded-2xl overflow-hidden">
                   {ASSET_ITEMS.map((item) => {
                     const currentStatus = formData.assetReadiness[item.key] || 'need-help';
                     return (
-                      <div key={item.key} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white hover:bg-neutral-50">
+                      <div key={item.key} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/60">
                         <div className="space-y-0.5 sm:w-1/2">
-                          <span className="text-xs font-bold text-[#111111] block">
+                          <span className="text-xs font-bold text-[#151821] block">
                             {item.label}
                           </span>
-                          <span className="text-[11px] text-[#8A8178] block">
+                          <span className="text-[11px] text-[#5A6275] block">
                             {item.description}
                           </span>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 sm:w-1/2 justify-start sm:justify-end">
                           {[
-                            { id: 'available', label: 'Ready', color: 'bg-emerald-100 text-emerald-800' },
-                            { id: 'partial', label: 'Draft', color: 'bg-blue-100 text-blue-800' },
-                            { id: 'need-help', label: 'Need Help', color: 'bg-amber-100 text-amber-800' },
-                            { id: 'not-available', label: 'None', color: 'bg-neutral-100 text-neutral-600' }
+                            { id: 'available', label: 'Ready' },
+                            { id: 'partial', label: 'Draft' },
+                            { id: 'need-help', label: 'Need Help' },
+                            { id: 'not-available', label: 'None' }
                           ].map((pill) => (
                             <button
                               key={pill.id}
@@ -1050,8 +1056,8 @@ export default function ClientDiscoveryQuestionnaire() {
                               }}
                               className={`px-3 py-1 rounded-lg text-[11px] font-bold uppercase transition-all cursor-pointer ${
                                 currentStatus === pill.id
-                                  ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                                  : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
+                                  ? 'soft-pill-primary text-white'
+                                  : 'soft-pill-secondary text-[#5A6275] hover:text-[#151821]'
                               }`}
                             >
                               {pill.label}
@@ -1068,11 +1074,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 8: Timeline & Budget */}
             {step === 8 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     8. Timeline, Budget & Governance
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Align expectations on milestone delivery cadence and investment parameters.
                   </p>
                 </div>
@@ -1123,16 +1129,16 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 9: Current Presence */}
             {step === 9 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     9. Existing Digital Footprint
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Audit legacy infrastructure to preserve search rankings, backlinks, and domain reputation.
                   </p>
                 </div>
 
-                <div className="p-4 bg-neutral-50 rounded-xl">
+                <div className="p-4 soft-input rounded-xl">
                   <CustomSwitch
                     id="has-existing-site-toggle"
                     checked={formData.hasExistingWebsite}
@@ -1209,7 +1215,7 @@ export default function ClientDiscoveryQuestionnaire() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-8 text-center text-xs text-[#8A8178] bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/20">
+                  <div className="p-8 text-center text-xs text-[#5A6275] soft-card-elevated rounded-2xl">
                     This will be a brand new digital platform built from the ground up on modern architecture.
                   </div>
                 )}
@@ -1219,11 +1225,11 @@ export default function ClientDiscoveryQuestionnaire() {
             {/* STEP 10: Contact & Review */}
             {step === 10 && (
               <div className="space-y-6">
-                <div className="space-y-1 border-b border-neutral-100 pb-4">
-                  <h3 className="font-display font-bold text-xl text-[#111111]">
+                <div className="space-y-1 border-b border-black/[0.06] pb-4">
+                  <h3 className="font-display font-bold text-xl text-[#151821]">
                     10. Contact Details & Review
                   </h3>
-                  <p className="text-xs text-[#8A8178]">
+                  <p className="text-xs text-[#5A6275]">
                     Verify recipient information for proposal delivery and confirm review consent.
                   </p>
                 </div>
@@ -1268,7 +1274,7 @@ export default function ClientDiscoveryQuestionnaire() {
                 </FormField>
 
                 {/* Consent Checkbox */}
-                <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-2xl space-y-2">
+                <div className="p-4 soft-card-elevated rounded-2xl space-y-2">
                   <CustomCheckbox
                     id="disc-consent-checkbox"
                     checked={formData.consentAgreed}
@@ -1281,12 +1287,12 @@ export default function ClientDiscoveryQuestionnaire() {
             )}
 
             {/* Wizard Navigation Footer */}
-            <div className="flex items-center justify-between pt-6 border-t border-neutral-100">
+            <div className="flex items-center justify-between pt-6 border-t border-black/[0.06]">
               {step > 1 ? (
                 <button
                   type="button"
                   onClick={prevStep}
-                  className="px-5 py-2.5 rounded-xl border border-neutral-300 text-neutral-700 hover:bg-neutral-100 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="px-5 py-2.5 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
@@ -1299,7 +1305,7 @@ export default function ClientDiscoveryQuestionnaire() {
                 <button
                   type="button"
                   onClick={nextStep}
-                  className="px-6 py-2.5 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md transition-all"
+                  className="px-6 py-2.5 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all"
                 >
                   <span>Continue to Step {step + 1}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1309,16 +1315,16 @@ export default function ClientDiscoveryQuestionnaire() {
                   type="button"
                   onClick={handleSubmitQuestionnaire}
                   disabled={isSubmitting || !formData.consentAgreed}
-                  className={`px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-md transition-all ${
+                  className={`px-8 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${
                     isSubmitting || !formData.consentAgreed
-                      ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
-                      : 'bg-[#111111] hover:bg-[#222222] text-[#D6B46A] cursor-pointer'
+                      ? 'bg-[#E9ECF1] text-[#8E96A8] cursor-not-allowed'
+                      : 'soft-pill-primary text-white cursor-pointer'
                   }`}
                 >
                   {isSubmitting ? (
-                    <Sparkles className="w-4 h-4 animate-spin text-[#D6B46A]" />
+                    <Sparkles className="w-4 h-4 animate-spin text-white" />
                   ) : (
-                    <Send className="w-4 h-4 text-[#D6B46A]" />
+                    <Send className="w-4 h-4 text-white" />
                   )}
                   <span>{isSubmitting ? 'Compiling Dossier...' : 'Submit Discovery Dossier'}</span>
                 </button>

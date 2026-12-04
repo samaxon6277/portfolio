@@ -1,200 +1,332 @@
-import React, { createContext, useContext, useState, useRef, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CheckCircle2, AlertTriangle, XCircle, Info, X, MessageSquare } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+  XCircle,
+  X,
+  HelpCircle,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
-export interface ToastMessage {
+export interface ToastItem {
   id: string;
+  title?: string;
   message: string;
   type: ToastType;
+  duration?: number;
 }
 
-interface ConfirmOptions {
-  title?: string;
+export interface ConfirmOptions {
+  title: string;
   message: string;
-  onConfirm: () => void;
-  onCancel?: () => void;
   confirmText?: string;
   cancelText?: string;
+  variant?: 'danger' | 'gold' | 'info' | 'warning';
+  type?: 'danger' | 'gold' | 'info' | 'warning';
+  onConfirm?: () => void | Promise<void>;
+  onCancel?: () => void;
 }
 
-interface AlertOptions {
-  title?: string;
+export interface AlertOptions {
+  title: string;
   message: string;
-  type?: ToastType;
   buttonText?: string;
+  variant?: 'success' | 'error' | 'warning' | 'info';
+  type?: 'success' | 'error' | 'warning' | 'info';
+  onClose?: () => void;
 }
 
-interface PromptOptions {
-  title?: string;
-  message: string;
-  defaultValue?: string;
+export interface PromptOptions {
+  title: string;
+  message?: string;
   placeholder?: string;
+  defaultValue?: string;
   confirmText?: string;
   cancelText?: string;
-  onConfirm: (value: string) => void;
+  onConfirm?: (val: string) => void | Promise<void>;
   onCancel?: () => void;
 }
 
-interface CustomUiContextType {
-  showToast: (message: string, type?: ToastType) => void;
-  showConfirm: (opt: ConfirmOptions) => void;
-  showAlert: (opt: AlertOptions) => void;
-  showPrompt: (opt: PromptOptions) => void;
+export interface CustomUiContextValue {
+  showToast: (message: string, type?: ToastType, title?: string, duration?: number) => void;
+  confirmDialog: (options: ConfirmOptions) => Promise<boolean>;
+  showConfirm: (options: ConfirmOptions) => Promise<boolean>;
+  alertModal: (options: AlertOptions) => Promise<void>;
+  showAlert: (options: AlertOptions) => Promise<void>;
+  promptModal: (options: PromptOptions) => Promise<string | null>;
+  showPrompt: (options: PromptOptions) => Promise<string | null>;
 }
 
-const CustomUiContext = createContext<CustomUiContextType | undefined>(undefined);
+const CustomUiContext = createContext<CustomUiContextValue | undefined>(undefined);
 
-export function CustomUiProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [confirmModal, setConfirmModal] = useState<ConfirmOptions | null>(null);
-  const [alertModal, setAlertModal] = useState<AlertOptions | null>(null);
-  const [promptModal, setPromptModal] = useState<PromptOptions | null>(null);
-  const [promptValue, setPromptValue] = useState('');
-  const promptInputRef = useRef<HTMLInputElement>(null);
+export const useCustomUi = (): CustomUiContextValue => {
+  const context = useContext(CustomUiContext);
+  if (!context) {
+    throw new Error('useCustomUi must be used within a CustomUiProvider');
+  }
+  return context;
+};
 
-  const showToast = (message: string, type: ToastType = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    setToasts(prev => [...prev, { id, message, type }]);
+export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-    // Auto dismiss
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 4000);
-  };
+  const [confirmState, setConfirmState] = useState<{
+    isOpen: boolean;
+    options: ConfirmOptions;
+  } | null>(null);
+  const confirmResolverRef = useRef<((val: boolean) => void) | null>(null);
 
-  const showConfirm = (opt: ConfirmOptions) => {
-    setConfirmModal(opt);
-  };
+  const [alertState, setAlertState] = useState<{
+    isOpen: boolean;
+    options: AlertOptions;
+  } | null>(null);
+  const alertResolverRef = useRef<(() => void) | null>(null);
 
-  const showAlert = (opt: AlertOptions) => {
-    setAlertModal(opt);
-  };
+  const [promptState, setPromptState] = useState<{
+    isOpen: boolean;
+    options: PromptOptions;
+    value: string;
+  } | null>(null);
+  const promptResolverRef = useRef<((val: string | null) => void) | null>(null);
 
-  const showPrompt = (opt: PromptOptions) => {
-    setPromptValue(opt.defaultValue || '');
-    setPromptModal(opt);
-    setTimeout(() => {
-      promptInputRef.current?.focus();
-    }, 50);
-  };
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
-  const closeConfirm = (confirmed: boolean) => {
-    if (confirmModal) {
-      if (confirmed) {
-        confirmModal.onConfirm();
-      } else if (confirmModal.onCancel) {
-        confirmModal.onCancel();
+  const showToast = useCallback(
+    (message: string, type: ToastType = 'info', title?: string, duration = 4200) => {
+      const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+      setToasts((prev) => [...prev, { id, title, message, type, duration }]);
+
+      if (duration > 0) {
+        setTimeout(() => {
+          removeToast(id);
+        }, duration);
       }
+    },
+    [removeToast]
+  );
+
+  const confirmDialog = useCallback((options: ConfirmOptions): Promise<boolean> => {
+    return new Promise((resolve) => {
+      confirmResolverRef.current = resolve;
+      setConfirmState({ isOpen: true, options });
+    });
+  }, []);
+
+  const handleConfirmClose = (result: boolean) => {
+    const currentOpts = confirmState?.options;
+    setConfirmState(null);
+    if (result && currentOpts?.onConfirm) {
+      currentOpts.onConfirm();
+    } else if (!result && currentOpts?.onCancel) {
+      currentOpts.onCancel();
     }
-    setConfirmModal(null);
+    if (confirmResolverRef.current) {
+      confirmResolverRef.current(result);
+      confirmResolverRef.current = null;
+    }
   };
 
-  const closePrompt = (confirmed: boolean) => {
-    if (promptModal) {
-      if (confirmed) {
-        promptModal.onConfirm(promptValue);
-      } else if (promptModal.onCancel) {
-        promptModal.onCancel();
-      }
+  const alertModal = useCallback((options: AlertOptions): Promise<void> => {
+    return new Promise((resolve) => {
+      alertResolverRef.current = resolve;
+      setAlertState({
+        isOpen: true,
+        options: {
+          ...options,
+          variant: options.variant || options.type || 'info',
+        },
+      });
+    });
+  }, []);
+
+  const handleAlertClose = () => {
+    const currentOpts = alertState?.options;
+    setAlertState(null);
+    if (currentOpts?.onClose) {
+      currentOpts.onClose();
     }
-    setPromptModal(null);
+    if (alertResolverRef.current) {
+      alertResolverRef.current();
+      alertResolverRef.current = null;
+    }
+  };
+
+  const promptModal = useCallback((options: PromptOptions): Promise<string | null> => {
+    return new Promise((resolve) => {
+      promptResolverRef.current = resolve;
+      setPromptState({
+        isOpen: true,
+        options,
+        value: options.defaultValue || '',
+      });
+    });
+  }, []);
+
+  const handlePromptClose = (result: string | null) => {
+    const currentOpts = promptState?.options;
+    setPromptState(null);
+    if (result !== null && currentOpts?.onConfirm) {
+      currentOpts.onConfirm(result);
+    } else if (result === null && currentOpts?.onCancel) {
+      currentOpts.onCancel();
+    }
+    if (promptResolverRef.current) {
+      promptResolverRef.current(result);
+      promptResolverRef.current = null;
+    }
   };
 
   return (
-    <CustomUiContext.Provider value={{ showToast, showConfirm, showAlert, showPrompt }}>
+    <CustomUiContext.Provider
+      value={{
+        showToast,
+        confirmDialog,
+        showConfirm: confirmDialog,
+        alertModal,
+        showAlert: alertModal,
+        promptModal,
+        showPrompt: promptModal,
+      }}
+    >
       {children}
 
-      {/* --- PREMIUM TOAST CONTAINER --- */}
-      <div className="fixed bottom-5 right-5 z-[99999] flex flex-col gap-3 max-w-sm w-full pointer-events-none">
+      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Tactile Soft-3D Light Cards) */}
+      <div
+        aria-live="polite"
+        className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+      >
         <AnimatePresence>
-          {toasts.map(toast => {
-            let Icon = CheckCircle2;
-            let themeClass = 'bg-[#111111] text-[#FFFDF8] border-[#D6B46A]/25';
-            let iconColor = 'text-[#D6B46A]';
+          {toasts.map((toast) => {
+            const iconMap = {
+              success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" strokeWidth={2} />,
+              error: <XCircle className="w-5 h-5 text-rose-500 shrink-0" strokeWidth={2} />,
+              warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" strokeWidth={2} />,
+              info: <Sparkles className="w-5 h-5 text-[#6355E8] shrink-0" strokeWidth={2} />,
+            };
 
-            if (toast.type === 'error') {
-              Icon = XCircle;
-              themeClass = 'bg-[#111111] text-[#FFFDF8] border-rose-500/30';
-              iconColor = 'text-rose-500';
-            } else if (toast.type === 'warning') {
-              Icon = AlertTriangle;
-              themeClass = 'bg-[#111111] text-[#FFFDF8] border-amber-500/30';
-              iconColor = 'text-amber-500';
-            } else if (toast.type === 'info') {
-              Icon = Info;
-              themeClass = 'bg-[#FFFDF8] text-[#111111] border-[#D6B46A]/25';
-              iconColor = 'text-[#BFA15A]';
-            }
+            const accentPillMap = {
+              success: 'bg-emerald-50 border-emerald-200/80',
+              error: 'bg-rose-50 border-rose-200/80',
+              warning: 'bg-amber-50 border-amber-200/80',
+              info: 'bg-[#6355E8]/10 border-[#6355E8]/20',
+            };
+
+            const progressBarColorMap = {
+              success: 'bg-[#10B981]',
+              error: 'bg-[#EF5B5B]',
+              warning: 'bg-[#F59E0B]',
+              info: 'bg-[#6355E8]',
+            };
 
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 50, transition: { duration: 0.2 } }}
-                className={`pointer-events-auto flex items-start gap-3.5 p-4 rounded-xl border-2 shadow-xl ${themeClass}`}
+                exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="relative overflow-hidden pointer-events-auto flex items-start gap-3.5 p-4 rounded-[18px] bg-white border border-slate-900/[0.08] text-[#171A24] shadow-[0_18px_36px_-8px_rgba(23,26,36,0.12),0_4px_10px_-2px_rgba(23,26,36,0.05),inset_0_1px_0_0_rgba(255,255,255,1)]"
               >
-                <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${iconColor}`} />
-                <div className="flex-1 text-xs font-semibold leading-relaxed">
-                  {toast.message}
+                <div className={`w-9 h-9 rounded-[12px] border flex items-center justify-center shrink-0 ${accentPillMap[toast.type]}`}>
+                  {iconMap[toast.type]}
+                </div>
+                <div className="flex-1 min-w-0 text-left pt-0.5">
+                  {toast.title && (
+                    <h5 className="text-xs font-bold text-[#171A24] tracking-tight mb-0.5">
+                      {toast.title}
+                    </h5>
+                  )}
+                  <p className="text-xs text-[#5B6475] leading-relaxed break-words">
+                    {toast.message}
+                  </p>
                 </div>
                 <button
-                  onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-                  className="text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                  type="button"
+                  onClick={() => removeToast(toast.id)}
+                  className="w-7 h-7 rounded-full bg-[#E9ECF1]/70 hover:bg-[#E9ECF1] text-[#5B6475] hover:text-[#171A24] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close notification"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-3.5 h-3.5" strokeWidth={1.85} />
                 </button>
+                {toast.duration && toast.duration > 0 && (
+                  <motion.div
+                    initial={{ scaleX: 1 }}
+                    animate={{ scaleX: 0 }}
+                    transition={{ duration: toast.duration / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: 'left' }}
+                    className={`absolute bottom-0 left-0 right-0 h-[2.5px] ${progressBarColorMap[toast.type]}`}
+                  />
+                )}
               </motion.div>
             );
           })}
         </AnimatePresence>
       </div>
 
-      {/* --- PREMIUM CONFIRM DIALOG MODAL --- */}
+      {/* 2. CUSTOM CONFIRMATION MODAL (Tactile Soft-3D Bento Dialog) */}
       <AnimatePresence>
-        {confirmModal && (
-          <div className="fixed inset-0 z-[99998] flex items-center justify-center p-4">
+        {confirmState?.isOpen && (
+          <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.65 }}
-              exit={{ opacity: 0 }}
-              onClick={() => closeConfirm(false)}
-              className="absolute inset-0 bg-[#000000]"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md bg-[#FFFDF8] border-2 border-[#D6B46A]/35 rounded-2xl shadow-2xl overflow-hidden p-6 text-left space-y-5"
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/90 overflow-hidden text-left"
+              role="alertdialog"
+              aria-modal="true"
             >
-              <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFA15A] font-bold">
-                  SamaXon Command Terminal
-                </span>
-                <h3 className="font-display text-base font-black text-[#111111] uppercase tracking-wider">
-                  {confirmModal.title || 'Execute Request?'}
-                </h3>
-                <p className="text-xs text-[#8A8178] leading-relaxed font-semibold">
-                  {confirmModal.message}
-                </p>
+              <div className="p-6 space-y-4 bg-white">
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
+                      confirmState.options.variant === 'danger'
+                        ? 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                        : 'bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20'
+                    }`}
+                  >
+                    {confirmState.options.variant === 'danger' ? (
+                      <Trash2 className="w-5 h-5" strokeWidth={1.85} />
+                    ) : (
+                      <HelpCircle className="w-5 h-5" strokeWidth={1.85} />
+                    )}
+                  </div>
+                  <div className="space-y-1 flex-1">
+                    <h3 className="font-display text-base font-bold text-[#171A24]">
+                      {confirmState.options.title}
+                    </h3>
+                    <p className="text-xs text-[#5B6475] leading-relaxed">
+                      {confirmState.options.message}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex justify-end gap-3.5 pt-2">
+              <div className="px-6 py-4 bg-[#F6F7FA] border-t border-slate-900/[0.06] flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => closeConfirm(false)}
-                  className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer text-center min-w-[100px]"
+                  onClick={() => handleConfirmClose(false)}
+                  className="px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)] transition-colors cursor-pointer"
                 >
-                  {confirmModal.cancelText || 'Cancel'}
+                  {confirmState.options.cancelText || 'Cancel'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => closeConfirm(true)}
-                  className="px-4 py-2 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer text-center min-w-[100px]"
+                  onClick={() => handleConfirmClose(true)}
+                  className={`px-5 py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    confirmState.options.variant === 'danger'
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-[0_8px_18px_-4px_rgba(225,29,72,0.3)]'
+                      : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]'
+                  }`}
                 >
-                  {confirmModal.confirmText || 'Confirm'}
+                  {confirmState.options.confirmText || 'Confirm'}
                 </button>
               </div>
             </motion.div>
@@ -202,51 +334,60 @@ export function CustomUiProvider({ children }: { children: ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* --- PREMIUM ALERT MODAL --- */}
+      {/* 3. CUSTOM ALERT MODAL */}
       <AnimatePresence>
-        {alertModal && (
-          <div className="fixed inset-0 z-[99998] flex items-center justify-center p-4">
+        {alertState?.isOpen && (
+          <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.65 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setAlertModal(null)}
-              className="absolute inset-0 bg-[#000000]"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md bg-[#FFFDF8] border-2 border-[#D6B46A]/35 rounded-2xl shadow-2xl overflow-hidden p-6 text-left space-y-5"
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/90 overflow-hidden text-left"
+              role="alertdialog"
+              aria-modal="true"
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  {alertModal.type === 'error' ? (
-                    <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
-                  ) : alertModal.type === 'warning' ? (
-                    <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
-                  ) : (
-                    <CheckCircle2 className="w-5 h-5 text-[#D6B46A] shrink-0" />
-                  )}
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFA15A] font-bold">
-                    System Alert Notification
-                  </span>
+              <div className="p-6 space-y-4 bg-white">
+                <div className="flex items-start gap-4">
+                  <div
+                    className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
+                      alertState.options.variant === 'error'
+                        ? 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                        : alertState.options.variant === 'warning'
+                        ? 'bg-amber-50 text-amber-600 border border-amber-200/80'
+                        : alertState.options.variant === 'success'
+                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/80'
+                        : 'bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20'
+                    }`}
+                  >
+                    {alertState.options.variant === 'error' ? (
+                      <XCircle className="w-5 h-5" strokeWidth={1.85} />
+                    ) : alertState.options.variant === 'warning' ? (
+                      <AlertTriangle className="w-5 h-5" strokeWidth={1.85} />
+                    ) : alertState.options.variant === 'success' ? (
+                      <CheckCircle2 className="w-5 h-5" strokeWidth={1.85} />
+                    ) : (
+                      <Info className="w-5 h-5" strokeWidth={1.85} />
+                    )}
+                  </div>
+                  <div className="space-y-1 flex-1">
+                    <h3 className="font-display text-base font-bold text-[#171A24]">
+                      {alertState.options.title}
+                    </h3>
+                    <p className="text-xs text-[#5B6475] leading-relaxed whitespace-pre-line">
+                      {alertState.options.message}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="font-display text-base font-black text-[#111111] uppercase tracking-wider">
-                  {alertModal.title || 'Notice Info'}
-                </h3>
-                <p className="text-xs text-[#8A8178] leading-relaxed font-semibold">
-                  {alertModal.message}
-                </p>
               </div>
 
-              <div className="flex justify-end pt-2">
+              <div className="px-6 py-4 bg-[#F6F7FA] border-t border-slate-900/[0.06] flex items-center justify-end">
                 <button
                   type="button"
-                  onClick={() => setAlertModal(null)}
-                  className="px-5 py-2.5 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer min-w-[100px] text-center"
+                  onClick={handleAlertClose}
+                  className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
                 >
-                  {alertModal.buttonText || 'Understood'}
+                  {alertState.options.buttonText || 'Understood'}
                 </button>
               </div>
             </motion.div>
@@ -254,81 +395,71 @@ export function CustomUiProvider({ children }: { children: ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* --- PREMIUM PROMPT MODAL (NO WINDOW.PROMPT) --- */}
+      {/* 4. CUSTOM PROMPT MODAL */}
       <AnimatePresence>
-        {promptModal && (
-          <div className="fixed inset-0 z-[99998] flex items-center justify-center p-4">
+        {promptState?.isOpen && (
+          <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.65 }}
-              exit={{ opacity: 0 }}
-              onClick={() => closePrompt(false)}
-              className="absolute inset-0 bg-[#000000]"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-md bg-[#FFFDF8] border-2 border-[#D6B46A]/35 rounded-2xl shadow-2xl overflow-hidden p-6 text-left space-y-5"
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-md bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/90 overflow-hidden text-left"
+              role="dialog"
+              aria-modal="true"
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-[#D6B46A] shrink-0" />
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFA15A] font-bold">
-                    User Input Directive
-                  </span>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handlePromptClose(promptState.value);
+                }}
+              >
+                <div className="p-6 space-y-4 bg-white">
+                  <div className="space-y-1">
+                    <h3 className="font-display text-base font-bold text-[#171A24]">
+                      {promptState.options.title}
+                    </h3>
+                    {promptState.options.message && (
+                      <p className="text-xs text-[#5B6475] leading-relaxed">
+                        {promptState.options.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <input
+                    type="text"
+                    autoFocus
+                    value={promptState.value}
+                    onChange={(e) =>
+                      setPromptState((prev) =>
+                        prev ? { ...prev, value: e.target.value } : null
+                      )
+                    }
+                    placeholder={promptState.options.placeholder || 'Enter value...'}
+                    className="w-full px-3.5 py-2.5 rounded-[14px] text-xs font-medium bg-[#E9ECF1] border border-slate-900/[0.06] focus:bg-white focus:border-[#6355E8] outline-none text-[#171A24]"
+                  />
                 </div>
-                <h3 className="font-display text-base font-black text-[#111111] uppercase tracking-wider">
-                  {promptModal.title || 'Enter Value'}
-                </h3>
-                <p className="text-xs text-[#8A8178] leading-relaxed font-semibold">
-                  {promptModal.message}
-                </p>
-              </div>
 
-              <div className="space-y-2">
-                <input
-                  ref={promptInputRef}
-                  type="text"
-                  value={promptValue}
-                  onChange={(e) => setPromptValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') closePrompt(true);
-                    if (e.key === 'Escape') closePrompt(false);
-                  }}
-                  placeholder={promptModal.placeholder || 'Enter input...'}
-                  className="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-[#D6B46A]/35 bg-[#FFFDF8] text-[#111111] outline-none focus:border-[#D6B46A] focus:shadow-[0_0_0_3.5px_rgba(214,180,106,0.18)]"
-                />
-              </div>
-
-              <div className="flex justify-end gap-3.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => closePrompt(false)}
-                  className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer min-w-[90px] text-center"
-                >
-                  {promptModal.cancelText || 'Cancel'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => closePrompt(true)}
-                  className="px-5 py-2 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer min-w-[90px] text-center"
-                >
-                  {promptModal.confirmText || 'Save'}
-                </button>
-              </div>
+                <div className="px-6 py-4 bg-[#F6F7FA] border-t border-slate-900/[0.06] flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handlePromptClose(null)}
+                    className="px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] transition-colors cursor-pointer"
+                  >
+                    {promptState.options.cancelText || 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
+                  >
+                    {promptState.options.confirmText || 'Save'}
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
     </CustomUiContext.Provider>
   );
-}
-
-export function useCustomUi() {
-  const context = useContext(CustomUiContext);
-  if (!context) {
-    throw new Error('useCustomUi must be used within a CustomUiProvider');
-  }
-  return context;
-}
+};

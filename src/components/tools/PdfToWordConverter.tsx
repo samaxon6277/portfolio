@@ -1,13 +1,14 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState } from 'react';
 import { 
-  FileText, Upload, Download, Copy, RefreshCw, 
-  ShieldCheck, AlertCircle, Check, Loader2, Sparkles, 
+  FileText, Download, Copy, RefreshCw, 
+  ShieldCheck, Check, Loader2, 
   AlertTriangle, FileCheck, Eye, EyeOff
 } from 'lucide-react';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak } from 'docx';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { CustomDropzone } from '../ui/CustomDropzone';
 
 if (typeof window !== 'undefined') {
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -21,7 +22,6 @@ interface PageTextData {
 
 export default function PdfToWordConverter() {
   const { showToast } = useCustomUi();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [isConverting, setIsConverting] = useState<boolean>(false);
@@ -253,19 +253,19 @@ export default function PdfToWordConverter() {
   return (
     <div className="space-y-8 text-left max-w-4xl mx-auto" id="pdf-to-word-tool">
       {/* 1. Header & Security Guarantee */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="p-2 bg-[#111111] text-[#D6B46A] rounded-lg">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
             <FileText className="w-5 h-5" />
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-[#111111] font-display">
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#141720] font-display">
             PDF to Word Converter
           </h2>
         </div>
-        <p className="text-sm sm:text-base text-[#554F49]">
+        <p className="text-sm sm:text-base text-[#5C6475]">
           Convert text-based PDF documents into editable Microsoft Word (.docx) documents directly in your browser.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-md w-fit">
+        <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <span>100% Client-Side: Document parsing and DOCX construction occur locally in memory. Files are never uploaded.</span>
         </div>
@@ -273,45 +273,30 @@ export default function PdfToWordConverter() {
 
       {/* 2. Upload Area or Active Workspace */}
       {!file ? (
-        <div 
-          onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-neutral-300 hover:border-[#D6B46A] bg-white hover:bg-neutral-50 rounded-2xl p-12 text-center transition-all cursor-pointer space-y-3 shadow-sm"
-        >
-          <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto text-neutral-600">
-            <Upload className="w-6 h-6 text-[#A68936]" />
-          </div>
-          <p className="text-base font-bold text-[#111111]">
-            Click or drag & drop a PDF to convert to Word (.docx)
-          </p>
-          <p className="text-xs text-neutral-500 font-mono">
-            Supports text-based PDFs up to 50MB
-          </p>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) processPdfFile(f);
-              e.target.value = '';
-            }}
-            accept="application/pdf"
-            className="hidden"
-          />
-        </div>
+        <CustomDropzone
+          onFilesSelected={(files) => {
+            if (files[0]) processPdfFile(files[0]);
+          }}
+          accept="application/pdf,.pdf"
+          multiple={false}
+          title="Click or drag & drop a PDF to convert to Word (.docx)"
+          subtitle="Supports text-based PDFs up to 50MB · 100% private in-browser conversion"
+          buttonLabel="Select PDF Document"
+        />
       ) : (
-        <div className="bg-white border border-[#D6B46A]/30 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
           
           {/* Document Header & Overview */}
-          <div className="flex items-center justify-between flex-wrap gap-4 border-b border-neutral-100 pb-4">
+          <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200/70 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-blue-50 text-blue-700 rounded-xl">
+              <div className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/60">
                 <FileCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#111111] truncate max-w-xs sm:max-w-md">
+                <h3 className="text-base font-bold text-[#141720] truncate max-w-xs sm:max-w-md">
                   {file.name}
                 </h3>
-                <p className="text-xs text-neutral-500 font-mono">
+                <p className="text-xs text-[#5C6475] font-mono">
                   {extractedPages.length} pages · {totalWordCount.toLocaleString()} words extracted
                 </p>
               </div>
@@ -320,7 +305,7 @@ export default function PdfToWordConverter() {
             <button
               type="button"
               onClick={handleReset}
-              className="text-xs text-neutral-500 hover:text-red-600 flex items-center gap-1.5 cursor-pointer"
+              className="text-xs text-[#5C6475] hover:text-rose-600 flex items-center gap-1.5 cursor-pointer font-medium"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Convert Another File</span>
@@ -329,15 +314,15 @@ export default function PdfToWordConverter() {
 
           {/* Loading Indicator */}
           {isConverting && (
-            <div className="p-8 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#A68936] mx-auto" />
-              <p className="text-sm font-mono text-neutral-700">{conversionProgress}</p>
+            <div className="p-8 text-center space-y-3 bg-[#E9ECF1] rounded-2xl border border-slate-200/70">
+              <Loader2 className="w-8 h-8 animate-spin text-[#6355E8] mx-auto" />
+              <p className="text-sm font-mono text-[#141720]">{conversionProgress}</p>
             </div>
           )}
 
           {/* Honest Scanned Document Warning */}
           {isScannedWarning && (
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3 text-amber-900 text-xs">
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-900 text-xs">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">Scanned or Image-Only Document Detected</p>
@@ -357,7 +342,7 @@ export default function PdfToWordConverter() {
                   type="button"
                   onClick={handleDownloadDocx}
                   disabled={isGeneratingDocx}
-                  className="w-full sm:flex-1 py-3.5 px-6 bg-[#111111] hover:bg-black text-[#D6B46A] text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                  className="soft-pill-primary w-full sm:flex-1 py-3.5 px-6 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isGeneratingDocx ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   <span>Download Word Document (.docx)</span>
@@ -366,7 +351,7 @@ export default function PdfToWordConverter() {
                 <button
                   type="button"
                   onClick={handleCopyText}
-                  className="w-full sm:w-auto py-3.5 px-5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="soft-pill-secondary w-full sm:w-auto py-3.5 px-5 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? 'Copied' : 'Copy All Text'}</span>
@@ -375,8 +360,8 @@ export default function PdfToWordConverter() {
                 <button
                   type="button"
                   onClick={() => setShowPreview(!showPreview)}
-                  className="w-full sm:w-auto py-3.5 px-4 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  title={showPreview ? 'Hide preview' : 'Show preview'}
+                  aria-label={showPreview ? 'Hide preview' : 'Show preview'}
+                  className="soft-pill-secondary w-full sm:w-auto py-3.5 px-4 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   <span>{showPreview ? 'Hide Preview' : 'Show Preview'}</span>
@@ -387,19 +372,22 @@ export default function PdfToWordConverter() {
               {showPreview && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono uppercase font-bold text-neutral-500">
+                    <span className="text-xs font-mono uppercase font-bold text-[#5C6475]">
                       Extracted Content Preview ({extractedPages.length} Pages)
                     </span>
-                    <span className="text-xs text-neutral-400 font-mono">
+                    <span className="text-xs text-[#8C94A6] font-mono">
                       Includes headings and paragraph structures
                     </span>
                   </div>
 
-                  <div className="max-h-96 overflow-y-auto p-4 bg-neutral-50 border border-neutral-200 rounded-xl space-y-6 text-xs text-neutral-800 leading-relaxed font-sans">
+                  <div
+                    data-lenis-prevent
+                    className="max-h-96 overflow-y-auto p-5 bg-[#E9ECF1] border border-slate-200/80 rounded-2xl space-y-6 text-xs text-[#141720] leading-relaxed font-sans"
+                  >
                     {extractedPages.map((page) => (
-                      <div key={page.pageNumber} className="space-y-2 border-b border-neutral-200 pb-4 last:border-b-0">
+                      <div key={page.pageNumber} className="space-y-2 border-b border-slate-200/80 pb-4 last:border-b-0">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 bg-white border border-neutral-300 rounded text-[10px] font-mono font-bold text-neutral-500">
+                          <span className="px-2.5 py-0.5 bg-white border border-slate-200/80 rounded-lg text-[10px] font-mono font-bold text-[#6355E8]">
                             Page {page.pageNumber}
                           </span>
                         </div>
@@ -409,7 +397,7 @@ export default function PdfToWordConverter() {
                             return (
                               <p 
                                 key={lIdx} 
-                                className={`${isH ? 'font-bold text-sm text-[#111111] pt-1' : 'text-neutral-700'} ${line.isBold ? 'font-semibold' : ''}`}
+                                className={`${isH ? 'font-bold text-sm text-[#141720] pt-1' : 'text-[#5C6475]'} ${line.isBold ? 'font-semibold text-[#141720]' : ''}`}
                               >
                                 {line.text}
                               </p>
@@ -427,19 +415,20 @@ export default function PdfToWordConverter() {
       )}
 
       {/* 3. Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#141720]">Frequently Asked Questions</h3>
+        <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">What is the difference between a text PDF and a scanned PDF?</p>
-            <p className="text-neutral-600 mt-0.5">Text PDFs contain digital text encoded directly within the file (such as documents exported from Microsoft Word, Google Docs, or LaTeX). Scanned PDFs are photographs or bitmap scans saved as a PDF container, which require an OCR engine to reconstruct text.</p>
+            <p className="font-bold text-[#141720]">What is the difference between a text PDF and a scanned PDF?</p>
+            <p className="text-[#5C6475] mt-0.5">Text PDFs contain digital text encoded directly within the file (such as documents exported from Microsoft Word, Google Docs, or LaTeX). Scanned PDFs are photographs or bitmap scans saved as a PDF container, which require an OCR engine to reconstruct text.</p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Are my documents private?</p>
-            <p className="text-neutral-600 mt-0.5">Yes, 100%. The entire text extraction and DOCX generation takes place in your computer's browser memory. No data is sent over the internet or saved to our servers.</p>
+            <p className="font-bold text-[#141720]">Are my documents private?</p>
+            <p className="text-[#5C6475] mt-0.5">Yes, 100%. The entire text extraction and DOCX generation takes place in your computer's browser memory. No data is sent over the internet or saved to our servers.</p>
           </div>
         </div>
       </div>
     </div>
   );
 }
+

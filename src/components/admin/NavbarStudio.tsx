@@ -427,7 +427,6 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                     onPointerUp={handleHeaderLogoPointerUp}
                     onPointerCancel={handleHeaderLogoPointerUp}
                     className="relative cursor-grab active:cursor-grabbing select-none group touch-none shrink-0"
-                    title="Click/Touch and drag to position logo directly inside header"
                   >
                     {renderLogoPreview(1, isHeaderLogoDragging)}
                     <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/30 text-[9px] font-mono px-2 py-0.5 rounded shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-30">
@@ -442,7 +441,7 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                           type="text"
                           value={localSettings.brandName || ''}
                           onChange={(e) => setLocalSettings(prev => ({ ...prev, brandName: e.target.value }))}
-                          title="Click to edit Brand Name inline"
+                          aria-label="Edit Brand Name inline"
                           className="font-display font-black tracking-[0.16em] text-sm sm:text-base text-[#111111] uppercase leading-none bg-transparent hover:bg-neutral-100/70 focus:bg-white focus:ring-1 focus:ring-[#D6B46A] rounded px-1 -ml-1 transition-all outline-none"
                           style={{ width: `${Math.max(6, (localSettings.brandName || 'SamaXon').length + 1)}ch` }}
                         />
@@ -450,7 +449,6 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                           <span 
                             className="cursor-pointer hover:scale-110 transition-transform" 
                             onClick={() => setLocalSettings(prev => ({ ...prev, headerShowCrown: false }))} 
-                            title="Click to hide Crown Crest"
                           >
                             <Crown className="w-3.5 h-3.5 text-[#D6B46A] fill-[#D6B46A]/25 hover:text-rose-500" />
                           </span>
@@ -458,8 +456,8 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                         <button
                           type="button"
                           onClick={() => setLocalSettings(prev => ({ ...prev, headerBrandTextVisible: false }))}
+                          aria-label="Hide Brand Name"
                           className="w-4 h-4 rounded-full bg-neutral-200 hover:bg-rose-500 hover:text-white text-neutral-600 flex items-center justify-center text-[10px] opacity-0 group-hover/brand:opacity-100 transition-opacity cursor-pointer shrink-0"
-                          title="Hide / Cut Brand Name"
                         >
                           ✕
                         </button>
@@ -471,15 +469,15 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                             type="text"
                             value={localSettings.headerSubText || ''}
                             onChange={(e) => setLocalSettings(prev => ({ ...prev, headerSubText: e.target.value }))}
-                            title="Click to edit Sub-Tagline inline"
+                            aria-label="Edit Sub-Tagline inline"
                             className="text-[10px] font-mono tracking-[0.14em] text-[#BFA15A] uppercase leading-none font-bold bg-transparent hover:bg-neutral-100/70 focus:bg-white focus:ring-1 focus:ring-[#D6B46A] rounded px-1 -ml-1 transition-all outline-none"
                             style={{ width: `${Math.max(12, (localSettings.headerSubText || '48-HR Digital Studio').length + 1)}ch` }}
                           />
                           <button
                             type="button"
                             onClick={() => setLocalSettings(prev => ({ ...prev, headerSubTextVisible: false }))}
+                            aria-label="Hide Sub-Tagline"
                             className="w-3.5 h-3.5 rounded-full bg-neutral-200 hover:bg-rose-500 hover:text-white text-neutral-600 flex items-center justify-center text-[8px] opacity-0 group-hover/sub:opacity-100 transition-opacity cursor-pointer shrink-0"
-                            title="Hide / Cut Sub-Tagline"
                           >
                             ✕
                           </button>
@@ -541,7 +539,6 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                     onPointerUp={handleHeaderLogoPointerUp}
                     onPointerCancel={handleHeaderLogoPointerUp}
                     className="relative cursor-grab active:cursor-grabbing select-none group touch-none"
-                    title="Drag logo to position"
                   >
                     {renderLogoPreview(0.85, isHeaderLogoDragging)}
                   </div>
@@ -613,27 +610,26 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
             <button
               type="button"
               onClick={handleResetLogoTransform}
-              className="px-3.5 py-2 rounded-xl border border-neutral-200 hover:border-[#D6B46A]/50 bg-neutral-50 hover:bg-white text-neutral-700 hover:text-neutral-900 text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
-              title="Reset position and size to standard studio defaults"
+              className="s3d-btn-secondary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#BFA15A]" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#4F46E5]" />
               <span>Reset Position</span>
             </button>
           </div>
         </div>
 
         {/* Mode Selector: Monogram vs Custom Image */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 bg-[#E9ECF1] shadow-[var(--shadow-recessed)] rounded-2xl">
           <button
             type="button"
             onClick={() => setLocalSettings(prev => ({ ...prev, logoType: 'monogram' }))}
             className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
               (localSettings.logoType || 'monogram') === 'monogram'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-md'
-                : 'text-[#8A8178] hover:text-[#111111]'
+                ? 'bg-white text-[#14171F] shadow-sm border border-white'
+                : 'text-[#4A5264] hover:text-[#14171F]'
             }`}
           >
-            <Crown className="w-4 h-4" />
+            <Crown className="w-4 h-4 text-[#4F46E5]" />
             <span>Monogram Typography (S)</span>
           </button>
 
@@ -642,31 +638,31 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
             onClick={() => setLocalSettings(prev => ({ ...prev, logoType: 'image' }))}
             className={`py-3 px-4 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
               localSettings.logoType === 'image'
-                ? 'bg-[#111111] text-[#D6B46A] shadow-md'
-                : 'text-[#8A8178] hover:text-[#111111]'
+                ? 'bg-white text-[#14171F] shadow-sm border border-white'
+                : 'text-[#4A5264] hover:text-[#14171F]'
             }`}
           >
-            <Image className="w-4 h-4" />
+            <Image className="w-4 h-4 text-[#4F46E5]" />
             <span>Custom Image / Vector Logo</span>
           </button>
         </div>
 
         {/* Image Mode Source Inputs */}
         {localSettings.logoType === 'image' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-[#F6F7FA] border border-white rounded-2xl">
             {/* File Upload */}
             <div>
-              <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1.5">
+              <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1.5">
                 Upload Logo File (PNG, SVG, JPG, WebP)
               </label>
-              <label className="border-2 border-dashed border-[#D6B46A]/35 hover:border-[#D6B46A] bg-white rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#D6B46A]/5 text-center group min-h-[110px]">
-                <Upload className="w-6 h-6 text-[#D6B46A] mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="text-xs font-bold text-[#111111]">Click to Browse or Drag File</span>
-                <span className="text-[10px] text-[#8A8178] font-mono mt-0.5">Transparent PNG or SVG recommended</span>
+              <label className="border-2 border-dashed border-[#4F46E5]/30 hover:border-[#4F46E5] bg-white rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#EEF2FF]/40 text-center group min-h-[110px]">
+                <Upload className="w-6 h-6 text-[#4F46E5] mb-1.5 group-hover:scale-110 transition-transform" />
+                <span className="text-xs font-bold text-[#14171F]">Click to Browse or Drag File</span>
+                <span className="text-[10px] text-[#7C8598] font-mono mt-0.5">Transparent PNG or SVG recommended</span>
                 <input
                   type="file"
                   accept="image/png, image/svg+xml, image/jpeg, image/webp"
-                  className="hidden"
+                  className="sr-only"
                   onChange={e => {
                     const file = e.target.files?.[0];
                     if (file) {
@@ -678,7 +674,7 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                             ...prev, 
                             logoUrl: res, 
                             logoType: 'image',
-                            logoBgEnabled: false // default to transparent so any PNG/SVG renders cleanly without black box!
+                            logoBgEnabled: false
                           }));
                           showToast('Logo image uploaded successfully!');
                         }
@@ -693,7 +689,7 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
             {/* Direct URL */}
             <div className="flex flex-col justify-between">
               <div>
-                <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1.5">
+                <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1.5">
                   Or Enter Direct Image URL
                 </label>
                 <input
@@ -701,10 +697,10 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                   placeholder="https://.../logo.png or /logo.png"
                   value={localSettings.logoUrl && localSettings.logoUrl.startsWith('data:') ? 'Custom File Uploaded (Active)' : (localSettings.logoUrl || '')}
                   onChange={e => setLocalSettings(prev => ({ ...prev, logoUrl: e.target.value, logoType: 'image' }))}
-                  className="w-full px-3.5 py-2.5 border border-[#D6B46A]/25 bg-white rounded-xl text-xs font-mono font-medium focus:outline-none focus:border-[#D6B46A]"
+                  className="s3d-input w-full px-3.5 py-2.5 text-xs font-mono font-medium"
                 />
               </div>
-              <p className="text-[11px] text-[#8A8178] mt-2">
+              <p className="text-[11px] text-[#7C8598] mt-2">
                 Tip: Use high-resolution transparent assets for the sharpest rendering across retina screens.
               </p>
             </div>
@@ -712,17 +708,17 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
         )}
 
         {/* Logo Container Background & Rim Border Customizer */}
-        <div className="p-5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl space-y-4">
+        <div className="p-5 bg-[#F6F7FA] border border-white rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#BFA15A] block">
+              <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#4F46E5] block">
                 Logo Container Background
               </span>
-              <h4 className="font-display font-bold text-sm text-[#111111]">
+              <h4 className="font-display font-bold text-sm text-[#14171F]">
                 Background Box &amp; Rim Border
               </h4>
-              <p className="text-[11px] text-[#8A8178]">
-                Turn off background box for transparent PNGs/SVGs (e.g. black X logo), or pick a custom container color.
+              <p className="text-[11px] text-[#4A5264]">
+                Turn off background box for transparent PNGs/SVGs, or pick a custom container color.
               </p>
             </div>
 
@@ -733,11 +729,11 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                 onClick={() => setLocalSettings(prev => ({ ...prev, logoBgEnabled: !prev.logoBgEnabled }))}
                 className={`px-3.5 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
                   localSettings.logoBgEnabled !== false
-                    ? 'bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/40'
-                    : 'bg-emerald-50 text-emerald-800 border border-emerald-300 ring-2 ring-emerald-400/30'
+                    ? 's3d-pill-indigo text-white'
+                    : 'bg-[#ECFDF5] text-[#059669] border border-[#10B981]/30'
                 }`}
               >
-                <span>{localSettings.logoBgEnabled !== false ? '■ Background Box: ON' : '◫ Transparent (No Box): ACTIVE'}</span>
+                <span>{localSettings.logoBgEnabled !== false ? 'Background Box: ON' : 'Transparent (No Box): ACTIVE'}</span>
               </button>
 
               {/* Border Rim Toggle */}
@@ -746,8 +742,8 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                 onClick={() => setLocalSettings(prev => ({ ...prev, logoBorderEnabled: prev.logoBorderEnabled === false ? true : false }))}
                 className={`px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
                   localSettings.logoBorderEnabled !== false
-                    ? 'bg-neutral-100 text-neutral-800 border-neutral-300'
-                    : 'bg-neutral-50 text-neutral-400 border-neutral-200'
+                    ? 'bg-white text-[#14171F] border-[#E2E6EE]'
+                    : 'bg-[#E9ECF1] text-[#7C8598] border-white'
                 }`}
               >
                 <span>Border: {localSettings.logoBorderEnabled !== false ? 'ON' : 'OFF'}</span>
@@ -757,13 +753,13 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
 
           {/* Quick Background Color Presets if Box is enabled */}
           {localSettings.logoBgEnabled !== false && (
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#D6B46A]/15">
-              <span className="text-[10px] font-mono text-[#8A8178] uppercase font-bold mr-1">Color Presets:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E6EE]">
+              <span className="text-[10px] font-mono text-[#7C8598] uppercase font-bold mr-1">Color Presets:</span>
               {[
-                { label: 'Transparent', color: 'transparent', bgClass: 'bg-white border-dashed text-neutral-700' },
-                { label: 'Matte Black', color: '#111111', bgClass: 'bg-[#111111] text-[#D6B46A]' },
-                { label: 'Pure White', color: '#FFFFFF', bgClass: 'bg-white text-neutral-900 border-neutral-300' },
-                { label: 'Champagne Gold', color: '#D6B46A', bgClass: 'bg-[#D6B46A] text-[#111111]' },
+                { label: 'Transparent', color: 'transparent', bgClass: 'bg-white border-dashed text-[#4A5264]' },
+                { label: 'Deep Slate', color: '#14171F', bgClass: 'bg-[#14171F] text-white' },
+                { label: 'Pure White', color: '#FFFFFF', bgClass: 'bg-white text-[#14171F] border-[#E2E6EE]' },
+                { label: 'Soft Indigo', color: '#4F46E5', bgClass: 'bg-[#4F46E5] text-white' },
                 { label: 'Charcoal Dark', color: '#262626', bgClass: 'bg-[#262626] text-white' },
               ].map(preset => (
                 <button
@@ -778,36 +774,22 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                   }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border flex items-center gap-1.5 cursor-pointer transition-all ${
                     (localSettings.logoBgColor === preset.color || (preset.color === 'transparent' && localSettings.logoBgEnabled === false))
-                      ? 'ring-2 ring-[#D6B46A] font-bold shadow-xs'
+                      ? 'ring-2 ring-[#4F46E5] font-bold shadow-xs'
                       : 'hover:opacity-80'
                   } ${preset.bgClass}`}
                 >
                   <span>{preset.label}</span>
                 </button>
               ))}
-
-              {/* Custom Hex Color Picker */}
-              <div className="flex items-center gap-2 ml-auto bg-white px-3 py-1 rounded-xl border border-neutral-200">
-                <label className="text-[10px] font-mono text-[#8A8178] font-bold">Custom Hex:</label>
-                <input
-                  type="color"
-                  value={localSettings.logoBgColor && localSettings.logoBgColor !== 'transparent' ? localSettings.logoBgColor : '#111111'}
-                  onChange={e => setLocalSettings(prev => ({ ...prev, logoBgEnabled: true, logoBgColor: e.target.value }))}
-                  className="w-6 h-6 rounded border border-neutral-300 cursor-pointer p-0 bg-transparent"
-                />
-                <span className="text-xs font-mono text-neutral-700 uppercase font-bold">
-                  {localSettings.logoBgColor || '#111111'}
-                </span>
-              </div>
             </div>
           )}
         </div>
 
         {/* Monogram Mode Letter Input */}
         {localSettings.logoType !== 'image' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 bg-[#F6F7FA] border border-white rounded-2xl">
             <div>
-              <label className="text-[10px] uppercase font-bold text-[#8A8178] block mb-1">
+              <label className="text-[10px] uppercase font-bold text-[#7C8598] block mb-1">
                 Monogram Initials (1-3 Characters)
               </label>
               <input
@@ -823,13 +805,13 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                     logoType: 'monogram'
                   }));
                 }}
-                className="w-full px-4 py-2.5 border border-[#D6B46A]/25 bg-white rounded-xl font-display font-black text-lg text-[#111111]"
+                className="s3d-input w-full px-4 py-2.5 font-display font-black text-lg text-[#14171F]"
               />
             </div>
-            <div className="flex items-center gap-3 text-xs text-[#8A8178] leading-relaxed">
-              <Sparkles className="w-5 h-5 text-[#D6B46A] shrink-0" />
+            <div className="flex items-center gap-3 text-xs text-[#4A5264] leading-relaxed">
+              <Sparkles className="w-5 h-5 text-[#4F46E5] shrink-0" />
               <span>
-                Displays in the royal champagne gold beveled emblem on matte black with gold rim accents.
+                Displays in the Soft-3D monogram badge in the top navigation bar.
               </span>
             </div>
           </div>
@@ -838,43 +820,40 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
         {/* The Drag Stage Canvas */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-mono text-[11px] text-[#8A8178] uppercase font-bold">
+            <span className="font-mono text-[11px] text-[#7C8598] uppercase font-bold">
               Interactive Canvas (Drag with mouse/touch to position)
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] text-[#D6B46A] font-bold bg-[#111111] px-2 py-0.5 rounded-lg border border-[#D6B46A]/30">
+              <span className="font-mono text-[11px] text-white font-bold bg-[#14171F] px-2.5 py-1 rounded-lg">
                 X: {localSettings.logoOffsetX || 0}px · Y: {localSettings.logoOffsetY || 0}px · Zoom: {(localSettings.logoScale || 1.0).toFixed(2)}x
               </span>
 
-              {/* Stage background switcher (so black PNGs are clearly visible) */}
-              <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-lg border border-neutral-200">
+              {/* Stage background switcher */}
+              <div className="flex items-center gap-1 bg-[#E9ECF1] p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setStageBgTheme('dark')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
-                    stageBgTheme === 'dark' ? 'bg-[#111111] text-white font-bold' : 'text-neutral-600'
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-mono cursor-pointer transition-all ${
+                    stageBgTheme === 'dark' ? 'bg-[#14171F] text-white font-bold' : 'text-[#4A5264]'
                   }`}
-                  title="Dark Stage"
                 >
                   Dark
                 </button>
                 <button
                   type="button"
                   onClick={() => setStageBgTheme('checker')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
-                    stageBgTheme === 'checker' ? 'bg-[#D6B46A] text-[#111111] font-bold' : 'text-neutral-600'
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-mono cursor-pointer transition-all ${
+                    stageBgTheme === 'checker' ? 'bg-[#4F46E5] text-white font-bold' : 'text-[#4A5264]'
                   }`}
-                  title="Checkerboard Stage (for black/dark PNGs)"
                 >
                   Checker
                 </button>
                 <button
                   type="button"
                   onClick={() => setStageBgTheme('light')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
-                    stageBgTheme === 'light' ? 'bg-white text-[#111111] font-bold shadow-xs' : 'text-neutral-600'
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-mono cursor-pointer transition-all ${
+                    stageBgTheme === 'light' ? 'bg-white text-[#14171F] font-bold shadow-xs' : 'text-[#4A5264]'
                   }`}
-                  title="Light Stage"
                 >
                   Light
                 </button>
@@ -883,7 +862,7 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
               <button
                 type="button"
                 onClick={() => setShowGrid(!showGrid)}
-                className="px-2 py-0.5 rounded bg-neutral-100 hover:bg-neutral-200 text-[10px] font-mono text-neutral-700 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[#E9ECF1] hover:bg-white text-[10px] font-mono text-[#14171F] cursor-pointer"
               >
                 Grid: {showGrid ? 'ON' : 'OFF'}
               </button>
@@ -1303,52 +1282,52 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                     type="button"
                     disabled={index === 0}
                     onClick={() => handleMoveNavLink(index, 'up')}
-                    className="p-1 rounded bg-neutral-200/80 hover:bg-[#D6B46A]/30 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-                    title="Move Up"
+                    aria-label="Move Up"
+                    className="p-1 rounded bg-[#E9ECF1] hover:bg-[#EEF2FF] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <ArrowUp className="w-3 h-3 text-[#111111]" />
+                    <ArrowUp className="w-3 h-3 text-[#14171F]" />
                   </button>
                   <button
                     type="button"
                     disabled={index === navItems.length - 1}
                     onClick={() => handleMoveNavLink(index, 'down')}
-                    className="p-1 rounded bg-neutral-200/80 hover:bg-[#D6B46A]/30 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-                    title="Move Down"
+                    aria-label="Move Down"
+                    className="p-1 rounded bg-[#E9ECF1] hover:bg-[#EEF2FF] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                   >
-                    <ArrowDown className="w-3 h-3 text-[#111111]" />
+                    <ArrowDown className="w-3 h-3 text-[#14171F]" />
                   </button>
                 </div>
 
                 {/* Input Fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
                   <div>
-                    <span className="text-[9px] font-mono text-[#8A8178] uppercase font-bold block mb-0.5">Label</span>
+                    <span className="text-[9px] font-mono text-[#7C8598] uppercase font-bold block mb-0.5">Label</span>
                     <input
                       type="text"
                       value={item.label}
                       onChange={e => handleUpdateNavLink(item.id, 'label', e.target.value)}
-                      className="w-full px-3 py-1.5 bg-white border border-[#D6B46A]/20 rounded-lg text-xs font-bold text-[#111111]"
+                      className="s3d-input w-full px-3 py-1.5 text-xs font-bold text-[#14171F]"
                     />
                   </div>
 
                   <div>
-                    <span className="text-[9px] font-mono text-[#8A8178] uppercase font-bold block mb-0.5">Target Path</span>
+                    <span className="text-[9px] font-mono text-[#7C8598] uppercase font-bold block mb-0.5">Target Path</span>
                     <input
                       type="text"
                       value={item.path}
                       onChange={e => handleUpdateNavLink(item.id, 'path', e.target.value)}
-                      className="w-full px-3 py-1.5 bg-white border border-[#D6B46A]/20 rounded-lg text-xs font-mono text-neutral-700"
+                      className="s3d-input w-full px-3 py-1.5 text-xs font-mono text-[#4A5264]"
                     />
                   </div>
 
                   <div>
-                    <span className="text-[9px] font-mono text-[#8A8178] uppercase font-bold block mb-0.5">Badge</span>
+                    <span className="text-[9px] font-mono text-[#7C8598] uppercase font-bold block mb-0.5">Badge</span>
                     <input
                       type="text"
                       placeholder="Optional"
                       value={item.badge || ''}
                       onChange={e => handleUpdateNavLink(item.id, 'badge', e.target.value)}
-                      className="w-full px-3 py-1.5 bg-white border border-[#D6B46A]/20 rounded-lg text-xs font-mono text-[#BFA15A]"
+                      className="s3d-input w-full px-3 py-1.5 text-xs font-mono text-[#4F46E5]"
                     />
                   </div>
                 </div>
@@ -1361,8 +1340,8 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                   onClick={() => handleToggleNavVisibility(item.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     item.visible !== false 
-                      ? 'bg-emerald-100 text-emerald-800' 
-                      : 'bg-neutral-200 text-neutral-600'
+                      ? 'bg-[#ECFDF5] text-[#059669]' 
+                      : 'bg-[#E9ECF1] text-[#7C8598]'
                   }`}
                 >
                   {item.visible !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -1372,8 +1351,8 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
                 <button
                   type="button"
                   onClick={() => handleDeleteNavLink(item.id)}
-                  className="p-2 rounded-xl text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-all cursor-pointer"
-                  title="Delete Navigation Link"
+                  aria-label="Delete Navigation Link"
+                  className="p-2 rounded-xl text-[#7C8598] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-all cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -1384,16 +1363,16 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
       </div>
 
       {/* SECTION 5: Header Call-To-Action (CTA) Button */}
-      <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6" id="header-cta-customizer-card">
-        <div className="flex items-center gap-3 pb-4 border-b border-[#D6B46A]/15">
-          <div className="w-10 h-10 rounded-2xl bg-[#D6B46A]/15 border border-[#D6B46A]/40 flex items-center justify-center text-[#D6B46A]">
+      <div className="s3d-card p-6 sm:p-8 space-y-6" id="header-cta-customizer-card">
+        <div className="flex items-center gap-3 pb-4 border-b border-[#E2E6EE]">
+          <div className="w-10 h-10 rounded-2xl bg-[#EEF2FF] border border-[#4F46E5]/20 flex items-center justify-center text-[#4F46E5]">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#BFA15A] block">
+            <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#4F46E5] block">
               Call-To-Action Control
             </span>
-            <h3 className="font-display font-black text-lg text-[#111111] uppercase tracking-wide">
+            <h3 className="font-display font-black text-lg text-[#14171F] uppercase tracking-wide">
               Header Action Button
             </h3>
           </div>
@@ -1402,38 +1381,38 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Button Text */}
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase font-bold text-[#8A8178] block">Button Text</label>
+            <label className="text-[10px] uppercase font-bold text-[#7C8598] block">Button Text</label>
             <input
               type="text"
               value={localSettings.headerCtaText || ''}
               onChange={e => setLocalSettings({ ...localSettings, headerCtaText: e.target.value })}
               placeholder="Start Build"
-              className="w-full px-3.5 py-2.5 bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl text-xs font-bold text-[#111111] focus:outline-none focus:border-[#D6B46A]"
+              className="s3d-input w-full px-3.5 py-2.5 text-xs font-bold text-[#14171F]"
             />
           </div>
 
           {/* Button Link */}
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase font-bold text-[#8A8178] block">Target Destination URL</label>
+            <label className="text-[10px] uppercase font-bold text-[#7C8598] block">Target Destination URL</label>
             <input
               type="text"
               value={localSettings.headerCtaLink || ''}
               onChange={e => setLocalSettings({ ...localSettings, headerCtaLink: e.target.value })}
               placeholder="/contact or WhatsApp link"
-              className="w-full px-3.5 py-2.5 bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl text-xs font-mono text-neutral-800 focus:outline-none focus:border-[#D6B46A]"
+              className="s3d-input w-full px-3.5 py-2.5 text-xs font-mono text-[#14171F]"
             />
           </div>
 
           {/* Visibility Toggle */}
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase font-bold text-[#8A8178] block">CTA Button Status</label>
+            <label className="text-[10px] uppercase font-bold text-[#7C8598] block">CTA Button Status</label>
             <button
               type="button"
               onClick={() => setLocalSettings({ ...localSettings, headerCtaVisible: !localSettings.headerCtaVisible })}
               className={`w-full py-2.5 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 localSettings.headerCtaVisible !== false 
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
-                  : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                  ? 'bg-[#ECFDF5] text-[#059669] border border-[#10B981]/30' 
+                  : 'bg-[#E9ECF1] text-[#7C8598] border border-white'
               }`}
             >
               {localSettings.headerCtaVisible !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -1444,9 +1423,9 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
       </div>
 
       {/* Bottom Floating Action Bar */}
-      <div className="sticky bottom-4 z-40 bg-[#111111] border border-[#D6B46A]/40 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 text-xs text-neutral-300">
-          <Shield className="w-4 h-4 text-[#D6B46A]" />
+      <div className="sticky bottom-4 z-40 s3d-card p-4 flex items-center justify-between gap-4 border border-white">
+        <div className="flex items-center gap-2.5 text-xs text-[#4A5264]">
+          <Shield className="w-4 h-4 text-[#4F46E5]" />
           <span className="hidden sm:inline">Settings synchronize instantly across all open browser sessions.</span>
           <span className="sm:hidden">Real-time sync active.</span>
         </div>
@@ -1454,7 +1433,7 @@ export const NavbarStudio: React.FC<NavbarStudioProps> = ({ settings, onSave }) 
         <button
           type="button"
           onClick={handleSaveAll}
-          className="px-6 py-2.5 rounded-xl bg-[#D6B46A] hover:bg-[#BFA15A] text-[#111111] font-display font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-[#D6B46A]/30 transition-all cursor-pointer active:scale-95"
+          className="s3d-btn-primary px-6 py-2.5 font-display font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer active:scale-95"
         >
           <Save className="w-4 h-4" />
           <span>Save &amp; Apply Changes</span>

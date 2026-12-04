@@ -254,21 +254,21 @@ export default function ApiRequestBuilder() {
   return (
     <div className="space-y-8 text-left" id="api-request-builder-root">
       {/* Top Banner */}
-      <div className="bg-[#111111] text-[#FFFDF8] rounded-[28px] p-6 sm:p-8 border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/15 border border-[#D6B46A]/30 text-[#D6B46A] text-[11px] font-mono uppercase tracking-wider font-bold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-[11px] font-mono uppercase tracking-wider font-bold">
               <Terminal className="w-3.5 h-3.5" />
               <span>Full-Spectrum HTTP Client · Zero Secret Logging</span>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1A1D24]">
               API Request Builder & Tester
             </h2>
 
-            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5C6475] leading-relaxed">
               Construct RESTful HTTP requests with custom headers, query parameters, multipart bodies, and secure authentication tokens. Inspect response status, timings, headers, and formatted payloads with zero data leakage.
             </p>
           </div>
@@ -277,9 +277,9 @@ export default function ApiRequestBuilder() {
             <button
               type="button"
               onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+              className="soft-pill-secondary px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Clock className="w-3.5 h-3.5 text-[#D6B46A]" />
+              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>History ({history.length})</span>
             </button>
           </div>
@@ -287,7 +287,7 @@ export default function ApiRequestBuilder() {
       </div>
 
       {/* Primary Request URL Command Bar */}
-      <div className="bg-white rounded-[24px] border border-[#D6B46A]/25 p-4 sm:p-6 shadow-sm space-y-4">
+      <div className="soft-card-elevated p-4 sm:p-6 space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
           {/* Method Selector */}
           <div className="w-full md:w-36 shrink-0">
@@ -314,26 +314,26 @@ export default function ApiRequestBuilder() {
             type="button"
             onClick={handleSend}
             disabled={isLoading || !url.trim()}
-            className={`px-7 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md shrink-0 ${
+            className={`px-7 py-3 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shrink-0 ${
               isLoading || !url.trim()
-                ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
-                : 'bg-[#111111] hover:bg-[#222222] text-[#D6B46A] cursor-pointer'
+                ? 'bg-[#E9ECF1] text-[#8E96A8] cursor-not-allowed'
+                : 'soft-pill-primary cursor-pointer'
             }`}
           >
             {isLoading ? (
-              <RefreshCw className="w-4 h-4 animate-spin text-[#D6B46A]" />
+              <RefreshCw className="w-4 h-4 animate-spin" />
             ) : (
-              <Send className="w-4 h-4 text-[#D6B46A]" />
+              <Send className="w-4 h-4" />
             )}
             <span>{isLoading ? 'Executing...' : 'Send Request'}</span>
           </button>
         </div>
 
         {/* Live Computed URL Preview & Mode Switch */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 border-t border-neutral-100 text-xs">
-          <div className="flex items-center gap-2 overflow-hidden text-neutral-500 font-mono text-[11px] truncate max-w-xl">
-            <span className="font-bold text-[#85641C]">Target:</span>
-            <span className="truncate text-neutral-700">{computedUrl}</span>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 border-t border-[#E1E5EC] text-xs">
+          <div className="flex items-center gap-2 overflow-hidden text-[#5C6475] font-mono text-[11px] truncate max-w-xl">
+            <span className="font-bold text-[#6355E8]">Target:</span>
+            <span className="truncate text-[#1A1D24]">{computedUrl}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -350,10 +350,10 @@ export default function ApiRequestBuilder() {
 
       {/* History Drawer Modal */}
       {showHistoryDrawer && (
-        <div className="bg-[#FAF8F5] border border-[#D6B46A]/30 rounded-[24px] p-6 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-3">
-            <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#85641C]" />
+        <div className="soft-bento-card p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E1E5EC] pb-3">
+            <h4 className="font-display font-bold text-sm text-[#1A1D24] flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#6355E8]" />
               <span>Recent Request History (Local Sandbox)</span>
             </h4>
             <div className="flex items-center gap-3">
@@ -367,7 +367,7 @@ export default function ApiRequestBuilder() {
               <button
                 type="button"
                 onClick={() => setShowHistoryDrawer(false)}
-                className="text-xs text-neutral-600 hover:text-black font-semibold cursor-pointer"
+                className="text-xs text-[#5C6475] hover:text-[#1A1D24] font-semibold cursor-pointer"
               >
                 Close
               </button>
@@ -375,15 +375,15 @@ export default function ApiRequestBuilder() {
           </div>
 
           {history.length === 0 ? (
-            <p className="text-xs text-[#8A8178] py-4 text-center">
+            <p className="text-xs text-[#8E96A8] py-4 text-center">
               No recent requests recorded yet. Execute a request to populate history.
             </p>
           ) : (
-            <div className="divide-y divide-neutral-200/60 max-h-60 overflow-y-auto">
+            <div data-lenis-prevent className="divide-y divide-[#E1E5EC] max-h-60 overflow-y-auto">
               {history.map((item) => (
                 <div 
                   key={item.id} 
-                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-white/60 px-2 rounded-lg cursor-pointer transition-all"
+                  className="py-2.5 flex items-center justify-between gap-3 hover:bg-white/80 px-2 rounded-lg cursor-pointer transition-all"
                   onClick={() => handleRestoreHistory(item)}
                 >
                   <div className="flex items-center gap-2.5 truncate">
@@ -392,15 +392,15 @@ export default function ApiRequestBuilder() {
                     } ${METHOD_COLORS[item.method]?.text || 'text-neutral-700'}`}>
                       {item.method}
                     </span>
-                    <span className="font-mono text-xs text-neutral-800 truncate">{item.url}</span>
+                    <span className="font-mono text-xs text-[#1A1D24] truncate">{item.url}</span>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0 text-xs font-mono">
                     <span className={item.success ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}>
                       {item.status || 'ERR'}
                     </span>
-                    <span className="text-neutral-400 text-[10px]">{item.timeMs}ms</span>
-                    <span className="text-neutral-400 text-[10px]">{item.timestamp}</span>
+                    <span className="text-[#8E96A8] text-[10px]">{item.timeMs}ms</span>
+                    <span className="text-[#8E96A8] text-[10px]">{item.timestamp}</span>
                   </div>
                 </div>
               ))}
@@ -410,9 +410,9 @@ export default function ApiRequestBuilder() {
       )}
 
       {/* Main Configuration Tabs */}
-      <div className="bg-white rounded-[24px] border border-[#D6B46A]/25 overflow-hidden shadow-sm">
+      <div className="soft-card-elevated overflow-hidden">
         {/* Navigation Tabs Header */}
-        <div className="flex items-center border-b border-neutral-100 bg-[#FFFDF8] px-4 sm:px-6 overflow-x-auto">
+        <div className="flex items-center border-b border-[#E1E5EC] bg-[#F6F7FA] px-4 sm:px-6 overflow-x-auto">
           {[
             { id: 'params', label: `Query Parameters (${queryParams.filter(p => p.key.trim()).length})` },
             { id: 'headers', label: `Headers (${headers.filter(h => h.key.trim()).length})` },
@@ -426,8 +426,8 @@ export default function ApiRequestBuilder() {
               onClick={() => setConfigTab(tab.id as any)}
               className={`px-5 py-4 text-xs font-bold uppercase tracking-wider transition-all border-b-2 cursor-pointer whitespace-nowrap ${
                 configTab === tab.id
-                  ? 'border-[#D6B46A] text-[#111111] bg-white'
-                  : 'border-transparent text-[#8A8178] hover:text-[#111111]'
+                  ? 'border-[#6355E8] text-[#6355E8] bg-white'
+                  : 'border-transparent text-[#8E96A8] hover:text-[#1A1D24]'
               }`}
             >
               {tab.label}
@@ -440,14 +440,14 @@ export default function ApiRequestBuilder() {
           {/* TAB 1: Query Parameters */}
           {configTab === 'params' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
-                <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E1E5EC]">
+                <span className="text-xs font-bold text-[#1A1D24] uppercase tracking-wider">
                   URL Query String Parameters
                 </span>
                 <button
                   type="button"
                   onClick={addParam}
-                  className="px-3 py-1.5 bg-[#111111] text-[#D6B46A] hover:text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="soft-pill-primary px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Parameter</span>
@@ -457,12 +457,20 @@ export default function ApiRequestBuilder() {
               <div className="space-y-2.5">
                 {queryParams.map((param) => (
                   <div key={param.id} className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={param.enabled}
-                      onChange={(e) => updateParam(param.id, 'enabled', e.target.checked)}
-                      className="w-4 h-4 rounded text-[#D6B46A] focus:ring-0 cursor-pointer"
-                    />
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={param.enabled}
+                      aria-label="Enable parameter"
+                      onClick={() => updateParam(param.id, 'enabled', !param.enabled)}
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                        param.enabled
+                          ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                          : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
+                      }`}
+                    >
+                      <Check className="w-3 h-3" />
+                    </button>
                     <div className="flex-1">
                       <CustomInput
                         placeholder="Parameter Name (key)"
@@ -483,7 +491,8 @@ export default function ApiRequestBuilder() {
                       type="button"
                       onClick={() => removeParam(param.id)}
                       disabled={queryParams.length <= 1}
-                      className="p-2 text-neutral-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
+                      aria-label="Remove parameter"
+                      className="p-2 text-[#8E96A8] hover:text-rose-600 disabled:opacity-30 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -496,14 +505,14 @@ export default function ApiRequestBuilder() {
           {/* TAB 2: Request Headers */}
           {configTab === 'headers' && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
-                <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E1E5EC]">
+                <span className="text-xs font-bold text-[#1A1D24] uppercase tracking-wider">
                   HTTP Request Headers
                 </span>
                 <button
                   type="button"
                   onClick={() => addHeader()}
-                  className="px-3 py-1.5 bg-[#111111] text-[#D6B46A] hover:text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="soft-pill-primary px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Header</span>
@@ -512,14 +521,14 @@ export default function ApiRequestBuilder() {
 
               {/* Header Suggestions */}
               <div className="space-y-1.5">
-                <span className="text-[11px] text-[#8A8178] block font-medium">Quick Preset Headers:</span>
+                <span className="text-[11px] text-[#5C6475] block font-medium">Quick Preset Headers:</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {COMMON_HEADER_SUGGESTIONS.map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => addHeader(h, h === 'Accept' ? 'application/json' : '')}
-                      className="px-2.5 py-1 rounded-md bg-neutral-100 hover:bg-[#D6B46A]/20 text-neutral-700 text-[11px] font-mono transition-all cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-[#E9ECF1] hover:bg-[#6355E8]/15 text-[#1A1D24] text-[11px] font-mono transition-all cursor-pointer"
                     >
                       + {h}
                     </button>
@@ -530,12 +539,20 @@ export default function ApiRequestBuilder() {
               <div className="space-y-2.5 pt-2">
                 {headers.map((header) => (
                   <div key={header.id} className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={header.enabled}
-                      onChange={(e) => updateHeader(header.id, 'enabled', e.target.checked)}
-                      className="w-4 h-4 rounded text-[#D6B46A] focus:ring-0 cursor-pointer"
-                    />
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={header.enabled}
+                      aria-label="Enable header"
+                      onClick={() => updateHeader(header.id, 'enabled', !header.enabled)}
+                      className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                        header.enabled
+                          ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                          : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
+                      }`}
+                    >
+                      <Check className="w-3 h-3" />
+                    </button>
                     <div className="flex-1">
                       <CustomInput
                         placeholder="Header (e.g. Authorization, Accept)"
@@ -556,7 +573,8 @@ export default function ApiRequestBuilder() {
                       type="button"
                       onClick={() => removeHeader(header.id)}
                       disabled={headers.length <= 1}
-                      className="p-2 text-neutral-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
+                      aria-label="Remove header"
+                      className="p-2 text-[#8E96A8] hover:text-rose-600 disabled:opacity-30 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -569,11 +587,11 @@ export default function ApiRequestBuilder() {
           {/* TAB 3: Authentication */}
           {configTab === 'auth' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-                <span className="text-xs font-bold text-[#111111] uppercase tracking-wider">
+              <div className="flex items-center justify-between border-b border-[#E1E5EC] pb-3">
+                <span className="text-xs font-bold text-[#1A1D24] uppercase tracking-wider">
                   Authentication Method
                 </span>
-                <span className="text-xs text-neutral-400">Tokens never transmitted to SamaXon databases</span>
+                <span className="text-xs text-[#8E96A8]">Tokens never transmitted to SamaXon databases</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -582,10 +600,10 @@ export default function ApiRequestBuilder() {
                     key={t}
                     type="button"
                     onClick={() => setAuth({ ...auth, type: t })}
-                    className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border cursor-pointer ${
+                    className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                       auth.type === t
-                        ? 'bg-[#111111] text-[#D6B46A] border-[#D6B46A] shadow-xs'
-                        : 'bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100'
+                        ? 'soft-pill-primary'
+                        : 'soft-pill-secondary'
                     }`}
                   >
                     {t === 'none' ? 'No Auth' : t === 'bearer' ? 'Bearer Token' : t === 'basic' ? 'Basic Auth' : t === 'apikey-header' ? 'API Key (Header)' : 'API Key (Query)'}
@@ -595,7 +613,7 @@ export default function ApiRequestBuilder() {
 
               {/* Bearer Token Form */}
               {auth.type === 'bearer' && (
-                <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/25 space-y-4">
+                <div className="p-5 rounded-2xl bg-[#F6F7FA] border border-[#E1E5EC] space-y-4">
                   <FormField
                     id="bearer-token"
                     label="Bearer Token"
@@ -613,7 +631,7 @@ export default function ApiRequestBuilder() {
                           <button
                             type="button"
                             onClick={() => setShowSecret(!showSecret)}
-                            className="cursor-pointer text-neutral-400 hover:text-black"
+                            className="cursor-pointer text-[#8E96A8] hover:text-[#1A1D24]"
                           >
                             {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -626,7 +644,7 @@ export default function ApiRequestBuilder() {
 
               {/* Basic Auth Form */}
               {auth.type === 'basic' && (
-                <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/25 space-y-4">
+                <div className="p-5 rounded-2xl bg-[#F6F7FA] border border-[#E1E5EC] space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField id="basic-username" label="Username">
                       <CustomInput
@@ -646,7 +664,7 @@ export default function ApiRequestBuilder() {
                           <button
                             type="button"
                             onClick={() => setShowSecret(!showSecret)}
-                            className="cursor-pointer text-neutral-400 hover:text-black"
+                            className="cursor-pointer text-[#8E96A8] hover:text-[#1A1D24]"
                           >
                             {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -659,7 +677,7 @@ export default function ApiRequestBuilder() {
 
               {/* API Key Form */}
               {(auth.type === 'apikey-header' || auth.type === 'apikey-query') && (
-                <div className="p-5 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/25 space-y-4">
+                <div className="p-5 rounded-2xl bg-[#F6F7FA] border border-[#E1E5EC] space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField id="api-key-name" label="Key Name">
                       <CustomInput
@@ -681,7 +699,7 @@ export default function ApiRequestBuilder() {
                           <button
                             type="button"
                             onClick={() => setShowSecret(!showSecret)}
-                            className="cursor-pointer text-neutral-400 hover:text-black"
+                            className="cursor-pointer text-[#8E96A8] hover:text-[#1A1D24]"
                           >
                             {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -697,7 +715,7 @@ export default function ApiRequestBuilder() {
           {/* TAB 4: Request Body */}
           {configTab === 'body' && (
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1E5EC] pb-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {(['none', 'json', 'form-urlencoded', 'text', 'xml', 'raw'] as const).map((b) => (
                     <button
@@ -706,8 +724,8 @@ export default function ApiRequestBuilder() {
                       onClick={() => setBodyType(b)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         bodyType === b
-                          ? 'bg-[#111111] text-[#D6B46A]'
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                          ? 'soft-pill-primary'
+                          : 'soft-pill-secondary'
                       }`}
                     >
                       {b === 'none' ? 'None' : b === 'json' ? 'JSON' : b === 'form-urlencoded' ? 'x-www-form-urlencoded' : b}
@@ -720,14 +738,14 @@ export default function ApiRequestBuilder() {
                     <button
                       type="button"
                       onClick={() => jsonValidation.formatted && setBodyContent(jsonValidation.formatted)}
-                      className="px-2.5 py-1 text-xs font-bold text-[#85641C] bg-[#FAF8F5] border border-[#D6B46A]/30 rounded-lg hover:bg-[#FAF6F0] cursor-pointer"
+                      className="px-2.5 py-1 text-xs font-bold text-[#6355E8] bg-[#6355E8]/10 border border-[#6355E8]/25 rounded-lg hover:bg-[#6355E8]/15 cursor-pointer"
                     >
                       Beautify JSON
                     </button>
                     <button
                       type="button"
                       onClick={() => jsonValidation.minified && setBodyContent(jsonValidation.minified)}
-                      className="px-2.5 py-1 text-xs font-bold text-neutral-600 bg-neutral-100 rounded-lg hover:bg-neutral-200 cursor-pointer"
+                      className="px-2.5 py-1 text-xs font-bold text-[#5C6475] bg-[#E9ECF1] rounded-lg hover:bg-[#DFE3EB] cursor-pointer"
                     >
                       Minify
                     </button>
@@ -756,11 +774,11 @@ export default function ApiRequestBuilder() {
               {bodyType === 'form-urlencoded' && (
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-[#8A8178]">Form key-value URL-encoded pairs</span>
+                    <span className="text-xs text-[#5C6475]">Form key-value URL-encoded pairs</span>
                     <button
                       type="button"
                       onClick={addFormParam}
-                      className="px-2.5 py-1 bg-[#111111] text-[#D6B46A] rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="soft-pill-primary px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Row</span>
@@ -770,12 +788,20 @@ export default function ApiRequestBuilder() {
                   <div className="space-y-2">
                     {urlEncodedParams.map((p) => (
                       <div key={p.id} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={p.enabled}
-                          onChange={(e) => updateFormParam(p.id, 'enabled', e.target.checked)}
-                          className="w-4 h-4 rounded text-[#D6B46A] cursor-pointer"
-                        />
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={p.enabled}
+                          aria-label="Enable form parameter"
+                          onClick={() => updateFormParam(p.id, 'enabled', !p.enabled)}
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                            p.enabled
+                              ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                              : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
+                          }`}
+                        >
+                          <Check className="w-3 h-3" />
+                        </button>
                         <div className="flex-1">
                           <CustomInput
                             placeholder="Key"
@@ -795,7 +821,8 @@ export default function ApiRequestBuilder() {
                         <button
                           type="button"
                           onClick={() => removeFormParam(p.id)}
-                          className="p-2 text-neutral-400 hover:text-rose-600 cursor-pointer"
+                          aria-label="Remove form parameter"
+                          className="p-2 text-[#8E96A8] hover:text-rose-600 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -815,7 +842,7 @@ export default function ApiRequestBuilder() {
               )}
 
               {bodyType === 'none' && (
-                <div className="p-8 text-center text-xs text-[#8A8178]">
+                <div className="p-8 text-center text-xs text-[#8E96A8]">
                   This request has no body payload. (Standard for GET, HEAD, and parameter-based calls)
                 </div>
               )}
@@ -825,7 +852,7 @@ export default function ApiRequestBuilder() {
           {/* TAB 5: Code Snippets Export */}
           {configTab === 'code' && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E1E5EC] pb-3">
                 <div className="flex items-center gap-2">
                   {(['curl', 'fetch', 'axios', 'python', 'raw'] as const).map((c) => (
                     <button
@@ -834,8 +861,8 @@ export default function ApiRequestBuilder() {
                       onClick={() => setCodeExportTab(c)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         codeExportTab === c
-                          ? 'bg-[#111111] text-[#D6B46A]'
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                          ? 'soft-pill-primary'
+                          : 'soft-pill-secondary'
                       }`}
                     >
                       {c === 'curl' ? 'cURL' : c === 'fetch' ? 'JS Fetch' : c === 'axios' ? 'Axios' : c === 'python' ? 'Python' : 'Raw HTTP'}
@@ -854,14 +881,14 @@ export default function ApiRequestBuilder() {
                     else if (codeExportTab === 'raw') code = generateRawHttpSnippet(currentConfig, false);
                     handleCopy(code, 'code-snippet', `${codeExportTab.toUpperCase()} Snippet`);
                   }}
-                  className="px-3.5 py-1.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="soft-pill-primary px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
                 >
-                  {copiedKey === 'code-snippet' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'code-snippet' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'code-snippet' ? 'Copied!' : 'Copy Code'}</span>
                 </button>
               </div>
 
-              <pre className="font-mono text-xs bg-[#111111] text-[#FFFDF8] p-5 rounded-2xl overflow-x-auto border border-white/10 select-all leading-relaxed">
+              <pre data-lenis-prevent className="font-mono text-xs bg-[#E9ECF1] text-[#1A1D24] p-5 rounded-2xl overflow-x-auto border border-[#D5DAE4] select-all leading-relaxed shadow-inner">
                 {codeExportTab === 'curl' && generateCurlCommand(currentConfig, false)}
                 {codeExportTab === 'fetch' && generateFetchSnippet(currentConfig, false)}
                 {codeExportTab === 'axios' && generateAxiosSnippet(currentConfig, false)}
@@ -875,9 +902,9 @@ export default function ApiRequestBuilder() {
 
       {/* Response Panel */}
       {response ? (
-        <div className="bg-white rounded-[24px] border border-[#D6B46A]/25 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
           {/* Status Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-100 pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E1E5EC] pb-5">
             <div className="flex items-center gap-3">
               <span className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider ${
                 response.ok
@@ -889,14 +916,14 @@ export default function ApiRequestBuilder() {
                 {response.status === 0 ? 'FAILED' : `${response.status} ${response.statusText}`}
               </span>
 
-              <div className="flex items-center gap-4 text-xs font-mono text-neutral-500">
+              <div className="flex items-center gap-4 text-xs font-mono text-[#5C6475]">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
                   <strong>{response.timeMs}</strong> ms
                 </span>
 
                 <span className="flex items-center gap-1">
-                  <Database className="w-3.5 h-3.5" />
+                  <Database className="w-3.5 h-3.5 text-[#6355E8]" />
                   <strong>{(response.sizeBytes / 1024).toFixed(2)}</strong> KB
                 </span>
 
@@ -912,18 +939,18 @@ export default function ApiRequestBuilder() {
               <button
                 type="button"
                 onClick={() => handleCopy(response.bodyText, 'resp-body', 'Response Body')}
-                className="px-3 py-1.5 text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                {copiedKey === 'resp-body' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#85641C]" />}
+                {copiedKey === 'resp-body' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#6355E8]" />}
                 <span>{copiedKey === 'resp-body' ? 'Copied!' : 'Copy Body'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleDownloadResponse}
-                className="px-3 py-1.5 text-xs font-bold text-[#111111] bg-[#FFFDF8] border border-[#D6B46A]/40 hover:bg-[#FAF6F0] rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#85641C]" />
+                <Download className="w-3.5 h-3.5 text-[#6355E8]" />
                 <span>Download</span>
               </button>
             </div>
@@ -946,7 +973,7 @@ export default function ApiRequestBuilder() {
                     setUseProxy(true);
                     setTimeout(() => handleSend(), 50);
                   }}
-                  className="px-4 py-2 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
+                  className="soft-pill-primary px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Enable SamaXon Proxy & Retry</span>
@@ -956,14 +983,14 @@ export default function ApiRequestBuilder() {
           )}
 
           {/* Response Subtabs */}
-          <div className="flex items-center gap-2 border-b border-neutral-100 pb-2">
+          <div className="flex items-center gap-2 border-b border-[#E1E5EC] pb-2">
             <button
               type="button"
               onClick={() => setResponseTab('body')}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
                 responseTab === 'body'
-                  ? 'bg-[#111111] text-[#D6B46A]'
-                  : 'text-neutral-500 hover:text-black'
+                  ? 'soft-pill-primary'
+                  : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Response Body
@@ -973,8 +1000,8 @@ export default function ApiRequestBuilder() {
               onClick={() => setResponseTab('headers')}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
                 responseTab === 'headers'
-                  ? 'bg-[#111111] text-[#D6B46A]'
-                  : 'text-neutral-500 hover:text-black'
+                  ? 'soft-pill-primary'
+                  : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Headers ({Object.keys(response.headers).length})
@@ -984,8 +1011,8 @@ export default function ApiRequestBuilder() {
               onClick={() => setResponseTab('summary')}
               className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
                 responseTab === 'summary'
-                  ? 'bg-[#111111] text-[#D6B46A]'
-                  : 'text-neutral-500 hover:text-black'
+                  ? 'soft-pill-primary'
+                  : 'text-[#5C6475] hover:text-[#1A1D24]'
               }`}
             >
               Request Sent Summary
@@ -995,13 +1022,13 @@ export default function ApiRequestBuilder() {
           {/* Body Viewer */}
           {responseTab === 'body' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-neutral-400">
+              <div className="flex items-center justify-between text-xs text-[#8E96A8]">
                 <span>Content-Type: {response.contentType || 'unknown'}</span>
                 <span>Format: {response.isJson ? 'Parsed JSON' : 'Raw Text'}</span>
               </div>
 
               <div className="relative">
-                <pre className="font-mono text-xs bg-[#111111] text-[#FFFDF8] p-5 rounded-2xl overflow-x-auto max-h-[500px] border border-white/10 select-all leading-relaxed">
+                <pre data-lenis-prevent className="font-mono text-xs bg-[#E9ECF1] text-[#1A1D24] p-5 rounded-2xl overflow-x-auto max-h-[500px] border border-[#D5DAE4] select-all leading-relaxed shadow-inner">
                   {response.isJson && response.parsedJson
                     ? JSON.stringify(response.parsedJson, null, 2)
                     : response.bodyText || '(empty response body)'}
@@ -1012,14 +1039,14 @@ export default function ApiRequestBuilder() {
 
           {/* Headers Viewer */}
           {responseTab === 'headers' && (
-            <div className="divide-y divide-neutral-100 border border-neutral-100 rounded-2xl overflow-hidden font-mono text-xs">
+            <div className="divide-y divide-[#E1E5EC] border border-[#E1E5EC] rounded-2xl overflow-hidden font-mono text-xs">
               {Object.keys(response.headers).length === 0 ? (
-                <div className="p-6 text-center text-neutral-400">No response headers exposed by server</div>
+                <div className="p-6 text-center text-[#8E96A8]">No response headers exposed by server</div>
               ) : (
                 Object.entries(response.headers).map(([k, v]) => (
-                  <div key={k} className="p-3 flex items-start gap-4 hover:bg-neutral-50">
-                    <span className="w-1/3 text-[#85641C] font-bold truncate">{k}</span>
-                    <span className="w-2/3 text-neutral-800 break-all select-all">{v}</span>
+                  <div key={k} className="p-3 flex items-start gap-4 hover:bg-[#F6F7FA]">
+                    <span className="w-1/3 text-[#6355E8] font-bold truncate">{k}</span>
+                    <span className="w-2/3 text-[#1A1D24] break-all select-all">{v}</span>
                   </div>
                 ))
               )}
@@ -1028,20 +1055,20 @@ export default function ApiRequestBuilder() {
 
           {/* Summary Viewer */}
           {responseTab === 'summary' && (
-            <div className="space-y-4 font-mono text-xs bg-[#FAF8F5] p-5 rounded-2xl border border-[#D6B46A]/20">
+            <div className="space-y-4 font-mono text-xs bg-[#F6F7FA] p-5 rounded-2xl border border-[#E1E5EC]">
               <div className="space-y-1">
-                <span className="text-[10px] text-neutral-400 uppercase font-bold">Request URL</span>
-                <p className="text-neutral-800 font-bold break-all">{computedUrl}</p>
+                <span className="text-[10px] text-[#8E96A8] uppercase font-bold">Request URL</span>
+                <p className="text-[#1A1D24] font-bold break-all">{computedUrl}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] text-neutral-400 uppercase font-bold">Execution Engine</span>
-                <p className="text-neutral-800">{response.viaProxy ? 'SamaXon Proxy Gateway' : 'In-Browser Client Fetch'}</p>
+                <span className="text-[10px] text-[#8E96A8] uppercase font-bold">Execution Engine</span>
+                <p className="text-[#1A1D24]">{response.viaProxy ? 'SamaXon Proxy Gateway' : 'In-Browser Client Fetch'}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] text-neutral-400 uppercase font-bold">Equivalent cURL Command</span>
-                <pre className="p-3 bg-white rounded-lg border border-neutral-200 text-[11px] overflow-x-auto">
+                <span className="text-[10px] text-[#8E96A8] uppercase font-bold">Equivalent cURL Command</span>
+                <pre data-lenis-prevent className="p-3 bg-white rounded-lg border border-[#E1E5EC] text-[11px] overflow-x-auto">
                   {response.curlCommand}
                 </pre>
               </div>
@@ -1049,14 +1076,14 @@ export default function ApiRequestBuilder() {
           )}
         </div>
       ) : (
-        <div className="bg-[#FFFDF8] rounded-[24px] border border-[#D6B46A]/20 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center mx-auto shadow-md">
+        <div className="soft-bento-card p-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 flex items-center justify-center mx-auto shadow-sm">
             <Send className="w-5 h-5" />
           </div>
-          <h4 className="font-display font-bold text-base text-[#111111]">
+          <h4 className="font-display font-bold text-base text-[#1A1D24]">
             Ready to Dispatch Request
           </h4>
-          <p className="text-xs text-[#8A8178] max-w-md mx-auto">
+          <p className="text-xs text-[#5C6475] max-w-md mx-auto">
             Configure your method, destination URL, headers, and payload above, then click <strong>Send Request</strong> to inspect real-time response data.
           </p>
         </div>

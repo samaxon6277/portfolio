@@ -1,112 +1,38 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Sparkles, 
-  ShieldCheck, 
-  Lock, 
-  Wrench, 
-  Layers, 
-  Code2, 
-  Sliders, 
-  Palette, 
-  SearchCode, 
-  Clock, 
-  ChevronRight,
-  ExternalLink,
-  Info,
-  Terminal,
-  FileText,
-  FileEdit,
-  TrendingUp,
-  Minimize2,
-  Crop,
-  RefreshCw,
-  Wand2,
-  Image as ImageIcon,
-  QrCode,
-  Share2,
-  Gauge,
-  Link2,
-  Network,
-  GitCompare,
-  FileCheck,
-  KeyRound,
-  Calendar,
-  Calculator,
-  Smartphone,
-  CheckSquare,
-  LucideIcon
-} from 'lucide-react';
-import { ToolCategory, CatalogTool, getAllCategories, getToolsForCategory } from '../../data/toolsCatalog';
-import { ToolItemConfig, getToolsConfig } from '../../utils/toolsConfig';
-import SEO from '../SEO';
-import { generateCategoryBreadcrumbSchema, generateCategoryCollectionSchema } from '../../data/toolsCatalog';
-import { ToolCard } from './common/ToolCard';
-
-// Map icon strings to Lucide components
-const TOOL_ICON_MAP: Record<string, LucideIcon> = {
-  Code2,
-  Sliders,
-  Palette,
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  ArrowRight,
   Sparkles,
-  SearchCode,
-  Layers,
-  Clock,
-  Terminal,
-  FileText,
-  FileEdit,
-  TrendingUp,
-  Minimize2,
-  Crop,
-  RefreshCw,
-  Wand2,
-  ImageIcon,
-  Lock,
-  QrCode,
-  Share2,
-  Gauge,
-  Link2,
-  Network,
-  GitCompare,
-  FileCheck,
-  KeyRound,
-  Calendar,
-  Calculator,
-  Smartphone,
-  CheckSquare,
   ShieldCheck,
-};
+  Lock,
+  ChevronRight,
+} from 'lucide-react';
+import {
+  ToolCategory,
+  getAllCategories,
+  getToolsForCategory,
+  generateCategoryBreadcrumbSchema,
+  generateCategoryCollectionSchema,
+} from '../../data/toolsCatalog';
+import SEO from '../SEO';
+import { ToolCard } from './common/ToolCard';
 
 interface CategoryDetailViewProps {
   category: ToolCategory;
 }
 
 export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category }) => {
-  const navigate = useNavigate();
   const tools = getToolsForCategory(category.id);
-  const runtimeConfigs = getToolsConfig();
-
-  // Create lookup for admin enablement status
-  const configMap = React.useMemo(() => {
-    const map = new Map<string, ToolItemConfig>();
-    runtimeConfigs.forEach(c => map.set(c.id, c));
-    return map;
-  }, [runtimeConfigs]);
-
   const allCategories = getAllCategories();
-  const otherCategories = allCategories.filter(c => c.id !== category.id);
+  const otherCategories = allCategories.filter((c) => c.id !== category.id);
 
-  // SEO Schemas
   const breadcrumbSchema = generateCategoryBreadcrumbSchema(category);
   const collectionSchema = generateCategoryCollectionSchema(category, tools);
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-[#111111] pt-24 pb-20 px-4 sm:px-6 lg:px-8">
-      <SEO 
+    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+      <SEO
         title={category.seoTitle}
         description={category.seoDescription}
         canonicalPath={`/tools/category/${category.slug}`}
@@ -116,106 +42,102 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
 
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Navigation Breadcrumbs & Back Action */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-4">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm font-mono text-[#736B63] overflow-x-auto py-1">
-            <Link 
-              to="/" 
-              className="hover:text-[#111111] transition-colors flex items-center gap-1 shrink-0"
-            >
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B6475] overflow-x-auto py-1"
+          >
+            <Link to="/" className="hover:text-[#171A24] transition-colors shrink-0">
               Home
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#A3998E] shrink-0" />
-            <Link 
-              to="/tools" 
-              className="hover:text-[#111111] font-bold text-[#8A6D3B] transition-colors shrink-0"
+            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+            <Link
+              to="/tools"
+              className="hover:text-[#171A24] font-bold text-[#6355E8] transition-colors shrink-0"
             >
-              TOOLS
+              Tools
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#A3998E] shrink-0" />
-            <span className="font-bold text-[#111111] shrink-0">
-              {category.name}
-            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+            <span className="font-bold text-[#171A24] shrink-0">{category.name}</span>
           </nav>
 
           <Link
             to="/tools"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111111]/5 hover:bg-[#111111] text-[#111111] hover:text-[#D6B46A] border border-[#D6B46A]/25 text-xs font-mono font-bold transition-all shrink-0 cursor-pointer"
+            className="soft-pill-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-bold shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to All Categories
+            <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span>Back to All Tools</span>
           </Link>
         </div>
 
         {/* Category Header Banner */}
-        <header className="bg-[#FFFDF8] rounded-2xl sm:rounded-3xl p-6 sm:p-10 border border-[#D6B46A]/30 shadow-[0_4px_24px_rgba(17,17,17,0.03)] relative overflow-hidden">
+        <header className="soft-bento-card p-6 sm:p-10 relative overflow-hidden">
           <div className="relative z-10 max-w-4xl space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111] text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
                 <Sparkles className="w-3.5 h-3.5" />
-                Category
+                <span>Category Suite</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111]/5 border border-[#D6B46A]/30 text-xs font-mono font-bold text-[#8A6D3B]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#171A24] text-xs font-mono font-bold border border-slate-900/[0.06]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
                 {tools.length} Practical {tools.length === 1 ? 'Tool' : 'Tools'}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D6B46A]/15 text-xs font-mono font-bold text-[#634E27]">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#10B981]/10 text-xs font-mono font-bold text-[#059669]">
                 <Lock className="w-3 h-3" />
-                100% Client-Side Privacy
+                <span>100% Client-Side Privacy</span>
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display text-[#111111] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#171A24] tracking-tight">
               {category.name}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#554F49] leading-relaxed max-w-3xl font-sans">
+            <p className="text-base text-[#5B6475] leading-relaxed max-w-3xl">
               {category.shortDescription}
             </p>
 
-            <p className="text-xs sm:text-sm text-[#736B63] leading-relaxed max-w-3xl pt-1">
+            <p className="text-xs sm:text-sm text-[#8C95A6] leading-relaxed max-w-3xl pt-1">
               {category.purpose}
             </p>
           </div>
-
-          {/* Decorative ambient gold glow */}
-          <div 
-            className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-gradient-to-br from-[#D6B46A]/20 to-transparent blur-3xl pointer-events-none" 
-            aria-hidden="true" 
-          />
         </header>
 
         {/* Tools Grid Section */}
         <section aria-labelledby="category-tools-heading" className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 id="category-tools-heading" className="text-xl sm:text-2xl font-bold font-display text-[#111111]">
-                Available Tools in {category.name}
-              </h2>
-              <p className="text-xs sm:text-sm text-[#736B63] font-mono mt-1">
-                Select any tool below to launch it instantly in your browser sandbox.
-              </p>
-            </div>
+          <div>
+            <h2
+              id="category-tools-heading"
+              className="text-xl sm:text-2xl font-bold font-display text-[#171A24]"
+            >
+              Available Tools in {category.name}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#5B6475] mt-1">
+              Select any tool below to launch it immediately in your local browser workspace.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {tools.map((tool) => (
-              <ToolCard
-                key={tool.id}
-                tool={tool}
-              />
+              <ToolCard key={tool.id} tool={tool} />
             ))}
           </div>
         </section>
 
         {/* Related Categories Navigation */}
-        <section aria-labelledby="other-categories-heading" className="pt-8 border-t border-[#D6B46A]/20 space-y-5">
+        <section
+          aria-labelledby="other-categories-heading"
+          className="pt-8 border-t border-slate-900/[0.06] space-y-5"
+        >
           <div className="flex items-center justify-between">
-            <h2 id="other-categories-heading" className="text-lg sm:text-xl font-bold font-display text-[#111111]">
+            <h2
+              id="other-categories-heading"
+              className="text-lg sm:text-xl font-bold font-display text-[#171A24]"
+            >
               Explore Other Categories
             </h2>
-            <Link 
-              to="/tools" 
-              className="text-xs font-mono font-bold text-[#8A6D3B] hover:text-[#111111] inline-flex items-center gap-1"
+            <Link
+              to="/tools"
+              className="text-xs font-bold text-[#6355E8] hover:underline inline-flex items-center gap-1"
             >
               <span>View All Categories</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -227,30 +149,33 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
               <Link
                 key={otherCat.id}
                 to={`/tools/category/${otherCat.slug}`}
-                className="p-4 rounded-xl bg-[#FFFDF8] border border-[#D6B46A]/20 hover:border-[#D6B46A] hover:bg-[#FAF6EC] transition-all flex items-center justify-between group"
+                className="soft-card-elevated p-4 flex items-center justify-between group transition-all hover:-translate-y-0.5"
               >
                 <div>
-                  <h3 className="text-sm font-bold font-display text-[#111111] group-hover:text-[#8A6D3B] transition-colors">
+                  <h3 className="text-sm font-bold font-display text-[#171A24] group-hover:text-[#6355E8] transition-colors">
                     {otherCat.name}
                   </h3>
-                  <p className="text-[11px] font-mono text-[#736B63] mt-0.5">
+                  <p className="text-xs text-[#8C95A6] mt-0.5">
                     {otherCat.toolIds.length} Tools Available
                   </p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#A3998E] group-hover:text-[#111111] group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#6355E8] group-hover:translate-x-0.5 transition-all" />
               </Link>
             ))}
           </div>
         </section>
 
         {/* Compact SEO & Educational Footnote */}
-        <footer className="p-6 sm:p-8 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/20 text-xs text-[#736B63] space-y-3">
-          <div className="flex items-center gap-2 text-[#8A6D3B] font-mono font-bold uppercase tracking-wider text-[11px]">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Zero Server Footprint & Client-Side Privacy Guarantee</span>
+        <footer className="soft-bento-card p-6 sm:p-8 text-xs text-[#5B6475] space-y-2.5">
+          <div className="flex items-center gap-2 text-[#6355E8] font-mono font-bold uppercase tracking-wider text-[11px]">
+            <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+            <span>Zero Server Footprint &amp; Client-Side Privacy Guarantee</span>
           </div>
           <p className="leading-relaxed">
-            All tools in the <strong>{category.name}</strong> category operate directly inside your browser using modern WebAssembly, Canvas API, and HTML5 sandbox architectures. Your files, documents, code payloads, and credentials never upload to third-party servers or leave your local machine.
+            All tools in the <strong className="text-[#171A24]">{category.name}</strong> category
+            operate directly inside your browser using modern WebAssembly, Canvas API, and HTML5
+            sandbox architectures. Your files, documents, code payloads, and credentials never leave
+            your device.
           </p>
         </footer>
       </div>

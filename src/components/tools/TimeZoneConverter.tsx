@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCustomUi } from '../../context/CustomUiContext';
+import CustomSelect from '../CustomSelect';
 
 interface TimeZoneItem {
   id: string; // IANA identifier, e.g. "America/New_York"
@@ -315,37 +316,37 @@ export default function TimeZoneConverter() {
   };
 
   return (
-    <div className="space-y-12 text-left" id="time-zone-converter-tool">
+    <div className="space-y-10 text-left" id="time-zone-converter-tool">
       {/* Header & Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#111111] text-[#D6B46A] text-xs font-mono uppercase tracking-wider font-bold rounded-md">
+          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             GLOBAL TIME & PRODUCTIVITY
           </span>
-          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-[#D6B46A]/15 text-[#A68936] text-[11px] font-mono font-bold rounded-md border border-[#D6B46A]/30">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#A68936]" />
+          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
             100% In-Browser · Accurate Daylight Saving (DST)
           </span>
         </div>
 
-        <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#111111] tracking-tight">
+        <h2 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#1A1D24] tracking-tight">
           Time Zone Converter
         </h2>
 
-        <p className="text-sm sm:text-base text-neutral-600 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[#5C6475] max-w-3xl leading-relaxed">
           Convert exact dates and times across international time zones with accurate Daylight Saving Time adjustments. Compare team working hours and schedule cross-border meetings with zero friction.
         </p>
       </div>
 
       {/* Main Converter Card */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+      <div className="soft-bento-card p-5 sm:p-7 space-y-6">
         {/* Top Controls: Use Current Time + 12h/24h toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E1E5EC]">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleSetCurrentTime}
-              className="px-3.5 py-2 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-mono font-bold rounded-xl border border-[#D6B46A]/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-3.5 py-2 soft-pill-primary text-xs font-mono font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Use Current Time</span>
@@ -356,7 +357,7 @@ export default function TimeZoneConverter() {
             <button
               type="button"
               onClick={() => setUse24Hour(!use24Hour)}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer"
+              className="px-3 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer"
             >
               Format: {use24Hour ? '24-Hour' : '12-Hour (AM/PM)'}
             </button>
@@ -364,58 +365,54 @@ export default function TimeZoneConverter() {
         </div>
 
         {/* Date and Time Input Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-neutral-50 rounded-2xl border border-neutral-200">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 soft-card-elevated">
           {/* Date Picker */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#A68936]" />
+            <label className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>Date</span>
             </label>
             <input
               type="date"
               value={dateStr}
               onChange={(e) => setDateStr(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936]"
+              className="w-full px-3 py-2 text-xs font-mono soft-input rounded-xl focus:outline-none"
             />
           </div>
 
           {/* Hour Selector */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#A68936]" />
+            <span className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>Hour (00 - 23)</span>
-            </label>
-            <select
+            </span>
+            <CustomSelect
               value={hours}
-              onChange={(e) => setHours(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936] cursor-pointer"
-            >
-              {Array.from({ length: 24 }).map((_, i) => {
+              onChange={setHours}
+              options={Array.from({ length: 24 }).map((_, i) => {
                 const val = pad(i);
                 const displayH = use24Hour 
                   ? `${val}:00` 
                   : `${i % 12 === 0 ? 12 : i % 12} ${i >= 12 ? 'PM' : 'AM'} (${val}:00)`;
-                return <option key={val} value={val}>{displayH}</option>;
+                return { value: val, label: displayH };
               })}
-            </select>
+            />
           </div>
 
           {/* Minute Selector */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#A68936]" />
+            <span className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
               <span>Minute</span>
-            </label>
-            <select
+            </span>
+            <CustomSelect
               value={minutes}
-              onChange={(e) => setMinutes(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936] cursor-pointer"
-            >
-              {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((m) => {
+              onChange={setMinutes}
+              options={[0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55].map((m) => {
                 const val = pad(m);
-                return <option key={val} value={val}>:{val}</option>;
+                return { value: val, label: `:${val}` };
               })}
-            </select>
+            />
           </div>
         </div>
 
@@ -423,38 +420,38 @@ export default function TimeZoneConverter() {
         <div className="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
           {/* Source Time Zone Selector (5 cols) */}
           <div className="md:col-span-5 relative" ref={sourceDropdownRef}>
-            <label className="text-xs font-bold text-neutral-900 mb-1.5 block">
+            <label className="text-xs font-bold text-[#1A1D24] mb-1.5 block">
               Source Time Zone (From)
             </label>
             <button
               type="button"
               onClick={() => setSourceDropdownOpen(!sourceDropdownOpen)}
-              className="w-full p-3.5 bg-neutral-50 hover:bg-neutral-100/80 border border-neutral-200 rounded-2xl text-left flex items-center justify-between transition-colors cursor-pointer"
+              className="w-full p-3.5 soft-card-elevated text-left flex items-center justify-between transition-colors cursor-pointer"
             >
               <div>
-                <div className="font-bold text-sm text-neutral-900">{sourceZoneObj.city}</div>
-                <div className="text-[11px] font-mono text-neutral-500">
+                <div className="font-bold text-sm text-[#1A1D24]">{sourceZoneObj.city}</div>
+                <div className="text-[11px] font-mono text-[#5C6475]">
                   {sourceZoneObj.country} · {conversionResult.sourceOffset || 'UTC'}
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-neutral-400" />
+              <ChevronDown className="w-4 h-4 text-[#8E96A8]" />
             </button>
 
             {/* Custom Searchable Dropdown */}
             {sourceDropdownOpen && (
-              <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white border border-neutral-200 rounded-2xl shadow-xl p-2 space-y-2 max-h-72 flex flex-col">
+              <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white border border-[#E1E5EC] rounded-2xl shadow-xl p-2 space-y-2 max-h-72 flex flex-col">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-3" />
+                  <Search className="w-3.5 h-3.5 text-[#8E96A8] absolute left-3 top-3" />
                   <input
                     type="text"
                     value={sourceSearch}
                     onChange={(e) => setSourceSearch(e.target.value)}
                     placeholder="Search city, country, or code..."
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936]"
+                    className="w-full pl-8 pr-3 py-2 text-xs soft-input rounded-xl focus:outline-none"
                     autoFocus
                   />
                 </div>
-                <div className="overflow-y-auto space-y-1 flex-1">
+                <div data-lenis-prevent className="overflow-y-auto space-y-1 flex-1">
                   {filteredSourceZones.map(z => (
                     <button
                       key={z.id}
@@ -464,12 +461,12 @@ export default function TimeZoneConverter() {
                         setSourceDropdownOpen(false);
                       }}
                       className={`w-full px-3 py-2 text-left rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                        sourceZone === z.id ? 'bg-[#111111] text-[#D6B46A]' : 'hover:bg-neutral-100 text-neutral-800'
+                        sourceZone === z.id ? 'soft-pill-primary' : 'hover:bg-[#EEF0F4] text-[#1A1D24]'
                       }`}
                     >
                       <div>
                         <div className="font-bold">{z.city}</div>
-                        <div className={`text-[10px] ${sourceZone === z.id ? 'text-[#D6B46A]/80' : 'text-neutral-400'}`}>
+                        <div className={`text-[10px] ${sourceZone === z.id ? 'text-white/80' : 'text-[#8E96A8]'}`}>
                           {z.country} · {z.standardAbbr}
                         </div>
                       </div>
@@ -486,47 +483,47 @@ export default function TimeZoneConverter() {
             <button
               type="button"
               onClick={handleSwap}
-              className="p-3 bg-neutral-100 hover:bg-[#111111] hover:text-[#D6B46A] border border-neutral-200 rounded-2xl transition-all cursor-pointer shadow-sm active:scale-90"
-              title="Swap Source and Destination"
+              aria-label="Swap Source and Destination"
+              className="p-3 soft-pill-secondary rounded-2xl transition-all cursor-pointer active:scale-90"
             >
-              <ArrowRightLeft className="w-4 h-4" />
+              <ArrowRightLeft className="w-4 h-4 text-[#6355E8]" />
             </button>
           </div>
 
           {/* Destination Time Zone Selector (5 cols) */}
           <div className="md:col-span-5 relative" ref={targetDropdownRef}>
-            <label className="text-xs font-bold text-neutral-900 mb-1.5 block">
+            <label className="text-xs font-bold text-[#1A1D24] mb-1.5 block">
               Destination Time Zone (To)
             </label>
             <button
               type="button"
               onClick={() => setTargetDropdownOpen(!targetDropdownOpen)}
-              className="w-full p-3.5 bg-neutral-50 hover:bg-neutral-100/80 border border-neutral-200 rounded-2xl text-left flex items-center justify-between transition-colors cursor-pointer"
+              className="w-full p-3.5 soft-card-elevated text-left flex items-center justify-between transition-colors cursor-pointer"
             >
               <div>
-                <div className="font-bold text-sm text-neutral-900">{targetZoneObj.city}</div>
-                <div className="text-[11px] font-mono text-neutral-500">
+                <div className="font-bold text-sm text-[#1A1D24]">{targetZoneObj.city}</div>
+                <div className="text-[11px] font-mono text-[#5C6475]">
                   {targetZoneObj.country} · {conversionResult.targetOffset || 'UTC'}
                 </div>
               </div>
-              <ChevronDown className="w-4 h-4 text-neutral-400" />
+              <ChevronDown className="w-4 h-4 text-[#8E96A8]" />
             </button>
 
             {/* Custom Searchable Dropdown */}
             {targetDropdownOpen && (
-              <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white border border-neutral-200 rounded-2xl shadow-xl p-2 space-y-2 max-h-72 flex flex-col">
+              <div className="absolute top-full left-0 right-0 mt-2 z-30 bg-white border border-[#E1E5EC] rounded-2xl shadow-xl p-2 space-y-2 max-h-72 flex flex-col">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-3" />
+                  <Search className="w-3.5 h-3.5 text-[#8E96A8] absolute left-3 top-3" />
                   <input
                     type="text"
                     value={targetSearch}
                     onChange={(e) => setTargetSearch(e.target.value)}
                     placeholder="Search city, country, or code..."
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:border-[#A68936]"
+                    className="w-full pl-8 pr-3 py-2 text-xs soft-input rounded-xl focus:outline-none"
                     autoFocus
                   />
                 </div>
-                <div className="overflow-y-auto space-y-1 flex-1">
+                <div data-lenis-prevent className="overflow-y-auto space-y-1 flex-1">
                   {filteredTargetZones.map(z => (
                     <button
                       key={z.id}
@@ -536,12 +533,12 @@ export default function TimeZoneConverter() {
                         setTargetDropdownOpen(false);
                       }}
                       className={`w-full px-3 py-2 text-left rounded-xl text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                        targetZone === z.id ? 'bg-[#111111] text-[#D6B46A]' : 'hover:bg-neutral-100 text-neutral-800'
+                        targetZone === z.id ? 'soft-pill-primary' : 'hover:bg-[#EEF0F4] text-[#1A1D24]'
                       }`}
                     >
                       <div>
                         <div className="font-bold">{z.city}</div>
-                        <div className={`text-[10px] ${targetZone === z.id ? 'text-[#D6B46A]/80' : 'text-neutral-400'}`}>
+                        <div className={`text-[10px] ${targetZone === z.id ? 'text-white/80' : 'text-[#8E96A8]'}`}>
                           {z.country} · {z.standardAbbr}
                         </div>
                       </div>
@@ -555,9 +552,9 @@ export default function TimeZoneConverter() {
         </div>
 
         {/* Big Converted Result Display Card */}
-        <div className="p-6 bg-gradient-to-br from-neutral-900 to-neutral-950 text-white rounded-3xl border border-neutral-800 space-y-5">
+        <div className="p-6 soft-card-elevated space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-mono text-[#D6B46A] uppercase tracking-wider font-bold flex items-center gap-1.5">
+            <span className="text-xs font-mono text-[#6355E8] uppercase tracking-wider font-bold flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5" />
               Converted Result
             </span>
@@ -565,10 +562,10 @@ export default function TimeZoneConverter() {
             {/* Day difference badge */}
             <span className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${
               conversionResult.dayDifference === 'same'
-                ? 'bg-neutral-800 text-neutral-300 border-neutral-700'
+                ? 'bg-[#E9ECF1] text-[#5C6475] border-[#D5DAE4]'
                 : conversionResult.dayDifference === 'next'
-                ? 'bg-emerald-950/80 text-emerald-400 border-emerald-800'
-                : 'bg-amber-950/80 text-amber-400 border-amber-800'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-amber-50 text-amber-700 border-amber-200'
             }`}>
               {conversionResult.dayDifference === 'same' 
                 ? 'Same Calendar Day' 
@@ -580,37 +577,37 @@ export default function TimeZoneConverter() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Source Display */}
-            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 space-y-1">
-              <span className="text-[11px] font-mono text-neutral-400 uppercase">
+            <div className="p-4 bg-[#E9ECF1] rounded-2xl border border-[#D5DAE4] space-y-1 shadow-inner">
+              <span className="text-[11px] font-mono text-[#5C6475] uppercase">
                 {sourceZoneObj.city} ({conversionResult.sourceOffset})
               </span>
-              <div className="text-xl sm:text-2xl font-bold font-display text-white">
+              <div className="text-xl sm:text-2xl font-bold font-display text-[#1A1D24]">
                 {conversionResult.sourceDisplay}
               </div>
             </div>
 
             {/* Target Display */}
-            <div className="p-4 bg-[#D6B46A]/10 rounded-2xl border border-[#D6B46A]/30 space-y-1">
-              <span className="text-[11px] font-mono text-[#D6B46A] uppercase font-bold">
+            <div className="p-4 bg-[#6355E8]/8 rounded-2xl border border-[#6355E8]/25 space-y-1">
+              <span className="text-[11px] font-mono text-[#6355E8] uppercase font-bold">
                 {targetZoneObj.city} ({conversionResult.targetOffset})
               </span>
-              <div className="text-xl sm:text-2xl font-bold font-display text-[#D6B46A]">
+              <div className="text-xl sm:text-2xl font-bold font-display text-[#6355E8]">
                 {conversionResult.targetDisplay}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
-            <span className="text-xs font-mono text-neutral-300">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E1E5EC]">
+            <span className="text-xs font-mono text-[#5C6475]">
               {conversionResult.diffExplanation}
             </span>
 
             <button
               type="button"
               onClick={handleCopySummary}
-              className="px-4 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-1.5 soft-pill-primary text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied Summary!' : 'Copy Summary'}</span>
             </button>
           </div>
@@ -618,13 +615,13 @@ export default function TimeZoneConverter() {
       </div>
 
       {/* Global Business Hub Multi-City Quick Comparison Grid */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-7 space-y-4">
+      <div className="soft-card-elevated p-6 sm:p-7 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#111111] uppercase tracking-wide font-mono flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#A68936]" />
+          <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono flex items-center gap-2">
+            <Globe className="w-4 h-4 text-[#6355E8]" />
             Simultaneous Multi-City Office Time Matrix
           </h3>
-          <span className="text-[11px] text-neutral-400 font-mono hidden sm:inline">Based on Selected Instant</span>
+          <span className="text-[11px] text-[#8E96A8] font-mono hidden sm:inline">Based on Selected Instant</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -637,14 +634,14 @@ export default function TimeZoneConverter() {
                 key={hub.id}
                 className={`p-3.5 rounded-xl border transition-all ${
                   isSelected 
-                    ? 'bg-[#FFFDF8] border-[#D6B46A] shadow-sm' 
-                    : 'bg-neutral-50 border-neutral-200'
+                    ? 'bg-[#6355E8]/8 border-[#6355E8]/30 shadow-xs' 
+                    : 'bg-[#F6F7FA] border-[#E1E5EC]'
                 }`}
               >
-                <span className="text-xs font-bold text-neutral-900 block truncate">
+                <span className="text-xs font-bold text-[#1A1D24] block truncate">
                   {hub.name}
                 </span>
-                <span className="font-mono text-xs text-neutral-600 mt-1 block">
+                <span className="font-mono text-xs text-[#5C6475] mt-1 block">
                   {timeFormatted}
                 </span>
               </div>
@@ -654,24 +651,24 @@ export default function TimeZoneConverter() {
       </div>
 
       {/* Frequently Asked Questions */}
-      <div className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#111111]">Frequently Asked Questions</h3>
-        <div className="space-y-4 text-xs text-neutral-700">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
+        <div className="space-y-4 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-neutral-900">How does this tool handle Daylight Saving Time (DST)?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">How does this tool handle Daylight Saving Time (DST)?</p>
+            <p className="mt-1">
               The converter leverages the browser’s native IANA time zone database (tzdb) through <code>Intl.DateTimeFormat</code>. Because time is calculated against the selected calendar date, summer vs winter clock shifts (e.g. EST to EDT, GMT to BST) are calculated automatically and 100% accurately.
             </p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">What is the difference between UTC and GMT?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">What is the difference between UTC and GMT?</p>
+            <p className="mt-1">
               UTC (Coordinated Universal Time) is the scientific atomic time standard used internationally. GMT (Greenwich Mean Time) is an actual geographic time zone used in the UK and parts of Europe/Africa during the winter months. For practical calculation purposes, UTC+00:00 and GMT share the exact same offset.
             </p>
           </div>
           <div>
-            <p className="font-bold text-neutral-900">Does this tool track or send my location?</p>
-            <p className="text-neutral-600 mt-1">
+            <p className="font-bold text-[#1A1D24]">Does this tool track or send my location?</p>
+            <p className="mt-1">
               No. When clicking "Use Current Time", the application reads the local system clock on your device. No geolocation permissions are requested, and zero data is sent to our servers.
             </p>
           </div>
@@ -679,40 +676,40 @@ export default function TimeZoneConverter() {
       </div>
 
       {/* Related Tools Recommendations */}
-      <div className="bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl p-6 space-y-3">
-        <span className="text-xs font-mono text-[#A68936] font-bold uppercase tracking-wider">Related Productivity Tools</span>
+      <div className="soft-bento-card p-6 space-y-3">
+        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Productivity Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
             to="/tools/age-calculator"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>Age Calculator</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Calculate precision chronological milestones and birthdays.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Calculate precision chronological milestones and birthdays.</p>
           </Link>
 
           <Link
             to="/tools/website-project-scope-builder"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>Project Scope Builder</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Estimate timelines and sprint allocations across time zones.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Estimate timelines and sprint allocations across time zones.</p>
           </Link>
 
           <Link
             to="/tools/calculator"
-            className="p-3 bg-white border border-neutral-200 hover:border-[#D6B46A] rounded-xl transition-all group"
+            className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-neutral-900 group-hover:text-[#A68936] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
               <span>Universal Calculator</span>
-              <ArrowRight className="w-3.5 h-3.5 text-neutral-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-neutral-500 mt-1">Scientific, financial, and unit conversions engine.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Scientific, financial, and unit conversions engine.</p>
           </Link>
         </div>
       </div>

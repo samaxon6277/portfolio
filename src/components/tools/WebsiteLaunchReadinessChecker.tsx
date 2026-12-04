@@ -333,48 +333,48 @@ export default function WebsiteLaunchReadinessChecker() {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="launch-readiness-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="launch-readiness-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
               <Rocket className="w-3.5 h-3.5" />
               <span>Production Deployment Pre-Flight</span>
             </div>
             <div className="flex items-center gap-2">
-              <label className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border border-white/15">
-                <Upload className="w-3.5 h-3.5 text-[#D6B46A]" />
+              <label className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5">
+                <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
                 <span>Import JSON</span>
-                <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
+                <input type="file" accept=".json" onChange={handleImportJson} className="sr-only" />
               </label>
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border border-white/15"
-                title="Reset all checklist items"
+                className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                aria-label="Reset all checklist items"
               >
-                <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+                <RotateCcw className="w-3.5 h-3.5 text-rose-500" />
                 <span>Reset</span>
               </button>
             </div>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#151821]">
             Website Launch Readiness Checker
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
             Execute an exhaustive pre-launch inspection across Core Functionality, Responsive Usability, Technical SEO, Core Web Vitals, Web Accessibility (WCAG), Security Hardening, and Legal Disclosures prior to deploying to production.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-neutral-400">
+          <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#5A6275]">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D6B46A]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8]" />
               Client-side private storage (no credentials uploaded)
             </span>
-            <span className="flex items-center gap-1.5 text-neutral-400">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
+            <span className="flex items-center gap-1.5 text-[#5A6275]">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
               Technical checklist & diagnostic utility, not legal certification
             </span>
           </div>
@@ -382,15 +382,15 @@ export default function WebsiteLaunchReadinessChecker() {
       </div>
 
       {/* Optional Automated Probe Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-3">
+      <div className="p-4 sm:p-5 rounded-2xl soft-card-elevated space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#D6B46A]" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+            <Search className="w-4 h-4 text-[#6355E8]" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
               Automated Diagnostic Ingestion (Optional)
             </h3>
           </div>
-          <span className="text-[11px] text-[#8A8178]">
+          <span className="text-[11px] text-[#8E96A8]">
             Probes remote URL for automated SEO & SSL evidence mapping
           </span>
         </div>
@@ -402,18 +402,18 @@ export default function WebsiteLaunchReadinessChecker() {
               value={probeUrl}
               onChange={(e) => setProbeUrl(e.target.value)}
               placeholder="e.g. https://yourbrand.com"
-              className="w-full h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D6B46A]/40 focus:border-[#D6B46A]"
+              className="w-full h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
               disabled={isProbing}
             />
           </div>
           <button
             type="submit"
             disabled={isProbing || !probeUrl.trim()}
-            className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0 shadow-md"
+            className="h-11 px-6 rounded-xl soft-pill-primary text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
           >
             {isProbing ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D6B46A]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
                 <span>Probing Target...</span>
               </>
             ) : (
@@ -435,32 +435,32 @@ export default function WebsiteLaunchReadinessChecker() {
 
       {/* Metrics Dashboard */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Readiness Score</span>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">Readiness Score</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-display text-neutral-900">{metrics.score}%</span>
-            <span className="text-[10px] font-mono text-[#8F722E] font-bold">Passing</span>
+            <span className="text-2xl font-bold font-display text-[#151821]">{metrics.score}%</span>
+            <span className="text-[10px] font-mono text-[#6355E8] font-bold">Passing</span>
           </div>
-          <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
-            <div className="h-full bg-[#D6B46A] transition-all duration-300" style={{ width: `${metrics.score}%` }} />
+          <div className="w-full h-1.5 bg-[#E9ECF1] rounded-full overflow-hidden">
+            <div className="h-full bg-[#6355E8] transition-all duration-300" style={{ width: `${metrics.score}%` }} />
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Completed</span>
-          <div className="text-2xl font-bold font-display text-neutral-900">{metrics.completionPercent}%</div>
-          <span className="text-[10px] text-neutral-400 block">{metrics.total - metrics.notChecked} of {metrics.total} items</span>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">Completed</span>
+          <div className="text-2xl font-bold font-display text-[#151821]">{metrics.completionPercent}%</div>
+          <span className="text-[10px] text-[#8E96A8] block">{metrics.total - metrics.notChecked} of {metrics.total} items</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
           <span className="text-[11px] text-emerald-700 font-bold uppercase tracking-wider flex items-center gap-1">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Passed
           </span>
           <div className="text-2xl font-bold font-display text-emerald-700">{metrics.passed}</div>
-          <span className="text-[10px] text-neutral-400 block">Verified production ready</span>
+          <span className="text-[10px] text-[#8E96A8] block">Verified production ready</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
           <span className="text-[11px] text-rose-700 font-bold uppercase tracking-wider flex items-center gap-1">
             <XCircle className="w-3.5 h-3.5 text-rose-600" /> Failed
           </span>
@@ -468,18 +468,18 @@ export default function WebsiteLaunchReadinessChecker() {
           <span className="text-[10px] text-rose-500 font-bold block">Action required</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
           <span className="text-[11px] text-amber-700 font-bold uppercase tracking-wider flex items-center gap-1">
             <HelpCircle className="w-3.5 h-3.5 text-amber-600" /> Review
           </span>
           <div className="text-2xl font-bold font-display text-amber-700">{metrics.needsReview}</div>
-          <span className="text-[10px] text-neutral-400 block">Needs manual check</span>
+          <span className="text-[10px] text-[#8E96A8] block">Needs manual check</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Unchecked</span>
-          <div className="text-2xl font-bold font-display text-neutral-400">{metrics.notChecked}</div>
-          <span className="text-[10px] text-neutral-400 block">Awaiting evaluation</span>
+        <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+          <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">Unchecked</span>
+          <div className="text-2xl font-bold font-display text-[#8E96A8]">{metrics.notChecked}</div>
+          <span className="text-[10px] text-[#8E96A8] block">Awaiting evaluation</span>
         </div>
       </div>
 
@@ -512,7 +512,7 @@ export default function WebsiteLaunchReadinessChecker() {
       {/* Filter and Control Bar */}
       <div className="space-y-4">
         {/* Category Scroll Tabs */}
-        <div className="overflow-x-auto pb-1 scrollbar-none">
+        <div className="overflow-x-auto pb-1 scrollbar-none" data-lenis-prevent>
           <div className="flex items-center gap-1.5 min-w-max">
             {categoriesList.map(cat => {
               const count = cat === 'All' ? items.length : items.filter(i => i.category === cat).length;
@@ -524,13 +524,13 @@ export default function WebsiteLaunchReadinessChecker() {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                     isSelected
-                      ? 'bg-[#111111] text-[#D6B46A] shadow-sm'
-                      : 'bg-white hover:bg-neutral-100 text-neutral-600 border border-neutral-200'
+                      ? 'soft-pill-primary text-white'
+                      : 'soft-pill-secondary text-[#5A6275] hover:text-[#151821]'
                   }`}
                 >
                   <span>{cat}</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                    isSelected ? 'bg-[#D6B46A]/20 text-[#D6B46A]' : 'bg-neutral-100 text-neutral-500'
+                    isSelected ? 'bg-white/20 text-white' : 'bg-[#E9ECF1] text-[#5A6275]'
                   }`}>
                     {count}
                   </span>
@@ -541,16 +541,16 @@ export default function WebsiteLaunchReadinessChecker() {
         </div>
 
         {/* Search, Status Filter & Export Controls */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 shadow-xs">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 soft-card-elevated p-3.5 rounded-2xl">
           <div className="flex flex-1 items-center gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8E96A8]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search checklist items, descriptions, or notes..."
-                className="w-full h-9 pl-9 pr-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="w-full h-9 pl-9 pr-4 text-xs soft-input rounded-xl focus:outline-none"
               />
             </div>
 
@@ -600,21 +600,21 @@ export default function WebsiteLaunchReadinessChecker() {
             return (
               <div
                 key={item.id}
-                className={`p-4 sm:p-5 rounded-2xl bg-white border transition-all duration-200 shadow-xs space-y-3.5 ${
+                className={`p-4 sm:p-5 rounded-2xl soft-card-elevated border transition-all duration-200 space-y-3.5 ${
                   item.status === 'passed'
-                    ? 'border-emerald-200 bg-emerald-50/10'
+                    ? 'border-emerald-200 bg-emerald-50/15'
                     : item.status === 'failed'
                     ? 'border-rose-300 bg-rose-50/20'
                     : item.status === 'needs_review'
                     ? 'border-amber-300 bg-amber-50/15'
-                    : 'border-neutral-200 hover:border-[#D6B46A]/50'
+                    : 'border-white/90 hover:border-[#6355E8]/30'
                 }`}
               >
                 {/* Header & Status Buttons */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="space-y-1 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 font-bold">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#5A6275] font-bold">
                         {item.category}
                       </span>
                       <span className={`px-2 py-0.5 rounded text-[9.5px] font-mono font-bold uppercase ${
@@ -622,30 +622,30 @@ export default function WebsiteLaunchReadinessChecker() {
                           ? 'bg-rose-100 text-rose-800'
                           : item.priority === 'high'
                           ? 'bg-amber-100 text-amber-800'
-                          : 'bg-neutral-100 text-neutral-700'
+                          : 'bg-[#E9ECF1] text-[#5A6275]'
                       }`}>
                         {item.priority} Priority
                       </span>
                     </div>
 
-                    <h4 className="font-display text-sm sm:text-base font-bold text-neutral-900">
+                    <h4 className="font-display text-sm sm:text-base font-bold text-[#151821]">
                       {item.title}
                     </h4>
 
-                    <p className="text-xs text-neutral-600 leading-relaxed max-w-4xl">
+                    <p className="text-xs text-[#5A6275] leading-relaxed max-w-4xl">
                       {item.description}
                     </p>
                   </div>
 
                   {/* Status Toggle Button Group */}
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0 bg-neutral-50 p-1 rounded-xl border border-neutral-200">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0 soft-input p-1 rounded-xl">
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(item.id, 'passed')}
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                         item.status === 'passed'
                           ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-neutral-600 hover:text-emerald-700 hover:bg-emerald-50'
+                          : 'text-[#5A6275] hover:text-emerald-700 hover:bg-emerald-50'
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -658,7 +658,7 @@ export default function WebsiteLaunchReadinessChecker() {
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                         item.status === 'failed'
                           ? 'bg-rose-600 text-white shadow-xs'
-                          : 'text-neutral-600 hover:text-rose-700 hover:bg-rose-50'
+                          : 'text-[#5A6275] hover:text-rose-700 hover:bg-rose-50'
                       }`}
                     >
                       <XCircle className="w-3.5 h-3.5" />
@@ -671,7 +671,7 @@ export default function WebsiteLaunchReadinessChecker() {
                       className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                         item.status === 'needs_review'
                           ? 'bg-amber-500 text-white shadow-xs'
-                          : 'text-neutral-600 hover:text-amber-700 hover:bg-amber-50'
+                          : 'text-[#5A6275] hover:text-amber-700 hover:bg-amber-50'
                       }`}
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
@@ -683,8 +683,8 @@ export default function WebsiteLaunchReadinessChecker() {
                       onClick={() => handleUpdateStatus(item.id, 'not_applicable')}
                       className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                         item.status === 'not_applicable'
-                          ? 'bg-neutral-700 text-white'
-                          : 'text-neutral-400 hover:text-neutral-700'
+                          ? 'bg-[#151821] text-white'
+                          : 'text-[#8E96A8] hover:text-[#151821]'
                       }`}
                     >
                       N/A
@@ -693,10 +693,10 @@ export default function WebsiteLaunchReadinessChecker() {
                 </div>
 
                 {/* Remediation Fix Banner */}
-                <div className="p-3 rounded-xl bg-neutral-50/80 border border-neutral-100 flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-[#D6B46A] shrink-0 mt-0.5" />
-                  <div className="text-xs text-neutral-700 leading-relaxed flex-1">
-                    <strong className="text-neutral-900 font-bold">Suggested Remediation: </strong>
+                <div className="p-3 rounded-xl soft-input flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                  <div className="text-xs text-[#5A6275] leading-relaxed flex-1">
+                    <strong className="text-[#151821] font-bold">Suggested Remediation: </strong>
                     {item.suggestedFix}
                   </div>
                 </div>
@@ -706,7 +706,7 @@ export default function WebsiteLaunchReadinessChecker() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       {item.evidence && (
-                        <span className="text-[11px] font-mono text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded border border-neutral-200">
+                        <span className="text-[11px] font-mono text-[#5A6275] soft-input px-2 py-0.5 rounded">
                           Evidence: {item.evidence}
                         </span>
                       )}
@@ -715,7 +715,7 @@ export default function WebsiteLaunchReadinessChecker() {
                     <button
                       type="button"
                       onClick={() => setExpandedNotesId(isNotesExpanded ? null : item.id)}
-                      className="text-xs font-bold text-[#8F722E] hover:text-[#111111] transition-colors cursor-pointer flex items-center gap-1"
+                      className="text-xs font-bold text-[#6355E8] hover:text-[#151821] transition-colors cursor-pointer flex items-center gap-1"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>{isNotesExpanded ? 'Hide Notes' : item.notes ? 'Edit Notes' : '+ Add Notes & Evidence'}</span>
@@ -725,7 +725,7 @@ export default function WebsiteLaunchReadinessChecker() {
                   {isNotesExpanded && (
                     <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-3 animate-fade-in">
                       <div>
-                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">
+                        <label className="block text-[11px] font-bold text-[#151821] mb-1">
                           Audit Notes & Observations
                         </label>
                         <textarea
@@ -733,11 +733,11 @@ export default function WebsiteLaunchReadinessChecker() {
                           onChange={(e) => handleUpdateNotes(item.id, e.target.value)}
                           placeholder="e.g. Tested on iPhone 15 Safari; CTA modal opens smoothly."
                           rows={2}
-                          className="w-full p-2.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                          className="w-full p-2.5 text-xs soft-input rounded-xl focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-neutral-700 mb-1">
+                        <label className="block text-[11px] font-bold text-[#151821] mb-1">
                           Technical Evidence / Link / Selector
                         </label>
                         <textarea
@@ -745,7 +745,7 @@ export default function WebsiteLaunchReadinessChecker() {
                           onChange={(e) => handleUpdateEvidence(item.id, e.target.value)}
                           placeholder="e.g. Header nav inspected at commit 4f2a1b; response headers include HSTS."
                           rows={2}
-                          className="w-full p-2.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                          className="w-full p-2.5 text-xs soft-input rounded-xl focus:outline-none"
                         />
                       </div>
                     </div>

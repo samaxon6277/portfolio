@@ -1,21 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ShieldAlert, CheckCircle2, AlertTriangle, Clock, Search, 
-  ExternalLink, MessageSquare, Phone, Mail, Globe, Wrench, 
-  Trash2, RefreshCw, Filter, ArrowUpRight, Terminal, Check, User
+  Search, ExternalLink, MessageSquare, Phone, Mail, Globe, 
+  Trash2, RefreshCw, Check, User, X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { WebsiteAuditLead } from '../../types';
 import { supabaseService } from '../../utils/supabaseService';
 import { useCustomUi } from '../../context/CustomUiContext';
-import CustomSelect from '../CustomSelect';
+import CustomSelect from '../ui/CustomSelect';
+import SlidingPillTrack from '../ui/SlidingPillTrack';
 
 interface AuditLeadsTabProps {
   onLeadCountChange?: (count: number) => void;
 }
 
 export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps) {
-  const { showConfirm } = useCustomUi();
+  const { showConfirm, showToast } = useCustomUi();
   const [leads, setLeads] = useState<WebsiteAuditLead[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -23,15 +23,12 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'urgent_48h' | 'high' | 'standard'>('all');
   const [selectedLead, setSelectedLead] = useState<WebsiteAuditLead | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
 
   const fetchLeads = async () => {
     setLoading(true);
     try {
-      // 1. Fetch from supabase service (handles Supabase + localStorage fallback)
       const data = await supabaseService.getWebsiteAuditLeads();
 
-      // 2. Also query server API to merge any in-memory leads
       try {
         const res = await fetch('/api/admin/audit-leads');
         const json = await res.json();
@@ -42,7 +39,7 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
             const mapped: WebsiteAuditLead = {
               id: l.id,
               ticketNumber: l.ticket_number || l.ticketNumber || 'AUDIT-000',
-              clientName: l.client_name || l.clientName || 'Anonymous',
+              clientName: l.client_name || l.clientName || 'Prospect',
               businessName: l.business_name || l.businessName,
               email: l.email,
               phone: l.phone,
@@ -91,11 +88,6 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
     return () => window.removeEventListener('samaxon_audit_leads_updated', handleUpdate);
   }, []);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 3000);
-  };
-
   const handleUpdateStatus = async (lead: WebsiteAuditLead, nextStatus: WebsiteAuditLead['status']) => {
     setIsUpdating(true);
     const updated = { ...lead, status: nextStatus };
@@ -113,7 +105,7 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
       if (selectedLead?.id === lead.id) {
         setSelectedLead(updated);
       }
-      showToast(`Ticket status updated to "${nextStatus.replace('_', ' ').toUpperCase()}".`);
+      showToast(`Ticket status updated to ${nextStatus.replace('_', ' ')}.`, 'success');
     } catch (err) {
       console.error('Failed to update lead status:', err);
     } finally {
@@ -135,7 +127,7 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
           } catch {}
           setLeads(prev => prev.filter(l => l.id !== leadId));
           if (selectedLead?.id === leadId) setSelectedLead(null);
-          showToast('Ticket removed.');
+          showToast('Audit ticket removed.', 'success');
         } catch (err) {
           console.error('Failed to delete lead:', err);
         }
@@ -159,122 +151,142 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
 
   const urgentCount = leads.filter(l => l.priority === 'urgent_48h' && l.status !== 'fixed').length;
   const newCount = leads.filter(l => l.status === 'new').length;
+  const fixedCount = leads.filter(l => l.status === 'fixed').length;
+
+  const getStatusBadge = (status: string) => {
+    switch ((status || 'new').toLowerCase()) {
+      case 'new':
+        return 'bg-[linear-gradient(135deg,#7CC4FA_0%,#38BDF8_100%)] text-sky-950 shadow-[0_4px_10px_-2px_rgba(56,189,248,0.28)]';
+      case 'contacted':
+        return 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_4px_10px_-2px_rgba(99,85,232,0.3)]';
+      case 'in_progress':
+        return 'bg-[linear-gradient(135deg,#FBBF24_0%,#F59E0B_100%)] text-amber-950 shadow-[0_4px_10px_-2px_rgba(245,158,11,0.28)]';
+      case 'fixed':
+        return 'bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white shadow-[0_4px_10px_-2px_rgba(16,185,129,0.3)]';
+      default:
+        return 'bg-[#E9ECF1] text-[#5B6475]';
+    }
+  };
+
+  const statusTabs = [
+    { id: 'all', label: 'All Tickets', count: leads.length },
+    { id: 'new', label: 'New', count: newCount },
+    { id: 'contacted', label: 'Contacted', count: leads.filter(l => l.status === 'contacted').length },
+    { id: 'in_progress', label: 'In Progress', count: leads.filter(l => l.status === 'in_progress').length },
+    { id: 'fixed', label: 'Resolved', count: fixedCount },
+  ] as const;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 text-left">
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-20 right-8 z-50 bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/40 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-mono font-bold flex items-center gap-2"
-          >
-            <Check className="w-4 h-4 text-emerald-500" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Top Banner & Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-6">
+    <div className="space-y-5 text-left" id="audit-leads-tab">
+      {/* Top Executive Bento Header */}
+      <div className="bg-[#F6F7FA] border border-white/90 rounded-[28px] p-5 sm:p-6 shadow-[0_18px_38px_-10px_rgba(23,26,36,0.06),inset_0_1px_0_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold block">
-            Client Diagnostic Pipeline
+          <span className="text-xs font-semibold text-[#6355E8] tracking-tight block">
+            Diagnostic Funnel Submissions
           </span>
-          <h2 className="font-display font-black text-2xl text-[#111111] tracking-tight flex items-center gap-2.5">
-            <span>Website Bug Reports &amp; 48h Fix Requests</span>
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24] tracking-tight flex items-center gap-2.5 mt-0.5">
+            <span>Website Audit &amp; 48h Fix Requests</span>
             {newCount > 0 && (
-              <span className="px-2.5 py-0.5 bg-rose-500 text-white rounded-full text-xs font-mono font-bold animate-pulse">
+              <span className="px-3 py-0.5 bg-[#6355E8] text-white rounded-full text-xs font-mono font-bold tabular-nums">
                 {newCount} New
               </span>
             )}
           </h2>
-          <p className="text-xs text-[#8A8178] mt-1">
-            Submissions received from the Website Security &amp; Code Analyzer tool with requested remediation.
+          <p className="text-xs text-[#5B6475] mt-1">
+            Live diagnostic tickets submitted from the Website Analyzer, SEO, Speed, and AEO/GEO Audit tools.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={fetchLeads}
           disabled={loading}
-          className="self-start sm:self-auto px-4 py-2 bg-[#FFFDF8] hover:bg-[#F4EFE6] border border-[#D6B46A]/30 text-[#111111] rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+          className="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-[#E9ECF1] border border-slate-900/[0.08] text-[#171A24] text-xs font-semibold shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all flex items-center gap-2 cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#BFA15A] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-[#6355E8] ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Queue</span>
         </button>
       </div>
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#D6B46A]/20 p-4 rounded-2xl shadow-xs">
-          <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">Total Ingested</span>
-          <div className="text-2xl font-black font-display text-[#111111] my-1">{leads.length}</div>
-          <span className="text-[10px] text-[#8A8178]">Audit diagnostic tickets</span>
+        <div className="bg-white border border-slate-900/[0.06] p-4 rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+          <span className="text-xs font-semibold text-[#5B6475] block">Total Tickets</span>
+          <div className="text-2xl font-bold font-display text-[#171A24] my-1 tabular-nums">{leads.length}</div>
+          <span className="text-[11px] text-[#8C96A8]">Audit diagnostic leads</span>
         </div>
 
-        <div className="bg-white border border-rose-500/20 p-4 rounded-2xl shadow-xs">
-          <span className="text-[10px] font-mono uppercase font-bold text-rose-600 block">48-Hour Emergency SLA</span>
-          <div className="text-2xl font-black font-display text-rose-700 my-1">{urgentCount}</div>
-          <span className="text-[10px] text-rose-500 font-medium">Critical rapid turnarounds</span>
+        <div className="bg-white border border-slate-900/[0.06] p-4 rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+          <span className="text-xs font-semibold text-rose-600 block">48-Hour Urgent SLA</span>
+          <div className="text-2xl font-bold font-display text-rose-600 my-1 tabular-nums">{urgentCount}</div>
+          <span className="text-[11px] text-[#5B6475]">Priority turnarounds</span>
         </div>
 
-        <div className="bg-white border border-amber-500/20 p-4 rounded-2xl shadow-xs">
-          <span className="text-[10px] font-mono uppercase font-bold text-amber-700 block">Pending Triage</span>
-          <div className="text-2xl font-black font-display text-amber-800 my-1">{newCount}</div>
-          <span className="text-[10px] text-amber-600">Awaiting engineer contact</span>
+        <div className="bg-white border border-slate-900/[0.06] p-4 rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+          <span className="text-xs font-semibold text-sky-600 block">Pending Triage</span>
+          <div className="text-2xl font-bold font-display text-sky-600 my-1 tabular-nums">{newCount}</div>
+          <span className="text-[11px] text-[#5B6475]">Awaiting engineer outreach</span>
         </div>
 
-        <div className="bg-white border border-emerald-500/20 p-4 rounded-2xl shadow-xs">
-          <span className="text-[10px] font-mono uppercase font-bold text-emerald-700 block">Completed &amp; Fixed</span>
-          <div className="text-2xl font-black font-display text-emerald-800 my-1">
-            {leads.filter(l => l.status === 'fixed').length}
-          </div>
-          <span className="text-[10px] text-emerald-600">Successfully resolved</span>
+        <div className="bg-white border border-slate-900/[0.06] p-4 rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+          <span className="text-xs font-semibold text-emerald-600 block">Resolved &amp; Fixed</span>
+          <div className="text-2xl font-bold font-display text-emerald-600 my-1 tabular-nums">{fixedCount}</div>
+          <span className="text-[11px] text-[#5B6475]">Completed remediations</span>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="bg-white border border-[#D6B46A]/20 p-4 rounded-2xl shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      {/* Zero-Glitch Sliding Soft-3D Status Filter Pill Bar */}
+      <SlidingPillTrack
+        items={statusTabs.map((tab) => {
+          const isActive = statusFilter === tab.id;
+          return {
+            id: tab.id,
+            label: tab.label,
+            badge: (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${
+                  isActive ? 'bg-[#6355E8] text-white' : 'bg-white/80 text-[#5B6475]'
+                }`}
+              >
+                {tab.count}
+              </span>
+            ),
+          };
+        })}
+        activeId={statusFilter}
+        onChange={setStatusFilter}
+        ariaLabel="Filter audit leads by status"
+        insetY={6}
+        trackClassName="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
+        pillClassName="rounded-full bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.08)]"
+        buttonClassName="px-4 py-2 rounded-full text-xs font-semibold gap-2"
+        activeButtonClassName="text-[#171A24]"
+        inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+      />
+
+      {/* Search & Priority Filter Bar */}
+      <div className="bg-white border border-slate-900/[0.06] p-4 rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#8A8178] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#8C96A8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by client name, website URL, phone, or ticket #..."
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-[#F4EFE6]/40 border border-[#D6B46A]/30 rounded-xl text-xs text-[#111111] placeholder:text-[#8A8178]/70 focus:outline-none focus:border-[#111111]"
+            className="w-full pl-10 pr-4 py-2.5 bg-[#E9ECF1] focus:bg-white border border-slate-900/[0.06] focus:border-[#6355E8] rounded-[14px] text-xs font-semibold text-[#171A24] placeholder:text-[#8C96A8] outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Status Filter */}
-          <div className="w-40">
-            <CustomSelect
-              value={statusFilter}
-              onChange={val => setStatusFilter(val as any)}
-              options={[
-                { value: 'all', label: 'All Statuses' },
-                { value: 'new', label: 'New (Unread)' },
-                { value: 'contacted', label: 'Contacted' },
-                { value: 'in_progress', label: 'In Progress' },
-                { value: 'fixed', label: 'Fixed' }
-              ]}
-              placeholder="Status"
-            />
-          </div>
-
-          {/* Priority Filter */}
+        <div className="flex items-center gap-2.5 flex-wrap">
           <div className="w-44">
             <CustomSelect
               value={priorityFilter}
               onChange={val => setPriorityFilter(val as any)}
               options={[
                 { value: 'all', label: 'All Priorities' },
-                { value: 'urgent_48h', label: '🚀 Urgent 48h SLA' },
-                { value: 'high', label: '⚡ High Priority' },
-                { value: 'standard', label: '🛠️ Standard' }
+                { value: 'urgent_48h', label: 'Urgent 48h SLA' },
+                { value: 'high', label: 'High Priority' },
+                { value: 'standard', label: 'Standard Priority' }
               ]}
               placeholder="Priority"
             />
@@ -282,371 +294,351 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
         </div>
       </div>
 
-      {/* Main Content Layout: Full-Width Table & Expansive Modal/View */}
-      <div className="space-y-4">
-        {/* Leads Table */}
-        <div className="space-y-3">
-          {loading ? (
-            <div className="p-12 text-center text-xs font-mono text-[#8A8178] bg-white rounded-3xl border border-[#D6B46A]/20">
-              <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#D6B46A]" />
-              Loading audit lead database...
-            </div>
-          ) : filteredLeads.length === 0 ? (
-            <div className="p-12 text-center text-xs text-[#8A8178] bg-white rounded-3xl border border-[#D6B46A]/20">
-              No audit bug submissions matched your filters.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredLeads.map(lead => {
-                const isSelected = selectedLead?.id === lead.id;
-                const isUrgent = lead.priority === 'urgent_48h';
-                const isNew = lead.status === 'new';
+      {/* Tickets Bento Cards Grid */}
+      <div>
+        {loading ? (
+          <div className="p-12 text-center text-xs font-semibold text-[#5B6475] bg-white rounded-[26px] border border-slate-900/[0.06]">
+            <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#6355E8]" />
+            Loading audit diagnostic tickets...
+          </div>
+        ) : filteredLeads.length === 0 ? (
+          <div className="p-12 text-center text-xs text-[#5B6475] bg-white rounded-[26px] border border-slate-900/[0.06]">
+            No audit diagnostic tickets matched your current filters.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredLeads.map(lead => {
+              const isSelected = selectedLead?.id === lead.id;
+              const isUrgent = lead.priority === 'urgent_48h';
 
-                return (
-                  <div
-                    key={lead.id}
-                    onClick={() => setSelectedLead(lead)}
-                    className={`p-5 rounded-2xl border transition-all cursor-pointer bg-white text-left flex flex-col justify-between space-y-4 hover:shadow-md ${
-                      isSelected 
-                        ? 'border-[#111111] ring-2 ring-[#D6B46A]' 
-                        : isNew 
-                        ? 'border-amber-400/80 shadow-xs' 
-                        : 'border-[#D6B46A]/20 hover:border-[#D6B46A]/60'
-                    }`}
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2 border-b border-black/5 pb-2.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono font-black text-xs text-[#111111]">
-                            #{lead.ticketNumber}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider ${
-                            isUrgent ? 'bg-rose-100 text-rose-800' : 'bg-[#F4EFE6] text-[#8A8178]'
-                          }`}>
-                            {lead.priority.replace('_', ' ')}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase ${
-                            lead.status === 'new' 
-                              ? 'bg-amber-100 text-amber-800' 
-                              : lead.status === 'fixed' 
-                              ? 'bg-emerald-100 text-emerald-800' 
-                              : 'bg-blue-100 text-blue-800'
-                          }`}>
-                            {lead.status.replace('_', ' ')}
-                          </span>
-                        </div>
-
-                        <span className="text-[10px] font-mono text-[#8A8178]">
-                          {new Date(lead.createdAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric'
-                          })}
+              return (
+                <div
+                  key={lead.id}
+                  onClick={() => setSelectedLead(lead)}
+                  className={`p-5 rounded-[22px] border transition-all cursor-pointer bg-white text-left flex flex-col justify-between space-y-4 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] hover:-translate-y-0.5 ${
+                    isSelected 
+                      ? 'border-[#6355E8] ring-2 ring-[#6355E8]/20' 
+                      : 'border-slate-900/[0.06] hover:border-[#6355E8]/40'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-900/[0.05] pb-2.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-xs text-[#171A24] tabular-nums">
+                          #{lead.ticketNumber}
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase ${
+                          isUrgent ? 'bg-rose-500/15 text-rose-700' : 'bg-[#E9ECF1] text-[#5B6475]'
+                        }`}>
+                          {lead.priority.replace('_', ' ')}
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold capitalize ${getStatusBadge(lead.status)}`}>
+                          {lead.status.replace('_', ' ')}
                         </span>
                       </div>
 
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-display font-black text-sm text-[#111111]">
-                            {lead.clientName}
-                          </span>
-                          {lead.businessName && (
-                            <span className="text-xs text-[#8A8178]">
-                              ({lead.businessName})
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 text-xs text-[#BFA15A] font-mono break-all font-semibold">
-                          <Globe className="w-3.5 h-3.5 shrink-0" />
-                          <span>{lead.websiteUrl}</span>
-                        </div>
-                      </div>
+                      <span className="text-[11px] font-mono text-[#8C96A8] tabular-nums">
+                        {new Date(lead.createdAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric'
+                        })}
+                      </span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-black/5">
-                      <div className="flex items-center gap-3">
-                        <div>
-                          <span className="text-[9px] font-mono uppercase text-[#8A8178] block leading-tight">Health</span>
-                          <span className={`font-display font-black text-sm ${
-                            lead.overallScore >= 80 ? 'text-emerald-600' : lead.overallScore >= 60 ? 'text-amber-600' : 'text-rose-600'
-                          }`}>
-                            {lead.overallScore}/100
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-display font-bold text-sm text-[#171A24]">
+                          {lead.clientName}
+                        </span>
+                        {lead.businessName && (
+                          <span className="text-xs text-[#5B6475]">
+                            ({lead.businessName})
                           </span>
-                        </div>
-                        {lead.criticalIssuesCount !== undefined && (
-                          <div>
-                            <span className="text-[9px] font-mono uppercase text-rose-600 block leading-tight">Critical</span>
-                            <span className="font-display font-black text-sm text-rose-600">
-                              {lead.criticalIssuesCount}
-                            </span>
-                          </div>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedLead(lead);
-                          }}
-                          className="px-3 py-1.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] rounded-xl text-xs font-mono font-bold uppercase transition-all"
-                        >
-                          View Details →
-                        </button>
+                      <div className="flex items-center gap-1.5 text-xs text-[#6355E8] font-mono break-all font-semibold">
+                        <Globe className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{lead.websiteUrl}</span>
                       </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
 
-        {/* Dedicated Expansive Lead Inspector Modal */}
-        <AnimatePresence>
-          {selectedLead && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/75 backdrop-blur-md overflow-y-auto">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                className="bg-white border border-[#D6B46A]/40 rounded-3xl p-6 sm:p-8 md:p-10 shadow-2xl max-w-4xl w-full my-auto text-left space-y-6 max-h-[90vh] overflow-y-auto"
-              >
-                {/* Modal Header */}
-                <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-5">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-mono uppercase tracking-widest text-[#D6B46A] font-bold">
-                        Website Audit Ticket Details
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
-                        selectedLead.priority === 'urgent_48h' ? 'bg-rose-100 text-rose-800' : 'bg-[#F4EFE6] text-[#8A8178]'
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-900/[0.05]">
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <span className="text-[10px] text-[#5B6475] block">Health Score</span>
+                        <span className={`font-display font-bold text-sm tabular-nums ${
+                          lead.overallScore >= 80 ? 'text-emerald-600' : lead.overallScore >= 60 ? 'text-amber-600' : 'text-rose-600'
+                        }`}>
+                          {lead.overallScore}/100
+                        </span>
+                      </div>
+                      {lead.criticalIssuesCount !== undefined && (
+                        <div>
+                          <span className="text-[10px] text-rose-600 block">Critical</span>
+                          <span className="font-display font-bold text-sm text-rose-600 tabular-nums">
+                            {lead.criticalIssuesCount}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedLead(lead);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.07] text-[#171A24] text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Inspect Ticket
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Elevated Slide-Over Audit Ticket Inspector Drawer */}
+      <AnimatePresence>
+        {selectedLead && (
+          <div className="fixed inset-0 z-50 flex justify-end p-2 sm:p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedLead(null)}
+              className="absolute inset-0 bg-slate-950/35 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+              data-lenis-prevent
+              className="relative w-full max-w-2xl bg-white border border-slate-900/[0.08] rounded-[28px] p-6 sm:p-8 shadow-[0_24px_64px_-12px_rgba(23,26,36,0.22)] h-full text-left space-y-6 overflow-y-auto"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-semibold text-[#6355E8]">
+                      Website Audit Ticket
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase ${
+                      selectedLead.priority === 'urgent_48h' ? 'bg-rose-500/15 text-rose-700' : 'bg-[#E9ECF1] text-[#5B6475]'
+                    }`}>
+                      {selectedLead.priority.replace('_', ' ')}
+                    </span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold capitalize ${getStatusBadge(selectedLead.status)}`}>
+                      {selectedLead.status.replace('_', ' ')}
+                    </span>
+                  </div>
+                  <h3 className="font-display font-bold text-2xl text-[#171A24] tabular-nums">
+                    Ticket #{selectedLead.ticketNumber}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedLead(null)}
+                  aria-label="Close details"
+                  className="w-9 h-9 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] text-[#5B6475] hover:text-[#171A24] flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Client Coordinates & Website Property */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 bg-[#F6F7FA] rounded-[20px] border border-slate-900/[0.05] space-y-2">
+                  <span className="text-xs font-semibold text-[#5B6475] block">
+                    Client Coordinates
+                  </span>
+                  <div className="space-y-1.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-[#6355E8] shrink-0" />
+                      <span className="font-bold text-[#171A24] text-sm">{selectedLead.clientName}</span>
+                      {selectedLead.businessName && <span className="text-[#5B6475]">({selectedLead.businessName})</span>}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-[#6355E8] shrink-0" />
+                      <a href={`mailto:${selectedLead.email}`} className="text-[#171A24] hover:text-[#6355E8] font-mono">
+                        {selectedLead.email}
+                      </a>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-[#6355E8] shrink-0" />
+                      <a href={`tel:${selectedLead.phone}`} className="text-[#171A24] hover:text-[#6355E8] font-mono tabular-nums">
+                        {selectedLead.phone}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-[#F6F7FA] rounded-[20px] border border-slate-900/[0.05] space-y-2">
+                  <span className="text-xs font-semibold text-[#5B6475] block">
+                    Audited Web Property
+                  </span>
+                  <div className="space-y-2">
+                    <a 
+                      href={selectedLead.websiteUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="text-xs text-[#6355E8] hover:underline font-mono font-bold flex items-center gap-1.5 break-all"
+                    >
+                      <Globe className="w-4 h-4 shrink-0" />
+                      <span>{selectedLead.websiteUrl}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                    <div className="text-[11px] font-mono text-[#5B6475] tabular-nums">
+                      Submitted: {new Date(selectedLead.createdAt).toLocaleString('en-US', {
+                        dateStyle: 'medium',
+                        timeStyle: 'short'
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Diagnostic Score Cards */}
+              <div>
+                <span className="text-xs font-bold text-[#171A24] block mb-2.5">
+                  Diagnostic Category Scores
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+                  {[
+                    { label: 'Overall', val: selectedLead.overallScore },
+                    { label: 'Security', val: selectedLead.securityScore },
+                    { label: 'SEO', val: selectedLead.seoScore },
+                    { label: 'Code', val: selectedLead.codeScore },
+                    { label: 'Speed', val: selectedLead.performanceScore },
+                  ].map((item) => (
+                    <div key={item.label} className="p-3 bg-[#F6F7FA] rounded-[16px] border border-slate-900/[0.05]">
+                      <span className="text-[11px] text-[#5B6475] block">{item.label}</span>
+                      <span className={`font-display font-bold text-lg tabular-nums ${
+                        item.val >= 80 ? 'text-emerald-600' : item.val >= 60 ? 'text-amber-600' : 'text-rose-600'
                       }`}>
-                        {selectedLead.priority.replace('_', ' ')}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-100 text-amber-800">
-                        {selectedLead.status.replace('_', ' ')}
+                        {item.val}/100
                       </span>
                     </div>
-                    <h3 className="font-display font-black text-2xl text-[#111111]">
-                      Ticket #{selectedLead.ticketNumber}
-                    </h3>
+                  ))}
+                </div>
+              </div>
+
+              {/* Remediations / Issues Checklist */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#171A24]">
+                    Detected Issues ({selectedLead.topIssues?.length || 0})
+                  </span>
+                  <span className="text-xs font-mono text-rose-600 font-semibold tabular-nums">
+                    {selectedLead.criticalIssuesCount || 0} Critical · {selectedLead.warningIssuesCount || 0} Warnings
+                  </span>
+                </div>
+                <div data-lenis-prevent className="space-y-2.5 max-h-64 overflow-y-auto pr-1 border border-slate-900/[0.06] rounded-[18px] p-3 bg-[#F6F7FA]">
+                  {selectedLead.topIssues && selectedLead.topIssues.length > 0 ? (
+                    selectedLead.topIssues.map((issue: any, iIdx: number) => (
+                      <div key={iIdx} className="p-3.5 bg-white rounded-[14px] border border-slate-900/[0.05] text-xs space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="font-bold text-[#171A24]">{issue.title}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase font-semibold ${
+                            issue.severity === 'critical' ? 'bg-rose-500/15 text-rose-700' : 'bg-amber-500/15 text-amber-800'
+                          }`}>
+                            {issue.severity}
+                          </span>
+                        </div>
+                        {issue.description && (
+                          <p className="text-xs text-[#5B6475] leading-relaxed">
+                            {issue.description}
+                          </p>
+                        )}
+                        {issue.recommendation && (
+                          <p className="text-xs font-mono text-[#6355E8] bg-[#F6F7FA] p-2.5 rounded-[10px]">
+                            Fix: {issue.recommendation}
+                          </p>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-xs text-[#5B6475] p-4 text-center">
+                      General performance and SEO optimization requested.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {selectedLead.clientNotes && (
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-[#171A24] block">
+                    Client Notes
+                  </span>
+                  <p className="text-xs text-[#171A24] bg-[#F6F7FA] p-4 rounded-[18px] border border-slate-900/[0.05] leading-relaxed">
+                    {selectedLead.clientNotes}
+                  </p>
+                </div>
+              )}
+
+              {/* Actions & WhatsApp Outreach */}
+              <div className="pt-4 border-t border-slate-900/[0.06] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-bold text-[#171A24] block">
+                      Update Workflow State
+                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {[
+                        { id: 'new', label: 'New' },
+                        { id: 'contacted', label: 'Contacted' },
+                        { id: 'in_progress', label: 'In Progress' },
+                        { id: 'fixed', label: 'Resolved' }
+                      ].map(st => (
+                        <button
+                          key={st.id}
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => handleUpdateStatus(selectedLead, st.id as any)}
+                          className={`py-2 px-3.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                            selectedLead.status === st.id
+                              ? 'bg-[#6355E8] text-white shadow-[0_6px_14px_-4px_rgba(99,85,232,0.4)]'
+                              : 'bg-[#E9ECF1] hover:bg-[#dfe3eb] text-[#171A24]'
+                          }`}
+                        >
+                          {st.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <button
-                    onClick={() => setSelectedLead(null)}
-                    className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                    type="button"
+                    onClick={() => handleDelete(selectedLead.id)}
+                    className="py-2 px-4 text-rose-600 hover:bg-rose-50 border border-rose-200 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-end"
                   >
-                    ✕ Exit Details
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Ticket</span>
                   </button>
                 </div>
 
-                {/* Client Coordinates & Website Overview */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25 space-y-2">
-                    <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
-                      Client Coordinates
-                    </span>
-                    <div className="space-y-1.5 text-xs">
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-[#D6B46A] shrink-0" />
-                        <span className="font-bold text-[#111111] text-sm">{selectedLead.clientName}</span>
-                        {selectedLead.businessName && <span className="text-[#8A8178]">({selectedLead.businessName})</span>}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Mail className="w-4 h-4 text-[#D6B46A] shrink-0" />
-                        <a href={`mailto:${selectedLead.email}`} className="text-[#111111] hover:underline font-mono">
-                          {selectedLead.email}
-                        </a>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-4 h-4 text-[#D6B46A] shrink-0" />
-                        <a href={`tel:${selectedLead.phone}`} className="text-[#111111] hover:underline font-mono">
-                          {selectedLead.phone}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25 space-y-2">
-                    <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
-                      Audited Web Property
-                    </span>
-                    <div className="space-y-2">
-                      <a 
-                        href={selectedLead.websiteUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="text-sm text-blue-600 hover:underline font-mono font-bold flex items-center gap-1.5 break-all"
-                      >
-                        <Globe className="w-4 h-4 shrink-0 text-blue-500" />
-                        <span>{selectedLead.websiteUrl}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      </a>
-                      <div className="text-[11px] font-mono text-[#8A8178]">
-                        Submitted on: {new Date(selectedLead.createdAt).toLocaleString('en-US', {
-                          dateStyle: 'medium',
-                          timeStyle: 'short'
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Diagnostic Score Cards */}
-                <div>
-                  <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block mb-2">
-                    Diagnostic Performance Scores
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-                    <div className="p-3 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Overall Health</span>
-                      <span className={`font-display font-black text-xl ${
-                        selectedLead.overallScore >= 80 ? 'text-emerald-600' : selectedLead.overallScore >= 60 ? 'text-amber-600' : 'text-rose-600'
-                      }`}>
-                        {selectedLead.overallScore}/100
-                      </span>
-                    </div>
-                    <div className="p-3 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Security</span>
-                      <span className="font-display font-black text-xl text-[#111111]">{selectedLead.securityScore}/100</span>
-                    </div>
-                    <div className="p-3 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">SEO Rank</span>
-                      <span className="font-display font-black text-xl text-[#111111]">{selectedLead.seoScore}/100</span>
-                    </div>
-                    <div className="p-3 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Code Cleanliness</span>
-                      <span className="font-display font-black text-xl text-[#111111]">{selectedLead.codeScore}/100</span>
-                    </div>
-                    <div className="p-3 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/25">
-                      <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Speed &amp; Perf</span>
-                      <span className="font-display font-black text-xl text-[#111111]">{selectedLead.performanceScore}/100</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Remediations / Issues Checklist */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono uppercase font-bold text-[#8A8178] block">
-                      Remediation Issues Checklist ({selectedLead.topIssues?.length || 0})
-                    </span>
-                    <span className="text-[11px] font-mono text-rose-600 font-bold">
-                      {selectedLead.criticalIssuesCount || 0} Critical · {selectedLead.warningIssuesCount || 0} Warnings
-                    </span>
-                  </div>
-                  <div className="space-y-2.5 max-h-72 overflow-y-auto pr-2 border border-[#D6B46A]/15 rounded-2xl p-3 bg-neutral-50/50">
-                    {selectedLead.topIssues && selectedLead.topIssues.length > 0 ? (
-                      selectedLead.topIssues.map((issue: any, iIdx: number) => (
-                        <div key={iIdx} className="p-3 bg-white rounded-xl border border-[#D6B46A]/20 text-xs space-y-1.5 shadow-2xs">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="font-bold text-[#111111] text-sm">{issue.title}</span>
-                            <span className={`px-2 py-0.5 rounded text-[9px] font-mono uppercase font-bold ${
-                              issue.severity === 'critical' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
-                            }`}>
-                              {issue.severity}
-                            </span>
-                          </div>
-                          {issue.description && (
-                            <p className="text-xs text-[#554F49] leading-relaxed">
-                              {issue.description}
-                            </p>
-                          )}
-                          {issue.recommendation && (
-                            <p className="text-xs font-mono text-[#A68936] bg-[#FFFDF8] p-2 rounded-lg border border-[#D6B46A]/20">
-                              Recommendation: {issue.recommendation}
-                            </p>
-                          )}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-xs text-[#8A8178] italic p-4 text-center">
-                        No specific critical issues logged. General performance optimization requested.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Client Notes if present */}
-                {selectedLead.clientNotes && (
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
-                      Client Brief / Context
-                    </span>
-                    <p className="text-xs text-[#111111] bg-[#FFFDF8] p-4 rounded-2xl border border-[#D6B46A]/25 leading-relaxed font-sans">
-                      {selectedLead.clientNotes}
-                    </p>
-                  </div>
-                )}
-
-                {/* Actions & WhatsApp Outreach */}
-                <div className="pt-4 border-t border-[#D6B46A]/20 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
-                        Update Ticket Workflow State
-                      </span>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {[
-                          { id: 'new', label: 'Mark as New' },
-                          { id: 'contacted', label: 'Contacted' },
-                          { id: 'in_progress', label: 'In Progress' },
-                          { id: 'fixed', label: '✓ Marked Fixed' }
-                        ].map(st => (
-                          <button
-                            key={st.id}
-                            disabled={isUpdating}
-                            onClick={() => handleUpdateStatus(selectedLead, st.id as any)}
-                            className={`py-2 px-3.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                              selectedLead.status === st.id
-                                ? 'bg-[#111111] text-[#D6B46A] ring-1 ring-[#D6B46A]'
-                                : 'bg-[#F4EFE6]/60 hover:bg-[#F4EFE6] text-[#111111]'
-                            }`}
-                          >
-                            {st.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => handleDelete(selectedLead.id)}
-                        className="py-2.5 px-4 text-rose-600 hover:bg-rose-50 border border-rose-200 text-xs font-mono uppercase tracking-wider rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete Ticket</span>
-                      </button>
-
-                      <button
-                        onClick={() => setSelectedLead(null)}
-                        className="py-2.5 px-4 bg-neutral-200 hover:bg-neutral-300 text-neutral-800 text-xs font-mono font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer"
-                      >
-                        Exit Details
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* WhatsApp Direct Outreach */}
-                  <a
-                    href={`https://wa.me/${(selectedLead.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                      `Hello ${selectedLead.clientName}, this is SamaXon Engineering regarding your Website Bug Fix Request #${selectedLead.ticketNumber} for ${selectedLead.websiteUrl}. We've completed our diagnostic assessment and are ready to review the remediation roadmap.`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-black text-sm uppercase tracking-widest rounded-2xl transition-all flex items-center justify-center gap-2 shadow-lg"
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Launch WhatsApp Client Outreach</span>
-                  </a>
-                </div>
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
-      </div>
+                <a
+                  href={`https://wa.me/${(selectedLead.phone || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    `Hello ${selectedLead.clientName}, this is SamaXon Engineering regarding your Website Audit Request #${selectedLead.ticketNumber} for ${selectedLead.websiteUrl}. We have reviewed your diagnostic report and are ready to walk through the 48-hour remediation plan.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 rounded-full bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-[0_12px_24px_-6px_rgba(16,185,129,0.4)] hover:-translate-y-0.5 transition-all"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>Contact Client on WhatsApp</span>
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

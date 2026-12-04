@@ -178,40 +178,40 @@ export default function SeoCompetitorGapAnalyzer() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="competitor-analyzer-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="competitor-analyzer-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
             <GitCompare className="w-3.5 h-3.5" />
             <span>Competitive Intelligence & Gap Matrix</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20]">
             SEO Competitor Gap Analyzer
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#687082] max-w-3xl leading-relaxed">
             Audit your domain side-by-side against key commercial competitors. Uncover content depth deficits, latency gaps, missing schema opportunities, heading coverage differences, and actionable organic search advantages.
           </p>
         </div>
       </div>
 
       {/* URL Inputs Form */}
-      <form onSubmit={handleRunComparison} className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-6">
-        <div className="border-b border-neutral-100 pb-3">
-          <h3 className="font-display text-base font-bold text-neutral-900">
+      <form onSubmit={handleRunComparison} className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-6">
+        <div className="border-b border-[#E3E6EE] pb-3">
+          <h3 className="font-display text-base font-bold text-[#181A20]">
             Target Domain Inputs
           </h3>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-[#687082]">
             Compare your live website against up to two direct commercial rivals.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold text-neutral-900 mb-1.5 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#D6B46A]" />
+            <label className="block text-xs font-bold text-[#181A20] mb-1.5 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#6355E8]" />
               <span>Your Website (Target Domain)</span>
             </label>
             <input
@@ -219,13 +219,13 @@ export default function SeoCompetitorGapAnalyzer() {
               value={yourUrl}
               onChange={(e) => setYourUrl(e.target.value)}
               placeholder="e.g. https://samaxon.site"
-              className="w-full h-11 px-4 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-11 px-4 text-xs font-mono rounded-xl"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-neutral-900 mb-1.5 flex items-center gap-1.5">
+            <label className="block text-xs font-bold text-[#181A20] mb-1.5 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-rose-500" />
               <span>Competitor 1 Domain</span>
             </label>
@@ -234,14 +234,14 @@ export default function SeoCompetitorGapAnalyzer() {
               value={comp1Url}
               onChange={(e) => setComp1Url(e.target.value)}
               placeholder="e.g. https://competitor1.com"
-              className="w-full h-11 px-4 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-11 px-4 text-xs font-mono rounded-xl"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-neutral-900 mb-1.5 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-neutral-400" />
+            <label className="block text-xs font-bold text-[#181A20] mb-1.5 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#687082]" />
               <span>Competitor 2 Domain (Optional)</span>
             </label>
             <input
@@ -249,7 +249,7 @@ export default function SeoCompetitorGapAnalyzer() {
               value={comp2Url}
               onChange={(e) => setComp2Url(e.target.value)}
               placeholder="e.g. https://competitor2.com"
-              className="w-full h-11 px-4 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-11 px-4 text-xs font-mono rounded-xl"
             />
           </div>
         </div>
@@ -261,18 +261,18 @@ export default function SeoCompetitorGapAnalyzer() {
               value={targetFocus}
               onChange={(e) => setTargetFocus(e.target.value)}
               placeholder="Target Market / Focus Keyword (e.g. Banquet Halls Noida)"
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading || !yourUrl.trim() || !comp1Url.trim()}
-            className="h-11 px-6 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0 shadow-md"
+            className="soft-pill-primary h-11 px-6 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shrink-0"
           >
             {isLoading ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D6B46A]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                 <span>Scanning Competitor Targets...</span>
               </>
             ) : (
@@ -298,13 +298,13 @@ export default function SeoCompetitorGapAnalyzer() {
       {yourSiteData && comp1Data && (
         <div className="space-y-6 animate-fade-in">
           {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs">
+          <div className="soft-card-elevated flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl">
             <div>
-              <h3 className="font-display text-base font-bold text-neutral-900">
+              <h3 className="font-display text-base font-bold text-[#181A20]">
                 Competitive Disparity Matrix
               </h3>
-              <p className="text-xs text-neutral-500">
-                Comparing <strong className="text-neutral-900">{yourSiteData.hostname}</strong> vs <strong className="text-rose-600">{comp1Data.hostname}</strong>
+              <p className="text-xs text-[#687082]">
+                Comparing <strong className="text-[#6355E8]">{yourSiteData.hostname}</strong> vs <strong className="text-rose-600">{comp1Data.hostname}</strong>
               </p>
             </div>
 
@@ -330,117 +330,117 @@ export default function SeoCompetitorGapAnalyzer() {
 
           {/* Tab 1: Side by Side Matrix */}
           {activeTab === 'overview' && (
-            <div className="p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs overflow-x-auto">
+            <div data-lenis-prevent className="soft-card-elevated p-6 rounded-3xl overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse min-w-[650px]">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-[10px] font-bold font-mono uppercase tracking-wider text-neutral-400">
+                  <tr className="border-b border-[#E3E6EE] text-[10px] font-bold font-mono uppercase tracking-wider text-[#687082]">
                     <th className="py-3 px-4">Diagnostic Dimension</th>
-                    <th className="py-3 px-4 bg-[#D6B46A]/10 text-neutral-900 font-bold">
+                    <th className="py-3 px-4 bg-[#6355E8]/10 text-[#6355E8] font-bold">
                       {yourSiteData.hostname} (Your Site)
                     </th>
                     <th className="py-3 px-4 bg-rose-50 text-rose-900 font-bold">
                       {comp1Data.hostname} (Competitor 1)
                     </th>
                     {comp2Data && (
-                      <th className="py-3 px-4 bg-neutral-50 text-neutral-800 font-bold">
+                      <th className="py-3 px-4 bg-[#F6F7FA] text-[#181A20] font-bold">
                         {comp2Data.hostname} (Competitor 2)
                       </th>
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-[#E3E6EE]">
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Overall SEO Score</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5 font-display text-base font-bold text-[#8F722E]">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Overall SEO Score</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-display text-base font-bold text-[#6355E8]">
                       {yourSiteData.scores?.overall || 85}/100
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 font-display text-base font-bold text-rose-700">
                       {comp1Data.scores?.overall || 70}/100
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40 font-display text-base font-bold text-neutral-700">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60 font-display text-base font-bold text-[#687082]">
                         {comp2Data.scores?.overall || 65}/100
                       </td>
                     )}
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Server Latency</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5 font-mono text-neutral-900">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Server Latency</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-mono text-[#181A20]">
                       {yourSiteData.responseTimeMs} ms
                     </td>
-                    <td className="py-3.5 px-4 bg-rose-50/40 font-mono text-neutral-700">
+                    <td className="py-3.5 px-4 bg-rose-50/40 font-mono text-[#687082]">
                       {comp1Data.responseTimeMs} ms
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40 font-mono text-neutral-700">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60 font-mono text-[#687082]">
                         {comp2Data.responseTimeMs} ms
                       </td>
                     )}
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Word Count</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5 font-mono font-bold text-neutral-900">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Word Count</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-mono font-bold text-[#181A20]">
                       {yourSiteData.meta?.content?.wordCount || '—'} words
                     </td>
-                    <td className="py-3.5 px-4 bg-rose-50/40 font-mono font-bold text-neutral-700">
+                    <td className="py-3.5 px-4 bg-rose-50/40 font-mono font-bold text-[#687082]">
                       {comp1Data.meta?.content?.wordCount || '—'} words
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40 font-mono font-bold text-neutral-700">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60 font-mono font-bold text-[#687082]">
                         {comp2Data.meta?.content?.wordCount || '—'} words
                       </td>
                     )}
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Heading Depth (H2s / H3s)</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5 text-neutral-900">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Heading Depth (H2s / H3s)</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5 text-[#181A20]">
                       {yourSiteData.meta?.headings?.h2Count || 0} H2s / {yourSiteData.meta?.headings?.h3Count || 0} H3s
                     </td>
-                    <td className="py-3.5 px-4 bg-rose-50/40 text-neutral-700">
+                    <td className="py-3.5 px-4 bg-rose-50/40 text-[#687082]">
                       {comp1Data.meta?.headings?.h2Count || 0} H2s / {comp1Data.meta?.headings?.h3Count || 0} H3s
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40 text-neutral-700">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60 text-[#687082]">
                         {comp2Data.meta?.headings?.h2Count || 0} H2s / {comp2Data.meta?.headings?.h3Count || 0} H3s
                       </td>
                     )}
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Missing Image Alt Tags</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5 text-neutral-900 font-mono">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Missing Image Alt Tags</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5 text-[#181A20] font-mono">
                       {yourSiteData.meta?.images?.missingAlt || 0} missing
                     </td>
-                    <td className="py-3.5 px-4 bg-rose-50/40 text-neutral-700 font-mono">
+                    <td className="py-3.5 px-4 bg-rose-50/40 text-[#687082] font-mono">
                       {comp1Data.meta?.images?.missingAlt || 0} missing
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40 text-neutral-700 font-mono">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60 text-[#687082] font-mono">
                         {comp2Data.meta?.images?.missingAlt || 0} missing
                       </td>
                     )}
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-bold text-neutral-800">Schema Markup (JSON-LD)</td>
-                    <td className="py-3.5 px-4 bg-[#D6B46A]/5">
+                    <td className="py-3.5 px-4 font-bold text-[#181A20]">Schema Markup (JSON-LD)</td>
+                    <td className="py-3.5 px-4 bg-[#6355E8]/5">
                       {yourSiteData.meta?.technical?.hasJsonLd ? (
                         <span className="text-emerald-700 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Present</span>
                       ) : (
-                        <span className="text-neutral-400">Missing</span>
+                        <span className="text-[#687082]">Missing</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40">
                       {comp1Data.meta?.technical?.hasJsonLd ? (
                         <span className="text-emerald-700 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Present</span>
                       ) : (
-                        <span className="text-neutral-400">Missing</span>
+                        <span className="text-[#687082]">Missing</span>
                       )}
                     </td>
                     {comp2Data && (
-                      <td className="py-3.5 px-4 bg-neutral-50/40">
+                      <td className="py-3.5 px-4 bg-[#F6F7FA]/60">
                         {comp2Data.meta?.technical?.hasJsonLd ? (
                           <span className="text-emerald-700 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Present</span>
                         ) : (
-                          <span className="text-neutral-400">Missing</span>
+                          <span className="text-[#687082]">Missing</span>
                         )}
                       </td>
                     )}
@@ -452,36 +452,36 @@ export default function SeoCompetitorGapAnalyzer() {
 
           {/* Tab 2: Content Depth */}
           {activeTab === 'content' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-5 animate-fade-in">
-              <h4 className="font-display text-base font-bold text-neutral-900">
+            <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-5 animate-fade-in">
+              <h4 className="font-display text-base font-bold text-[#181A20]">
                 Editorial & Semantic Depth Breakdown
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="p-5 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-3">
+                <div className="soft-bento-card p-5 rounded-2xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <h5 className="font-bold text-xs uppercase tracking-wider text-neutral-800">
+                    <h5 className="font-bold text-xs uppercase tracking-wider text-[#181A20]">
                       {yourSiteData.hostname} (Your Asset)
                     </h5>
-                    <span className="text-[10px] font-mono text-[#8F722E] font-bold">Your Target</span>
+                    <span className="text-[10px] font-mono text-[#6355E8] font-bold">Your Target</span>
                   </div>
-                  <div className="space-y-1 text-xs">
-                    <p><strong>Primary Title:</strong> {yourSiteData.meta?.title || 'None'}</p>
-                    <p><strong>Meta Description:</strong> {yourSiteData.meta?.metaDescription || 'None'}</p>
-                    <p><strong>Main H1:</strong> {yourSiteData.meta?.headings?.h1?.[0] || 'No H1 detected'}</p>
+                  <div className="space-y-1 text-xs text-[#687082]">
+                    <p><strong className="text-[#181A20]">Primary Title:</strong> {yourSiteData.meta?.title || 'None'}</p>
+                    <p><strong className="text-[#181A20]">Meta Description:</strong> {yourSiteData.meta?.metaDescription || 'None'}</p>
+                    <p><strong className="text-[#181A20]">Main H1:</strong> {yourSiteData.meta?.headings?.h1?.[0] || 'No H1 detected'}</p>
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-rose-50/30 border border-rose-200 space-y-3">
+                <div className="p-5 rounded-2xl bg-rose-50/40 border border-rose-200 space-y-3">
                   <div className="flex items-center justify-between">
                     <h5 className="font-bold text-xs uppercase tracking-wider text-rose-900">
                       {comp1Data.hostname} (Competitor 1)
                     </h5>
                     <span className="text-[10px] font-mono text-rose-600 font-bold">Rival Asset</span>
                   </div>
-                  <div className="space-y-1 text-xs">
-                    <p><strong>Primary Title:</strong> {comp1Data.meta?.title || 'None'}</p>
-                    <p><strong>Meta Description:</strong> {comp1Data.meta?.metaDescription || 'None'}</p>
-                    <p><strong>Main H1:</strong> {comp1Data.meta?.headings?.h1?.[0] || 'No H1 detected'}</p>
+                  <div className="space-y-1 text-xs text-[#687082]">
+                    <p><strong className="text-[#181A20]">Primary Title:</strong> {comp1Data.meta?.title || 'None'}</p>
+                    <p><strong className="text-[#181A20]">Meta Description:</strong> {comp1Data.meta?.metaDescription || 'None'}</p>
+                    <p><strong className="text-[#181A20]">Main H1:</strong> {comp1Data.meta?.headings?.h1?.[0] || 'No H1 detected'}</p>
                   </div>
                 </div>
               </div>
@@ -490,8 +490,8 @@ export default function SeoCompetitorGapAnalyzer() {
 
           {/* Tab 3: Tactical Action Plan */}
           {activeTab === 'action-plan' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-5 animate-fade-in">
-              <h4 className="font-display text-base font-bold text-neutral-900">
+            <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-5 animate-fade-in">
+              <h4 className="font-display text-base font-bold text-[#181A20]">
                 Priority Competitive Advantages to Seize
               </h4>
               <div className="space-y-3">
@@ -505,9 +505,9 @@ export default function SeoCompetitorGapAnalyzer() {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1">
-                  <span className="font-bold uppercase tracking-wider text-blue-800 text-[10px] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+                  <span className="font-bold uppercase tracking-wider text-sky-800 text-[10px] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-sky-600" />
                     Opportunity 2: Rich Snippets & Structured Schema Domination
                   </span>
                   <p>

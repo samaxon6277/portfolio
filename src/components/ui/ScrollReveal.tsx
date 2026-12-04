@@ -24,24 +24,23 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   delay = 0,
   duration = DURATION.emphasis,
   distance,
-  threshold = 0.08,
+  threshold = 0.12,
   scale = false,
   once = true,
-  id
+  id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
 
   // Compute mobile-calibrated motion distance
-  // On mobile (<640px), limit travel distance to avoid horizontal scrollbar leaks or visual jitter
   const travelDistance = useMemo(() => {
     if (distance !== undefined) {
-      return isMobile ? Math.min(distance, 20) : distance;
+      return isMobile ? Math.min(distance, 16) : distance;
     }
     if (direction === 'left' || direction === 'right') {
-      return isMobile ? 18 : 32;
+      return isMobile ? 14 : 24;
     }
-    return isMobile ? 18 : 28;
+    return isMobile ? 14 : 20;
   }, [distance, direction, isMobile]);
 
   if (prefersReduced || direction === 'none') {
@@ -54,7 +53,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
   const getInitialProps = () => {
     const base: Record<string, any> = { opacity: 0 };
-    if (scale) base.scale = 0.94;
+    if (scale) base.scale = 0.96;
 
     switch (direction) {
       case 'up':
@@ -70,11 +69,12 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
         base.x = travelDistance;
         break;
       case 'scale':
-        base.scale = isMobile ? 0.95 : 0.92;
+        base.scale = isMobile ? 0.96 : 0.94;
         break;
       case 'blur':
-        base.filter = 'blur(8px)';
-        base.y = travelDistance * 0.5;
+        // Strict GPU-only replacement for scroll blur (zero paint cost)
+        base.y = travelDistance * 0.6;
+        base.scale = 0.98;
         break;
       case 'clip':
         base.clipPath = 'inset(100% 0% 0% 0%)';
@@ -90,9 +90,10 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       x: 0,
       y: 0,
       scale: 1,
-      filter: 'blur(0px)',
-      clipPath: 'inset(0% 0% 0% 0%)',
     };
+    if (direction === 'clip') {
+      base.clipPath = 'inset(0% 0% 0% 0%)';
+    }
     return base;
   };
 
@@ -103,7 +104,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       transition: {
         duration,
         delay,
-        ease: EASING.outExpo,
+        ease: EASING.outQuint,
       },
     },
   };
@@ -116,8 +117,8 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       whileInView="visible"
       viewport={{
         once,
-        amount: isMobile ? 0.01 : (typeof threshold === 'number' ? threshold : 0.08),
-        margin: '0px 0px -20px 0px',
+        amount: isMobile ? 0.04 : typeof threshold === 'number' ? threshold : 0.12,
+        margin: '0px 0px -16px 0px',
       }}
       variants={variants}
     >
@@ -125,3 +126,5 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     </motion.div>
   );
 };
+
+export default ScrollReveal;

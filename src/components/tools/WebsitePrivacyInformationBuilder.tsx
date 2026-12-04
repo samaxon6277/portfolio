@@ -185,32 +185,32 @@ export default function WebsitePrivacyInformationBuilder() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="privacy-builder-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="privacy-builder-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
             <Lock className="w-3.5 h-3.5" />
             <span>Data Governance & Legal Compliance Engine</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20]">
             Website Privacy Policy Information Builder
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#687082] max-w-3xl leading-relaxed">
             Construct complete, legally structured privacy policies aligned with the Digital Personal Data Protection Act (DPDPA), GDPR, and global data privacy standards. Specify sub-processors, cookie directives, encryption safeguards, and user rights.
           </p>
         </div>
       </div>
 
       {/* Input Configuration Form */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-6">
-        <div className="border-b border-neutral-100 pb-3">
-          <h3 className="font-display text-base font-bold text-neutral-900">
+      <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-6">
+        <div className="border-b border-[#E3E6EE] pb-3">
+          <h3 className="font-display text-base font-bold text-[#181A20]">
             Organization & Privacy Directives
           </h3>
-          <p className="text-xs text-neutral-500">Configure parameters to generate your tailored privacy disclosure.</p>
+          <p className="text-xs text-[#687082]">Configure parameters to generate your tailored privacy disclosure.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -219,7 +219,7 @@ export default function WebsitePrivacyInformationBuilder() {
               type="text"
               value={inputs.companyName}
               onChange={(e) => setInputs({ ...inputs, companyName: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
 
@@ -228,7 +228,7 @@ export default function WebsitePrivacyInformationBuilder() {
               type="text"
               value={inputs.websiteName}
               onChange={(e) => setInputs({ ...inputs, websiteName: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
 
@@ -237,7 +237,7 @@ export default function WebsitePrivacyInformationBuilder() {
               type="text"
               value={inputs.websiteUrl}
               onChange={(e) => setInputs({ ...inputs, websiteUrl: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs font-mono rounded-xl"
             />
           </FormField>
 
@@ -246,7 +246,7 @@ export default function WebsitePrivacyInformationBuilder() {
               type="email"
               value={inputs.contactEmail}
               onChange={(e) => setInputs({ ...inputs, contactEmail: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
 
@@ -255,7 +255,7 @@ export default function WebsitePrivacyInformationBuilder() {
               type="text"
               value={inputs.physicalAddress}
               onChange={(e) => setInputs({ ...inputs, physicalAddress: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
 
@@ -264,64 +264,56 @@ export default function WebsitePrivacyInformationBuilder() {
               type="text"
               value={inputs.jurisdiction}
               onChange={(e) => setInputs({ ...inputs, jurisdiction: e.target.value })}
-              className="w-full h-10 px-3.5 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3.5 text-xs rounded-xl"
             />
           </FormField>
         </div>
 
-        {/* Data Collection Checkboxes */}
-        <div className="pt-2 border-t border-neutral-100">
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block mb-3">
+        {/* Data Collection Toggle Cards (Zero raw checkboxes) */}
+        <div className="pt-2 border-t border-[#E3E6EE]">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#181A20] block mb-3">
             Data Collection & Sub-Processor Scope
           </span>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <label className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100/70 transition-colors flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inputs.collectsPersonalData}
-                onChange={(e) => setInputs({ ...inputs, collectsPersonalData: e.target.checked })}
-                className="rounded text-[#D6B46A] focus:ring-[#D6B46A]"
-              />
-              <span className="text-xs font-bold text-neutral-800">Direct Contact Details</span>
-            </label>
-
-            <label className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100/70 transition-colors flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inputs.collectsPaymentInfo}
-                onChange={(e) => setInputs({ ...inputs, collectsPaymentInfo: e.target.checked })}
-                className="rounded text-[#D6B46A] focus:ring-[#D6B46A]"
-              />
-              <span className="text-xs font-bold text-neutral-800">Tokenized Payment Gateways</span>
-            </label>
-
-            <label className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100/70 transition-colors flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inputs.collectsDeviceLogs}
-                onChange={(e) => setInputs({ ...inputs, collectsDeviceLogs: e.target.checked })}
-                className="rounded text-[#D6B46A] focus:ring-[#D6B46A]"
-              />
-              <span className="text-xs font-bold text-neutral-800">Server & IP Logs</span>
-            </label>
-
-            <label className="p-3 rounded-xl border border-neutral-200 bg-neutral-50 hover:bg-neutral-100/70 transition-colors flex items-center gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={inputs.usesAnalytics}
-                onChange={(e) => setInputs({ ...inputs, usesAnalytics: e.target.checked })}
-                className="rounded text-[#D6B46A] focus:ring-[#D6B46A]"
-              />
-              <span className="text-xs font-bold text-neutral-800">Analytics Telemetry</span>
-            </label>
+            {[
+              { key: 'collectsPersonalData' as const, label: 'Direct Contact Details' },
+              { key: 'collectsPaymentInfo' as const, label: 'Tokenized Payment Gateways' },
+              { key: 'collectsDeviceLogs' as const, label: 'Server & IP Logs' },
+              { key: 'usesAnalytics' as const, label: 'Analytics Telemetry' }
+            ].map((item) => {
+              const active = inputs[item.key];
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="switch"
+                  aria-checked={active}
+                  onClick={() => setInputs({ ...inputs, [item.key]: !active })}
+                  className={`p-3 rounded-xl border transition-all flex items-center gap-2.5 cursor-pointer text-left ${
+                    active
+                      ? 'bg-[#6355E8]/8 border-[#6355E8]/40 text-[#181A20] shadow-xs'
+                      : 'bg-[#F6F7FA] border-[#E3E6EE] text-[#687082] hover:bg-[#E9ECF1]'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-md flex items-center justify-center transition-colors shrink-0 ${
+                      active ? 'bg-[#6355E8] text-white' : 'bg-[#E9ECF1] border border-[#CFD5E2]'
+                    }`}
+                  >
+                    {active && <Check className="w-3 h-3 stroke-[3]" />}
+                  </span>
+                  <span className="text-xs font-bold">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Generated Output Dashboard */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 shadow-xs">
+        <div className="soft-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl">
           <CustomTabs
             tabs={[
               { id: 'policy', label: 'Full Privacy Policy (Markdown)', icon: <FileText className="w-3.5 h-3.5" /> },
@@ -343,8 +335,11 @@ export default function WebsitePrivacyInformationBuilder() {
 
         {/* Tab 1: Full Policy */}
         {activeTab === 'policy' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4 animate-fade-in">
-            <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-neutral-800 p-4 bg-neutral-50/80 rounded-2xl border border-neutral-200">
+          <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-4 animate-fade-in">
+            <pre
+              data-lenis-prevent
+              className="soft-input whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#181A20] p-4 rounded-2xl max-h-[540px] overflow-y-auto"
+            >
               {generatedPolicy}
             </pre>
           </div>
@@ -352,27 +347,27 @@ export default function WebsitePrivacyInformationBuilder() {
 
         {/* Tab 2: Executive Summary */}
         {activeTab === 'summary' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4 animate-fade-in">
-            <h4 className="font-display text-base font-bold text-neutral-900">
+          <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-4 animate-fade-in">
+            <h4 className="font-display text-base font-bold text-[#181A20]">
               At-A-Glance Privacy Commitments
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Zero Selling</span>
-                <h5 className="font-bold text-sm text-neutral-900">No Data Monetization</h5>
-                <p className="text-xs text-neutral-600">We do not sell, rent, or trade your contact or usage data to third-party ad brokers.</p>
+              <div className="soft-bento-card p-4 rounded-2xl space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">Zero Selling</span>
+                <h5 className="font-bold text-sm text-[#181A20]">No Data Monetization</h5>
+                <p className="text-xs text-[#687082]">We do not sell, rent, or trade your contact or usage data to third-party ad brokers.</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Encryption</span>
-                <h5 className="font-bold text-sm text-neutral-900">TLS 1.3 & AES-256</h5>
-                <p className="text-xs text-neutral-600">All data in transit is encrypted with modern TLS; server storage uses encrypted block devices.</p>
+              <div className="soft-bento-card p-4 rounded-2xl space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">Encryption</span>
+                <h5 className="font-bold text-sm text-[#181A20]">TLS 1.3 & AES-256</h5>
+                <p className="text-xs text-[#687082]">All data in transit is encrypted with modern TLS; server storage uses encrypted block devices.</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">User Rights</span>
-                <h5 className="font-bold text-sm text-neutral-900">Right to be Forgotten</h5>
-                <p className="text-xs text-neutral-600">Request complete data extraction or permanent deletion anytime via email.</p>
+              <div className="soft-bento-card p-4 rounded-2xl space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">User Rights</span>
+                <h5 className="font-bold text-sm text-[#181A20]">Right to be Forgotten</h5>
+                <p className="text-xs text-[#687082]">Request complete data extraction or permanent deletion anytime via email.</p>
               </div>
             </div>
           </div>
@@ -380,18 +375,21 @@ export default function WebsitePrivacyInformationBuilder() {
 
         {/* Tab 3: HTML Embed */}
         {activeTab === 'html' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4 animate-fade-in">
+          <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-4 animate-fade-in">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-display text-base font-bold text-neutral-900">
+                <h4 className="font-display text-base font-bold text-[#181A20]">
                   Ready-to-Embed HTML Snippet
                 </h4>
-                <p className="text-xs text-neutral-500">Drop into your custom /privacy route or template.</p>
+                <p className="text-xs text-[#687082]">Drop into your custom /privacy route or template.</p>
               </div>
               <CustomCopyButton text={generatedHtml} label="Copy HTML" />
             </div>
 
-            <pre className="p-4 rounded-2xl bg-neutral-900 text-neutral-200 font-mono text-xs overflow-x-auto leading-relaxed">
+            <pre
+              data-lenis-prevent
+              className="soft-input p-4 rounded-2xl text-[#181A20] font-mono text-xs overflow-x-auto leading-relaxed"
+            >
               {generatedHtml}
             </pre>
           </div>

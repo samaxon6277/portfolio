@@ -29,12 +29,12 @@ export default function CustomSwitch({
       {(label || description) && (
         <div className="text-left">
           {label && (
-            <span className="text-xs font-bold text-[#111111] block">
+            <span className="text-xs font-semibold text-[#171A24] block">
               {label}
             </span>
           )}
           {description && (
-            <span className="text-[11px] text-[#8A8178] block mt-0.5">
+            <span className="text-[11px] text-[#5B6475] block mt-0.5">
               {description}
             </span>
           )}
@@ -51,17 +51,15 @@ export default function CustomSwitch({
           className="sr-only"
         />
         <div
-          className={`w-11 h-6 rounded-full transition-colors duration-200 ease-in-out border ${
+          className={`w-11 h-6 rounded-full transition-all duration-200 ease-in-out border ${
             checked
-              ? 'bg-[#111111] border-[#D6B46A]'
-              : 'bg-neutral-200 border-neutral-300'
+              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#6355E8]/40 shadow-[0_4px_12px_-2px_rgba(99,85,232,0.35)]'
+              : 'bg-[#E9ECF1] border-slate-900/[0.06] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.08)]'
           }`}
         >
           <div
-            className={`w-4 h-4 rounded-full transition-transform duration-200 ease-in-out mt-[3px] ml-[3px] shadow-sm ${
-              checked
-                ? 'translate-x-5 bg-[#D6B46A]'
-                : 'translate-x-0 bg-white'
+            className={`w-4 h-4 rounded-full bg-white transition-transform duration-200 ease-in-out mt-[3px] ml-[3px] shadow-[0_2px_5px_rgba(23,26,36,0.18)] ${
+              checked ? 'translate-x-5' : 'translate-x-0'
             }`}
           />
         </div>

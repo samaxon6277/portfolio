@@ -1,822 +1,763 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Users, DollarSign, ArrowRight, CheckCircle2, ShieldCheck, 
-  Clock, Sparkles, Building2, UserCheck, Briefcase, Server, 
-  PenTool, Code2, Calculator, HelpCircle, ChevronDown, Check, X
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Award,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  DollarSign,
+  Globe,
+  Handshake,
+  HelpCircle,
+  MessageSquare,
+  Percent,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Zap,
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import CustomSelect from '../components/CustomSelect';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
+import { supabaseService } from '../utils/supabaseService';
+import { analytics } from '../utils/analytics';
+import { SendButton, SendButtonState } from '../components/ui/SendButton';
+import { CustomSlider } from '../components/ui/CustomSlider';
+import { Lead } from '../types';
+
+const PARTNER_FAQS = [
+  {
+    q: 'How and when are referral commissions paid out?',
+    a: 'Commissions are settled via UPI, NEFT/IMPS, or international wire within 48 hours of the referred client clearing their project kickoff or milestone invoice. There are no minimum payout thresholds.',
+  },
+  {
+    q: 'Do I have to manage the client or handle technical support after referring?',
+    a: 'No. You simply make the warm introduction or submit the referral brief. Our senior engineering team handles the 48-hour live demo, scoping, development, deployment, and ongoing client support.',
+  },
+  {
+    q: 'What types of projects qualify for the 15%–20% commission?',
+    a: 'All custom websites, e-commerce storefronts, mobile apps (iOS/Android), custom admin dashboards, and AI/WhatsApp automation workflows starting from ₹15,000 qualify.',
+  },
+  {
+    q: 'Can agencies or consultants white-label SamaXon as their build partner?',
+    a: 'Yes. You can either refer clients directly for a flat 15%–20% payout, or partner with us on a confidential white-label basis where we build under your agency umbrella.',
+  },
+];
+
+const DEAL_PRESETS = [
+  { label: 'Business Site (₹35k)', value: 35000 },
+  { label: 'Growth App / Store (₹75k)', value: 75000 },
+  { label: 'Custom SaaS / AI (₹1.5L)', value: 150000 },
+  { label: 'Enterprise Build (₹3L)', value: 300000 },
+];
 
 export default function Partner() {
-  const [projectValue, setProjectValue] = useState<number>(500000);
-  const [selectedService, setSelectedService] = useState<'standard' | 'ai'>('standard');
-  const [showApplyModal, setShowApplyModal] = useState<boolean>(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [referralsPerMonth, setReferralsPerMonth] = useState<number>(3);
+  const [avgProjectValue, setAvgProjectValue] = useState<number>(75000);
+  const [commissionCategory, setCommissionCategory] = useState<'web_app' | 'ai_automation'>('web_app');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Form State
+  // Partner Registration Form State
   const [partnerForm, setPartnerForm] = useState({
-    name: '',
+    fullName: '',
     email: '',
     whatsapp: '',
-    category: 'Freelancer',
-    portfolioOrWebsite: '',
-    message: ''
+    roleOrCompany: '',
+    city: '',
+    referralChannel: 'Founders & Business Owners in My Network',
+    notes: '',
   });
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [sendState, setSendState] = useState<SendButtonState>('idle');
+  const [formError, setFormError] = useState('');
+  const [partnerRegistered, setPartnerRegistered] = useState<{
+    partnerCode: string;
+    name: string;
+  } | null>(null);
 
-  // Commission calculation
-  const commissionRate = selectedService === 'ai' ? 0.20 : 0.15;
-  const estimatedCommission = Math.round(projectValue * commissionRate);
+  const commissionRate = commissionCategory === 'web_app' ? 0.15 : 0.2;
+  const payoutPerDeal = Math.round(avgProjectValue * commissionRate);
+  const monthlyEarnings = payoutPerDeal * referralsPerMonth;
+  const annualEarnings = monthlyEarnings * 12;
 
-  const presets = [
-    { value: 100000, label: '₹1,00,000', popular: false },
-    { value: 500000, label: '₹5,00,000', popular: true },
-    { value: 1000000, label: '₹10,00,000', popular: false },
-    { value: 2000000, label: '₹20,00,000', popular: false }
-  ];
+  const formatINR = (num: number) =>
+    new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0,
+    }).format(num);
 
-  const whoCanJoin = [
-    {
-      num: '01',
-      title: 'Digital Marketing Agencies',
-      desc: 'Add high-end web, app, and automation development to your client offerings without hiring or managing a dedicated engineering team.',
-      tag: 'Agency Partner'
-    },
-    {
-      num: '02',
-      title: 'Freelancers & Designers',
-      desc: 'Pass on projects that are too large or technically complex — and still receive a guaranteed 15-20% commission on the entire closed project value.',
-      tag: 'Creative Partner'
-    },
-    {
-      num: '03',
-      title: 'Business Consultants',
-      desc: 'Recommend an engineering delivery team that your corporate clients can truly rely upon for rapid 48-hour sprints and enterprise stability.',
-      tag: 'Consultant Partner'
-    },
-    {
-      num: '04',
-      title: 'Hosting & Domain Providers',
-      desc: 'Turn your server and domain purchasers into high-ticket referral revenue by introducing them to modern hand-coded website and app builds.',
-      tag: 'Infrastructure Partner'
-    },
-    {
-      num: '05',
-      title: 'Bloggers & Content Creators',
-      desc: 'Monetize an audience that constantly asks you who to hire for tech development, Telegram bots, or custom business software.',
-      tag: 'Creator Partner'
-    },
-    {
-      num: '06',
-      title: 'IT & Software Companies',
-      desc: 'Fill capability gaps in web, mobile, Telegram bots, and automated AI systems with an accountable, NDA-backed technical partner.',
-      tag: 'Tech Partner'
-    }
-  ];
-
-  const commissionRates = [
-    { service: 'Website Development', rate: '15%', note: 'Landing pages, corporate portals, e-commerce stores' },
-    { service: 'E-commerce & Storefronts', rate: '15%', note: 'Custom Shopify, WooCommerce, headless checkouts' },
-    { service: 'Custom Software & CRMs', rate: '15%', note: 'SaaS MVPs, client portals, internal operational tools' },
-    { service: 'Mobile App Development', rate: '15%', note: 'iOS & Android native and WebView hybrid wrappers' },
-    { service: 'AI Solutions & Automation', rate: '20%', note: 'Agentic workflows, Telegram alert bots, LLM grounding', topTier: true }
-  ];
-
-  const whyPartner = [
-    {
-      num: '01',
-      title: 'Full Stack Development Team',
-      desc: 'Web, mobile, and backend under one roof — no scope falls through the cracks and no third-party outsourcing.'
-    },
-    {
-      num: '02',
-      title: 'AI & Automation Specialists',
-      desc: 'Custom bots, intelligent CRM syncs, and workflow integrations your clients are actively searching for.'
-    },
-    {
-      num: '03',
-      title: 'Dedicated Project Managers',
-      desc: 'A single, responsive point of contact keeps every technical sprint moving on schedule with zero drama.'
-    },
-    {
-      num: '04',
-      title: 'Transparent Commission Reporting',
-      desc: 'Live tracking of where your referred lead stands in the pipeline and exact payout calculations.'
-    },
-    {
-      num: '05',
-      title: 'Fast 15-Day Payouts',
-      desc: 'Your commission is transferred directly to your bank account within 15 days of client milestone clearance.'
-    },
-    {
-      num: '06',
-      title: 'Global Delivery Capability',
-      desc: 'Refer clients from India, UAE, UK, or the USA — we deliver to international code and design standards.'
-    }
-  ];
-
-  const faqs = [
-    {
-      q: 'When do I receive my commission payout?',
-      a: 'Commissions are calculated and paid directly to your registered bank account or UPI within 15 days of the client invoice clearance. For milestone-based projects, your commission is released with each milestone cleared.'
-    },
-    {
-      q: 'Is there any joining fee or monthly sales target?',
-      a: 'Absolutely none. The SamaXon Partner Program is completely free to join. There are no minimum sales quotas, no lock-in periods, and no recurring targets. You earn whether you refer 1 project a year or 10 a month.'
-    },
-    {
-      q: 'Is there any minimum payout threshold?',
-      a: 'No minimum payout. Even for smaller builds of ₹30,000, your 15% commission (₹4,500) is paid out in full without any retention or hidden processing fees.'
-    },
-    {
-      q: 'Can marketing agencies white-label our services?',
-      a: 'Yes. We offer both direct referral (we handle client communication and you earn commission) and white-label fulfillment (we work behind the scenes as your engineering back-office under your brand).'
-    },
-    {
-      q: 'Can individual freelancers or developers join?',
-      a: 'Yes, freelancers make up a large portion of our partner network. If a client needs a tech stack outside your core expertise or a project scope is too demanding, pass it to us and secure your commission effortlessly.'
-    }
-  ];
-
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handlePartnerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!partnerForm.name || !partnerForm.whatsapp) return;
+    setFormError('');
+
+    if (!partnerForm.fullName.trim() || !partnerForm.whatsapp.trim() || !partnerForm.email.trim()) {
+      setFormError('Please provide your full name, WhatsApp number, and email address.');
+      setSendState('error');
+      setTimeout(() => setSendState('idle'), 2800);
+      return;
+    }
+
+    setSendState('processing');
+    const codeSuffix = Math.floor(1000 + Math.random() * 9000);
+    const cleanInitials =
+      partnerForm.fullName
+        .trim()
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 3) || 'SMX';
+    const generatedCode = `SMX-PARTNER-${cleanInitials}${codeSuffix}`;
+
+    const leadPayload: Lead = {
+      id: `lead-partner-${Date.now()}`,
+      name: partnerForm.fullName.trim(),
+      businessName: partnerForm.roleOrCompany.trim() || 'Referral Partner',
+      phone: partnerForm.whatsapp.trim(),
+      email: partnerForm.email.trim(),
+      city: partnerForm.city.trim() || 'India',
+      serviceNeeded: `Partner Program Registration (${generatedCode})`,
+      currentProblem: `Partner Network Channel: ${partnerForm.referralChannel}`,
+      desiredTimeline: 'Immediate Partner Onboarding',
+      budgetRange: `Est. ${referralsPerMonth} referrals/mo @ ${formatINR(avgProjectValue)}`,
+      message: `[PARTNER APPLICATION]
+Partner Code: ${generatedCode}
+Role / Company: ${partnerForm.roleOrCompany || 'Independent Consultant'}
+Primary Network: ${partnerForm.referralChannel}
+Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
+      status: 'new',
+      createdAt: new Date().toISOString(),
+    };
 
     try {
-      const storedPartners = JSON.parse(localStorage.getItem('samaxon_partner_applications') || '[]');
-      storedPartners.unshift({
-        ...partnerForm,
-        submittedAt: new Date().toISOString(),
-        id: 'PRT-' + Date.now()
-      });
-      localStorage.setItem('samaxon_partner_applications', JSON.stringify(storedPartners));
-    } catch (e) {
-      console.warn('Local partner storage backup failed', e);
+      await supabaseService.upsertLead(leadPayload);
+      analytics.trackFormSubmit();
+    } catch {
+      // Fallback handled below
     }
 
-    setIsSubmitted(true);
+    try {
+      const response = await fetch('/api/inquire', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: leadPayload.name,
+          businessName: leadPayload.businessName,
+          phone: leadPayload.phone,
+          email: leadPayload.email,
+          serviceNeeded: leadPayload.serviceNeeded,
+          budgetRange: leadPayload.budgetRange,
+          message: leadPayload.message,
+        }),
+      });
+      await response.json().catch(() => null);
+    } catch {
+      // Safe offline fallback
+    }
+
+    try {
+      const existing = JSON.parse(localStorage.getItem('samaxon_leads') || '[]');
+      localStorage.setItem('samaxon_leads', JSON.stringify([leadPayload, ...existing]));
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    setSendState('success');
+    setTimeout(() => {
+      setPartnerRegistered({
+        partnerCode: generatedCode,
+        name: partnerForm.fullName.trim(),
+      });
+    }, 600);
   };
 
   return (
-    <div className="bg-soft-ivory min-h-screen pt-32 pb-24 text-matte-black" id="partner-program-page">
-      <SEO 
-        title="Partner & Affiliate Program - Refer a Project, Earn 20% | SamaXon"
-        description="Partner with SamaXon Studio. Refer businesses needing custom websites, apps, and AI automations and earn up to 20% commission on every closed deal. No fees, no targets."
+    <div
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 space-y-12 sm:space-y-16 text-left"
+      id="partner-program-page"
+    >
+      <SEO
+        title="Partner & Referral Program — Earn 15% to 20% Commission | SamaXon Digital Solutions"
+        description="Join the SamaXon Partner Program. Refer businesses needing custom websites, mobile apps, or AI automations and earn 15%–20% direct payout within 48 hours of deal closure."
         canonicalPath="/partner"
       />
 
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* --- HERO SECTION --- */}
-        <div className="border-b border-champagne-gold/20 pb-16 mb-20 text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-champagne-gold/15 border border-champagne-gold/30 text-[#A68936] text-xs font-mono uppercase font-bold tracking-widest mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
-            SAMAXON PARTNER NETWORK
-          </div>
+      {/* =====================================================================
+          1. HERO SECTION — TACTILE SOFT-3D BENTO LIGHT UI
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="bento-surface p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="soft-pill-mint px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
+                  <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>Official Referral &amp; Agency Partner Program</span>
+                </span>
+                <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#171A24]">
+                  15% – 20% Direct Payout
+                </span>
+              </div>
 
-          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-black text-matte-black tracking-tight leading-[1.08] max-w-4xl">
-            Refer a project, earn up to{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-champagne-gold via-muted-gold to-matte-black">
-              20% of its value.
-            </span>
-          </h1>
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12]">
+                Turn your business network into{' '}
+                <span className="text-[#6355E8]">high-trust referral revenue.</span>
+              </h1>
 
-          <p className="text-lg sm:text-xl text-[#4A433B] leading-relaxed max-w-3xl mt-6 font-normal">
-            Know a business that needs a high-performance website, an iOS/Android app, or custom workflow automation? Send them our way. You get paid on every project they run with us — no cap, no lock-in, no sales targets.
-          </p>
+              <p className="text-[16px] text-[#5B6475] leading-relaxed max-w-2xl">
+                Know a founder, clinic, hospitality group, or growing brand looking for a custom website, mobile app, or AI workflow? Introduce them to SamaXon. We build a clickable 48-hour demo to close the deal, and you earn up to 20% commission.
+              </p>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center gap-4 mt-8">
-            <button
-              onClick={() => setShowApplyModal(true)}
-              className="px-8 py-4 bg-matte-black hover:bg-black text-soft-ivory text-sm font-bold uppercase tracking-wider rounded-xl border border-champagne-gold/40 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center gap-2.5 cursor-pointer"
-            >
-              Apply in two minutes
-              <ArrowRight className="w-4 h-4 text-champagne-gold" />
-            </button>
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <a
+                  href="#partner-registration-form"
+                  className="soft-cta-dark px-6 py-3.5 text-[14.5px]"
+                >
+                  <span>Become a Referral Partner</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                </a>
+                <a
+                  href="#commission-calculator"
+                  className="soft-pill px-6 py-3.5 text-[14.5px]"
+                >
+                  <span>Calculate Your Payout</span>
+                </a>
+              </div>
+            </div>
 
-            <a
-              href="#how-it-works"
-              className="px-6 py-4 bg-white/80 hover:bg-white text-matte-black text-sm font-bold tracking-wider rounded-xl border border-champagne-gold/25 hover:border-champagne-gold/50 transition-all flex items-center gap-2 cursor-pointer shadow-sm"
-            >
-              See how it works
-            </a>
-          </div>
+            {/* Right Soft-3D Commission Tier Summary Cards */}
+            <div className="lg:col-span-5">
+              <div className="rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.95)] space-y-3">
+                <div className="soft-pill-indigo rounded-[18px] p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/80 block">
+                      Custom Websites &amp; Mobile Apps
+                    </span>
+                    <div className="text-2xl font-bold text-white mt-0.5">15% Commission</div>
+                    <span className="text-[12px] text-white/85">
+                      Paid within 48h of client kickoff
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
+                    • Active
+                  </span>
+                </div>
 
-          {/* 4 Trust points */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-champagne-gold/15">
-            {[
-              { label: 'No joining fee', sub: '100% Free forever' },
-              { label: 'No sales target', sub: 'Refer at your pace' },
-              { label: '15-Day payouts', sub: 'Direct bank transfer' },
-              { label: 'Lifetime partnership', sub: 'Recurring client cuts' }
-            ].map((item, idx) => (
-              <div key={idx} className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-champagne-gold shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-sm font-bold text-matte-black">{item.label}</div>
-                  <div className="text-xs text-[#7A7167] font-mono">{item.sub}</div>
+                <div className="soft-pill-mint rounded-[18px] p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85 block">
+                      AI Workflows, SaaS &amp; Automations
+                    </span>
+                    <div className="text-2xl font-bold text-white mt-0.5">20% Commission</div>
+                    <span className="text-[12px] text-white/90">
+                      Includes recurring expansion milestones
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
+                    • High Yield
+                  </span>
+                </div>
+
+                <div className="soft-card p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full soft-orb flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4 text-white" strokeWidth={2} />
+                    </div>
+                    <div>
+                      <div className="text-[13.5px] font-bold text-[#171A24]">
+                        48-Hour Demo Closes Deals Fast
+                      </div>
+                      <div className="text-[12px] text-[#5B6475]">
+                        Your referrals see live software before paying
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            ))}
-          </div>
-
-          {/* Highlight Card */}
-          <div className="mt-12 bg-[#141414] text-soft-ivory rounded-2xl border border-champagne-gold/30 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
-            <div className="space-y-2">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-champagne-gold font-bold">
-                WHAT YOU EARN
-              </span>
-              <div className="text-xl sm:text-2xl font-display font-black">
-                15% on websites, software & apps · 20% on AI automations
-              </div>
-              <p className="text-xs sm:text-sm text-[#A89F91]">
-                Paid within 15 days of client payment clearance · Direct INR / USD wire transfer · Zero minimum payout threshold.
-              </p>
             </div>
-            <button
-              onClick={() => setShowApplyModal(true)}
-              className="shrink-0 px-6 py-3 bg-champagne-gold text-matte-black text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-muted-gold transition-all cursor-pointer shadow-md"
-            >
-              Join Network
-            </button>
           </div>
         </div>
+      </section>
 
-        {/* --- WHO CAN JOIN SECTION --- */}
-        <section className="mb-24 text-left">
-          <div className="mb-12">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              WHO CAN JOIN
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              Built for anyone with the right network.
-            </h2>
-            <p className="text-[#595046] text-base mt-2 max-w-2xl font-normal">
-              If you talk to businesses that need digital products, you already have everything you need to earn continuous referral income with us.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {whoCanJoin.map((card, idx) => (
-              <div 
-                key={idx}
-                className="bg-white/90 border border-champagne-gold/25 hover:border-champagne-gold/55 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:shadow-md group"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="text-xs font-mono font-bold text-champagne-gold px-2.5 py-1 bg-champagne-gold/10 rounded-lg">
-                      {card.tag}
-                    </span>
-                    <span className="text-2xl font-display font-bold text-matte-black/25 group-hover:text-champagne-gold transition-colors">
-                      {card.num}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-matte-black mb-3">
-                    {card.title}
-                  </h3>
-                  <p className="text-sm text-[#595046] leading-relaxed font-normal">
-                    {card.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* --- HOW IT WORKS SECTION --- */}
-        <section id="how-it-works" className="mb-24 text-left border-t border-champagne-gold/20 pt-16">
-          <div className="mb-12">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              HOW IT WORKS
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              Three steps between you and a payout.
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                step: '01',
-                title: 'Refer a Lead',
-                desc: 'Share a company or prospect with us — a name, contact details, and what they need. That is the whole job on your end.'
-              },
-              {
-                step: '02',
-                title: 'We Close the Deal',
-                desc: 'Our senior team handles discovery, architecture design, and proposal presentation. You stay in the loop without doing the heavy lifting.'
-              },
-              {
-                step: '03',
-                title: 'You Earn Commission',
-                desc: 'Once the client pays their milestone invoices, your 15-20% commission is calculated and paid out directly. Clean, transparent, and on schedule.'
-              }
-            ].map((st, idx) => (
-              <div 
-                key={idx}
-                className="bg-white border border-champagne-gold/25 rounded-2xl p-8 relative overflow-hidden shadow-sm"
-              >
-                <div className="text-4xl sm:text-5xl font-display font-black text-champagne-gold/30 mb-4">
-                  {st.step}
-                </div>
-                <div className="text-xs font-mono uppercase tracking-wider text-[#A68936] font-bold mb-1">
-                  STEP {st.step}
-                </div>
-                <h3 className="text-xl font-display font-bold text-matte-black mb-3">
-                  {st.title}
-                </h3>
-                <p className="text-sm text-[#595046] leading-relaxed font-normal">
-                  {st.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* --- COMMISSION STRUCTURE SECTION --- */}
-        <section className="mb-24 text-left border-t border-champagne-gold/20 pt-16">
-          <div className="mb-12">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              COMMISSION STRUCTURE
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              Clear rates on every project type.
-            </h2>
-            <p className="text-[#595046] text-base mt-2 max-w-2xl font-normal">
-              The same percentage applies whether the project is ₹50,000 or ₹25 Lakhs. The bigger the project scope, the bigger your cheque.
-            </p>
-          </div>
-
-          <div className="bg-white border border-champagne-gold/25 rounded-2xl overflow-hidden shadow-sm">
-            <div className="divide-y divide-champagne-gold/15">
-              {commissionRates.map((item, idx) => (
-                <div 
-                  key={idx}
-                  className={`p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors ${
-                    item.topTier ? 'bg-champagne-gold/10' : 'hover:bg-soft-ivory/50'
-                  }`}
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-display font-bold text-lg text-matte-black">
-                        {item.service}
-                      </span>
-                      {item.topTier && (
-                        <span className="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded bg-champagne-gold text-black">
-                          TOP TIER 20%
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#6E6459]">
-                      {item.note}
-                    </p>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-2xl sm:text-3xl font-display font-black text-matte-black">
-                      {item.rate}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#7A7167] block">
-                      of project value
-                    </span>
-                  </div>
-                </div>
-              ))}
+      {/* =====================================================================
+          2. INTERACTIVE SOFT-3D COMMISSION CALCULATOR
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="commission-calculator">
+        <div className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="section-eyebrow block">Interactive Earnings Estimator</span>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
+                Calculate your monthly &amp; annual partner payout.
+              </h2>
             </div>
-          </div>
-        </section>
 
-        {/* --- EARNINGS CALCULATOR --- */}
-        <section className="mb-24 text-left border-t border-champagne-gold/20 pt-16">
-          <div className="mb-10">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              EARNINGS CALCULATOR
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              See what a single referral can pay.
-            </h2>
-            <p className="text-[#595046] text-base mt-2 max-w-2xl font-normal">
-              Based on our transparent rates. Standard builds pay 15%, while AI and custom automation projects pay a full 20%.
-            </p>
+            {/* Category Toggle Track */}
+            <div className="soft-inset p-1.5 rounded-full inline-flex items-center gap-1.5 self-start">
+              <button
+                type="button"
+                onClick={() => setCommissionCategory('web_app')}
+                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
+                  commissionCategory === 'web_app'
+                    ? 'soft-inset-active text-[#171A24]'
+                    : 'soft-pill text-[#5B6475]'
+                }`}
+              >
+                Web &amp; Mobile Apps (15%)
+              </button>
+              <button
+                type="button"
+                onClick={() => setCommissionCategory('ai_automation')}
+                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
+                  commissionCategory === 'ai_automation'
+                    ? 'soft-inset-active text-[#171A24]'
+                    : 'soft-pill text-[#5B6475]'
+                }`}
+              >
+                AI &amp; Custom SaaS (20%)
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Presets Grid */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {presets.map((preset) => {
-                const isSelected = projectValue === preset.value;
-                const calcPayout = Math.round(preset.value * commissionRate);
-                return (
-                  <button
-                    key={preset.value}
-                    onClick={() => setProjectValue(preset.value)}
-                    className={`p-6 rounded-2xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
-                      isSelected 
-                        ? 'bg-matte-black text-soft-ivory border-champagne-gold/60 shadow-xl scale-[1.02]' 
-                        : 'bg-white border-champagne-gold/25 hover:border-champagne-gold/50 text-matte-black'
-                    }`}
-                  >
-                    {preset.popular && (
-                      <span className="absolute top-4 right-4 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-champagne-gold text-black">
-                        MOST POPULAR
-                      </span>
-                    )}
-
-                    <div>
-                      <span className={`text-xs font-mono uppercase tracking-wider block mb-1 ${
-                        isSelected ? 'text-champagne-gold' : 'text-[#7A7167]'
-                      }`}>
-                        PROJECT VALUE
-                      </span>
-                      <div className="text-2xl font-display font-black">
-                        {preset.label}
-                      </div>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-champagne-gold/20">
-                      <span className={`text-[11px] font-mono uppercase tracking-wider block ${
-                        isSelected ? 'text-soft-ivory/70' : 'text-[#7A7167]'
-                      }`}>
-                        YOU EARN
-                      </span>
-                      <div className={`text-2xl font-display font-black ${
-                        isSelected ? 'text-champagne-gold' : 'text-matte-black'
-                      }`}>
-                        ₹{calcPayout.toLocaleString('en-IN')}
-                      </div>
-                      <span className="text-[10px] font-mono opacity-80">
-                        ● {commissionRate * 100}% commission
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Live Interactive Payout Box */}
-            <div className="lg:col-span-5 bg-matte-black text-soft-ivory rounded-2xl border border-champagne-gold/30 p-8 flex flex-col justify-between shadow-2xl">
+            {/* Left Controls */}
+            <div className="lg:col-span-7 soft-card p-6 sm:p-8 space-y-7 flex flex-col justify-between">
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase tracking-widest text-champagne-gold font-bold">
-                    CUSTOM CALCULATOR
-                  </span>
-                  <Calculator className="w-5 h-5 text-champagne-gold" />
+                {/* Slider 1: Referrals per month */}
+                <div className="space-y-2">
+                  <CustomSlider
+                    label="Closed Referrals Per Month"
+                    min={1}
+                    max={15}
+                    step={1}
+                    value={referralsPerMonth}
+                    onChange={setReferralsPerMonth}
+                    valueSuffix=" deals / mo"
+                  />
+                  <div className="flex justify-between text-[11.5px] text-[#8C96A8]">
+                    <span>1 referral/mo</span>
+                    <span>5 referrals/mo</span>
+                    <span>10 referrals/mo</span>
+                    <span>15 referrals/mo</span>
+                  </div>
                 </div>
 
-                {/* Service Type Switcher */}
-                <div className="flex gap-2 p-1 bg-white/10 rounded-xl border border-white/10 text-xs font-bold">
-                  <button
-                    onClick={() => setSelectedService('standard')}
-                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                      selectedService === 'standard'
-                        ? 'bg-champagne-gold text-black font-black'
-                        : 'text-[#A89F91] hover:text-white'
-                    }`}
-                  >
-                    Web / Apps (15%)
-                  </button>
-                  <button
-                    onClick={() => setSelectedService('ai')}
-                    className={`flex-1 py-2 rounded-lg transition-all cursor-pointer ${
-                      selectedService === 'ai'
-                        ? 'bg-champagne-gold text-black font-black'
-                        : 'text-[#A89F91] hover:text-white'
-                    }`}
-                  >
-                    AI Solutions (20%)
-                  </button>
-                </div>
-
-                {/* Slider and Input */}
+                {/* Slider 2: Average Project Value */}
                 <div className="space-y-3">
-                  <div className="flex justify-between items-center text-xs font-mono">
-                    <span className="text-[#A89F91]">Project Estimate</span>
-                    <span className="text-soft-ivory font-bold font-display text-base">
-                      ₹{projectValue.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                  <div className="relative flex items-center py-1">
-                    <input
-                      type="range"
-                      min={50000}
-                      max={2500000}
-                      step={25000}
-                      value={projectValue}
-                      onChange={(e) => setProjectValue(Number(e.target.value))}
-                      className="w-full h-2 rounded-lg appearance-none cursor-pointer outline-none bg-neutral-800 accent-[#D6B46A]"
-                      style={{
-                        background: `linear-gradient(to right, #D6B46A 0%, #D6B46A ${((projectValue - 50000) / (2500000 - 50000)) * 100}%, rgba(255,255,255,0.15) ${((projectValue - 50000) / (2500000 - 50000)) * 100}%, rgba(255,255,255,0.15) 100%)`
-                      }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[10px] font-mono text-[#7A7167]">
-                    <span>₹50,000</span>
-                    <span>₹25,00,000+</span>
-                  </div>
-                </div>
+                  <CustomSlider
+                    label="Average Client Project Value (INR)"
+                    min={15000}
+                    max={500000}
+                    step={5000}
+                    value={avgProjectValue}
+                    onChange={setAvgProjectValue}
+                    formatValue={(val) => formatINR(val)}
+                  />
 
-                {/* Calculated Result Display */}
-                <div className="p-5 bg-white/5 border border-champagne-gold/20 rounded-xl">
-                  <span className="text-[11px] font-mono text-champagne-gold uppercase tracking-wider block mb-1 font-bold">
-                    ESTIMATED PARTNER PAYOUT
-                  </span>
-                  <div className="text-4xl font-display font-black text-soft-ivory">
-                    ₹{estimatedCommission.toLocaleString('en-IN')}
+                  {/* Preset Quick Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {DEAL_PRESETS.map((preset) => {
+                      const active = avgProjectValue === preset.value;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setAvgProjectValue(preset.value)}
+                          className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                            active
+                              ? 'soft-inset-active text-[#6355E8]'
+                              : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="text-[11px] text-[#A89F91] mt-1 font-mono">
-                    Direct wire payment within 15 days of client milestone completion.
-                  </p>
                 </div>
               </div>
 
-              <button
-                onClick={() => setShowApplyModal(true)}
-                className="w-full mt-6 py-4 bg-champagne-gold hover:bg-muted-gold text-matte-black text-sm font-bold uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
-              >
-                Become a Partner
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="pt-5 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#5B6475]">
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
+                  <span>Direct UPI / Bank transfer within 48 hours of client invoice</span>
+                </span>
+                <span className="font-mono font-semibold text-[#171A24]">
+                  Rate: {Math.round(commissionRate * 100)}%
+                </span>
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* --- WHY PARTNER WITH SAMAXON --- */}
-        <section className="mb-24 text-left border-t border-champagne-gold/20 pt-16">
-          <div className="mb-12">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              WHY PARTNER WITH SAMAXON
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              Refer with complete confidence.
-            </h2>
-            <p className="text-[#595046] text-base mt-2 max-w-2xl font-normal">
-              Your reputation is on the line with every referral. We treat your clients like our own, ensuring flawless communication, 48-hour prototype delivery, and strict NDA compliance.
-            </p>
-          </div>
+            {/* Right Payout Output Bento */}
+            <div className="lg:col-span-5 rounded-[24px] bg-[#EEF0F4] p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)] flex flex-col justify-between space-y-4">
+              <div className="space-y-3">
+                <div className="soft-card p-5 flex items-center justify-between">
+                  <div>
+                    <span className="text-[12px] font-semibold text-[#8C96A8] block">
+                      Commission Per Closed Deal
+                    </span>
+                    <div className="text-2xl font-bold text-[#171A24] mt-0.5">
+                      {formatINR(payoutPerDeal)}
+                    </div>
+                  </div>
+                  <span className="soft-pill-inset px-3 py-1 text-[12px] font-semibold text-[#6355E8]">
+                    {Math.round(commissionRate * 100)}% Share
+                  </span>
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {whyPartner.map((item, idx) => (
-              <div 
-                key={idx}
-                className="bg-white border border-champagne-gold/25 rounded-2xl p-7 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-mono font-bold text-[#A68936]">
-                      0{idx + 1}
+                <div className="soft-pill-indigo rounded-[20px] p-6 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-white/85">
+                      Estimated Monthly Payout
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11px] font-bold">
+                      {referralsPerMonth} {referralsPerMonth === 1 ? 'Deal' : 'Deals'} / Mo
                     </span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-matte-black mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-[#595046] leading-relaxed font-normal">
-                    {item.desc}
+                  <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                    {formatINR(monthlyEarnings)}
+                  </div>
+                  <p className="text-[12.5px] text-white/85">
+                    Credited directly to your bank account or UPI ID
                   </p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
 
-        {/* --- FAQ SECTION --- */}
-        <section className="mb-24 text-left border-t border-champagne-gold/20 pt-16 max-w-4xl mx-auto">
-          <div className="mb-12 text-center">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold block mb-2">
-              FAQ
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black tracking-tight">
-              The honest answers.
-            </h2>
-            <p className="text-[#595046] text-base mt-2 max-w-xl mx-auto font-normal">
-              Still have a question about the partner program? Reach out and we will walk you through it directly.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {faqs.map((faq, idx) => (
-              <div 
-                key={idx}
-                className="bg-white border border-champagne-gold/25 rounded-2xl overflow-hidden transition-all shadow-sm"
-              >
-                <button
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-soft-ivory/40 transition-colors"
-                >
-                  <span className="font-display font-bold text-base text-matte-black flex items-center gap-3">
-                    <span className="text-xs font-mono text-champagne-gold">0{idx + 1}</span>
-                    {faq.q}
-                  </span>
-                  <div className={`p-1.5 rounded-full border border-champagne-gold/30 transition-transform ${openFaq === idx ? 'rotate-180 bg-champagne-gold text-black' : 'text-matte-black'}`}>
-                    <ChevronDown className="w-4 h-4" />
+                <div className="soft-pill-mint rounded-[20px] p-5 flex items-center justify-between">
+                  <div>
+                    <span className="text-[11.5px] font-semibold uppercase tracking-wider text-white/90 block">
+                      Projected Annual Partner Income
+                    </span>
+                    <div className="text-2xl font-bold text-white mt-0.5">
+                      {formatINR(annualEarnings)} / yr
+                    </div>
                   </div>
-                </button>
-
-                {openFaq === idx && (
-                  <div className="px-6 pb-6 pt-2 text-sm text-[#595046] leading-relaxed border-t border-champagne-gold/15">
-                    {faq.a}
-                  </div>
-                )}
+                  <TrendingUp className="w-7 h-7 text-white/90" strokeWidth={2} />
+                </div>
               </div>
-            ))}
-          </div>
-        </section>
 
-        {/* --- BOTTOM CTA BANNER --- */}
-        <div className="bg-matte-black text-soft-ivory rounded-3xl border border-champagne-gold/30 p-10 sm:p-14 text-center max-w-4xl mx-auto shadow-2xl relative overflow-hidden">
-          <div className="relative z-10 space-y-6">
-            <span className="text-xs font-mono uppercase tracking-widest text-champagne-gold font-bold">
-              GET STARTED TODAY
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-display font-black max-w-2xl mx-auto">
-              Start earning with the SamaXon Partner Program.
-            </h2>
-            <p className="text-sm sm:text-base text-[#A89F91] max-w-xl mx-auto">
-              Help businesses build great digital products and earn commissions for every successful referral. No fees to join, no targets to hit — just a partnership that pays.
-            </p>
-
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-              <button
-                onClick={() => setShowApplyModal(true)}
-                className="px-8 py-4 bg-champagne-gold hover:bg-muted-gold text-matte-black text-sm font-bold uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-lg"
-              >
-                Become a Partner
-                <ArrowRight className="w-4 h-4" />
-              </button>
               <a
-                href={getWhatsAppInquiryUrl('Partner Program Query')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-4 bg-white/10 hover:bg-white/20 text-soft-ivory text-sm font-bold tracking-wider rounded-xl border border-white/20 transition-all cursor-pointer"
+                href="#partner-registration-form"
+                className="soft-cta-dark w-full py-3.5 text-[14px]"
               >
-                Schedule a Call →
+                <span>Lock In Your Partner Code</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
               </a>
             </div>
           </div>
         </div>
+      </section>
 
-      </div>
+      {/* =====================================================================
+          3. WHO THRIVES AS A SAMAXON PARTNER (3 PILLARS)
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              badge: 'Designers & Marketers',
+              title: 'Freelancers & Performance Marketers',
+              desc: 'Running Meta/Google ads or branding for clients whose websites convert poorly? Refer them for a 48-hour custom web build and earn 15% while improving your ad ROAS.',
+              pill: 'soft-pill-indigo',
+            },
+            {
+              badge: 'Consultants & CAs',
+              title: 'Business Advisors & IT Consultants',
+              desc: 'Advising clinics, hospitality venues, manufacturers, or retail brands in Delhi-NCR? Introduce them to our founder-led engineering team with complete confidence.',
+              pill: 'soft-pill-sky',
+            },
+            {
+              badge: 'Agencies & Studios',
+              title: 'Boutique Agencies (White-Label or Direct)',
+              desc: 'Overflowing with client work? Partner with us as your reliable React, Next.js, mobile app, and AI automation execution arm.',
+              pill: 'soft-pill-amber',
+            },
+          ].map((card) => (
+            <div key={card.title} className="bento-surface p-6 sm:p-7 space-y-4 flex flex-col justify-between">
+              <div className="space-y-3">
+                <span className={`${card.pill} px-3.5 py-1 rounded-full text-[11.5px] font-semibold inline-block`}>
+                  {card.badge}
+                </span>
+                <h3 className="text-xl font-bold text-[#171A24]">{card.title}</h3>
+                <p className="text-[14.5px] text-[#5B6475] leading-relaxed">{card.desc}</p>
+              </div>
+              <div className="pt-3 border-t border-slate-900/[0.06] flex items-center gap-2 text-[13px] font-semibold text-[#171A24]">
+                <CheckCircle2 className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
+                <span>Zero delivery liability on your shoulders</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      {/* --- APPLICATION MODAL --- */}
-      <AnimatePresence>
-        {showApplyModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-matte-black/70 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white border border-champagne-gold/35 rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl relative max-h-[90vh] overflow-y-auto text-left"
-            >
-              <button
-                onClick={() => {
-                  setShowApplyModal(false);
-                  setIsSubmitted(false);
-                }}
-                className="absolute top-6 right-6 p-2 text-[#7A7167] hover:text-matte-black cursor-pointer rounded-lg hover:bg-soft-ivory"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {/* =====================================================================
+          4. PARTNER REGISTRATION & REFERRAL SUBMISSION FORM + FAQS
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="partner-registration-form">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Registration Form */}
+          <div className="lg:col-span-7 bento-surface p-6 sm:p-10 space-y-6">
+            <div className="space-y-2">
+              <span className="section-eyebrow block">Instant Partner Onboarding</span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
+                Generate your Partner ID &amp; start referring.
+              </h2>
+              <p className="text-[14.5px] text-[#5B6475]">
+                Register below in 60 seconds. You will receive an instant tracking code and direct WhatsApp partner desk access.
+              </p>
+            </div>
 
-              {!isSubmitted ? (
-                <>
-                  <div className="mb-6">
-                    <span className="text-[11px] font-mono text-champagne-gold uppercase tracking-widest font-bold">
-                      2-MINUTE APPLICATION
-                    </span>
-                    <h3 className="text-2xl font-display font-black text-matte-black mt-1">
-                      Join SamaXon Partner Network
-                    </h3>
-                    <p className="text-xs text-[#6E6459] mt-1">
-                      Fill out your details to receive your official partner code and referral dashboard access.
-                    </p>
-                  </div>
+            {partnerRegistered ? (
+              <div className="soft-card p-6 sm:p-8 space-y-5 text-left">
+                <div className="inline-flex items-center gap-2 soft-pill-mint px-3.5 py-1.5 rounded-full text-[12px] font-semibold">
+                  <Check className="w-4 h-4" strokeWidth={2.2} />
+                  <span>Partner Profile Activated</span>
+                </div>
 
-                  <form onSubmit={handleFormSubmit} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={partnerForm.name}
-                        onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
-                        placeholder="Aman Sharma"
-                        className="w-full px-4 py-3 bg-soft-ivory border border-champagne-gold/30 rounded-xl text-sm text-matte-black focus:outline-none focus:border-champagne-gold"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                          Email Address *
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          value={partnerForm.email}
-                          onChange={(e) => setPartnerForm({ ...partnerForm, email: e.target.value })}
-                          placeholder="name@domain.com"
-                          className="w-full px-4 py-3 bg-soft-ivory border border-champagne-gold/30 rounded-xl text-sm text-matte-black focus:outline-none focus:border-champagne-gold"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                          WhatsApp / Phone *
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          value={partnerForm.whatsapp}
-                          onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value })}
-                          placeholder="+91 98765 43210"
-                          className="w-full px-4 py-3 bg-soft-ivory border border-champagne-gold/30 rounded-xl text-sm text-matte-black focus:outline-none focus:border-champagne-gold"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                        Your Background / Category
-                      </label>
-                      <CustomSelect
-                        value={partnerForm.category}
-                        onChange={(val) => setPartnerForm({ ...partnerForm, category: val })}
-                        options={[
-                          { value: 'Freelancer', label: 'Freelancer / Independent Developer' },
-                          { value: 'Agency', label: 'Digital Marketing / Creative Agency' },
-                          { value: 'Consultant', label: 'Business Consultant / Advisor' },
-                          { value: 'Hosting', label: 'Hosting / Domain Provider' },
-                          { value: 'Creator', label: 'Content Creator / Blogger' },
-                          { value: 'Other', label: 'Other Enterprise Professional' }
-                        ]}
-                        placeholder="Select Your Background"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                        Website / LinkedIn / Portfolio (Optional)
-                      </label>
-                      <input
-                        type="url"
-                        value={partnerForm.portfolioOrWebsite}
-                        onChange={(e) => setPartnerForm({ ...partnerForm, portfolioOrWebsite: e.target.value })}
-                        placeholder="https://linkedin.com/in/username"
-                        className="w-full px-4 py-3 bg-soft-ivory border border-champagne-gold/30 rounded-xl text-sm text-matte-black focus:outline-none focus:border-champagne-gold"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-mono font-bold uppercase tracking-wider text-[#4A433B] mb-1.5">
-                        Tell us about your referral network (Optional)
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={partnerForm.message}
-                        onChange={(e) => setPartnerForm({ ...partnerForm, message: e.target.value })}
-                        placeholder="I run an SEO agency in Delhi with 15 active e-commerce clients who frequently request custom Next.js builds..."
-                        className="w-full px-4 py-3 bg-soft-ivory border border-champagne-gold/30 rounded-xl text-sm text-matte-black focus:outline-none focus:border-champagne-gold resize-none"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full py-4 bg-matte-black hover:bg-black text-soft-ivory font-bold uppercase tracking-wider text-sm rounded-xl border border-champagne-gold/40 shadow-lg cursor-pointer transition-all flex items-center justify-center gap-2 mt-2"
-                    >
-                      Submit Partner Application
-                      <ArrowRight className="w-4 h-4 text-champagne-gold" />
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <div className="py-8 text-center space-y-4">
-                  <div className="w-16 h-16 bg-champagne-gold/20 border border-champagne-gold/40 rounded-full flex items-center justify-center mx-auto text-champagne-gold">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-display font-black text-matte-black">
-                    Application Received!
+                <div className="space-y-1">
+                  <h3 className="text-2xl font-bold text-[#171A24]">
+                    Welcome aboard, {partnerRegistered.name}!
                   </h3>
-                  <p className="text-sm text-[#595046] max-w-md mx-auto">
-                    Thank you, <span className="font-bold text-matte-black">{partnerForm.name}</span>. Our partnership director will reach out to you via WhatsApp at <span className="font-bold text-matte-black">{partnerForm.whatsapp}</span> within 2 hours with your partner onboarding agreement and commission channel.
+                  <p className="text-[14.5px] text-[#5B6475]">
+                    Your official SamaXon Referral Partner Code is ready. Include this code whenever you introduce a client via WhatsApp or email.
                   </p>
+                </div>
+
+                <div className="soft-inset p-4 rounded-[16px] flex items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C96A8] block">
+                      Your Unique Partner Code
+                    </span>
+                    <span className="font-mono text-lg sm:text-xl font-bold text-[#6355E8]">
+                      {partnerRegistered.partnerCode}
+                    </span>
+                  </div>
                   <button
+                    type="button"
                     onClick={() => {
-                      setShowApplyModal(false);
-                      setIsSubmitted(false);
+                      navigator.clipboard?.writeText(partnerRegistered.partnerCode);
                     }}
-                    className="mt-4 px-6 py-2.5 bg-matte-black text-soft-ivory text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer"
+                    className="soft-pill px-4 py-2 text-[12.5px] cursor-pointer"
                   >
-                    Close Window
+                    Copy Code
                   </button>
                 </div>
-              )}
-            </motion.div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href={getWhatsAppInquiryUrl(
+                      `Hello SamaXon Team, I just registered as a Referral Partner (Code: ${partnerRegistered.partnerCode}). Let's connect!`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="soft-cta-indigo px-6 py-3 text-[14px]"
+                  >
+                    <MessageSquare className="w-4 h-4" strokeWidth={2} />
+                    <span>Activate on WhatsApp Desk</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPartnerRegistered(null);
+                      setSendState('idle');
+                    }}
+                    className="soft-pill px-5 py-3 text-[13.5px] cursor-pointer"
+                  >
+                    Register Another Partner
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handlePartnerSubmit} className="space-y-4">
+                {formError && (
+                  <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium">
+                    {formError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-name" className="text-[13px] font-semibold text-[#171A24] block">
+                      Your Full Name *
+                    </label>
+                    <input
+                      id="partner-name"
+                      type="text"
+                      required
+                      value={partnerForm.fullName}
+                      onChange={(e) => setPartnerForm({ ...partnerForm, fullName: e.target.value })}
+                      placeholder="e.g. Rohan Verma"
+                      className="soft-input"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-whatsapp" className="text-[13px] font-semibold text-[#171A24] block">
+                      WhatsApp / Phone Number *
+                    </label>
+                    <input
+                      id="partner-whatsapp"
+                      type="tel"
+                      required
+                      value={partnerForm.whatsapp}
+                      onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value })}
+                      placeholder="+91 98765 43210"
+                      className="soft-input"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-email" className="text-[13px] font-semibold text-[#171A24] block">
+                      Email Address *
+                    </label>
+                    <input
+                      id="partner-email"
+                      type="email"
+                      required
+                      value={partnerForm.email}
+                      onChange={(e) => setPartnerForm({ ...partnerForm, email: e.target.value })}
+                      placeholder="you@company.com"
+                      className="soft-input"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-role" className="text-[13px] font-semibold text-[#171A24] block">
+                      Your Role / Agency Name
+                    </label>
+                    <input
+                      id="partner-role"
+                      type="text"
+                      value={partnerForm.roleOrCompany}
+                      onChange={(e) => setPartnerForm({ ...partnerForm, roleOrCompany: e.target.value })}
+                      placeholder="e.g. Growth Consultant / Studio"
+                      className="soft-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-city" className="text-[13px] font-semibold text-[#171A24] block">
+                      City / Region
+                    </label>
+                    <input
+                      id="partner-city"
+                      type="text"
+                      value={partnerForm.city}
+                      onChange={(e) => setPartnerForm({ ...partnerForm, city: e.target.value })}
+                      placeholder="e.g. Delhi-NCR, Mumbai, Remote"
+                      className="soft-input"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="partner-channel" className="text-[13px] font-semibold text-[#171A24] block">
+                      How Will You Refer Clients?
+                    </label>
+                    <input
+                      id="partner-channel"
+                      type="text"
+                      value={partnerForm.referralChannel}
+                      onChange={(e) =>
+                        setPartnerForm({ ...partnerForm, referralChannel: e.target.value })
+                      }
+                      placeholder="e.g. Direct warm intros, agency overflow"
+                      className="soft-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="partner-notes" className="text-[13px] font-semibold text-[#171A24] block">
+                    Have a Client Lead Ready Now? (Optional Details)
+                  </label>
+                  <textarea
+                    id="partner-notes"
+                    rows={3}
+                    value={partnerForm.notes}
+                    onChange={(e) => setPartnerForm({ ...partnerForm, notes: e.target.value })}
+                    placeholder="Share any context about your network or an immediate client project you'd like to refer..."
+                    className="soft-input resize-none"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <SendButton
+                    type="submit"
+                    state={sendState}
+                    idleText="Activate Partner Account & Get Referral Code"
+                    processingText="Generating Partner Profile..."
+                    successText="Partner Code Generated!"
+                    errorText="Please Check Required Fields"
+                    size="lg"
+                    fullWidth
+                  />
+                </div>
+              </form>
+            )}
           </div>
-        )}
-      </AnimatePresence>
+
+          {/* Right: Partner FAQs */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bento-surface p-6 sm:p-8 space-y-5">
+              <div className="space-y-1.5">
+                <span className="section-eyebrow block">Partner FAQ</span>
+                <h3 className="text-xl sm:text-2xl font-bold text-[#171A24]">
+                  Clear terms. Zero bureaucracy.
+                </h3>
+              </div>
+
+              <div className="space-y-3">
+                {PARTNER_FAQS.map((faq, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={faq.q} className="soft-card overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : idx)}
+                        className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <span className="text-[14px] font-semibold text-[#171A24]">{faq.q}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform ${
+                            isOpen ? 'rotate-180 text-[#6355E8]' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-4 pb-4 pt-1 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
+                          {faq.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="soft-card p-5 space-y-2.5">
+                <div className="text-[13.5px] font-bold text-[#171A24]">
+                  Prefer to introduce a client directly on WhatsApp?
+                </div>
+                <p className="text-[13px] text-[#5B6475]">
+                  Message our founder desk directly with the client brief and we will log it under your name immediately.
+                </p>
+                <a
+                  href={getWhatsAppInquiryUrl('Referral Partner Introduction')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="soft-pill px-4 py-2.5 text-[13px] w-full"
+                >
+                  <MessageSquare className="w-4 h-4 text-[#10B981]" strokeWidth={1.9} />
+                  <span>Message Partner Desk on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

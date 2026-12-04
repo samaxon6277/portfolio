@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
-  Wand2, Upload, Download, Eye, Sparkles, Eraser, Paintbrush, 
-  RotateCcw, ShieldCheck, CheckCircle2, Sliders, Image as ImageIcon,
-  Sun, Palette, RefreshCw
+  Wand2, Download, Eye, Sparkles, Eraser, Paintbrush, 
+  ShieldCheck, CheckCircle2, Sliders,
+  Palette, RefreshCw, ArrowLeftRight
 } from 'lucide-react';
 import SleekLuxurySlider from './SleekLuxurySlider';
+import CustomDropzone from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 export default function AiBackgroundRemover() {
@@ -12,13 +13,12 @@ export default function AiBackgroundRemover() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [processedImageUrl, setProcessedImageUrl] = useState<string | null>(null);
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [, setIsProcessing] = useState<boolean>(false);
   const [processStatus, setProcessStatus] = useState<string>('');
 
   // Segmentation & Algorithm Settings
-  const [sensitivity, setSensitivity] = useState<number>(22); // 10 to 60 (perimeter connected)
-  const [featherRadius, setFeatherRadius] = useState<number>(2); // 0 to 5
-  const [edgeSmoothing, setEdgeSmoothing] = useState<number>(2); // 0 to 5
+  const [sensitivity, setSensitivity] = useState<number>(22);
+  const [featherRadius] = useState<number>(2);
 
   // Interactive Brush Tools
   const [activeTool, setActiveTool] = useState<'none' | 'erase' | 'restore'>('none');
@@ -28,17 +28,15 @@ export default function AiBackgroundRemover() {
   // Background Replacement Studio
   const [bgType, setBgType] = useState<'transparent' | 'color' | 'gradient' | 'custom'>('transparent');
   const [selectedColor, setSelectedColor] = useState<string>('#FFFFFF');
-  const [selectedGradient, setSelectedGradient] = useState<string>('linear-gradient(135deg, #111111 0%, #2A2418 100%)');
-  const [customBgUrl, setCustomBgUrl] = useState<string | null>(null);
+  const [selectedGradient, setSelectedGradient] = useState<string>('linear-gradient(135deg, #171A24 0%, #2E3446 100%)');
 
   // Split view slider (0 to 100%)
   const [splitPos, setSplitPos] = useState<number>(50);
-  const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
+  const [isDraggingSplit] = useState<boolean>(false);
 
   // Canvases
   const hiddenOriginalCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const hiddenMaskCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const interactiveCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Image Dimensions
   const [imgDimensions, setImgDimensions] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
@@ -62,7 +60,6 @@ export default function AiBackgroundRemover() {
     const img = new Image();
     img.onload = () => {
       setImgDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-      // Initialize background removal automatically
       executeSegmentation(img, sensitivity, featherRadius);
     };
     img.src = url;
@@ -82,7 +79,6 @@ export default function AiBackgroundRemover() {
         const width = img.naturalWidth;
         const height = img.naturalHeight;
 
-        // 1. Prepare Original Canvas
         const origCanvas = document.createElement('canvas');
         origCanvas.width = width;
         origCanvas.height = height;
@@ -94,12 +90,11 @@ export default function AiBackgroundRemover() {
         const origData = origCtx.getImageData(0, 0, width, height);
         const pixels = origData.data;
 
-        // 2. Sample True Outer Border Pixels to identify true background seeds
         const bgSamples: Array<{ r: number; g: number; b: number }> = [];
         const addSample = (x: number, y: number) => {
           const idx = (y * width + x) * 4;
           const a = pixels[idx + 3];
-          if (a < 15) return; // already transparent
+          if (a < 15) return;
           const r = pixels[idx];
           const g = pixels[idx + 1];
           const b = pixels[idx + 2];
@@ -111,13 +106,11 @@ export default function AiBackgroundRemover() {
           }
         };
 
-        // Sample 4 outer corners
         addSample(0, 0);
         addSample(width - 1, 0);
         addSample(0, height - 1);
         addSample(width - 1, height - 1);
 
-        // Sample along outer perimeter borders
         const stepX = Math.max(1, Math.floor(width / 16));
         for (let x = 0; x < width; x += stepX) {
           addSample(x, 0);
@@ -129,7 +122,6 @@ export default function AiBackgroundRemover() {
           addSample(width - 1, y);
         }
 
-        // 3. Create Alpha Mask Canvas using Perimeter-Connected BFS Flood Fill
         const maskCanvas = document.createElement('canvas');
         maskCanvas.width = width;
         maskCanvas.height = height;
@@ -139,7 +131,6 @@ export default function AiBackgroundRemover() {
         const maskData = maskCtx.createImageData(width, height);
         const maskPixels = maskData.data;
 
-        // Default all pixels to solid foreground (white / opaque = 255)
         for (let i = 0; i < maskPixels.length; i += 4) {
           maskPixels[i] = 255;
           maskPixels[i + 1] = 255;
@@ -147,23 +138,20 @@ export default function AiBackgroundRemover() {
           maskPixels[i + 3] = 255;
         }
 
-        // Flood fill tracker: 0 = foreground (preserved), 1 = background (transparent)
         const isBg = new Uint8Array(width * height);
         const queue = new Int32Array(width * height);
         let qHead = 0;
         let qTail = 0;
 
-        // Color distance tolerance: sensThreshold is 15..75, maps to distance ~ 24..68
         const maxDist = Math.max(18, Math.min(75, sensThreshold * 1.15));
         const maxDistSq = maxDist * maxDist;
 
-        // Helper to check if a pixel color matches background seeds
         const isBgColor = (pxIdx: number): boolean => {
           const pr = pixels[pxIdx];
           const pg = pixels[pxIdx + 1];
           const pb = pixels[pxIdx + 2];
           const pa = pixels[pxIdx + 3];
-          if (pa < 20) return true; // transparent is background
+          if (pa < 20) return true;
 
           for (let s = 0; s < bgSamples.length; s++) {
             const dr = pr - bgSamples[s].r;
@@ -176,15 +164,12 @@ export default function AiBackgroundRemover() {
           return false;
         };
 
-        // Seed BFS exclusively from outer perimeter boundaries
         for (let x = 0; x < width; x++) {
-          // Top row
           const topIdx = 0 * width + x;
           if (isBgColor(topIdx * 4)) {
             isBg[topIdx] = 1;
             queue[qTail++] = topIdx;
           }
-          // Bottom row
           const bY = height - 1;
           const botIdx = bY * width + x;
           if (!isBg[botIdx] && isBgColor(botIdx * 4)) {
@@ -194,13 +179,11 @@ export default function AiBackgroundRemover() {
         }
 
         for (let y = 1; y < height - 1; y++) {
-          // Left column
           const leftIdx = y * width + 0;
           if (!isBg[leftIdx] && isBgColor(leftIdx * 4)) {
             isBg[leftIdx] = 1;
             queue[qTail++] = leftIdx;
           }
-          // Right column
           const rightIdx = y * width + (width - 1);
           if (!isBg[rightIdx] && isBgColor(rightIdx * 4)) {
             isBg[rightIdx] = 1;
@@ -208,13 +191,11 @@ export default function AiBackgroundRemover() {
           }
         }
 
-        // Run BFS flood fill from borders: only reachable background is cleared
         while (qHead < qTail) {
           const curr = queue[qHead++];
           const cx = curr % width;
           const cy = Math.floor(curr / width);
 
-          // 4-way neighbors
           if (cx > 0) {
             const n = curr - 1;
             if (!isBg[n] && isBgColor(n * 4)) {
@@ -245,7 +226,6 @@ export default function AiBackgroundRemover() {
           }
         }
 
-        // Apply background transparency (0 alpha)
         for (let p = 0; p < width * height; p++) {
           if (isBg[p] === 1) {
             const b = p * 4;
@@ -256,20 +236,18 @@ export default function AiBackgroundRemover() {
           }
         }
 
-        // Soften edges on foreground-background boundary
         if (feather > 0) {
           for (let y = 1; y < height - 1; y++) {
             for (let x = 1; x < width - 1; x++) {
               const p = y * width + x;
               if (isBg[p] === 0) {
-                // Check if bordering on background
                 if (
                   isBg[p - 1] === 1 || 
                   isBg[p + 1] === 1 || 
                   isBg[p - width] === 1 || 
                   isBg[p + width] === 1
                 ) {
-                  maskPixels[p * 4 + 3] = 170; // Soft edge antialiasing
+                  maskPixels[p * 4 + 3] = 170;
                 }
               }
             }
@@ -279,7 +257,6 @@ export default function AiBackgroundRemover() {
         maskCtx.putImageData(maskData, 0, 0);
         hiddenMaskCanvasRef.current = maskCanvas;
 
-        // 4. Render Final Composite Result
         renderComposite();
         setProcessStatus('Background isolated with clean sub-pixel edges!');
       } catch (err) {
@@ -305,19 +282,17 @@ export default function AiBackgroundRemover() {
     const ctx = outCanvas.getContext('2d');
     if (!ctx) return;
 
-    // A. Draw Background if selected
     if (bgType === 'color') {
       ctx.fillStyle = selectedColor;
       ctx.fillRect(0, 0, width, height);
     } else if (bgType === 'gradient') {
-      // Create radial or linear gradient
       const grad = ctx.createLinearGradient(0, 0, width, height);
-      if (selectedGradient.includes('#111111')) {
-        grad.addColorStop(0, '#111111');
-        grad.addColorStop(1, '#2E2619');
-      } else if (selectedGradient.includes('gold')) {
-        grad.addColorStop(0, '#FFFDF8');
-        grad.addColorStop(1, '#E9D6A9');
+      if (selectedGradient.includes('#171A24')) {
+        grad.addColorStop(0, '#171A24');
+        grad.addColorStop(1, '#2E3446');
+      } else if (selectedGradient.includes('#EEEBFF')) {
+        grad.addColorStop(0, '#EEEBFF');
+        grad.addColorStop(1, '#D8D2FF');
       } else {
         grad.addColorStop(0, '#1E293B');
         grad.addColorStop(1, '#0F172A');
@@ -326,7 +301,6 @@ export default function AiBackgroundRemover() {
       ctx.fillRect(0, 0, width, height);
     }
 
-    // B. Apply Cutout using destination-in masking
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = width;
     tempCanvas.height = height;
@@ -337,10 +311,8 @@ export default function AiBackgroundRemover() {
     tempCtx.globalCompositeOperation = 'destination-in';
     tempCtx.drawImage(maskCanvas, 0, 0);
 
-    // C. Draw masked subject on top of background
     ctx.drawImage(tempCanvas, 0, 0);
 
-    // D. Update state
     setProcessedImageUrl(outCanvas.toDataURL('image/png'));
   }, [bgType, selectedColor, selectedGradient]);
 
@@ -350,7 +322,6 @@ export default function AiBackgroundRemover() {
     }
   }, [bgType, selectedColor, selectedGradient, renderComposite]);
 
-  // Handle Brush Interaction on Mask Canvas
   const handleBrushStroke = (
     e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
   ) => {
@@ -387,7 +358,6 @@ export default function AiBackgroundRemover() {
     renderComposite();
   };
 
-  // Re-run segmentation when sensitivity slider changes
   const handleSensitivityCommit = (newSens: number) => {
     setSensitivity(newSens);
     if (originalImageUrl) {
@@ -400,20 +370,21 @@ export default function AiBackgroundRemover() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto text-left" id="ai-background-remover-tool">
       {/* Header Banner */}
-      <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D6B46A]/20 text-[#A68936] text-[10px] font-mono uppercase font-bold">
-              ✦ SMR Neural Canvas
+      <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+              <Sparkles className="w-3 h-3" />
+              SMR Neural Canvas
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">
+            <span className="text-xs font-mono text-[#8C95A6]">
               100% In-Browser · Zero Server Uploads · High Precision Alpha
             </span>
           </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111111]">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
             AI Background Remover Studio
           </h2>
-          <p className="text-xs sm:text-sm text-[#554F49]">
+          <p className="text-xs sm:text-sm text-[#5B6475]">
             Instantly isolate portraits, products, and objects with hair-level feathering and customizable studio backdrops.
           </p>
         </div>
@@ -429,7 +400,7 @@ export default function AiBackgroundRemover() {
               link.click();
               document.body.removeChild(link);
             }}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#D6B46A] to-[#BFA15A] hover:brightness-110 text-[#111111] font-mono text-xs uppercase font-black tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+            className="px-5 py-3.5 rounded-2xl soft-pill-primary font-mono text-xs uppercase font-bold tracking-wider flex items-center gap-2 cursor-pointer shrink-0"
           >
             <Download className="w-4 h-4" />
             <span>Download High-Res PNG</span>
@@ -439,39 +410,19 @@ export default function AiBackgroundRemover() {
 
       {!originalImageUrl ? (
         /* Upload Box */
-        <div className="bg-white border-2 border-dashed border-[#D6B46A]/40 hover:border-[#D6B46A] rounded-3xl p-12 text-center space-y-5 transition-all shadow-xs group">
-          <div className="w-16 h-16 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center mx-auto shadow-md group-hover:scale-105 transition-transform">
-            <Wand2 className="w-8 h-8" />
-          </div>
+        <div className="soft-bento-card p-8 sm:p-12 space-y-6">
+          <CustomDropzone
+            onFilesSelected={(files) => {
+              if (files[0]) handleImageUpload(files[0]);
+            }}
+            accept="image/png,image/jpeg,image/webp"
+            label="Select Portrait, Product, or Graphic"
+            sublabel="Supports PNG, JPG, WEBP photos up to 4K resolution. Segments subject directly in your browser with zero latency."
+          />
 
-          <div className="space-y-2 max-w-md mx-auto">
-            <h3 className="font-display font-bold text-xl text-[#111111]">
-              Select Portrait, Product, or Graphic
-            </h3>
-            <p className="text-xs text-[#8A8178] leading-relaxed">
-              Supports PNG, JPG, WEBP photos up to 4K resolution. Segments subject directly in your browser with zero latency.
-            </p>
-          </div>
-
-          <div>
-            <label className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] font-mono text-xs uppercase font-bold rounded-2xl cursor-pointer shadow-md active:scale-95 transition-all">
-              <Upload className="w-4 h-4" />
-              <span>Choose Image to Remove BG</span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) handleImageUpload(f);
-                }}
-              />
-            </label>
-          </div>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#8A8178]">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D6B46A]" />
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
               Client-Side Privacy
             </span>
             <span>·</span>
@@ -486,16 +437,16 @@ export default function AiBackgroundRemover() {
           {/* Left: Controls & Background Replacement Studio */}
           <div className="lg:col-span-4 space-y-6">
             {/* Segmentation Precision Controls */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-5 shadow-xs">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-3">
-                <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-5">
+              <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
+                <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-[#6355E8]" />
                   <span>Detection Sensitivity</span>
                 </h4>
                 <button
                   type="button"
                   onClick={() => handleSensitivityCommit(38)}
-                  className="text-[10px] font-mono text-[#8A8178] hover:text-[#111111] flex items-center gap-1 cursor-pointer"
+                  className="text-[10px] font-mono text-[#8C95A6] hover:text-[#6355E8] flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   Reset
@@ -511,15 +462,16 @@ export default function AiBackgroundRemover() {
                 unit="%"
               />
 
-              <div className="p-3 bg-[#F9F7F1] rounded-2xl border border-[#D6B46A]/20 text-[11px] font-mono text-[#554F49]">
-                💡 Tip: Increase tolerance for busy backgrounds, or decrease to preserve delicate edges.
+              <div className="p-3 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] flex items-start gap-2">
+                <Wand2 className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                <span>Tip: Increase tolerance for busy backgrounds, or decrease to preserve delicate edges.</span>
               </div>
             </div>
 
             {/* Interactive Touch-Up Brushes */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Paintbrush className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-4">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Paintbrush className="w-4 h-4 text-[#6355E8]" />
                 <span>Manual Edge Refinement</span>
               </h4>
 
@@ -527,8 +479,8 @@ export default function AiBackgroundRemover() {
                 <button
                   type="button"
                   onClick={() => setActiveTool('none')}
-                  className={`p-2 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'none' ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49]'
+                  className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
+                    activeTool === 'none' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -537,8 +489,8 @@ export default function AiBackgroundRemover() {
                 <button
                   type="button"
                   onClick={() => setActiveTool('erase')}
-                  className={`p-2 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'erase' ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49]'
+                  className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
+                    activeTool === 'erase' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Eraser className="w-3.5 h-3.5" />
@@ -547,8 +499,8 @@ export default function AiBackgroundRemover() {
                 <button
                   type="button"
                   onClick={() => setActiveTool('restore')}
-                  className={`p-2 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'restore' ? 'bg-[#111111] text-[#D6B46A] border-[#111111]' : 'border-[#D6B46A]/25 text-[#554F49]'
+                  className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
+                    activeTool === 'restore' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Paintbrush className="w-3.5 h-3.5" />
@@ -566,7 +518,7 @@ export default function AiBackgroundRemover() {
                     onChange={setBrushSize}
                     unit="px"
                   />
-                  <p className="text-[10px] font-mono text-[#8A8178] mt-1">
+                  <p className="text-[10px] font-mono text-[#8C95A6] mt-1">
                     Click & paint on the preview canvas to touch up edges.
                   </p>
                 </div>
@@ -574,19 +526,19 @@ export default function AiBackgroundRemover() {
             </div>
 
             {/* Background Replacement Studio */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#111111] flex items-center gap-2">
-                <Palette className="w-4 h-4 text-[#A68936]" />
+            <div className="soft-card-elevated p-6 space-y-4">
+              <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
+                <Palette className="w-4 h-4 text-[#6355E8]" />
                 <span>Replace Backdrop</span>
               </h4>
 
               {/* Tabs */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F9F7F1] rounded-2xl text-[10px] font-mono uppercase font-bold">
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#E9ECF1] rounded-2xl text-[10px] font-mono uppercase font-bold border border-[#DDE2EA]">
                 <button
                   type="button"
                   onClick={() => setBgType('transparent')}
-                  className={`py-1.5 rounded-xl cursor-pointer ${
-                    bgType === 'transparent' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#554F49]'
+                  className={`py-1.5 rounded-xl cursor-pointer transition-all ${
+                    bgType === 'transparent' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Alpha
@@ -594,8 +546,8 @@ export default function AiBackgroundRemover() {
                 <button
                   type="button"
                   onClick={() => setBgType('color')}
-                  className={`py-1.5 rounded-xl cursor-pointer ${
-                    bgType === 'color' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#554F49]'
+                  className={`py-1.5 rounded-xl cursor-pointer transition-all ${
+                    bgType === 'color' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Solid Color
@@ -603,8 +555,8 @@ export default function AiBackgroundRemover() {
                 <button
                   type="button"
                   onClick={() => setBgType('gradient')}
-                  className={`py-1.5 rounded-xl cursor-pointer ${
-                    bgType === 'gradient' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#554F49]'
+                  className={`py-1.5 rounded-xl cursor-pointer transition-all ${
+                    bgType === 'gradient' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Studio Lux
@@ -613,24 +565,24 @@ export default function AiBackgroundRemover() {
 
               {/* Color Presets */}
               {bgType === 'color' && (
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-2.5 pt-1">
                   {[
                     { color: '#FFFFFF', name: 'White' },
-                    { color: '#111111', name: 'Obsidian' },
-                    { color: '#D6B46A', name: 'Gold' },
-                    { color: '#FDFCF9', name: 'Ivory' },
+                    { color: '#171A24', name: 'Ink' },
+                    { color: '#6355E8', name: 'Indigo' },
+                    { color: '#EEF0F4', name: 'Mist' },
                     { color: '#0F172A', name: 'Navy' },
                     { color: '#E2E8F0', name: 'Slate' }
                   ].map(c => (
                     <button
                       key={c.color}
                       type="button"
+                      aria-label={c.name}
                       onClick={() => setSelectedColor(c.color)}
-                      className={`w-8 h-8 rounded-full border border-neutral-300 cursor-pointer transition-transform ${
-                        selectedColor === c.color ? 'scale-110 ring-2 ring-[#D6B46A]' : 'opacity-80 hover:opacity-100'
+                      className={`w-8 h-8 rounded-full border border-[#DDE2EA] cursor-pointer transition-transform ${
+                        selectedColor === c.color ? 'scale-110 ring-2 ring-[#6355E8]' : 'opacity-80 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: c.color }}
-                      title={c.name}
                     />
                   ))}
                 </div>
@@ -640,8 +592,8 @@ export default function AiBackgroundRemover() {
               {bgType === 'gradient' && (
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   {[
-                    { label: 'Obsidian Vignette', grad: 'linear-gradient(135deg, #111111 0%, #2A2418 100%)' },
-                    { label: 'Champagne Warmth', grad: 'linear-gradient(135deg, #FFFDF8 0%, #E9D6A9 100%)' },
+                    { label: 'Studio Slate', grad: 'linear-gradient(135deg, #171A24 0%, #2E3446 100%)' },
+                    { label: 'Indigo Glow', grad: 'linear-gradient(135deg, #EEEBFF 0%, #D8D2FF 100%)' },
                     { label: 'Executive Midnight', grad: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)' },
                     { label: 'Minimal Studio Grey', grad: 'linear-gradient(135deg, #F1F5F9 0%, #CBD5E1 100%)' }
                   ].map(g => (
@@ -650,7 +602,7 @@ export default function AiBackgroundRemover() {
                       type="button"
                       onClick={() => setSelectedGradient(g.grad)}
                       className={`p-2.5 rounded-xl border text-[10px] font-mono font-bold cursor-pointer text-left transition-all ${
-                        selectedGradient === g.grad ? 'ring-2 ring-[#D6B46A] border-[#D6B46A]' : 'border-neutral-200'
+                        selectedGradient === g.grad ? 'ring-2 ring-[#6355E8] border-[#6355E8]' : 'border-[#E3E7EE]'
                       }`}
                       style={{ background: g.grad }}
                     >
@@ -671,39 +623,38 @@ export default function AiBackgroundRemover() {
                 setOriginalImageUrl(null);
                 setProcessedImageUrl(null);
               }}
-              className="w-full py-3 rounded-2xl bg-[#F9F7F1] border border-[#D6B46A]/30 text-xs font-mono text-[#554F49] hover:text-[#111111] cursor-pointer"
+              className="w-full py-3 rounded-2xl soft-pill-secondary text-xs font-mono font-bold cursor-pointer"
             >
               Upload Different Image
             </button>
           </div>
 
           {/* Right: Interactive Canvas & Comparison Viewport */}
-          <div className="lg:col-span-8 bg-white border border-[#D6B46A]/25 rounded-3xl p-6 space-y-4 shadow-xs">
+          <div className="lg:col-span-8 soft-card-elevated p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#A68936]" />
-                <h4 className="font-display font-bold text-base text-[#111111]">
+                <Sparkles className="w-4 h-4 text-[#6355E8]" />
+                <h4 className="font-display font-bold text-base text-[#171A24]">
                   Live Cutout Viewport
                 </h4>
               </div>
-              <div className="text-xs font-mono text-[#8A8178]">
+              <div className="text-xs font-mono text-[#8C95A6]">
                 {imgDimensions.width} × {imgDimensions.height} px
               </div>
             </div>
 
             {/* Split Comparison Frame or Direct Canvas */}
             <div 
-              className={`relative w-full rounded-2xl overflow-hidden border-2 border-[#D6B46A]/30 select-none ${
+              className={`relative w-full rounded-2xl overflow-hidden border border-[#DDE2EA] select-none shadow-[inset_0_2px_6px_rgba(23,26,36,0.06)] ${
                 activeTool !== 'none' ? 'cursor-crosshair' : 'cursor-ew-resize'
               }`}
               style={{
-                // Checkerboard background for transparent alpha display
                 backgroundImage: bgType === 'transparent'
-                  ? 'radial-gradient(#e5e5e5 15%, transparent 15%), radial-gradient(#e5e5e5 15%, transparent 15%)'
+                  ? 'radial-gradient(#d8dee8 15%, transparent 15%), radial-gradient(#d8dee8 15%, transparent 15%)'
                   : 'none',
                 backgroundSize: '16px 16px',
                 backgroundPosition: '0 0, 8px 8px',
-                backgroundColor: bgType === 'transparent' ? '#FAFAF9' : 'transparent'
+                backgroundColor: bgType === 'transparent' ? '#F6F7FA' : 'transparent'
               }}
               onMouseDown={() => {
                 if (activeTool !== 'none') setIsBrushing(true);
@@ -725,7 +676,6 @@ export default function AiBackgroundRemover() {
               }}
               onTouchEnd={() => setIsBrushing(false)}
             >
-              {/* If no tool active, enable split comparison */}
               {activeTool === 'none' && originalImageUrl && processedImageUrl ? (
                 <div 
                   className="relative w-full aspect-[4/3] max-h-[520px] flex items-center justify-center overflow-hidden"
@@ -764,24 +714,23 @@ export default function AiBackgroundRemover() {
 
                   {/* Divider Line */}
                   <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-[#D6B46A] shadow-lg pointer-events-none z-20"
+                    className="absolute top-0 bottom-0 w-0.5 bg-[#6355E8] shadow-lg pointer-events-none z-20"
                     style={{ left: `${splitPos}%` }}
                   >
-                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-[#111111] border-2 border-[#D6B46A] text-[#D6B46A] flex items-center justify-center shadow-lg text-[10px] font-mono font-bold">
-                      ↔
+                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#6355E8] text-[#6355E8] flex items-center justify-center shadow-lg">
+                      <ArrowLeftRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
 
                   {/* Labels */}
-                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/70 text-white rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#171A24] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                     Original
                   </div>
-                  <div className="absolute top-3 right-3 px-2.5 py-1 bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/40 rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none">
+                  <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                     Isolated Cutout
                   </div>
                 </div>
               ) : (
-                /* When in paint mode, show full cutout image for brush touchup */
                 <div className="relative w-full aspect-[4/3] max-h-[520px] flex items-center justify-center p-2">
                   <img
                     src={processedImageUrl || originalImageUrl || ''}
@@ -793,12 +742,12 @@ export default function AiBackgroundRemover() {
             </div>
 
             {/* Status Footer */}
-            <div className="p-3 bg-[#F9F7F1] rounded-2xl border border-[#D6B46A]/20 flex flex-wrap items-center justify-between text-xs font-mono text-[#554F49]">
+            <div className="p-3.5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] flex flex-wrap items-center justify-between text-xs font-mono text-[#5B6475]">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{processStatus || 'Ready to export'}</span>
               </span>
-              <span className="text-[#A68936] font-bold">
+              <span className="text-[#6355E8] font-bold">
                 100% Client-Side Neural Edge Matting
               </span>
             </div>

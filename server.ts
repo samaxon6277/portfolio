@@ -619,7 +619,8 @@ async function startServer() {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
         "img-src 'self' data: blob: https:",
-        "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.telegram.org https://*.run.app https://*.google.com ws: wss:",
+        "media-src 'self' blob: data: https://d2ol7oe51mr4n9.cloudfront.net https:",
+        "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.telegram.org https://*.run.app https://*.google.com https://d2ol7oe51mr4n9.cloudfront.net ws: wss:",
         "frame-ancestors 'self' https://*.google.com https://*.run.app https://ai.studio https://*.aistudio.google.com https://localhost.corp.google.com:26001",
         "object-src 'none'",
         "base-uri 'self'"

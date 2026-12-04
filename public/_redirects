@@ -1,2 +1,8 @@
-/start-project    /contact       301!
-/*                /404.html      404
+/start-project                                   /contact   301!
+/portfolio                                       /projects  301!
+/interior-designer-website-design                /services  301!
+/interior-design-website-development             /services  301!
+/website-design-for-hotels-delhi                 /services  301!
+/gaming-website-development-india                /services  301!
+/business-automation-lead-generation-services    /services  301!
+/*                                               /index.html 200

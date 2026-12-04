@@ -11,7 +11,7 @@ export interface CustomCheckboxProps {
   className?: string;
 }
 
-export default function CustomCheckbox({
+export function CustomCheckbox({
   id,
   checked,
   onChange,
@@ -37,14 +37,14 @@ export default function CustomCheckbox({
           className="sr-only"
         />
         <div
-          className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all duration-200 ${
+          className={`w-5 h-5 rounded-[8px] border flex items-center justify-center transition-all duration-200 ${
             checked
-              ? 'bg-[#111111] border-[#D6B46A] shadow-[0_0_0_2px_rgba(214,180,106,0.25)]'
-              : 'bg-[#FFFDF8] border-[#D6B46A]/40 group-hover:border-[#D6B46A]'
-          } ${disabled ? 'bg-neutral-100' : ''}`}
+              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#6355E8] shadow-[0_4px_10px_-2px_rgba(99,85,232,0.35)]'
+              : 'bg-[#E9ECF1] border-slate-900/[0.1] group-hover:border-[#6355E8]/50 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]'
+          } ${disabled ? 'bg-[#E9ECF1]/50' : ''}`}
         >
           {checked && (
-            <Check className="w-3.5 h-3.5 text-[#D6B46A] stroke-[3]" />
+            <Check className="w-3.5 h-3.5 text-white" strokeWidth={2.75} />
           )}
         </div>
       </div>
@@ -52,12 +52,12 @@ export default function CustomCheckbox({
       {(label || description) && (
         <div className="text-left leading-tight">
           {label && (
-            <span className="text-xs font-semibold text-[#111111] block group-hover:text-[#85641C] transition-colors">
+            <span className="text-xs font-semibold text-[#171A24] block group-hover:text-[#6355E8] transition-colors">
               {label}
             </span>
           )}
           {description && (
-            <span className="text-[11px] text-[#8A8178] block mt-0.5 leading-normal font-normal">
+            <span className="text-[11px] text-[#5B6475] block mt-0.5 leading-normal font-normal">
               {description}
             </span>
           )}
@@ -66,3 +66,6 @@ export default function CustomCheckbox({
     </label>
   );
 }
+
+export default CustomCheckbox;
+

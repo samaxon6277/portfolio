@@ -1,294 +1,201 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
-    <!-- Polyfill / Safeguard: Protect against environments where window.fetch has only a getter -->
+    <meta charset="UTF-8" />
+    <!-- Dynamic Viewport with Mobile Zoom Support & Safe Area Fit -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    
+    <!-- Theme Colors & Mobile OS Integrations (Tactile Soft-3D Cool-Mist Slate Canvas) -->
+    <meta name="theme-color" content="#EEF0F4" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    
+    <!-- Explicit Indexing & Geo Signals -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="author" content="SamaXon Digital Solutions" />
+    <meta name="publisher" content="SamaXon Digital Solutions" />
+    <meta name="geo.region" content="IN-DL" />
+    <meta name="geo.placename" content="Delhi-NCR, India" />
+    <meta name="geo.position" content="28.6280;77.3649" />
+    <meta name="ICBM" content="28.6280, 77.3649" />
+    
+    <!-- Primary Meta Title & Description -->
+    <title>SamaXon Digital Solutions | Custom Web, App & AI Automation Studio (48-Hr Demo)</title>
+    <meta name="description" content="SamaXon Digital Solutions is a founder-led digital engineering studio in Delhi-NCR, India building high-performance web platforms, mobile apps, workflow automations, and interactive prototypes in 48 hours." />
+    <meta name="keywords" content="SamaXon Digital Solutions, Custom Web Development India, 48-Hour Prototype Studio, Delhi NCR Software Studio, B2B Workflow Automation, Full-Stack App Engineering, Free SEO Audit Tools" />
+    <link rel="canonical" href="https://samaxon.site/" id="canonical-link" />
+    <link rel="alternate" hreflang="en-in" href="https://samaxon.site/" />
+    <link rel="alternate" hreflang="en" href="https://samaxon.site/" />
+    <link rel="alternate" hreflang="x-default" href="https://samaxon.site/" />
+    
+    <!-- Favicons & App Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Open Graph (Facebook / LinkedIn / WhatsApp) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SamaXon Digital Solutions" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="SamaXon Digital Solutions | Custom Web, App & AI Automation Studio" />
+    <meta property="og:description" content="Founder-led engineering studio delivering interactive web, mobile, and AI automation prototypes in 48 hours." />
+    <meta property="og:url" content="https://samaxon.site/" />
+    <meta property="og:image" content="https://samaxon.site/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://samaxon.site/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SamaXon Digital Solutions — Custom Web, App & AI Automation Studio" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@samaxon_studio" />
+    <meta name="twitter:creator" content="@samaxon_studio" />
+    <meta name="twitter:title" content="SamaXon Digital Solutions | Custom Web, App & AI Automation Studio" />
+    <meta name="twitter:description" content="Founder-led engineering studio delivering interactive web, mobile, and AI automation prototypes in 48 hours." />
+    <meta name="twitter:image" content="https://samaxon.site/og-image.jpg" />
+    <meta name="twitter:image:alt" content="SamaXon Digital Solutions — 48-Hour Interactive Demo Studio" />
+
+    <!-- DNS Prefetch & Preconnect for Google Fonts -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    
+    <!-- Non-Render-Blocking Font Loading (Plus Jakarta Sans, Inter & JetBrains Mono) -->
+    <link 
+      rel="preload" 
+      as="style" 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" 
+    />
+    <link 
+      rel="stylesheet" 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" 
+      media="print" 
+      onload="this.media='all'" 
+    />
+    <noscript>
+      <link 
+        rel="stylesheet" 
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" 
+      />
+    </noscript>
+
+    <!-- Baseline Static JSON-LD Structured Data for Search Crawlers & LLMs -->
+    <script type="application/ld+json" id="samaxon-static-jsonld">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://samaxon.site/#organization",
+            "name": "SamaXon Digital Solutions",
+            "url": "https://samaxon.site",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://samaxon.site/favicon.svg",
+              "width": 512,
+              "height": 512
+            },
+            "image": "https://samaxon.site/og-image.jpg",
+            "email": "samaxon.official@gmail.com",
+            "telephone": "+91-80768-74034",
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-80768-74034",
+                "contactType": "customer service",
+                "email": "samaxon.official@gmail.com",
+                "areaServed": ["IN", "US", "GB", "AE", "SG"],
+                "availableLanguage": ["English", "Hindi"]
+              }
+            ],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Delhi-NCR",
+              "addressRegion": "Delhi NCR",
+              "addressCountry": "IN"
+            },
+            "sameAs": [
+              "https://linkedin.com/company/samaxon",
+              "https://twitter.com/samaxon_studio",
+              "https://instagram.com/samaxon_studio",
+              "https://t.me/samaxon_studio",
+              "https://github.com/samaxon-studio"
+            ]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://samaxon.site/#localbusiness",
+            "name": "SamaXon Digital Solutions",
+            "url": "https://samaxon.site",
+            "image": "https://samaxon.site/og-image.jpg",
+            "telephone": "+91-80768-74034",
+            "email": "samaxon.official@gmail.com",
+            "priceRange": "₹₹",
+            "description": "Founder-led digital engineering studio in Delhi-NCR, India delivering custom web platforms, mobile apps, and AI workflow automations with a 48-hour interactive prototype guarantee.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Delhi-NCR",
+              "addressRegion": "Delhi NCR",
+              "addressCountry": "IN"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 28.6280,
+              "longitude": 77.3649
+            },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                "opens": "09:00",
+                "closes": "21:00"
+              }
+            ],
+            "areaServed": [
+              { "@type": "City", "name": "Noida" },
+              { "@type": "City", "name": "New Delhi" },
+              { "@type": "City", "name": "Gurugram" },
+              { "@type": "Country", "name": "India" }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://samaxon.site/#website",
+            "url": "https://samaxon.site",
+            "name": "SamaXon Digital Solutions",
+            "description": "Custom Web, App & AI Automation Studio — Interactive Prototype in 48 Hours.",
+            "publisher": {
+              "@id": "https://samaxon.site/#organization"
+            },
+            "inLanguage": "en-IN"
+          }
+        ]
+      }
+    </script>
+
+    <!-- Prevent global fetch overwriting errors in third-party scripts -->
     <script>
       (function() {
         try {
-          if (typeof window !== 'undefined') {
-            var protoDesc = typeof Window !== 'undefined' && Window.prototype ? Object.getOwnPropertyDescriptor(Window.prototype, 'fetch') : null;
-            var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
-            var needsSetter = (desc && desc.get && !desc.set && desc.configurable !== false) || 
-                              (!desc && protoDesc && !protoDesc.set) || 
-                              (protoDesc && protoDesc.get && !protoDesc.set);
-
-            if (needsSetter || (!desc && typeof window.fetch === 'function')) {
-              var currentFetch = window.fetch;
-              try {
-                Object.defineProperty(window, 'fetch', {
-                  get: function() {
-                    return currentFetch;
-                  },
-                  set: function(newFetch) {
-                    currentFetch = newFetch;
-                  },
-                  configurable: true,
-                  enumerable: true
-                });
-              } catch (e) {}
-            }
-
-            // Intercept Object.defineProperty to ensure any future definition of 'fetch' on window has a setter
-            var originalDefineProperty = Object.defineProperty;
-            Object.defineProperty = function(obj, prop, descriptor) {
-              try {
-                if ((obj === window || (typeof Window !== 'undefined' && obj === Window.prototype)) && prop === 'fetch') {
-                  if (descriptor && descriptor.get && !descriptor.set && descriptor.configurable !== false) {
-                    var overriddenFetch = undefined;
-                    var hasOverride = false;
-                    var origGetCall = descriptor.get;
-                    descriptor.set = function(v) {
-                      hasOverride = true;
-                      overriddenFetch = v;
-                    };
-                    descriptor.get = function() {
-                      return hasOverride ? overriddenFetch : origGetCall.call(this);
-                    };
-                  }
-                }
-              } catch (e) {}
-              return originalDefineProperty.apply(this, arguments);
-            };
+          var originalFetch = window.fetch;
+          if (originalFetch) {
+            Object.defineProperty(window, 'fetch', {
+              get: function() { return originalFetch; },
+              set: function() { console.warn('Attempt to overwrite window.fetch was ignored.'); },
+              configurable: true
+            });
           }
         } catch (e) {}
       })();
     </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SamaXon Digital Solutions | Speed-Driven Digital Studio</title>
-    <meta name="description" content="SamaXon engineers ultra-fast web systems, bespoke UI/UX, and workflow automations delivered in 48 hours for modern business scale.">
-    <meta name="keywords" content="Premium Digital Studio, High-Performance Web Development, 48-Hour Web Delivery, Enterprise Software Noida Delhi NCR, B2B Web Automation, Tier 1 Digital Studio, SamaXon Digital">
-    <meta name="robots" content="index, follow">
-    <meta name="author" content="SamaXon Digital Solutions">
-    <meta name="publisher" content="SamaXon Digital Solutions">
-    <meta property="article:published_time" content="2025-01-01T00:00:00Z">
-    <meta property="article:modified_time" content="2026-03-20T00:00:00Z">
-    <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt">
-    <link rel="canonical" href="https://samaxon.site/">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/site.webmanifest">
-    <meta name="msapplication-TileColor" content="#0E0D0B">
-    <meta name="msapplication-config" content="/browserconfig.xml">
-    <meta name="theme-color" content="#0E0D0B">
-    <link rel="image_src" href="https://samaxon.site/og-image.jpg">
-
-    <!-- Preconnect & Asynchronous High-Performance Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'">
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-    </noscript>
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:title" content="SamaXon Digital Solutions | Speed-Driven Digital Studio">
-    <meta property="og:description" content="SamaXon engineers ultra-fast web systems, bespoke UI/UX, and workflow automations delivered in 48 hours for modern business scale.">
-    <meta property="og:image" content="https://samaxon.site/og-image.jpg">
-    <meta property="og:image:secure_url" content="https://samaxon.site/og-image.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://samaxon.site/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SamaXon Digital Solutions">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="SamaXon Digital Solutions | Speed-Driven Digital Studio">
-    <meta name="twitter:description" content="SamaXon engineers ultra-fast web systems, bespoke UI/UX, and workflow automations delivered in 48 hours for modern business scale.">
-    <meta name="twitter:image" content="https://samaxon.site/og-image.jpg">
-
-    <!-- Schema.org JSON-LD Structured Data for Elite SEO -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": "https://samaxon.site/#organization",
-          "name": "SamaXon Digital Solutions",
-          "legalName": "SamaXon Digital Solutions Pvt. Ltd.",
-          "url": "https://samaxon.site",
-          "logo": "https://samaxon.site/logo.png",
-          "image": "https://samaxon.site/og-image.jpg",
-          "email": "contact@samaxon.site",
-          "telephone": "+918076874034",
-          "sameAs": [
-            "https://linkedin.com/company/samaxon",
-            "https://twitter.com/samaxon_studio",
-            "https://instagram.com/samaxon_studio",
-            "https://t.me/samaxon_studio",
-            "https://github.com/samaxon-studio"
-          ],
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "SamaXon Elite Studio Hub, Sector 62",
-            "addressLocality": "Noida",
-            "addressRegion": "Uttar Pradesh",
-            "postalCode": "201301",
-            "addressCountry": "IN"
-          }
-        },
-        {
-          "@type": ["ProfessionalService", "LocalBusiness"],
-          "@id": "https://samaxon.site/#professionalservice",
-          "name": "SamaXon Digital Solutions",
-          "url": "https://samaxon.site",
-          "telephone": "+918076874034",
-          "email": "contact@samaxon.site",
-          "priceRange": "₹₹",
-          "image": "https://samaxon.site/og-image.jpg",
-          "areaServed": [
-            { "@type": "AdministrativeArea", "name": "Noida" },
-            { "@type": "AdministrativeArea", "name": "Delhi NCR" },
-            { "@type": "AdministrativeArea", "name": "Gurugram" },
-            { "@type": "AdministrativeArea", "name": "Global" }
-          ],
-          "hasOfferCatalog": {
-            "@type": "OfferCatalog",
-            "name": "Digital Engineering & Design Capabilities",
-            "itemListElement": [
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "High-Performance Web Development"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Mobile Application Solutions"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "Custom Business Workflow Automation"
-                }
-              },
-              {
-                "@type": "Offer",
-                "itemOffered": {
-                  "@type": "Service",
-                  "name": "AI Bot Integration & Intelligent Telegram Bots"
-                }
-              }
-            ]
-          },
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "SamaXon Elite Studio Hub, Sector 62",
-            "addressLocality": "Noida",
-            "addressRegion": "Uttar Pradesh",
-            "postalCode": "201301",
-            "addressCountry": "IN"
-          },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": "28.6280",
-            "longitude": "77.3649"
-          }
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://samaxon.site/#website",
-          "url": "https://samaxon.site",
-          "name": "SamaXon Digital Solutions",
-          "description": "High-Performance Digital Architecture, Delivered in 48 Hours.",
-          "publisher": {
-            "@id": "https://samaxon.site/#organization"
-          }
-        },
-        {
-          "@type": "WebPage",
-          "@id": "https://samaxon.site/#webpage",
-          "url": "https://samaxon.site/",
-          "name": "SamaXon Digital Solutions | High-Performance Web Development",
-          "description": "SamaXon engineers ultra-fast web systems, bespoke UI/UX, and workflow automations delivered in 48 hours for modern business scale.",
-          "datePublished": "2025-01-01T00:00:00Z",
-          "dateModified": "2026-03-20T00:00:00Z",
-          "isPartOf": {
-            "@id": "https://samaxon.site/#website"
-          }
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://samaxon.site/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "What services does SamaXon Digital Solutions provide?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "SamaXon delivers custom full-stack web applications, luxury brand websites, high-conversion e-commerce systems, business workflow automations, and intelligent Telegram bots built with sub-second response times and 99+ Lighthouse performance scores."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "How does the 48-hour delivery sprint work?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Clients receive a fully functional, interactive private staging demo within 48 hours of project onboarding, eliminating weeks of unnecessary agency bureaucracy and ensuring rapid feedback cycles with guaranteed delivery milestones."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Why choose bespoke engineering over generic website builders?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Bespoke web architecture delivers complete source code ownership, zero monthly plugin fees, zero vendor lock-in, and uncompromising page speeds under 350ms, outperforming bloated generic CMS templates across conversion rates and search rankings."
-              }
-            }
-          ]
-        }
-      ]
-    }
-    </script>
-
-    <!-- Cache Busting Meta Tags for HTML Document -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-
-    <!-- Unregister lingering legacy service workers asynchronously after initial render -->
-    <script>
-      window.addEventListener('load', function() {
-        if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.getRegistrations().then(function(registrations) {
-            for (var i = 0; i < registrations.length; i++) {
-              registrations[i].unregister();
-            }
-          }).catch(function() {});
-        }
-        if ('caches' in window) {
-          caches.keys().then(function(names) {
-            for (var i = 0; i < names.length; i++) {
-              caches.delete(names[i]);
-            }
-          }).catch(function() {});
-        }
-      });
-    </script>
   </head>
-  <body>
-    <div id="root">
-      <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #0E0D0B; color: #FFFDF8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-        <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #D6B46A 0%, #85641C 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(214, 180, 106, 0.35); margin-bottom: 16px;">
-          <span style="font-weight: 900; font-size: 22px; color: #0E0D0B;">S</span>
-        </div>
-        <div style="font-family: monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #D6B46A;">
-          SAMAXON DIGITAL
-        </div>
-      </div>
-    </div>
+  <body style="margin:0;background-color:#EEF0F4;color:#171A24;">
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

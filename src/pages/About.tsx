@@ -1,201 +1,173 @@
-import { useNavigate } from 'react-router-dom';
-import { Crown, Sparkles, Code, Terminal, Eye, Hammer, ShieldAlert, CheckCircle, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Sparkles,
+  Zap,
+  ShieldCheck,
+  MessageSquare,
+  ArrowRight,
+  MapPin,
+  CheckCircle2
+} from 'lucide-react';
 import SEO from '../components/SEO';
 
-interface AboutProps {
-  setCurrentPage?: (page: string) => void;
-}
+const ENGINEERING_STANDARDS = [
+  {
+    icon: Sparkles,
+    title: 'Clean UI',
+    description:
+      'Interfaces designed for calm readability, clear visual hierarchy, and effortless navigation — never cluttered with popups or template noise.',
+    accent: 'var(--accent-indigo)',
+    shadow: 'var(--shadow-accent-indigo)'
+  },
+  {
+    icon: Zap,
+    title: 'Fast Load Times',
+    description:
+      'Lean React & TypeScript bundles, optimized assets, and clean static pre-rendering so pages feel responsive even on congested mobile networks.',
+    accent: 'var(--accent-sky)',
+    shadow: 'var(--shadow-accent-sky)'
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Transparent Ownership',
+    description:
+      'Your domain stays in your own registrar, your code transfers cleanly to your repository, and you are never trapped in recurring platform rent.',
+    accent: 'var(--accent-mint)',
+    shadow: 'var(--shadow-accent-mint)'
+  },
+  {
+    icon: MessageSquare,
+    title: 'Direct Communication',
+    description:
+      'You speak directly with the founder and engineers building your project on WhatsApp or call — clear timelines, honest tradeoffs, zero sales scripts.',
+    accent: 'var(--accent-amber)',
+    shadow: '0 8px 20px -4px rgba(245, 158, 11, 0.34)'
+  }
+];
 
-export default function About({ setCurrentPage }: AboutProps) {
-  const navigate = useNavigate();
-  const handleAction = (page: string) => {
-    const target = page === 'home' ? '/' : `/${page}`;
-    navigate(target);
-    window.scrollTo({ top: 0, behavior: 'instant' as any });
-  };
+const QUALITY_CHECKLIST = [
+  'Single semantic H1, clean metadata, and valid structured data on every marketing route',
+  'Zero horizontal clipping or overlapping elements on 360px–390px mobile viewports',
+  'Real backend validation and secure authentication for every app or admin workflow',
+  'Full repository handover, environment documentation, and post-launch QA walkthrough'
+];
 
+export default function About() {
   return (
-    <div className="bg-soft-ivory min-h-screen pt-32 pb-24" id="about-page">
-      <SEO 
-        title="Who We Are - Elite Technical Powerhouse"
-        description="SamaXon is built for founders who move fast. Discover our specialized Design Studio, Senior Developer Wing, and our legendary 48-Hour Execution Culture."
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-12" id="about-page">
+      <SEO
+        title="About SamaXon Digital Solutions | Founder-Led Studio in Delhi-NCR"
+        description="Learn how SamaXon Digital Solutions in Delhi-NCR builds fast custom websites, web apps, and AI workflow automations with direct founder execution and 48-hour live demos."
         canonicalPath="/about"
       />
 
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* --- HERO HEADER --- */}
-        <div className="text-left flex flex-col items-start gap-4 mb-16 max-w-4xl border-b border-champagne-gold/15 pb-12">
-          <div className="px-4 py-2 bg-champagne-gold/15 border border-champagne-gold/30 text-[#A68936] text-xs font-mono uppercase font-bold tracking-widest rounded-full">
-            Elite Technical Powerhouse
-          </div>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-matte-black leading-tight">
-            SamaXon is Built for Founders <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-champagne-gold to-muted-gold">
-              Who Move Fast.
-            </span>
-          </h1>
-          <p className="text-lg sm:text-xl text-[#3D3731] leading-relaxed mt-2 max-w-2xl font-normal">
-            We are a premium technical powerhouse combining senior systems development, pixel-perfect design precision, advanced automation thinking, and business-first execution.
-          </p>
-        </div>
-
-        {/* --- BRAND STORY --- */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24" id="brand-story-section">
-          <div className="lg:col-span-7 text-left space-y-6">
-            <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold">
-              The Genesis
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black">
-              Why SamaXon Exists
-            </h2>
-            <p className="text-base sm:text-lg text-[#3D3731] leading-relaxed font-normal">
-              Most business owners do not fail because their offline product or internal service is weak. They lose attention because their online presence looks slow, outdated, or generic. Traditional digital agencies operate on endless meetings, delayed sprints, and basic off-the-shelf templates.
-            </p>
-            <p className="text-base sm:text-lg text-[#3D3731] leading-relaxed font-normal">
-              SamaXon was designed to completely short-circuit that slow model. We merge the aesthetic sensitivity of a high-end design house with the direct execution velocity of senior developers.
-            </p>
-
-            <div className="border-l-4 border-champagne-gold pl-4 py-2.5 bg-champagne-gold/10 rounded-r-xl max-w-2xl">
-              <p className="text-base sm:text-lg font-semibold text-matte-black italic leading-relaxed">
-                “We do not build ordinary websites. We engineer digital authority. Uncompromising speed paired with bespoke aesthetics so your enterprise commands immediate market confidence.”
-              </p>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-champagne-gold/25 p-8 gold-shadow space-y-6 text-left relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-champagne-gold/5 rounded-full blur-2xl" />
-            <Crown className="w-9 h-9 text-champagne-gold" />
-            <h3 className="font-display font-black text-xl text-matte-black">
-              Elite Standard Only
-            </h3>
-            <p className="text-sm sm:text-base text-[#403B35] leading-relaxed">
-              Every system we deliver has undergone deep visual alignment grids, loading optimizations, security checks, and SEO indexing configurations.
-            </p>
-            <div className="space-y-2.5 mt-4">
-              {['No random trial-and-error work', 'No slow agency chains', '100% Senior Engineers'].map((bullet, idx) => (
-                <div key={idx} className="flex items-center gap-2.5 text-sm font-bold text-matte-black uppercase tracking-wider font-mono">
-                  <CheckCircle className="w-4 h-4 text-champagne-gold shrink-0" />
-                  {bullet}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* --- THE TWO CORE WINGS --- */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-24" id="core-wings-section">
-          {/* Developer Wing */}
-          <div className="bg-matte-black text-soft-ivory rounded-[34px] border border-champagne-gold/25 p-10 text-left relative overflow-hidden flex flex-col justify-between gold-shadow">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-champagne-gold/5 rounded-full blur-3xl" />
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-charcoal text-champagne-gold border border-champagne-gold/30 flex items-center justify-center mb-8">
-                <Terminal className="w-6 h-6" />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        {/* Hero Story Bento */}
+        <section className="bento-surface p-7 sm:p-10 lg:p-12 text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 soft-pill-inset px-3.5 py-1.5 text-[12.5px] font-semibold text-[#5A6475]">
+                <MapPin className="w-3.5 h-3.5 text-[#5B7CFA]" strokeWidth={2} />
+                <span>Delhi-NCR, India</span>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-soft-ivory mb-4">
-                Senior Developer Wing
-              </h3>
-              <p className="text-base text-[#EAE4DC] leading-relaxed mb-6 font-normal">
-                Our heavy engineering side is engineered strictly for speed and custom functionality. We avoid bloated frameworks, excessive code dependencies, or unoptimized rendering scripts. 
-              </p>
-              <p className="text-sm sm:text-base text-[#CDC6BD] leading-relaxed mb-8">
-                Every website, application, automation bot, and interface layout we design is handcrafted using typing safeguards, fast-loading compression, and prepared scaffolding for content-rich admin dashboards.
-              </p>
-            </div>
-            
-            <div className="text-xs font-mono uppercase tracking-wider text-[#D6B46A] border-t border-champagne-gold/20 pt-4 font-bold">
-              PERFORMANCE · SECURITY · CODE HYGIENE
-            </div>
-          </div>
 
-          {/* Design Studio Wing */}
-          <div className="bg-white text-matte-black rounded-[34px] border border-champagne-gold/25 p-10 text-left relative overflow-hidden flex flex-col justify-between gold-shadow-sm">
-            <div className="absolute bottom-0 right-0 w-48 h-48 bg-champagne-gold/3 rounded-full blur-3xl" />
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-pearl-white text-matte-black border border-champagne-gold/30 flex items-center justify-center mb-8">
-                <Eye className="w-6 h-6 animate-pulse" />
-              </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-matte-black mb-4">
-                Specialized Design Studio
-              </h3>
-              <p className="text-base text-[#3D3731] leading-relaxed mb-6 font-normal">
-                Premium digital assets start with supreme visual hierarchy. Our specialized Design Studio rejects average layouts. We align your color aesthetics, type layouts, and visual hierarchy to feel like an expensive, international luxury establishment.
+              <h1 className="text-[32px] sm:text-[44px] font-bold text-[#161922] leading-[1.12]">
+                A founder-led studio built on speed and honest craft.
+              </h1>
+
+              <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
+                SamaXon Digital Solutions started with a simple frustration: small and growing businesses were forced to choose between slow, generic templates or overpriced agency timelines that took weeks just to show a static mockup.
               </p>
-              <p className="text-sm sm:text-base text-[#4A443E] leading-relaxed mb-8">
-                We craft custom monograms, premium 8K graphic banners, and responsive layouts that look structurally clean, highly memorable, and incredibly eye-safe on premium smart screens.
+
+              <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
+                We flipped that workflow. Instead of pitch decks and padded estimates, we build a clickable staging demo in 48 hours so you can judge our UI craft and engineering quality firsthand before committing.
               </p>
             </div>
 
-            <div className="text-xs font-mono uppercase tracking-wider text-[#A68936] border-t border-champagne-gold/20 pt-4 font-bold">
-              TYPOGRAPHY PAIRINGS · SPACING RIGOR · LUXURY COLOR
-            </div>
-          </div>
-        </section>
-
-        {/* --- CULTURE SECTION --- */}
-        <section className="bg-white border border-champagne-gold/20 rounded-[40px] p-8 sm:p-12 text-left relative overflow-hidden" id="culture-section">
-          {/* Decorative fluid elements */}
-          <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-champagne-gold/5 rounded-full blur-[80px] pointer-events-none" />
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-8 space-y-6">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#A68936] font-bold">
-                No Freelancer Workflow
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-black text-matte-black select-none">
-                48-Hour Execution Culture
+            <div className="lg:col-span-5 soft-card p-6 sm:p-7 space-y-5">
+              <span className="section-eyebrow block">How We Operate</span>
+              <h2 className="text-[20px] font-semibold text-[#161922] leading-snug">
+                Small team. Direct accountability.
               </h2>
-              <p className="text-base sm:text-lg text-[#3D3731] leading-relaxed font-normal">
-                Fast delivery is not an accident of working longer hours. It stems from absolute clarity in client onboarding, modular component architecture, robust pre-engineered scaffolding, and disciplined execution.
+              <p className="text-[14.5px] text-[#5A6475] leading-relaxed">
+                Based in Delhi-NCR, we partner directly with founders, clinics, hospitality venues, and service businesses across India and abroad. Every project is scoped honestly, written in clean TypeScript, and handed over with full ownership.
               </p>
-              <p className="text-base sm:text-lg text-[#3D3731] leading-relaxed font-normal">
-                We do not play games with your timelines. When you trust us with your brand presence, our entire team aligns to ship a highly responsive, customized premium digital asset within 48 hours. No delays, no excuses.
-              </p>
-
-              <div className="flex flex-wrap gap-4 pt-4">
-                <button
-                  onClick={() => handleAction('contact')}
-                  className="px-7 py-4 bg-matte-black hover:bg-charcoal text-white font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl flex items-center gap-2 transition-colors cursor-pointer border border-champagne-gold/30 shadow-md font-mono"
-                >
-                  Start Build Now
-                  <Zap className="w-4 h-4 text-champagne-gold" />
-                </button>
-                <button
-                  onClick={() => handleAction('contact')}
-                  className="px-7 py-4 bg-transparent text-matte-black hover:bg-[#F0EAE1] font-bold uppercase tracking-wider text-xs sm:text-sm rounded-xl border border-matte-black/20 transition-colors font-mono cursor-pointer"
-                >
-                  Request A Meeting
-                </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 bg-pearl-white/95 rounded-2xl border border-champagne-gold/25 p-6 sm:p-7 space-y-4 shadow-sm">
-              <span className="text-xs font-mono uppercase text-[#A68936] block tracking-wider font-bold">
-                Our Rigidity Quality Checklist
-              </span>
-              
-              <div className="space-y-3">
-                {[
-                  "Mobile Load Time < 2.0s",
-                  "Lighthouse Performance 95+",
-                  "Semantic Tag & Schema Compliance",
-                  "Bespoke High-Contrast UI Standards",
-                  "Admin-Ready Data Structure Architecture"
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5">
-                    <div className="w-6 h-6 rounded-full bg-matte-black flex items-center justify-center shrink-0 border border-champagne-gold/30">
-                      <CheckCircle className="w-3.5 h-3.5 text-champagne-gold" />
-                    </div>
-                    <span className="text-xs sm:text-sm text-[#1F1C1A] font-bold uppercase tracking-wider font-mono">
-                      {item}
-                    </span>
-                  </div>
-                ))}
+              <div className="pt-2 border-t border-slate-900/[0.06] flex flex-wrap gap-2">
+                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">Demo-First Workflow</span>
+                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">Direct Founder Access</span>
+                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">100% Code Ownership</span>
               </div>
             </div>
           </div>
         </section>
 
+        {/* 4 Engineering Standards */}
+        <section aria-label="Engineering standards" className="space-y-6">
+          <div className="text-left space-y-1.5 max-w-xl">
+            <span className="section-eyebrow block">Engineering Standards</span>
+            <h2 className="text-[26px] sm:text-[34px] font-bold text-[#161922]">
+              Four principles behind every build.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {ENGINEERING_STANDARDS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="soft-card soft-card-hover p-6 space-y-4 text-left">
+                  <div
+                    className="w-11 h-11 rounded-[14px] flex items-center justify-center text-white"
+                    style={{ background: item.accent, boxShadow: item.shadow }}
+                  >
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-[17px] font-semibold text-[#161922]">{item.title}</h3>
+                    <p className="text-[14px] text-[#5A6475] leading-relaxed">{item.description}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Quality Checklist */}
+        <section aria-label="Quality checklist" className="bento-surface p-7 sm:p-10 text-left space-y-6">
+          <div className="space-y-1.5 max-w-2xl">
+            <span className="section-eyebrow block">Before Every Launch</span>
+            <h2 className="text-[24px] sm:text-[30px] font-bold text-[#161922]">
+              Quality Checklist
+            </h2>
+            <p className="text-[15px] text-[#5A6475]">
+              Every website and application passes a practical engineering review before it goes live on your domain.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {QUALITY_CHECKLIST.map((point) => (
+              <div key={point} className="soft-card p-5 flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-[#27C393] shrink-0 mt-0.5" strokeWidth={1.75} />
+                <span className="text-[14.5px] text-[#161922] leading-relaxed">{point}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section className="soft-card p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 text-left">
+          <div className="space-y-1.5 max-w-xl">
+            <h2 className="text-[22px] sm:text-[26px] font-bold text-[#161922]">
+              Have a project in mind? Let&rsquo;s build your 48-hour preview.
+            </h2>
+            <p className="text-[15px] text-[#5A6475]">
+              Share a short brief and see what your new site or web app can look like in two days.
+            </p>
+          </div>
+          <Link to="/contact" className="soft-cta-dark px-6 py-3.5 text-[14.5px] shrink-0 self-start md:self-center">
+            <span>Start a Brief</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </Link>
+        </section>
       </div>
     </div>
   );

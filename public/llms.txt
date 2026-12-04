@@ -1,22 +1,29 @@
 # SamaXon Digital Solutions
 
-> India's premier speed-driven digital studio engineering ultra-fast web systems, bespoke UI/UX, brand identities, and automated workflows delivered in 48 hours.
+> Founder-led digital engineering studio in Delhi-NCR, India building custom websites, web & mobile applications, and AI workflow automations with a 48-hour clickable live demo.
 
-SamaXon Digital Solutions provides enterprise-grade digital architecture and modern web systems designed for ambitious founders, business owners, and growing enterprises.
+SamaXon Digital Solutions engineers fast, conversion-ready web platforms, full-stack applications, and automated lead pipelines for growing businesses across India and globally — plus a free suite of 51 browser-based utilities.
 
 ## Core Capabilities
-- [High-Performance Web Development](https://samaxon.site/services): Pre-compiled, ultra-fast websites and web applications built with 99+ Lighthouse performance scores.
-- [Bespoke UI/UX & Digital Branding](https://samaxon.site/services): Modern, luxury design languages, interactive prototypes, and conversion-focused customer journeys.
-- [Business Automation & Custom Bots](https://samaxon.site/services): Server-side API integrations, Telegram notifications, and automated workflows.
-- [Client Administration Controls](https://samaxon.site/control): Intuitive, bespoke dashboards to manage leads, content, and inquiries without developer intervention.
+- [Custom Business Websites](https://samaxon.site/services): Hand-crafted responsive React & TypeScript websites with built-in technical SEO, Schema.org markup, and WhatsApp lead routing.
+- [Web & Mobile App Development](https://samaxon.site/services): Custom client portals, booking engines, dashboards, and SaaS MVPs with secure authentication and database integration.
+- [AI & Workflow Automation](https://samaxon.site/services): Instant lead routing to WhatsApp, Telegram, CRM, and Google Sheets plus automated website diagnostic workflows.
+- [51 Free Browser Tools Hub](https://samaxon.site/tools): 100% client-side utilities across Image Studio, PDF & Docs, Business & GST, Marketing & Growth, Dev & SEO, and Security & Privacy.
 
-## Key Resources & Navigation
-- [Home & Portfolio Overview](https://samaxon.site/)
-- [The SamaXon Edge & Demo-First Model](https://samaxon.site/edge)
-- [Client Control Center](https://samaxon.site/control)
-- [All Services & Pricing](https://samaxon.site/services)
-- [Case Studies & Live Proof](https://samaxon.site/projects)
-- [Start a 48-Hour Project](https://samaxon.site/start-project)
-- [Security & Compliance](https://samaxon.site/privacy)
-- [Contact Engineers](https://samaxon.site/contact)
+## Key Public Pages
+- [Home & Studio Overview](https://samaxon.site/)
+- [Services & Deliverables](https://samaxon.site/services)
+- [Work & Live Demos](https://samaxon.site/projects)
+- [Transparent INR Pricing Tiers](https://samaxon.site/pricing)
+- [About SamaXon Digital Solutions](https://samaxon.site/about)
+- [51 Free Tools Directory](https://samaxon.site/tools)
+- [Partner & Referral Program](https://samaxon.site/partner)
+- [Careers & Talent Network](https://samaxon.site/careers)
+- [Buyer & Cost Guides](https://samaxon.site/guides)
+- [Request a 48-Hour Live Demo](https://samaxon.site/contact)
 - [XML Sitemap](https://samaxon.site/sitemap.xml)
+
+## Contact & Location
+- Location: Delhi-NCR, India (Serving clients across India & globally)
+- Phone / WhatsApp: +91 80768 74034
+- Email: samaxon.official@gmail.com

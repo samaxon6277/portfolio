@@ -541,7 +541,7 @@ export const DeliveryProgressTracker: React.FC = () => {
                       <span className="w-1.5 h-1.5 rounded-full bg-[#D6B46A]" />
                       <span>{item}</span>
                     </span>
-                    <span className="text-[9px] font-mono text-emerald-400 uppercase font-bold">SHA-256 Validated</span>
+                    <span className="text-[9px] font-mono text-emerald-400 uppercase font-bold">Staging Ready</span>
                   </li>
                 ))}
               </ul>

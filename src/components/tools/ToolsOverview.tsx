@@ -1,23 +1,22 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  ShieldCheck, 
-  Lock, 
-  Zap, 
-  Sparkles, 
+import {
+  ShieldCheck,
+  Lock,
+  Zap,
   Search,
   Command,
   LayoutGrid,
-  Layers,
   Cpu,
   Terminal,
   X,
-  SlidersHorizontal
+  Sparkles,
 } from 'lucide-react';
-import { TOOL_CATEGORIES, getAllCatalogTools, ToolCategory, CatalogTool } from '../../data/toolsCatalog';
+import { TOOL_CATEGORIES, getAllCatalogTools } from '../../data/toolsCatalog';
 import { getToolsConfig, ToolItemConfig } from '../../utils/toolsConfig';
 import { CategoryCard } from './CategoryCard';
 import { ToolCard } from './common/ToolCard';
 import { CommandPalette } from './common/CommandPalette';
+import SlidingPillTrack from '../ui/SlidingPillTrack';
 
 interface ToolsOverviewProps {
   onSelectTool?: (toolId: any) => void;
@@ -43,42 +42,38 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setIsCommandPaletteOpen(prev => !prev);
+        setIsCommandPaletteOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // All catalog tools
   const allTools = useMemo(() => getAllCatalogTools(), []);
 
-  // Filter tools based on search and category
   const filteredTools = useMemo(() => {
-    return allTools.filter(tool => {
-      // Category match
+    return allTools.filter((tool) => {
       if (selectedCategory !== 'all' && tool.categoryId !== selectedCategory) {
         return false;
       }
-      // Query match
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
-        const matchesName = tool.name.toLowerCase().includes(q) || tool.shortName.toLowerCase().includes(q);
+        const matchesName =
+          tool.name.toLowerCase().includes(q) || tool.shortName.toLowerCase().includes(q);
         const matchesDesc = tool.description.toLowerCase().includes(q);
         const matchesBadge = tool.badge?.toLowerCase().includes(q);
-        const matchesPills = tool.featurePills?.some(p => p.toLowerCase().includes(q));
+        const matchesPills = tool.featurePills?.some((p) => p.toLowerCase().includes(q));
         return matchesName || matchesDesc || matchesBadge || matchesPills;
       }
       return true;
     });
   }, [allTools, selectedCategory, searchQuery]);
 
-  // Compute live available tool count for each category
   const toolCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    TOOL_CATEGORIES.forEach(category => {
-      const count = category.toolIds.filter(toolId => {
-        const config = toolsConfig.find(t => t.id === toolId);
+    TOOL_CATEGORIES.forEach((category) => {
+      const count = category.toolIds.filter((toolId) => {
+        const config = toolsConfig.find((t) => t.id === toolId);
         return config ? config.enabled : true;
       }).length;
       counts[category.id] = count;
@@ -86,100 +81,135 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
     return counts;
   }, [toolsConfig]);
 
-  // Active category object
   const activeCategoryObj = useMemo(() => {
     if (selectedCategory === 'all') return null;
-    return TOOL_CATEGORIES.find(c => c.id === selectedCategory);
+    return TOOL_CATEGORIES.find((c) => c.id === selectedCategory);
   }, [selectedCategory]);
 
+  const viewModeItems = useMemo(
+    () => [
+      {
+        id: 'tools' as const,
+        label: `All Tools (${allTools.length})`,
+        icon: <Cpu className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />,
+      },
+      {
+        id: 'categories' as const,
+        label: `Categories (${TOOL_CATEGORIES.length})`,
+        icon: <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />,
+      },
+    ],
+    [allTools.length]
+  );
+
+  const categoryTabItems = useMemo(
+    () => [
+      {
+        id: 'all',
+        label: 'All Tools',
+        badge: (
+          <span
+            className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              selectedCategory === 'all'
+                ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
+                : 'bg-white/60 text-[#8C95A6]'
+            }`}
+          >
+            {allTools.length}
+          </span>
+        ),
+      },
+      ...TOOL_CATEGORIES.map((cat) => {
+        const count = toolCounts[cat.id] ?? cat.toolIds.length;
+        const isActive = selectedCategory === cat.id;
+        return {
+          id: cat.id,
+          label: cat.name,
+          badge: (
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                isActive
+                  ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
+                  : 'bg-white/60 text-[#8C95A6]'
+              }`}
+            >
+              {count}
+            </span>
+          ),
+        };
+      }),
+    ],
+    [allTools.length, toolCounts, selectedCategory]
+  );
+
   return (
-    <div className="space-y-10 sm:space-y-12 text-left" id="tools-overview-workspace">
+    <div className="space-y-8 sm:space-y-10 text-left text-[#171A24]" id="tools-overview-workspace">
       {/* Command Palette Modal */}
-      <CommandPalette 
-        isOpen={isCommandPaletteOpen} 
-        onClose={() => setIsCommandPaletteOpen(false)} 
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
       />
 
-      {/* Digital Instrument OS HUD Header */}
-      <section 
-        aria-label="Digital Instrument OS HUD" 
-        className="relative rounded-3xl bg-[#111111] text-[#FFFDF8] border border-[#D6B46A]/35 p-6 sm:p-8 lg:p-10 shadow-2xl overflow-hidden"
+      {/* Soft-3D Light Tools Hub Hero Header */}
+      <section
+        aria-label="Free Browser Tools Hub"
+        className="soft-bento-card p-6 sm:p-9 lg:p-10 relative overflow-hidden"
       >
-        {/* Subtle instrument background grid */}
-        <div 
-          className="absolute inset-0 pointer-events-none opacity-10"
-          style={{
-            backgroundImage: `radial-gradient(#D6B46A 1px, transparent 1px)`,
-            backgroundSize: '24px 24px'
-          }}
-        />
-
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            {/* Telemetry Status Bar */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D6B46A]/15 text-[#D6B46A] border border-[#D6B46A]/30 font-bold uppercase tracking-wider text-[10px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                SAMAXON TOOL OS · v3.3
+            <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] font-mono text-[11px] font-bold uppercase tracking-wider border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)]">
+                <span className="w-5 h-5 rounded-full soft-orb inline-flex items-center justify-center shrink-0">
+                  <Sparkles className="w-3 h-3 text-white" strokeWidth={2.2} />
+                </span>
+                <span>{allTools.length} Free Browser Tools</span>
               </span>
-              <span className="text-neutral-400 text-[11px] hidden sm:inline">
-                {allTools.length} Live Instruments · 100% In-Browser Execution
+              <span className="text-[#5B6475] text-xs hidden sm:inline font-medium">
+                100% Client-Side Privacy · Zero Sign-Up Required
               </span>
             </div>
 
-            <h1 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white">
-              TOOLS
+            <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#171A24]">
+              Free Web, SEO &amp; Developer Tools
             </h1>
 
-            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-sans">
-              Precision digital instruments for engineers, designers, creators, and analysts. Real-time client-side computation with zero server storage.
+            <p className="text-sm sm:text-base text-[#5B6475] leading-relaxed">
+              Practical browser utilities for founders, designers, and engineers — image optimizers,
+              PDF suites, technical SEO/GEO/AEO auditors, and developer sandboxes running directly
+              in your browser.
             </p>
           </div>
 
-          {/* Quick Search & Command Palette Trigger */}
+          {/* Quick Search & View Mode Switcher */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center justify-between gap-4 px-4 py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700/80 hover:border-[#D6B46A]/60 transition-all cursor-pointer shadow-inner group active:scale-95"
+              className="soft-pill-secondary px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-4 cursor-pointer"
             >
-              <div className="flex items-center gap-2.5 text-xs font-mono text-neutral-400 group-hover:text-neutral-200">
-                <Search className="w-4 h-4 text-[#D6B46A]" />
-                <span>Search instruments...</span>
+              <div className="flex items-center gap-2 text-[#5B6475]">
+                <Search className="w-4 h-4 text-[#6355E8]" strokeWidth={1.85} />
+                <span>Quick command search...</span>
               </div>
-              <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold bg-neutral-800 text-neutral-300 rounded border border-neutral-700">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono font-bold bg-[#E9ECF1] text-[#171A24] rounded-lg border border-slate-900/[0.06]">
                 <Command className="w-3 h-3" />
-                K
+                <span>K</span>
               </kbd>
             </button>
 
-            {/* View Mode Toggle */}
-            <div className="inline-flex rounded-2xl bg-neutral-900 p-1 border border-neutral-800 text-xs font-mono">
-              <button
-                type="button"
-                onClick={() => setViewMode('tools')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'tools'
-                    ? 'bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/40 font-bold shadow-xs'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                <Cpu className="w-3.5 h-3.5" />
-                <span>All Tools ({allTools.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('categories')}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all cursor-pointer ${
-                  viewMode === 'categories'
-                    ? 'bg-[#111111] text-[#D6B46A] border border-[#D6B46A]/40 font-bold shadow-xs'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Categories ({TOOL_CATEGORIES.length})</span>
-              </button>
-            </div>
+            {/* Zero-Glitch View Mode Toggle */}
+            <SlidingPillTrack
+              items={viewModeItems}
+              activeId={viewMode}
+              onChange={setViewMode}
+              ariaLabel="Tools hub view mode"
+              insetY={6}
+              trackClassName="inline-flex rounded-full bg-[#E9ECF1] p-1.5 shadow-[inset_0_2px_5px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] text-xs font-bold self-start sm:self-auto"
+              pillClassName="rounded-full bg-white shadow-[0_6px_14px_-4px_rgba(23,26,36,0.12),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
+              buttonClassName="px-4 py-2 rounded-full text-xs font-bold"
+              activeButtonClassName="text-[#171A24]"
+              inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+            />
           </div>
         </div>
       </section>
@@ -187,108 +217,102 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
       {/* Primary Discovery Section */}
       {viewMode === 'tools' ? (
         <div className="space-y-6">
-          {/* Controls Bar: In-page filter & Category Selector */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-[#FFFDF8] p-4 rounded-2xl border border-neutral-200 shadow-xs">
-            {/* In-page live query search */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter tools by name, feature, or keyword..."
-                className="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-mono text-[#111111] placeholder:text-neutral-400 focus:outline-none focus:border-[#D6B46A] transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 p-1"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+          {/* Controls Bar: Live Search & Zero-Glitch Sliding Category Filter Bar */}
+          <div className="soft-bento-card p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+              {/* Recessed live search input */}
+              <div className="relative flex-1 max-w-lg">
+                <Search className="w-4 h-4 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter 51 tools by name, feature, or keyword..."
+                  className="soft-input w-full pl-11 pr-9 py-2.5 text-sm font-medium"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C95A6] hover:text-[#171A24] p-1 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Results count & reset */}
+              <div className="flex items-center justify-between md:justify-end gap-3 text-xs">
+                <span className="text-[#5B6475]">
+                  Showing <strong className="text-[#171A24]">{filteredTools.length}</strong> of{' '}
+                  {allTools.length} tools
+                </span>
+                {(selectedCategory !== 'all' || searchQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setSearchQuery('');
+                    }}
+                    className="text-xs text-[#6355E8] hover:underline cursor-pointer font-bold"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Results count & quick reset */}
-            <div className="flex items-center justify-between md:justify-end gap-3 text-xs font-mono">
-              <span className="text-neutral-500">
-                Showing <strong className="text-[#111111]">{filteredTools.length}</strong> of {allTools.length} tools
-              </span>
-              {(selectedCategory !== 'all' || searchQuery) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('all');
-                    setSearchQuery('');
-                  }}
-                  className="text-xs text-[#85641C] hover:underline cursor-pointer font-bold"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Category Quick Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('all')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono whitespace-nowrap transition-all cursor-pointer ${
-                selectedCategory === 'all'
-                  ? 'bg-[#111111] text-[#D6B46A] font-bold shadow-xs'
-                  : 'bg-[#FFFDF8] text-neutral-600 hover:bg-neutral-100 border border-neutral-200'
-              }`}
-            >
-              All Instruments ({allTools.length})
-            </button>
-            {TOOL_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-mono whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === cat.id
-                    ? 'bg-[#111111] text-[#D6B46A] font-bold shadow-xs'
-                    : 'bg-[#FFFDF8] text-neutral-600 hover:bg-neutral-100 border border-neutral-200'
-                }`}
-              >
-                {cat.name} ({toolCounts[cat.id] ?? cat.toolIds.length})
-              </button>
-            ))}
+            {/* Zero-Glitch Horizontal Sliding Active Category Filter Bar */}
+            <SlidingPillTrack
+              items={categoryTabItems}
+              activeId={selectedCategory}
+              onChange={setSelectedCategory}
+              ariaLabel="Filter tools by category"
+              insetY={6}
+              trackClassName="p-1.5 rounded-[20px] bg-[#E9ECF1] shadow-[inset_0_2px_4px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+              pillClassName="rounded-2xl bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.1),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
+              buttonClassName="px-3.5 py-2 rounded-2xl text-xs font-bold"
+              activeButtonClassName="text-[#171A24]"
+              inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+            />
           </div>
 
           {/* Active Category Banner if filtered */}
           {activeCategoryObj && (
-            <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#D6B46A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="soft-card-elevated p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div>
-                <span className="font-mono font-bold text-[#85641C] uppercase text-[10px] tracking-wider block">
-                  Category Selected
+                <span className="font-mono font-bold text-[#6355E8] uppercase text-[10px] tracking-wider block">
+                  Category Filter Active
                 </span>
-                <h2 className="font-display font-bold text-base text-[#111111]">
+                <h2 className="font-display font-bold text-base text-[#171A24]">
                   {activeCategoryObj.name}
                 </h2>
-                <p className="text-neutral-600 mt-0.5">{activeCategoryObj.shortDescription}</p>
+                <p className="text-[#5B6475] mt-0.5">{activeCategoryObj.shortDescription}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className="self-start sm:self-center px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-mono text-xs font-bold cursor-pointer transition-colors"
+                className="soft-pill-secondary self-start sm:self-center px-3.5 py-1.5 text-xs font-bold cursor-pointer"
               >
-                Clear Category
+                Show All Categories
               </button>
             </div>
           )}
 
           {/* Tool Cards Grid */}
           {filteredTools.length === 0 ? (
-            <div className="bg-[#FFFDF8] border border-neutral-200 rounded-3xl p-12 text-center space-y-4">
-              <Terminal className="w-10 h-10 text-neutral-400 mx-auto" />
+            <div className="soft-bento-card p-12 text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-900/[0.06] shadow-xs flex items-center justify-center mx-auto">
+                <Terminal className="w-6 h-6 text-[#6355E8]" />
+              </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-base text-[#111111]">No matching tools found</h3>
-                <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                  No digital instruments matched your filter "{searchQuery}". Try a different keyword or reset filters.
+                <h3 className="font-display font-bold text-base text-[#171A24]">
+                  No matching tools found
+                </h3>
+                <p className="text-xs text-[#5B6475] max-w-sm mx-auto">
+                  No browser tools matched your filter "{searchQuery}". Try a different keyword or
+                  reset filters.
                 </p>
               </div>
               <button
@@ -297,7 +321,7 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
                   setSelectedCategory('all');
                   setSearchQuery('');
                 }}
-                className="px-4 py-2 bg-[#111111] text-[#D6B46A] text-xs font-mono font-bold rounded-xl cursor-pointer hover:bg-neutral-800 transition-colors"
+                className="soft-pill-primary px-5 py-2.5 text-xs font-bold cursor-pointer"
               >
                 Show All Tools
               </button>
@@ -305,15 +329,10 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {filteredTools.map((tool) => (
-                <ToolCard 
-                  key={tool.id} 
-                  tool={tool} 
+                <ToolCard
+                  key={tool.id}
+                  tool={tool}
                   onClick={() => {
-                    try {
-                      const scrollPos = window.scrollY || document.documentElement.scrollTop || 0;
-                      sessionStorage.setItem('samaxon_tools_scroll_pos', scrollPos.toString());
-                      sessionStorage.setItem('samaxon_last_tool_id', tool.id);
-                    } catch {}
                     onSelectTool?.(tool.id);
                   }}
                 />
@@ -337,49 +356,52 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
       )}
 
       {/* Supporting Architecture & Client-Side Sandbox Guarantee */}
-      <section 
-        aria-label="Client-Side Privacy Guarantee" 
-        className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-3xl p-6 sm:p-8 shadow-xs"
+      <section
+        aria-label="Client-Side Privacy Guarantee"
+        className="soft-bento-card p-6 sm:p-8"
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30 shrink-0">
-              <Lock className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-2xl bg-white text-[#6355E8] flex items-center justify-center border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)] shrink-0">
+              <Lock className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold font-display text-[#111111]">
+              <h3 className="text-sm font-bold font-display text-[#171A24]">
                 100% In-Browser Privacy
               </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Tools run directly in your local browser sandbox. Your tokens, regex expressions, code, and images never touch external servers.
+              <p className="text-xs text-[#5B6475] leading-relaxed">
+                Tools run directly in your local browser sandbox. Your tokens, regex expressions,
+                code, and images never touch external third-party servers.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30 shrink-0">
-              <Zap className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-2xl bg-white text-[#10B981] flex items-center justify-center border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)] shrink-0">
+              <Zap className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold font-display text-[#111111]">
+              <h3 className="text-sm font-bold font-display text-[#171A24]">
                 Zero Upload Latency
               </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Instant execution powered by Web Crypto, Canvas, and browser DOM APIs with sub-millisecond responsiveness.
+              <p className="text-xs text-[#5B6475] leading-relaxed">
+                Instant execution powered by Web Crypto, Canvas, and browser DOM APIs with
+                sub-millisecond responsiveness.
               </p>
             </div>
           </div>
 
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-[#D6B46A]/30 shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-11 h-11 rounded-2xl bg-white text-[#0284C7] flex items-center justify-center border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)] shrink-0">
+              <ShieldCheck className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold font-display text-[#111111]">
+              <h3 className="text-sm font-bold font-display text-[#171A24]">
                 No Logins or Paywalls
               </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Open, unrestricted access to all digital instruments with zero marketing traps, watermarks, or account walls.
+              <p className="text-xs text-[#5B6475] leading-relaxed">
+                Open, unrestricted access to all 51 digital instruments with zero watermarks or
+                account walls.
               </p>
             </div>
           </div>

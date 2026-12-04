@@ -130,8 +130,10 @@ export default async function handler(req: any, res: any) {
     const stylesheetMatches = html.match(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi) || [];
     const stylesheetsCount = stylesheetMatches.length;
 
-    const imgMatches = html.match(/<img[^>]+>/gi) || [];
-    const imagesCount = imgMatches.length;
+    const imgMatches = html.match(/<img\b[^>]*>/gi) || [];
+    const pictureSourceMatches = html.match(/<source\b[^>]*srcset=/gi) || [];
+    const inlineSvgMatches = html.match(/<svg\b[^>]*>/gi) || [];
+    const imagesCount = imgMatches.length > 0 ? imgMatches.length : pictureSourceMatches.length > 0 ? pictureSourceMatches.length : inlineSvgMatches.length;
     let imagesMissingDimensions = 0;
     for (const img of imgMatches) {
       const hasW = /\bwidth=/i.test(img);

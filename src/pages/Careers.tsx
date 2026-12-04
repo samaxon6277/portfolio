@@ -1,635 +1,694 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { 
-  ArrowRight, CheckCircle, Mail, Sparkles, Smile, Loader2, Award, 
-  Briefcase, FileText, Upload, AlertCircle, Headphones, ShieldCheck, 
-  BadgeDollarSign, Heart, ExternalLink, Bookmark, MapPin, Calendar, Clock
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  ArrowRight,
+  Briefcase,
+  Check,
+  CheckCircle2,
+  Clock,
+  Code2,
+  FileText,
+  Globe,
+  Layers,
+  MapPin,
+  Sparkles,
+  Upload,
+  UserCheck,
+  X,
+  Zap,
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import CustomSelect from '../components/CustomSelect';
-import { JobApplication, JobListing, DepartmentType } from '../types';
-import { supabaseService } from '../utils/supabaseService';
-import { analytics } from '../utils/analytics';
 import { DEFAULT_JOBS } from '../utils/defaultData';
-import { SITE_CONFIG } from '../config/siteConfig';
+import { JobListing, JobApplication, DepartmentType } from '../types';
+import { supabaseService } from '../utils/supabaseService';
+import { SendButton, SendButtonState } from '../components/ui/SendButton';
+import { useCustomUi } from '../context/CustomUiContext';
+import CustomSelect from '../components/CustomSelect';
+import CustomDropzone from '../components/ui/CustomDropzone';
+
+const DEPARTMENTS: { value: 'all' | DepartmentType; label: string }[] = [
+  { value: 'all', label: 'All Open Roles' },
+  { value: 'Development', label: 'Engineering' },
+  { value: 'Design', label: 'UI/UX Design' },
+  { value: 'SEO', label: 'SEO & Growth' },
+  { value: 'Operations', label: 'Operations' },
+  { value: 'Sales', label: 'Strategy & Sales' },
+];
 
 export default function Careers() {
-  const [hasTrackedFormStart, setHasTrackedFormStart] = useState(false);
-  const [jobs, setJobs] = useState<JobListing[]>(DEFAULT_JOBS);
+  const { showToast } = useCustomUi();
+  const [jobsList, setJobsList] = useState<JobListing[]>(() =>
+    DEFAULT_JOBS.map((j) => ({
+      ...j,
+      salaryRange: j.salaryRange.replace('₹60,005', '₹60,000'),
+    }))
+  );
+  const [activeDept, setActiveDept] = useState<'all' | DepartmentType>('all');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
-  const [deptFilter, setDeptFilter] = useState<'all' | DepartmentType>('all');
-  
-  const [formData, setFormData] = useState({
-    full_name: '',
-    whatsapp: '',
-    email: '',
-    education: '',
-    experience: 'Fresher',
-    expected_salary: '₹40,000 - ₹60,005/mo',
-    position: 'Digital Growth Consultant (Remote)',
-    why_hire: '',
-  });
-
-  const [resumeFile, setResumeFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [resumeUploadStatus, setResumeUploadStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle');
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Load Job listings on mount
+  // Candidate Application Form State
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    city: '',
+    positionApplied: '',
+    department: 'Development' as DepartmentType,
+    experienceYears: '2-4 Years',
+    currentRole: '',
+    skills: '',
+    portfolioUrl: '',
+    linkedinUrl: '',
+    expectedSalary: '',
+    whyJoin: '',
+    resumeFileName: '',
+    resumeBase64: '',
+  });
+
+  const [rawResumeFile, setRawResumeFile] = useState<File | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
+  const [applicationSubmitted, setApplicationSubmitted] = useState(false);
+
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('samaxon_job_listings');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length === 1 && parsed[0].id === 'job-consultant') {
-          setJobs(parsed);
-        } else {
-          localStorage.setItem('samaxon_job_listings', JSON.stringify(DEFAULT_JOBS));
-          setJobs(DEFAULT_JOBS);
-        }
+      const storedJobs = localStorage.getItem('samaxon_job_postings');
+      if (storedJobs) {
+        const parsed: JobListing[] = JSON.parse(storedJobs);
+        const sanitized = parsed.map((j) => ({
+          ...j,
+          salaryRange: (j.salaryRange || '').replace('₹60,005', '₹60,000'),
+        }));
+        setJobsList(sanitized);
       } else {
-        localStorage.setItem('samaxon_job_listings', JSON.stringify(DEFAULT_JOBS));
-        setJobs(DEFAULT_JOBS);
+        const sanitizedDefaults = DEFAULT_JOBS.map((j) => ({
+          ...j,
+          salaryRange: j.salaryRange.replace('₹60,005', '₹60,000'),
+        }));
+        localStorage.setItem('samaxon_job_postings', JSON.stringify(sanitizedDefaults));
       }
     } catch {
-      console.warn('Utilising default careers openings.');
-      setJobs(DEFAULT_JOBS);
+      // Keep defaults
     }
   }, []);
 
-  const validate = () => {
-    const errors: Record<string, string> = {};
-    if (!formData.full_name.trim()) errors.full_name = 'Full name is required';
-    if (!formData.whatsapp.trim() || formData.whatsapp.length < 8) {
-      errors.whatsapp = 'Valid WhatsApp number is required';
-    }
-    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = 'Valid email is required';
-    }
-    if (!formData.education.trim()) errors.education = 'Highest Education detail is required';
-    if (!formData.why_hire.trim() || formData.why_hire.length < 10) {
-      errors.why_hire = 'Please write at least 10 characters explaining why we should partner';
-    }
-    if (!resumeFile) {
-      errors.resume = 'Resume PDF file is required';
-    }
+  const openJobs = jobsList
+    .filter((j) => j.status === 'Open')
+    .filter((j) => activeDept === 'all' || j.department === activeDept);
 
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+  const handleSelectRoleToApply = (job: JobListing) => {
+    setSelectedJob(job);
+    setFormData((prev) => ({
+      ...prev,
+      positionApplied: job.title,
+      department: job.department,
+    }));
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    if (!hasTrackedFormStart) {
-      analytics.trackFormStart();
-      setHasTrackedFormStart(true);
+  const processSelectedFile = (file: File) => {
+    if (file.type !== 'application/pdf') {
+      showToast('Please upload your resume in PDF format (max 4MB).', 'error');
+      return;
     }
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (formErrors[name]) {
-      setFormErrors((prev) => {
-        const copy = { ...prev };
-        delete copy[name];
-        return copy;
-      });
-    }
-  };
-
-  // Drag and Drop Resume handlers
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      processResumeFile(file);
-    }
-  };
-
-  const processResumeFile = (file: File) => {
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setFormErrors(prev => ({ ...prev, resume: 'Only PDF files are accepted' }));
-      setResumeFile(null);
+    if (file.size > 4 * 1024 * 1024) {
+      showToast('Please upload a PDF smaller than 4MB.', 'error');
       return;
     }
 
-    const maxSize = 5 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setFormErrors(prev => ({ ...prev, resume: 'File exceeds 5MB limit. Please upload a compressed PDF' }));
-      setResumeFile(null);
-      return;
-    }
-
-    setResumeFile(file);
-    setResumeUploadStatus('idle');
-    setFormErrors(prev => {
-      const copy = { ...prev };
-      delete copy.resume;
-      return copy;
-    });
+    setRawResumeFile(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFormData((prev) => ({
+        ...prev,
+        resumeFileName: file.name,
+        resumeBase64: reader.result as string,
+      }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      processResumeFile(file);
-    }
+    if (file) processSelectedFile(file);
   };
 
-  const initiateApply = (job: JobListing) => {
-    setSelectedJob(job);
-    setFormData(prev => ({
-      ...prev,
-      position: `${job.title} (${job.location})`
-    }));
-    
-    // Smooth scroll to form element
-    setTimeout(() => {
-      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
 
-    setIsSubmitting(true);
-    setResumeUploadStatus('uploading');
+    if (!formData.fullName.trim() || !formData.email.trim() || !formData.phone.trim()) {
+      showToast('Please fill in your full name, email, and WhatsApp/phone number.', 'warning');
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 2500);
+      return;
+    }
+
+    const appliedRole = formData.positionApplied || selectedJob?.title || 'General Builder Application';
+    setSendButtonState('processing');
 
     try {
-      let resume_url = '';
-      if (resumeFile) {
-        resume_url = await supabaseService.uploadResumePDF(resumeFile);
-        setResumeUploadStatus('success');
+      let finalResumeData = formData.resumeBase64;
+      if (rawResumeFile) {
+        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile);
+        if (uploadedUrl) {
+          finalResumeData = uploadedUrl;
+        }
       }
 
-      const jobAppRecord: JobApplication = {
-        id: `jobapp-${Date.now()}`,
-        full_name: formData.full_name,
+      const newApplication: JobApplication = {
+        id: `app-${Date.now()}`,
+        full_name: formData.fullName.trim(),
         gender: 'Not Specified',
-        age: 24,
-        city: 'Remote',
-        phone: formData.whatsapp,
-        whatsapp: formData.whatsapp,
-        email: formData.email,
-        education: formData.education,
-        experience: formData.experience,
-        languages: 'English / Hindi',
-        position: formData.position,
-        expected_salary: formData.expected_salary,
-        why_hire: formData.why_hire,
-        voice_sample_link: '',
-        resume_url: resume_url,
+        age: '',
+        city: formData.city.trim() || 'India',
+        phone: formData.phone.trim(),
+        whatsapp: formData.phone.trim(),
+        email: formData.email.trim(),
+        education: formData.skills.trim() || 'Portfolio Provided',
+        experience: formData.experienceYears,
+        languages: 'English, Hindi',
+        position: appliedRole,
+        expected_salary: formData.expectedSalary.trim() || 'Open',
+        why_hire: `${formData.whyJoin.trim()}${formData.portfolioUrl ? ` | Portfolio: ${formData.portfolioUrl.trim()}` : ''}`,
+        voice_sample_link: formData.portfolioUrl.trim(),
+        resume_url: finalResumeData,
         status: 'New',
-        created_at: new Date().toISOString()
+        created_at: new Date().toISOString(),
       };
 
-      const success = await supabaseService.upsertJobApplication(jobAppRecord);
-      
-      if (success) {
-        // Track the submission
-        analytics.trackFormSubmit();
-        setIsSubmitted(true);
-        // Reset inputs
-        setFormData({
-          full_name: '',
-          whatsapp: '',
-          email: '',
-          education: '',
-          experience: 'Fresher',
-          expected_salary: '₹40,000 - ₹60,005/mo',
-          position: 'Digital Growth Consultant (Remote)',
-          why_hire: '',
-        });
-        setResumeFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-      } else {
-        setFormErrors(prev => ({ ...prev, form: 'Failed to transfer application. Please retry.' }));
-      }
+      const existingStr = localStorage.getItem('samaxon_job_applications');
+      const existingApps: JobApplication[] = existingStr ? JSON.parse(existingStr) : [];
+      localStorage.setItem(
+        'samaxon_job_applications',
+        JSON.stringify([newApplication, ...existingApps])
+      );
 
-    } catch (err) {
-      console.error('Submission pipeline failed:', err);
-      setFormErrors(prev => ({ ...prev, form: 'An error occurred. Dynamic uploader saved.' }));
-    } finally {
-      setIsSubmitting(false);
+      await supabaseService.upsertJobApplication(newApplication);
+
+      setSendButtonState('success');
+      setTimeout(() => {
+        setApplicationSubmitted(true);
+      }, 600);
+    } catch {
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 2500);
     }
   };
 
-  // Filter open jobs
-  const openJobs = jobs.filter(job => job.status === 'Open' && (deptFilter === 'all' || job.department === deptFilter));
-
   return (
-    <div className="bg-[#FFFDF8] min-h-screen pt-32 pb-24 text-left" id="careers-directory-page">
-      <SEO 
-        title="Careers & Open Engineering Positions | SamaXon"
-        description="Join SamaXon. We are hire senior full-stack developers, creative brand directors, local SEO specialists and digital consultants. Competitive packages."
+    <div
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 space-y-12 sm:space-y-16 text-left"
+      id="careers-viewport"
+    >
+      <SEO
+        title="Careers at SamaXon Digital Solutions — Join Our Engineering & Design Studio"
+        description="Explore open remote and Delhi-NCR roles at SamaXon Digital Solutions. We hire practical React/TypeScript engineers, UI/UX product designers, and technical SEO specialists."
         canonicalPath="/careers"
       />
 
-      <div className="max-w-6xl mx-auto px-6">
-        
-        {/* --- HERO BANNER SECTION --- */}
-        <div className="flex flex-col items-start gap-4 mb-16 max-w-4xl border-b border-[#D6B46A]/20 pb-10">
-          <div className="px-3 py-1 bg-champagne-gold/10 border border-champagne-gold/25 text-[#BFA15A] text-[9px] font-mono uppercase font-bold tracking-widest rounded-full flex items-center gap-1.5">
-            <Briefcase className="w-3.5 h-3.5 text-champagne-gold" />
-            WORK WITH US
-          </div>
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-matte-black leading-tight uppercase">
-            WE ARE HIRING BUILDERS
-          </h1>
-          <p className="text-sm text-[#8A8178] leading-relaxed max-w-2xl font-sans">
-            We are building a highly motivated technology studio and consulting arm across India. Work remotely with professional creators who value clean compilation, precision UI styling, and real-time business integrations.
-          </p>
-        </div>
+      {/* =====================================================================
+          1. HERO SECTION — TACTILE SOFT-3D BENTO LIGHT UI
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="bento-surface p-6 sm:p-10 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <span className="soft-pill-indigo px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>Careers &amp; Talent Network</span>
+                </span>
+                <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#171A24]">
+                  Remote-First &middot; Delhi-NCR Studio
+                </span>
+              </div>
 
-        {/* --- DYNAMIC JOB GRID FILTER BOARDS --- */}
-        <div className="space-y-8 mb-16">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-neutral-100 pb-4 gap-4">
-            <div>
-              <h2 className="font-display text-xl font-bold uppercase tracking-wide text-neutral-900">Current Openings</h2>
-              <p className="text-[11px] text-[#8A8178]">Select an opportunity below to view requirements and directly apply.</p>
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12]">
+                Build calm, fast software with{' '}
+                <span className="text-[#6355E8]">zero agency bloat.</span>
+              </h1>
+
+              <p className="text-[16px] text-[#5B6475] leading-relaxed max-w-2xl">
+                We are a focused team of engineers, product designers, and growth specialists who care deeply about clean typography, sub-second speed, and shipping real working demos in 48 hours.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <a href="#open-positions" className="soft-cta-dark px-6 py-3.5 text-[14px]">
+                  <span>View Open Positions ({openJobs.length})</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                </a>
+                <a href="#application-form" className="soft-pill px-6 py-3.5 text-[14px]">
+                  <span>Submit General Application</span>
+                </a>
+              </div>
             </div>
-            
-            {/* Department mini selector */}
-            <div className="flex flex-wrap gap-1.5">
-              {(['all', 'Leadership', 'Development', 'Design', 'SEO', 'Sales', 'HR', 'Operations'] as const).map(dept => (
-                <button
-                  key={dept}
-                  onClick={() => setDeptFilter(dept)}
-                  className={`px-3 py-1 rounded text-[9px] font-mono uppercase font-extrabold transition-all cursor-pointer ${
-                    deptFilter === dept 
-                      ? 'bg-matte-black text-white' 
-                      : 'bg-white border border-neutral-200 text-[#8A8178] hover:text-[#111111]'
-                  }`}
-                >
-                  {dept === 'all' ? 'All' : dept}
-                </button>
-              ))}
+
+            {/* Right Culture & Perks Soft-3D Cards */}
+            <div className="lg:col-span-5">
+              <div className="rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)] space-y-3">
+                {[
+                  {
+                    title: 'Ship Real Code, Not Slide Decks',
+                    desc: 'Work directly with founders on React 19, TypeScript, Tailwind, and AI automation pipelines.',
+                    badge: '• Craft First',
+                    pill: 'soft-pill-indigo',
+                  },
+                  {
+                    title: 'Async & Remote-Friendly Workflow',
+                    desc: 'Clear sprint specs, flexible hours, and zero redundant status meetings.',
+                    badge: '• Remote / NCR',
+                    pill: 'soft-pill-sky',
+                  },
+                  {
+                    title: 'Transparent Compensation & Bonuses',
+                    desc: 'Competitive monthly retainers or full-time pay plus sprint delivery bonuses.',
+                    badge: '• On-Time Pay',
+                    pill: 'soft-pill-mint',
+                  },
+                ].map((perk) => (
+                  <div
+                    key={perk.title}
+                    className={`${perk.pill} rounded-[18px] p-4 flex items-start justify-between gap-3`}
+                  >
+                    <div className="space-y-1">
+                      <div className="text-[14px] font-bold">{perk.title}</div>
+                      <p className="text-[12px] opacity-90 leading-relaxed">{perk.desc}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-bold shrink-0">
+                      {perk.badge}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          2. OPEN ROLES DIRECTORY WITH RECESSED DEPARTMENT FILTER TRACK
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="open-positions">
+        <div className="bento-surface p-6 sm:p-10 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="section-eyebrow block">Open Roles</span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
+                Current opportunities at SamaXon.
+              </h2>
+            </div>
+
+            {/* Department Filter Pill Bar */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {DEPARTMENTS.map((dept) => {
+                const active = activeDept === dept.value;
+                return (
+                  <button
+                    key={dept.value}
+                    type="button"
+                    onClick={() => setActiveDept(dept.value)}
+                    className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'soft-inset-active text-[#171A24]'
+                        : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
+                    }`}
+                  >
+                    {dept.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {openJobs.length === 0 ? (
-            <div className="p-12 text-center bg-[#FFFDF8] border border-dashed border-[#D6B46A]/20 rounded-3xl">
-              <p className="text-xs text-[#8A8178] font-mono leading-relaxed">No current open roles matched under this selector active.</p>
+            <div className="soft-card p-10 text-center space-y-3">
+              <div className="text-lg font-bold text-[#171A24]">
+                No open roles in this specific department right now.
+              </div>
+              <p className="text-[14px] text-[#5B6475] max-w-md mx-auto">
+                We are always happy to meet talented builders. Switch to &ldquo;All Open Roles&rdquo; or submit a general application below.
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveDept('all')}
+                className="soft-pill px-5 py-2.5 text-[13px] cursor-pointer"
+              >
+                Show All Open Roles
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {openJobs.map((job) => (
-                <div 
-                  key={job.id}
-                  className="bg-white border border-[#D6B46A]/15 hover:border-champagne-gold/30 rounded-3xl p-6 shadow-sm flex flex-col justify-between transition-colors space-y-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-start gap-4">
-                      <div>
-                        <span className="text-[9px] font-mono bg-champagne-gold/10 text-champagne-gold px-2.5 py-0.5 rounded uppercase font-bold tracking-wide">
-                          {job.department} • {job.type}
+              {openJobs.map((job) => {
+                const isSelected = selectedJob?.id === job.id;
+                return (
+                  <div
+                    key={job.id}
+                    className={`soft-card soft-card-hover p-6 sm:p-7 flex flex-col justify-between space-y-6 ${
+                      isSelected ? 'ring-2 ring-[#6355E8]/35' : ''
+                    }`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="soft-pill-indigo px-3 py-1 rounded-full text-[11.5px] font-semibold">
+                          {job.department}
                         </span>
-                        <h3 className="text-base font-display font-medium text-neutral-900 uppercase tracking-tight mt-1.5">{job.title}</h3>
+                        <div className="flex items-center gap-1.5">
+                          <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5B6475]">
+                            {job.type}
+                          </span>
+                          <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#171A24]">
+                            {job.location}
+                          </span>
+                        </div>
                       </div>
-                      
-                      <span className="text-[9.5px] font-mono text-[#8A8178] font-semibold flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
-                        {job.location}
-                      </span>
-                    </div>
 
-                    <p className="text-[11px] text-[#8A8178] leading-relaxed pr-2 font-sans">
-                      {job.description}
-                    </p>
-
-                    {/* Requirements checklist preview */}
-                    <div className="space-y-1.5 pt-2">
-                      <span className="text-[9px] font-mono uppercase text-[#A89F91] tracking-wider font-bold block">Key Focus Areas:</span>
-                      <div className="space-y-1">
-                        {job.requirements.slice(0, 3).map((req, ri) => (
-                          <div key={ri} className="flex gap-2 text-[10.5px] text-neutral-700">
-                            <span className="text-[#BFA15A] shrink-0 font-bold">•</span>
-                            <span>{req}</span>
-                          </div>
-                        ))}
+                      <div className="space-y-1.5">
+                        <h3 className="text-xl font-bold text-[#171A24]">{job.title}</h3>
+                        <p className="text-[14px] text-[#5B6475] leading-relaxed">
+                          {job.description}
+                        </p>
                       </div>
-                    </div>
-                  </div>
 
-                  {/* Pricing / Salary details and Apply button row */}
-                  <div className="pt-4 border-t border-neutral-100 flex items-center justify-between">
-                    <div className="text-[10px]">
-                      <span className="text-[#8A8178] block">Compensation Pack:</span>
-                      <strong className="text-neutral-900 text-xs font-mono font-bold">{job.salaryRange}</strong>
+                      <div className="grid grid-cols-2 gap-3 p-3.5 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.05]">
+                        <div>
+                          <span className="text-[11px] font-semibold text-[#8C96A8] block">
+                            Experience
+                          </span>
+                          <span className="text-[13.5px] font-bold text-[#171A24]">
+                            {job.experienceLevel}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] font-semibold text-[#8C96A8] block">
+                            Compensation
+                          </span>
+                          <span className="text-[13.5px] font-bold text-[#10B981]">
+                            {job.salaryRange}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-[12px] font-semibold text-[#8C96A8] block">
+                          Key Requirements
+                        </span>
+                        <ul className="space-y-1.5">
+                          {job.requirements.map((req) => (
+                            <li
+                              key={req}
+                              className="flex items-start gap-2 text-[13px] text-[#171A24]"
+                            >
+                              <CheckCircle2
+                                className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5"
+                                strokeWidth={1.9}
+                              />
+                              <span>{req}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
 
                     <button
-                      onClick={() => initiateApply(job)}
-                      className="px-4 py-2 bg-matte-black hover:bg-neutral-800 text-white rounded-xl text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 cursor-pointer"
+                      type="button"
+                      onClick={() => handleSelectRoleToApply(job)}
+                      className="soft-cta-dark w-full py-3 text-[13.5px] cursor-pointer"
                     >
-                      Apply For Role
-                      <ArrowRight className="w-3 h-3 text-champagne-gold" />
+                      <span>Apply for {job.title}</span>
+                      <ArrowRight className="w-4 h-4" strokeWidth={2} />
                     </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
+      </section>
 
-        {/* --- MAIN SPLIT ACTION MODULE --- */}
-        <div ref={formRef} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pt-10 border-t border-matte-black/5">
-          
-          {/* Left Column: Form Questionnaire & Drag Drop */}
-          <div className="lg:col-span-7">
-            <div className="bg-white rounded-3xl border border-champagne-gold/15 p-6 sm:p-8 relative overflow-hidden shadow-sm">
-              <div className="border-b border-champagne-gold/10 pb-5 mb-5">
-                <span className="text-[9px] font-mono uppercase text-[#BFA15A] tracking-widest font-bold">RECRUITMENT TERMINAL</span>
-                <h3 className="font-display font-bold text-xl text-matte-black mt-1 uppercase">Application Questionnaire</h3>
-                {formData.position ? (
-                  <p className="text-xs text-[#0c5737] font-semibold font-mono bg-emerald-50 px-3 py-1 rounded inline-block mt-1">
-                     Applying for: {formData.position}
-                  </p>
-                ) : (
-                  <p className="text-[11px] text-warm-grey">Fill your professional metrics below to trigger our direct review.</p>
-                )}
-              </div>
-
-              {isSubmitted ? (
-                <div className="py-12 text-center space-y-5">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle className="w-8 h-8" />
-                  </div>
-                  <h4 className="font-display font-medium text-lg text-matte-black uppercase">Application Registered</h4>
-                  <p className="text-xs text-[#8A8178] max-w-sm mx-auto leading-relaxed font-sans">
-                    SamaXon hr panel has indexed your details and resume PDF. If selected, our recruiters will connect directly via WhatsApp/Email to schedule evaluation rounds.
-                  </p>
-                  <button
-                    onClick={() => setIsSubmitted(false)}
-                    className="px-6 py-2.5 bg-matte-black text-soft-ivory hover:text-champagne-gold text-xs font-mono uppercase tracking-widest rounded-xl transition-all cursor-pointer"
-                  >
-                    Submit Another CV
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Name field */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Full Name *</label>
-                      <input 
-                        type="text"
-                        name="full_name"
-                        value={formData.full_name}
-                        onChange={handleInputChange}
-                        placeholder="e.g. Alexander Vance"
-                        className={`w-full bg-pearl-white/40 border p-3 border-champagne-gold/15 text-xs text-matte-black rounded-lg outline-none transition-all ${
-                          formErrors.full_name ? 'border-red-400 focus:border-red-400' : 'focus:border-champagne-gold'
-                        }`}
-                        required
-                      />
-                    </div>
-
-                    {/* WhatsApp fields */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-[#0c5737] font-extrabold tracking-wide">WhatsApp Number *</label>
-                      <input 
-                        type="tel"
-                        name="whatsapp"
-                        value={formData.whatsapp}
-                        onChange={handleInputChange}
-                        placeholder="e.g. +91 91234 56789"
-                        className={`w-full bg-pearl-white/40 border p-3 border-champagne-gold/15 text-xs text-matte-black rounded-lg outline-none transition-all ${
-                          formErrors.whatsapp ? 'border-red-400' : 'focus:border-emerald-600'
-                        }`}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Email field */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Email Address *</label>
-                      <input 
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder="e.g. alexander.vance@gmail.com"
-                        className="w-full bg-pearl-white/40 border p-3 border-champagne-gold/15 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
-                        required
-                      />
-                    </div>
-
-                    {/* Education */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Highest Qualification *</label>
-                      <input 
-                        type="text"
-                        name="education"
-                        value={formData.education}
-                        onChange={handleInputChange}
-                        placeholder="e.g. BTech CSE / Graduate"
-                        className="w-full bg-pearl-white/40 border p-3 border-champagne-gold/15 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Position Selector */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Position Interested In *</label>
-                      <CustomSelect
-                        value={formData.position}
-                        onChange={(val) => {
-                          if (!hasTrackedFormStart) {
-                            analytics.trackFormStart();
-                            setHasTrackedFormStart(true);
-                          }
-                          setFormData(prev => ({ ...prev, position: val }));
-                        }}
-                        options={Array.from(new Set([
-                          "Digital Growth Consultant (Remote)",
-                          ...jobs.map(j => `${j.title} (${j.location})`)
-                        ])).map(pos => ({ value: pos, label: pos }))}
-                      />
-                    </div>
-
-                    {/* Experience level */}
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Years of Experience *</label>
-                      <CustomSelect
-                        value={formData.experience}
-                        onChange={(val) => {
-                          if (!hasTrackedFormStart) {
-                            analytics.trackFormStart();
-                            setHasTrackedFormStart(true);
-                          }
-                          setFormData(prev => ({ ...prev, experience: val }));
-                        }}
-                        options={[
-                          { value: "Fresher / Learner", label: "Fresher / Learner" },
-                          { value: "1 to 3 Years", label: "1 - 3 Years" },
-                          { value: "4+ Years (Senior)", label: "4+ Years (Senior)" }
-                        ]}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Why Hire */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Why should we select you? (Short summary) *</label>
-                    <textarea 
-                      name="why_hire"
-                      value={formData.why_hire}
-                      onChange={handleInputChange}
-                      placeholder="Discuss your speed, core specialties, or communication comfort..."
-                      rows={3}
-                      className="w-full bg-pearl-white/40 border p-3 border-champagne-gold/15 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
-                      required
-                    />
-                  </div>
-
-                  {/* Drag-and-Drop Resume PDF */}
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Resume Upload (PDF Format only) *</label>
-                    <div 
-                      onDragOver={handleDragOver}
-                      onDragLeave={handleDragLeave}
-                      onDrop={handleDrop}
-                      className={`relative border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center text-center transition-colors ${
-                        isDragging 
-                          ? 'border-champagne-gold bg-champagne-gold/10' 
-                          : 'border-champagne-gold/25 bg-[#FAF8F5]/30 hover:bg-[#FAF8F5]/60'
-                      }`}
-                    >
-                      <input 
-                        type="file"
-                        ref={fileInputRef}
-                        accept="application/pdf"
-                        onChange={handleFileChange}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
-                      <Upload className="w-7 h-7 text-champagne-gold mb-2" />
-                      
-                      {resumeFile ? (
-                        <div className="space-y-1">
-                          <p className="text-xs font-bold text-emerald-700">{resumeFile.name}</p>
-                          <span className="text-[9px] text-[#8A8178]">{(resumeFile.size / (1024 * 1024)).toFixed(2)} MB • Drag to replace</span>
-                        </div>
-                      ) : (
-                        <div className="space-y-1 font-sans">
-                          <p className="text-xs font-bold text-neutral-900">Drag & Drop Resume CV here</p>
-                          <span className="text-[9.5px] text-[#8A8178] block">Or click to browse storage</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {formErrors.form && (
-                    <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-700 text-xs rounded-lg font-medium flex items-center gap-1.5 font-mono">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      {formErrors.form}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3.5 bg-matte-black text-white hover:text-champagne-gold hover:bg-neutral-800 font-black uppercase tracking-widest text-[9.5px] rounded-xl border border-champagne-gold/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin text-champagne-gold" />
-                        Transcribing resume attachments...
-                      </>
-                    ) : (
-                      <>
-                        Transfer Career Application
-                        <ArrowRight className="w-4 h-4 text-champagne-gold" />
-                      </>
-                    )}
-                  </button>
-                  
-                </form>
-              )}
-            </div>
-          </div>
-
-          {/* Right Column: Perks & Culture details */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border border-[#D6B46A]/15 p-6 rounded-3xl space-y-4">
-              <h4 className="font-display font-bold text-xs uppercase tracking-wider text-neutral-900 flex items-center gap-1.5 font-mono">
-                <Heart className="w-4 h-4 text-rose-500" />
-                Working At SamaXon
-              </h4>
-              
-              <div className="space-y-4 text-xs font-sans text-[#8A8178]">
-                <p>
-                  SamaXon is built as an elite, virtual-first community of builders. We reject slow meetings, endless email threads, and corporate play-acting. We measure success strictly by visual precision, page load speeds, and real-time database integrity.
-                </p>
-                
-                <div className="space-y-2 pt-2">
-                  <div className="flex gap-2.5">
-                    <span className="font-bold text-neutral-900 shrink-0">1.</span>
-                    <div>
-                      <strong className="text-neutral-900 block font-semibold">100% Remote Architecture</strong>
-                      <span>Work from wherever you are most efficient. No clock-in trackers or keyboard spywares. Deliver pristine files.</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2.5">
-                    <span className="font-bold text-neutral-900 shrink-0">2.</span>
-                    <div>
-                      <strong className="text-neutral-900 block font-semibold">Developer-driven Philosophy</strong>
-                      <span>We prioritize clean variables, lightweight payloads, and proper index parameters. No bloated WP plug-ins permitted.</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2.5">
-                    <span className="font-bold text-neutral-900 shrink-0">3.</span>
-                    <div>
-                      <strong className="text-neutral-900 block font-semibold">Prestige Branding Systems</strong>
-                      <span>We align our clients alongside world-class enterprises. Every asset compiled must represent absolute authority.</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-neutral-900 text-white p-6 rounded-3xl border border-[#D6B46A]/20">
-              <span className="text-[8px] font-mono uppercase tracking-widest text-champagne-gold font-bold block">QUESTIONS?</span>
-              <h4 className="text-sm font-display font-bold uppercase block mt-1">Direct HR Contact Handlers</h4>
-              <p className="text-[11px] text-neutral-400 mt-2 font-sans">
-                For corporate partner inquiries, executive internships program, or general help regarding submission files:
+      {/* =====================================================================
+          3. CANDIDATE APPLICATION QUESTIONNAIRE & PDF RESUME DROPZONE
+         ===================================================================== */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6" id="application-form" ref={formRef}>
+        <div className="bento-surface p-6 sm:p-10 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-5">
+            <div className="space-y-1">
+              <span className="section-eyebrow block">Candidate Application</span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
+                {selectedJob ? `Apply for ${selectedJob.title}` : 'Submit Your Builder Profile'}
+              </h2>
+              <p className="text-[14px] text-[#5B6475]">
+                Share links to real things you have built or designed. We review every portfolio personally.
               </p>
-              
-              <div className="pt-4 space-y-1.5 font-mono text-[10px]">
-                <div className="flex justify-between">
-                  <span className="text-neutral-500">Talent Desk Email:</span>
-                  <a href={`mailto:${SITE_CONFIG.careersEmail}`} className="text-champagne-gold hover:underline">{SITE_CONFIG.careersEmail}</a>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-neutral-500 font-mono">Whatsapp Helpline:</span>
-                  <a href={`https://wa.me/${SITE_CONFIG.phoneWhatsappRaw}`} target="_blank" rel="noopener noreferrer" className="text-champagne-gold hover:underline">{SITE_CONFIG.phoneWhatsapp}</a>
-                </div>
-              </div>
             </div>
+
+            {selectedJob && (
+              <button
+                type="button"
+                onClick={() => setSelectedJob(null)}
+                className="soft-pill px-3.5 py-1.5 text-[12px] self-start cursor-pointer"
+              >
+                <span>Switch Role</span>
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
-        </div>
+          {applicationSubmitted ? (
+            <div className="soft-card p-8 text-center space-y-5">
+              <div className="w-14 h-14 rounded-full soft-pill-mint flex items-center justify-center mx-auto">
+                <Check className="w-7 h-7 text-white" strokeWidth={2.2} />
+              </div>
+              <div className="space-y-2 max-w-md mx-auto">
+                <h3 className="text-2xl font-bold text-[#171A24]">
+                  Application Received!
+                </h3>
+                <p className="text-[14.5px] text-[#5B6475] leading-relaxed">
+                  Thank you, <strong>{formData.fullName}</strong>. Your portfolio and resume have been logged for our team review. If your work aligns with our current sprint needs, we will reach out within 3–5 business days.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setApplicationSubmitted(false);
+                  setSendButtonState('idle');
+                  setRawResumeFile(null);
+                  setFormData({
+                    fullName: '',
+                    email: '',
+                    phone: '',
+                    city: '',
+                    positionApplied: '',
+                    department: 'Development',
+                    experienceYears: '2-4 Years',
+                    currentRole: '',
+                    skills: '',
+                    portfolioUrl: '',
+                    linkedinUrl: '',
+                    expectedSalary: '',
+                    whyJoin: '',
+                    resumeFileName: '',
+                    resumeBase64: '',
+                  });
+                }}
+                className="soft-pill px-6 py-3 text-[13.5px] cursor-pointer"
+              >
+                Submit Another Application
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmitApplication} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-name" className="text-[13px] font-semibold text-[#171A24] block">
+                    Full Name *
+                  </label>
+                  <input
+                    id="cand-name"
+                    type="text"
+                    required
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder="e.g. Aayush Sharma"
+                    className="soft-input"
+                  />
+                </div>
 
-      </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-email" className="text-[13px] font-semibold text-[#171A24] block">
+                    Email Address *
+                  </label>
+                  <input
+                    id="cand-email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="you@example.com"
+                    className="soft-input"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-phone" className="text-[13px] font-semibold text-[#171A24] block">
+                    WhatsApp / Phone Number *
+                  </label>
+                  <input
+                    id="cand-phone"
+                    type="tel"
+                    required
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    placeholder="+91 98765 43210"
+                    className="soft-input"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-city" className="text-[13px] font-semibold text-[#171A24] block">
+                    Current City *
+                  </label>
+                  <input
+                    id="cand-city"
+                    type="text"
+                    required
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="e.g. Noida, Delhi, Bangalore"
+                    className="soft-input"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-role" className="text-[13px] font-semibold text-[#171A24] block">
+                    Role Applying For *
+                  </label>
+                  <input
+                    id="cand-role"
+                    type="text"
+                    required
+                    value={formData.positionApplied || selectedJob?.title || ''}
+                    onChange={(e) => setFormData({ ...formData, positionApplied: e.target.value })}
+                    placeholder="e.g. Senior React & TypeScript Engineer"
+                    className="soft-input"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <CustomSelect
+                    label="Years of Experience"
+                    value={formData.experienceYears}
+                    onChange={(val) => setFormData({ ...formData, experienceYears: val })}
+                    options={[
+                      { value: '0-1 Years', label: '0–1 Years (Strong Portfolio)' },
+                      { value: '1-2 Years', label: '1–2 Years' },
+                      { value: '2-4 Years', label: '2–4 Years' },
+                      { value: '4-7 Years', label: '4–7 Years' },
+                      { value: '7+ Years', label: '7+ Years (Lead / Principal)' },
+                    ]}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-portfolio" className="text-[13px] font-semibold text-[#171A24] block">
+                    GitHub / Live Portfolio / Figma URL *
+                  </label>
+                  <input
+                    id="cand-portfolio"
+                    type="url"
+                    required
+                    value={formData.portfolioUrl}
+                    onChange={(e) => setFormData({ ...formData, portfolioUrl: e.target.value })}
+                    placeholder="https://github.com/yourhandle"
+                    className="soft-input"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="cand-salary" className="text-[13px] font-semibold text-[#171A24] block">
+                    Expected Monthly Compensation (INR)
+                  </label>
+                  <input
+                    id="cand-salary"
+                    type="text"
+                    value={formData.expectedSalary}
+                    onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
+                    placeholder="e.g. ₹65,000 / mo"
+                    className="soft-input"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="cand-skills" className="text-[13px] font-semibold text-[#171A24] block">
+                  Core Stack &amp; Tools (Comma Separated) *
+                </label>
+                <input
+                  id="cand-skills"
+                  type="text"
+                  required
+                  value={formData.skills}
+                  onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
+                  placeholder="React, TypeScript, Tailwind CSS, Node.js, Figma, Technical SEO..."
+                  className="soft-input"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="cand-why" className="text-[13px] font-semibold text-[#171A24] block">
+                  Tell us about the best project you have shipped recently *
+                </label>
+                <textarea
+                  id="cand-why"
+                  rows={3}
+                  required
+                  value={formData.whyJoin}
+                  onChange={(e) => setFormData({ ...formData, whyJoin: e.target.value })}
+                  placeholder="Share what you built, your specific technical or design contribution, and the live link if available..."
+                  className="soft-input resize-none"
+                />
+              </div>
+
+              {/* Tactile Soft-3D PDF Resume Dropzone */}
+              <div className="space-y-1.5">
+                <span className="text-[13px] font-semibold text-[#171A24] block">
+                  Resume / CV (PDF, Max 4MB — Optional if portfolio link provided)
+                </span>
+                <CustomDropzone
+                  accept="application/pdf"
+                  maxSizeMB={4}
+                  label="Drag & drop your PDF resume here, or click to browse"
+                  sublabel="PDF format up to 4MB"
+                  selectedFile={rawResumeFile}
+                  onFilesSelected={(files) => {
+                    if (files[0]) processSelectedFile(files[0]);
+                  }}
+                  onClear={() => {
+                    setRawResumeFile(null);
+                    setFormData((prev) => ({
+                      ...prev,
+                      resumeFileName: '',
+                      resumeBase64: '',
+                    }));
+                  }}
+                />
+              </div>
+
+              <div className="pt-2">
+                <SendButton
+                  type="submit"
+                  state={sendButtonState}
+                  idleText="Submit Builder Application"
+                  processingText="Uploading Profile..."
+                  successText="Application Logged!"
+                  errorText="Please Check Required Fields"
+                  size="lg"
+                  fullWidth
+                />
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

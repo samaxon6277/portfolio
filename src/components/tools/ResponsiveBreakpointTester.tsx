@@ -87,21 +87,21 @@ export default function ResponsiveBreakpointTester() {
   const cssMediaQuerySnippet = `@media (min-width: ${activeWidth}px) {\n  /* Rules targeted for ${activeWidth}px and above */\n  .custom-layout {\n    /* adjust grid, typography, padding */\n  }\n}`;
 
   return (
-    <div className={`w-full max-w-7xl mx-auto space-y-6 animate-fade-in text-neutral-900 ${isFullscreen ? 'fixed inset-0 z-50 bg-neutral-950 p-6 overflow-auto max-w-none' : ''}`} id="responsive-tester-tool">
+    <div className={`w-full max-w-7xl mx-auto space-y-6 animate-fade-in text-[#181A20] ${isFullscreen ? 'fixed inset-0 z-50 bg-[#EEF0F4] p-6 overflow-auto max-w-none' : ''}`} id="responsive-tester-tool">
       {/* Header Banner (Hidden in fullscreen) */}
       {!isFullscreen && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-          <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+          <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
               <Smartphone className="w-3.5 h-3.5" />
               <span>Multi-Device Viewport Simulation</span>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20]">
               Responsive Breakpoint Tester
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#687082] max-w-3xl leading-relaxed">
               Verify mobile responsiveness, fluid grid behavior, navigation drawer transitions, and CSS media queries in real-time across smartphones, tablets, laptops, and ultra-wide screens.
             </p>
           </div>
@@ -109,17 +109,17 @@ export default function ResponsiveBreakpointTester() {
       )}
 
       {/* Control Console */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4">
+      <div className="soft-card-elevated p-5 sm:p-6 rounded-3xl space-y-4">
         {/* URL Navigator */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-b border-neutral-100 pb-4">
-          <div className="flex-1 flex items-center gap-2 bg-neutral-50 px-3 py-1.5 rounded-xl border border-neutral-200">
-            <Globe className="w-4 h-4 text-neutral-400 shrink-0" />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 border-b border-[#E3E6EE] pb-4">
+          <div className="soft-input flex-1 flex items-center gap-2 px-3 py-1.5 rounded-xl">
+            <Globe className="w-4 h-4 text-[#687082] shrink-0" />
             <input
               type="text"
               value={inputUrl}
               onChange={(e) => setInputUrl(e.target.value)}
               placeholder="e.g. / or /banquet-hall-website-design or https://example.com"
-              className="w-full text-xs font-mono bg-transparent border-none focus:outline-none"
+              className="w-full text-xs font-mono bg-transparent border-none focus:outline-none text-[#181A20]"
             />
           </div>
 
@@ -130,7 +130,7 @@ export default function ResponsiveBreakpointTester() {
                 setTargetUrl(inputUrl);
                 showToast(`Navigating viewport to ${inputUrl}`, 'info');
               }}
-              className="px-4 py-2 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase rounded-xl transition-all cursor-pointer shadow-sm"
+              className="soft-pill-primary px-4 py-2 text-xs font-bold uppercase rounded-xl transition-all cursor-pointer"
             >
               Load URL
             </button>
@@ -150,7 +150,7 @@ export default function ResponsiveBreakpointTester() {
                     setInputUrl(p.path);
                     setTargetUrl(p.path);
                   }}
-                  className="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer"
+                  className="soft-pill-secondary px-2.5 py-1 text-[11px] font-mono rounded-lg transition-colors cursor-pointer"
                 >
                   {p.label}
                 </button>
@@ -176,8 +176,8 @@ export default function ResponsiveBreakpointTester() {
             <button
               type="button"
               onClick={handleRotate}
-              className="p-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold"
-              title="Toggle Portrait / Landscape"
+              className="soft-pill-secondary p-2.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold"
+              aria-label="Toggle Portrait or Landscape"
             >
               <RotateCw className="w-4 h-4" />
               <span className="hidden sm:inline">{isLandscape ? 'Landscape' : 'Portrait'}</span>
@@ -186,26 +186,28 @@ export default function ResponsiveBreakpointTester() {
             <button
               type="button"
               onClick={handleReloadFrame}
-              className="p-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer"
-              title="Refresh Viewport"
+              className="soft-pill-secondary p-2.5 rounded-xl transition-colors cursor-pointer"
+              aria-label="Refresh Viewport"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
 
             {/* Scale Control */}
-            <div className="flex items-center gap-1.5 bg-neutral-50 px-3 py-1.5 rounded-xl border border-neutral-200 text-xs font-mono">
+            <div className="soft-input flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono">
               <button
                 type="button"
                 onClick={() => setScale(Math.max(25, scale - 15))}
-                className="p-1 hover:text-[#8F722E] cursor-pointer"
+                className="p-1 hover:text-[#6355E8] cursor-pointer"
+                aria-label="Zoom out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="w-10 text-center font-bold text-neutral-800">{scale}%</span>
+              <span className="w-10 text-center font-bold text-[#181A20]">{scale}%</span>
               <button
                 type="button"
                 onClick={() => setScale(Math.min(150, scale + 15))}
-                className="p-1 hover:text-[#8F722E] cursor-pointer"
+                className="p-1 hover:text-[#6355E8] cursor-pointer"
+                aria-label="Zoom in"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -214,8 +216,8 @@ export default function ResponsiveBreakpointTester() {
 
           <div className="flex items-center gap-3">
             {/* Breakpoint Badge */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#D6B46A]/15 border border-[#D6B46A]/30 text-xs font-mono font-bold text-[#8F722E]">
-              <span className="w-2 h-2 rounded-full bg-[#D6B46A] animate-pulse" />
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#6355E8]/10 border border-[#6355E8]/20 text-xs font-mono font-bold text-[#6355E8]">
+              <span className="w-2 h-2 rounded-full bg-[#6355E8] animate-pulse" />
               <span>Tailwind: {breakpoint.name}</span>
             </div>
 
@@ -232,8 +234,8 @@ export default function ResponsiveBreakpointTester() {
             <button
               type="button"
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer"
-              title="Toggle Fullscreen Canvas"
+              className="soft-pill-secondary p-2.5 rounded-xl transition-colors cursor-pointer"
+              aria-label="Toggle Fullscreen Canvas"
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
@@ -243,9 +245,9 @@ export default function ResponsiveBreakpointTester() {
 
       {/* Interactive Simulation Frame Area */}
       {viewMode === 'single' ? (
-        <div className="p-6 rounded-3xl bg-neutral-900 border border-neutral-800 shadow-inner flex flex-col items-center justify-center min-h-[600px] overflow-auto">
-          <div className="text-[11px] font-mono text-neutral-400 mb-2 flex items-center gap-3">
-            <span>Viewport Dimensions: <strong className="text-[#D6B46A]">{activeWidth}px &times; {activeHeight}px</strong></span>
+        <div data-lenis-prevent className="soft-bento-card p-6 rounded-3xl flex flex-col items-center justify-center min-h-[600px] overflow-auto">
+          <div className="text-[11px] font-mono text-[#687082] mb-2 flex items-center gap-3">
+            <span>Viewport Dimensions: <strong className="text-[#6355E8]">{activeWidth}px &times; {activeHeight}px</strong></span>
             <span>&bull;</span>
             <span>Zoom: <strong>{scale}%</strong></span>
             <span>&bull;</span>
@@ -253,7 +255,7 @@ export default function ResponsiveBreakpointTester() {
           </div>
 
           <div 
-            className="transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl border-4 border-neutral-700 bg-white relative"
+            className="transition-all duration-300 rounded-2xl overflow-hidden shadow-2xl border-4 border-[#DFE3EB] bg-white relative"
             style={{
               width: `${activeWidth}px`,
               height: `${activeHeight}px`,
@@ -264,7 +266,7 @@ export default function ResponsiveBreakpointTester() {
             <iframe
               ref={iframeRef}
               src={targetUrl}
-              title="Responsive Viewport Preview"
+              aria-label="Responsive Viewport Preview"
               className="w-full h-full border-0 bg-white"
             />
           </div>
@@ -272,33 +274,33 @@ export default function ResponsiveBreakpointTester() {
       ) : (
         /* Multi-Device Simultaneous Preview (Mobile, Tablet, Desktop) */
         <div className="space-y-6">
-          <div className="p-4 rounded-2xl bg-white border border-neutral-200 text-xs text-neutral-600 flex items-center justify-between">
-            <span className="font-bold text-neutral-900">Multi-Device Matrix: Simultaneous live rendering</span>
-            <span className="font-mono text-neutral-400">Mobile (390px) &bull; Tablet (820px) &bull; Desktop (1200px)</span>
+          <div className="soft-card-elevated p-4 rounded-2xl text-xs text-[#687082] flex items-center justify-between">
+            <span className="font-bold text-[#181A20]">Multi-Device Matrix: Simultaneous live rendering</span>
+            <span className="font-mono text-[#687082]">Mobile (390px) &bull; Tablet (820px) &bull; Desktop (1200px)</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* 1. Mobile */}
-            <div className="p-4 rounded-3xl bg-neutral-900 border border-neutral-800 flex flex-col items-center shadow-lg">
-              <div className="text-xs font-mono text-[#D6B46A] mb-2 font-bold">Mobile (390 &times; 720px)</div>
-              <div className="w-[390px] h-[620px] rounded-xl overflow-hidden border-2 border-neutral-700 bg-white max-w-full">
-                <iframe src={targetUrl} title="Mobile Preview" className="w-full h-full border-0" />
+            <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
+              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Mobile (390 &times; 720px)</div>
+              <div className="w-[390px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
+                <iframe src={targetUrl} aria-label="Mobile Preview" className="w-full h-full border-0" />
               </div>
             </div>
 
             {/* 2. Tablet */}
-            <div className="p-4 rounded-3xl bg-neutral-900 border border-neutral-800 flex flex-col items-center shadow-lg">
-              <div className="text-xs font-mono text-[#D6B46A] mb-2 font-bold">Tablet (768 &times; 620px)</div>
-              <div className="w-[768px] h-[620px] rounded-xl overflow-hidden border-2 border-neutral-700 bg-white max-w-full">
-                <iframe src={targetUrl} title="Tablet Preview" className="w-full h-full border-0" />
+            <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
+              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Tablet (768 &times; 620px)</div>
+              <div className="w-[768px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
+                <iframe src={targetUrl} aria-label="Tablet Preview" className="w-full h-full border-0" />
               </div>
             </div>
 
             {/* 3. Desktop */}
-            <div className="p-4 rounded-3xl bg-neutral-900 border border-neutral-800 flex flex-col items-center shadow-lg">
-              <div className="text-xs font-mono text-[#D6B46A] mb-2 font-bold">Desktop (1024 &times; 620px)</div>
-              <div className="w-[1024px] h-[620px] rounded-xl overflow-hidden border-2 border-neutral-700 bg-white max-w-full">
-                <iframe src={targetUrl} title="Desktop Preview" className="w-full h-full border-0" />
+            <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
+              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Desktop (1024 &times; 620px)</div>
+              <div className="w-[1024px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
+                <iframe src={targetUrl} aria-label="Desktop Preview" className="w-full h-full border-0" />
               </div>
             </div>
           </div>
@@ -306,18 +308,21 @@ export default function ResponsiveBreakpointTester() {
       )}
 
       {/* Media Query Code Export Helper */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-3">
+      <div className="soft-card-elevated p-5 sm:p-6 rounded-3xl space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h4 className="font-display text-sm font-bold text-neutral-900 uppercase tracking-wider">
+            <h4 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider">
               CSS Media Query for Current Width ({activeWidth}px)
             </h4>
-            <p className="text-xs text-neutral-500">Copy this media query to target exact responsive styles.</p>
+            <p className="text-xs text-[#687082]">Copy this media query to target exact responsive styles.</p>
           </div>
           <CustomCopyButton text={cssMediaQuerySnippet} label="Copy CSS Rule" />
         </div>
 
-        <pre className="p-3.5 rounded-xl bg-neutral-900 text-neutral-200 text-xs font-mono overflow-x-auto">
+        <pre
+          data-lenis-prevent
+          className="soft-input p-3.5 rounded-xl text-[#181A20] text-xs font-mono overflow-x-auto"
+        >
           {cssMediaQuerySnippet}
         </pre>
       </div>

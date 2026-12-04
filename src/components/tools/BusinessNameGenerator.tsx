@@ -232,24 +232,22 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
   return (
     <div className="space-y-10 text-left" id="business-name-generator-tool">
       {/* Tool Hero Header */}
-      <div className="bg-[#111111] text-[#FFFDF8] border border-[#D6B46A]/25 rounded-[32px] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
-        
+      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <CustomBadge variant="gold" size="md" icon={<Sparkles className="w-3 h-3" />}>
               Brand Architecture & Naming Studio
             </CustomBadge>
-            <span className="text-[10px] font-mono text-[#D6B46A]/80 uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
               AI Linguistic Synthesizer
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            AI Business & Brand <span className="text-[#D6B46A]">Name Generator</span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
+            AI Business & Brand <span className="text-[#6355E8]">Name Generator</span>
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
             Generate prestigious, trademarkable brand names engineered with phonetics, domain availability strategies, and psychological positioning for modern enterprises.
           </p>
         </div>
@@ -258,17 +256,17 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
       {/* Main Grid: Parameters vs Results */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Form Controls (5 cols) */}
-        <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-4">
+        <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">Brand Inputs</span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">Naming Strategy</h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Brand Inputs</span>
+              <h3 className="font-display text-lg font-bold text-[#141720]">Naming Strategy</h3>
             </div>
             <button
               type="button"
               onClick={handleGenerate}
               disabled={isLoading}
-              className="px-3.5 py-1.5 bg-[#111111] text-[#D6B46A] hover:text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+              className="soft-pill-secondary px-3.5 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${isLoading ? 'animate-spin' : ''}`} />
               <span>Regenerate</span>
@@ -305,13 +303,13 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
 
             {/* Quick Keyword Tag Pills */}
             <div className="flex flex-wrap gap-1.5 pt-1">
-              <span className="text-[9.5px] font-mono text-[#8A8178] self-center mr-1">Suggested:</span>
+              <span className="text-[9.5px] font-mono text-[#8C94A6] self-center mr-1">Suggested:</span>
               {(INDUSTRY_PRESETS[industry]?.defaultKeywords || []).map(k => (
                 <button
                   key={k}
                   type="button"
                   onClick={() => handleTagClick(k)}
-                  className="px-2 py-0.5 bg-[#FAF6F0] hover:bg-[#D6B46A]/20 text-[#85641C] border border-[#D6B46A]/25 rounded-md text-[10px] font-medium transition-colors cursor-pointer"
+                  className="px-2.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-[#6355E8] border border-indigo-200/70 rounded-lg text-[10px] font-medium transition-colors cursor-pointer"
                 >
                   +{k}
                 </button>
@@ -369,7 +367,7 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
             type="button"
             onClick={handleGenerate}
             disabled={isLoading}
-            className="w-full py-3.5 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-widest rounded-xl transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50"
+            className="soft-pill-primary w-full py-3.5 text-xs font-bold uppercase tracking-widest cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -388,16 +386,16 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
         {/* Right Column: Names Display & Management (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Top Bar: Tabs & Search Filter */}
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div className="soft-card-elevated p-3 flex flex-wrap items-center justify-between gap-3">
             {/* Tabs */}
-            <div className="flex items-center gap-1.5 bg-[#FAF6F0] p-1 rounded-xl border border-[#D6B46A]/20">
+            <div className="flex items-center gap-1.5 bg-[#E9ECF1] p-1 rounded-xl border border-slate-200/70">
               <button
                 type="button"
                 onClick={() => setActiveTab('all')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'all'
-                    ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                    : 'text-[#8A8178] hover:text-[#111111]'
+                    ? 'bg-white text-[#6355E8] shadow-2xs'
+                    : 'text-[#5C6475] hover:text-[#141720]'
                 }`}
               >
                 All Names ({names.length})
@@ -407,24 +405,24 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                 onClick={() => setActiveTab('favorites')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'favorites'
-                    ? 'bg-[#111111] text-[#D6B46A] shadow-xs'
-                    : 'text-[#8A8178] hover:text-[#111111]'
+                    ? 'bg-white text-[#6355E8] shadow-2xs'
+                    : 'text-[#5C6475] hover:text-[#141720]'
                 }`}
               >
-                <Heart className={`w-3.5 h-3.5 ${favorites.length > 0 ? 'fill-[#D6B46A] text-[#D6B46A]' : ''}`} />
+                <Heart className={`w-3.5 h-3.5 ${favorites.length > 0 ? 'fill-[#6355E8] text-[#6355E8]' : ''}`} />
                 <span>Saved ({favorites.length})</span>
               </button>
             </div>
 
             {/* Quick In-List Search */}
             <div className="relative min-w-[200px] flex-1 max-w-xs">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8178]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A6]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by name or keyword..."
-                className="w-full text-xs pl-8 pr-3 py-1.5 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-xl outline-none focus:border-[#D6B46A]"
+                className="soft-input w-full text-xs pl-8 pr-3 py-1.5"
               />
             </div>
 
@@ -432,8 +430,8 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
               <button
                 type="button"
                 onClick={handleExportFavoritesJson}
-                className="px-3 py-1.5 bg-[#111111] text-[#D6B46A] rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                title="Export saved names as JSON"
+                aria-label="Export saved names as JSON"
+                className="soft-pill-primary px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export JSON</span>
@@ -467,20 +465,20 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                 return (
                   <div
                     key={item.name}
-                    className="bg-[#FFFDF8] border border-[#D6B46A]/25 hover:border-[#D6B46A] rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-4 group relative"
+                    className="soft-card-elevated hover:border-indigo-300 p-5 transition-all duration-200 flex flex-col justify-between space-y-4 group relative"
                   >
                     {/* Card Header: Name, Phonetic & Favorite Button */}
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-display text-xl font-black tracking-tight text-[#111111] group-hover:text-[#85641C] transition-colors">
+                          <h4 className="font-display text-xl font-black tracking-tight text-[#141720] group-hover:text-[#6355E8] transition-colors">
                             {item.name}
                           </h4>
-                          <span className="text-[10px] font-mono text-[#8A8178]">
+                          <span className="text-[10px] font-mono text-[#8C94A6]">
                             {item.pronunciation}
                           </span>
                         </div>
-                        <p className="text-xs text-[#85641C] font-semibold mt-0.5 italic">
+                        <p className="text-xs text-[#6355E8] font-semibold mt-0.5 italic">
                           "{item.tagline}"
                         </p>
                       </div>
@@ -488,14 +486,14 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                       <button
                         type="button"
                         onClick={() => toggleFavorite(item)}
+                        aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
                         className={`p-2 rounded-xl transition-all cursor-pointer ${
                           isFav
-                            ? 'bg-[#111111] text-[#D6B46A]'
-                            : 'bg-[#FAF6F0] text-[#8A8178] hover:text-[#111111]'
+                            ? 'bg-indigo-50 text-[#6355E8] border border-indigo-200/70'
+                            : 'bg-[#F6F7FA] text-[#8C94A6] hover:text-[#141720] border border-slate-200/80'
                         }`}
-                        title={isFav ? 'Remove from favorites' : 'Save to favorites'}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'fill-[#D6B46A]' : ''}`} />
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-[#6355E8]' : ''}`} />
                       </button>
                     </div>
 
@@ -504,31 +502,31 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                       {item.vibe.map(v => (
                         <span
                           key={v}
-                          className="px-2 py-0.5 bg-[#FAF6F0] border border-[#D6B46A]/20 text-[9px] font-mono font-bold uppercase rounded-md text-[#85641C]"
+                          className="px-2 py-0.5 bg-indigo-50 border border-indigo-200/70 text-[9px] font-mono font-bold uppercase rounded-md text-[#6355E8]"
                         >
                           {v}
                         </span>
                       ))}
-                      <span className="px-2 py-0.5 bg-neutral-100 text-[9px] font-mono rounded-md text-neutral-600">
+                      <span className="px-2 py-0.5 bg-[#F6F7FA] border border-slate-200/80 text-[9px] font-mono rounded-md text-[#5C6475]">
                         {item.length} chars
                       </span>
                     </div>
 
                     {/* Linguistic Rationale */}
-                    <p className="text-xs text-[#8A8178] leading-relaxed line-clamp-3 font-normal">
+                    <p className="text-xs text-[#5C6475] leading-relaxed line-clamp-3 font-normal">
                       {item.rationale}
                     </p>
 
                     {/* Domain Availability Recommendations */}
-                    <div className="space-y-1.5 pt-2 border-t border-[#D6B46A]/15">
-                      <span className="text-[9px] font-mono uppercase text-[#8A8178] font-bold block">
+                    <div className="space-y-1.5 pt-2 border-t border-slate-200/70">
+                      <span className="text-[9px] font-mono uppercase text-[#8C94A6] font-bold block">
                         Recommended Domain Extensions:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {item.domains.map(dom => (
                           <span
                             key={dom}
-                            className="px-2 py-0.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded text-[10px] font-mono font-bold"
+                            className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-lg text-[10px] font-mono font-bold"
                           >
                             {item.name.toLowerCase()}{dom}
                           </span>
@@ -537,20 +535,20 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                     </div>
 
                     {/* Action Footer: Copy Name & Copy Brief */}
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D6B46A]/10">
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
                       <button
                         type="button"
                         onClick={() => handleCopyName(item.name)}
-                        className="text-xs font-bold text-[#111111] hover:text-[#85641C] flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#141720] hover:text-[#6355E8] flex items-center gap-1 cursor-pointer"
                       >
-                        <Copy className="w-3 h-3 text-[#8A8178]" />
+                        <Copy className="w-3 h-3 text-[#8C94A6]" />
                         <span>Copy Name</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleCopyBrief(item)}
-                        className="px-2.5 py-1 bg-[#111111] text-[#D6B46A] hover:text-white rounded-lg text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                        className="soft-pill-primary px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
                       >
                         <span>Full Dossier</span>
                         <ArrowRight className="w-3 h-3" />
@@ -566,3 +564,4 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
     </div>
   );
 }
+

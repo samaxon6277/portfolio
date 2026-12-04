@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { SandboxState, AccentColorToken, CurrencyCode } from '../types';
 import { CURRENCIES } from '../constants/currencies';
+import CustomSlider from '../../ui/CustomSlider';
 
 interface TabOperationsProps {
   state: SandboxState;
@@ -83,20 +84,16 @@ export const TabOperations: React.FC<TabOperationsProps> = ({
           </span>
         </div>
 
-        <div className="space-y-2 bg-neutral-900/70 p-4 rounded-xl border border-white/5">
-          <input
-            type="range"
+        <div className="space-y-2 bg-white p-4 rounded-2xl border border-slate-900/[0.06]">
+          <CustomSlider
+            value={state.pricingValue}
             min={25000}
             max={250000}
             step={5000}
-            value={state.pricingValue}
-            onChange={(e) => onPricingChange(Number(e.target.value))}
-            id="pricing-slider"
-            className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer"
-            style={{ accentColor: accent.hex }}
+            onChange={(val) => onPricingChange(val)}
           />
 
-          <div className="flex justify-between text-[9px] font-mono text-warm-grey">
+          <div className="flex justify-between text-[9px] font-mono text-[#5B6475]">
             <span>{activeCurrencyConfig.format(25000)}</span>
             <span>Target Ticket Floor ({state.currency})</span>
             <span>{activeCurrencyConfig.format(250000)}</span>

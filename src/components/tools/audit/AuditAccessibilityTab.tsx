@@ -1,8 +1,5 @@
 import React from 'react';
-import { 
-  Eye, CheckCircle2, AlertTriangle, XCircle, 
-  Layers, Wrench, Shield, ExternalLink
-} from 'lucide-react';
+import { Eye, CheckCircle2, AlertTriangle, XCircle, Wrench } from 'lucide-react';
 import { ComprehensiveAuditReport } from '../../../utils/auditEngine/types';
 
 interface AuditAccessibilityTabProps {
@@ -51,7 +48,7 @@ export const AuditAccessibilityTab: React.FC<AuditAccessibilityTabProps> = ({
     {
       title: 'Descriptive Image Alt Text',
       passed: (a11y.missingAltSamples?.length || 0) === 0,
-      desc: (a11y.missingAltSamples?.length || 0) === 0 ? 'All detected <img> tags have alternative text.' : `${a11y.missingAltSamples?.length} images lacking alt descriptions.`,
+      desc: (a11y.missingAltSamples?.length || 0) === 0 ? 'All detected visual assets have alternative text.' : `${a11y.missingAltSamples?.length} images lacking alt descriptions.`,
       critical: false
     },
     {
@@ -69,59 +66,51 @@ export const AuditAccessibilityTab: React.FC<AuditAccessibilityTabProps> = ({
   ];
 
   return (
-    <div className="space-y-6 text-left animate-fade-in">
-      {/* Top Banner */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-4">
+    <div className="space-y-6 text-left">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase text-[#85641C]">
-              <Eye className="w-4 h-4 text-[#D6B46A]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+              <Eye className="w-4 h-4" />
               <span>Accessibility &amp; Inclusive Design Audit (WCAG 2.1 AA)</span>
             </div>
-            <h3 className="font-display font-black text-xl sm:text-2xl text-[#111111]">
+            <h3 className="font-display font-bold text-xl sm:text-2xl text-[#1A202C] tracking-tight">
               Assistive Technology &amp; Screen Reader Readiness
             </h3>
-            <p className="text-xs text-[#8A8178]">
+            <p className="text-xs text-[#5A6475]">
               Automated inspection of document landmarks, viewport scaling locks, language declarations, and accessible names.
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] uppercase font-mono text-[#8A8178] block">WCAG Score</span>
-            <span className="font-display font-black text-3xl text-[#111111]">
+            <span className="text-[10px] uppercase font-mono text-[#7C8798] block">WCAG Score</span>
+            <span className="font-display font-bold text-3xl text-[#1A202C]">
               {report.categoryStats?.accessibility?.score ?? 85}
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">/100</span>
+            <span className="text-xs font-mono text-[#7C8798]">/100</span>
           </div>
         </div>
 
-        {/* Checklist */}
         <div className="space-y-3">
           {checklist.map((item, idx) => (
             <div
               key={idx}
-              className={`p-4 rounded-2xl border text-xs flex items-start justify-between gap-4 ${
-                item.passed 
-                  ? 'bg-emerald-50/40 border-emerald-200 text-emerald-950' 
-                  : item.critical 
-                  ? 'bg-rose-50/50 border-rose-300 text-rose-950' 
-                  : 'bg-amber-50/50 border-amber-200 text-amber-950'
-              }`}
+              className="soft-card-elevated p-4 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="flex items-start gap-3">
                 {item.passed ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
                 ) : item.critical ? (
-                  <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-[#EF5B5B] shrink-0 mt-0.5" />
                 ) : (
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
                 )}
 
                 <div className="space-y-0.5">
-                  <span className="font-bold text-sm text-[#111111] block">
+                  <span className="font-display font-bold text-sm text-[#1A202C] block">
                     {item.title}
                   </span>
-                  <p className="text-[#8A8178]">
+                  <p className="text-[#5A6475]">
                     {item.desc}
                   </p>
                 </div>
@@ -131,10 +120,10 @@ export const AuditAccessibilityTab: React.FC<AuditAccessibilityTabProps> = ({
                 <button
                   type="button"
                   onClick={() => onRequestFix(item.title)}
-                  className="px-3 py-1.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] hover:text-[#FFFDF8] rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+                  className="soft-pill-primary px-3.5 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0 self-end sm:self-center"
                 >
                   <Wrench className="w-3.5 h-3.5" />
-                  <span>Fix</span>
+                  <span>Fix With SamaXon</span>
                 </button>
               )}
             </div>

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { 
-  Users, Search, Filter, Mail, Phone, Briefcase, Calendar, Check, X,
-  ExternalLink, FileText, ChevronRight, MessageSquare, AlertCircle, Bookmark, Clipboard,
-  Download, Award, Sparkles, User, HelpCircle, GraduationCap, Clock, CheckCircle2, MinusCircle, Info,
-  Code2
+  Users, Search, Mail, Phone, Check, X,
+  ExternalLink, FileText, MessageSquare, Download, Code2
 } from 'lucide-react';
 import { JobApplication } from '../../types';
-import CustomSelect from '../../components/CustomSelect';
+import CustomSelect from '../../components/ui/CustomSelect';
+import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 interface CareersTabProps {
@@ -27,23 +26,23 @@ export default function CareersTab({
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [activeApp, setActiveApp] = useState<JobApplication | null>(null);
 
-  // Positions list
   const positionsList = [
     'All', 
-    'Digital Growth Consultant'
+    'Digital Growth Consultant',
+    'Frontend React Engineer',
+    'UI/UX Product Designer',
+    'AI & Automation Engineer'
   ];
 
-  // Statuses list
   const statusesList = [
     { value: 'All', label: 'All Statuses' },
     { value: 'New', label: 'New / Unreviewed' },
     { value: 'Shortlisted', label: 'Shortlisted' },
     { value: 'Interview Scheduled', label: 'Interview Scheduled' },
     { value: 'Hired', label: 'Hired' },
-    { value: 'Rejected', label: 'Rejected' }
+    { value: 'Rejected', label: 'Archived' }
   ];
 
-  // Compute metrics for dashboard cards
   const totalApps = jobApplications.length;
   const newApps = jobApplications.filter(a => a.status === 'New').length;
   const shortlistedApps = jobApplications.filter(a => a.status === 'Shortlisted').length;
@@ -53,17 +52,16 @@ export default function CareersTab({
 
   const getCandidateWhatsAppLink = (whatsappOrPhone: string, candidateName: string, position: string) => {
     const cleanPhone = (whatsappOrPhone || '').replace(/[^0-9]/g, '');
-    const message = encodeURIComponent(`Hi ${candidateName}, this is the SamaXon Talent Acquisition Team regarding your application for the ${position || 'role'} position. Are you available for a preliminary conversation?`);
+    const message = encodeURIComponent(`Hi ${candidateName}, this is the SamaXon Talent Team regarding your application for the ${position || 'role'} position.`);
     return `https://wa.me/${cleanPhone}?text=${message}`;
   };
 
   const getCandidateInterviewEmailLink = (email: string, candidateName: string, position: string) => {
     const subject = encodeURIComponent(`Interview Invitation: ${position || 'Role'} at SamaXon`);
-    const body = encodeURIComponent(`Dear ${candidateName},\n\nThank you for applying to SamaXon Digital Solutions. We were impressed by your background and would like to invite you for an interview.\n\nPlease let us know your availability over the coming days.\n\nBest regards,\nSamaXon Talent Acquisition Team\ncareers@samaxon.site`);
+    const body = encodeURIComponent(`Dear ${candidateName},\n\nThank you for applying to SamaXon Digital Solutions. We reviewed your profile and would love to schedule an introductory conversation.\n\nPlease share your availability over the next few days.\n\nBest regards,\nSamaXon Digital Solutions\ncareers@samaxon.site`);
     return `mailto:${email}?subject=${subject}&body=${body}`;
   };
 
-  // Filter application dataset
   const filteredApplications = jobApplications.filter(app => {
     const nameStr = app.full_name || '';
     const cityStr = app.city || '';
@@ -82,37 +80,34 @@ export default function CareersTab({
     return matchesSearch && matchesPosition && matchesStatus;
   });
 
-  // Action status helpers
   const handleUpdateStatus = (app: JobApplication, nextStatus: JobApplication['status']) => {
     onUpdateJobApplication({
       ...app,
       status: nextStatus
     });
-    // Sync the local selected display item
     if (activeApp && activeApp.id === app.id) {
       setActiveApp({ ...app, status: nextStatus });
     }
   };
 
-  // Status color helpers
+  // Pillowy Soft-3D Status Badges
   const getStatusStyle = (status: string) => {
     switch (status) {
       case 'New':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[linear-gradient(135deg,#7CC4FA_0%,#38BDF8_100%)] text-sky-950 shadow-[0_4px_10px_-2px_rgba(56,189,248,0.28)]';
       case 'Shortlisted':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'bg-[linear-gradient(135deg,#FBBF24_0%,#F59E0B_100%)] text-amber-950 shadow-[0_4px_10px_-2px_rgba(245,158,11,0.28)]';
       case 'Interview Scheduled':
-        return 'bg-purple-50 text-purple-700 border-purple-200';
+        return 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_4px_10px_-2px_rgba(99,85,232,0.3)]';
       case 'Hired':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return 'bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white shadow-[0_4px_10px_-2px_rgba(16,185,129,0.3)]';
       case 'Rejected':
-        return 'bg-rose-50 text-rose-700 border-rose-200';
+        return 'bg-[#E9ECF1] text-[#5B6475]';
       default:
-        return 'bg-neutral-50 text-neutral-700 border-neutral-200';
+        return 'bg-[#E9ECF1] text-[#5B6475]';
     }
   };
 
-  // CSV Generator function
   const exportToCSV = () => {
     if (filteredApplications.length === 0) return;
     
@@ -125,7 +120,7 @@ export default function CareersTab({
     const rows = filteredApplications.map(app => [
       app.id,
       `"${(app.full_name || '').replace(/"/g, '""')}"`,
-      app.gender || 'Female',
+      app.gender || '',
       app.age || '',
       `"${(app.city || '').replace(/"/g, '""')}"`,
       `"${app.phone || ''}"`,
@@ -143,13 +138,13 @@ export default function CareersTab({
       app.created_at || ''
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," 
+    const csvContent = 'data:text/csv;charset=utf-8,' 
       + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
       
     const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `samaxon_job_applications_${Date.now()}.csv`);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `samaxon_job_applications_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -158,91 +153,98 @@ export default function CareersTab({
 
   const exportToJSON = () => {
     if (filteredApplications.length === 0) return;
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredApplications, null, 2));
-    const link = document.createElement("a");
-    link.setAttribute("href", dataStr);
-    link.setAttribute("download", `samaxon_job_applications_${Date.now()}.json`);
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(filteredApplications, null, 2));
+    const link = document.createElement('a');
+    link.setAttribute('href', dataStr);
+    link.setAttribute('download', `samaxon_job_applications_${Date.now()}.json`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     showToast('Candidates exported to JSON', 'success');
   };
 
+  const stageTabs = [
+    { id: 'All', label: 'All Applicants', count: totalApps },
+    { id: 'New', label: 'New', count: newApps },
+    { id: 'Shortlisted', label: 'Shortlisted', count: shortlistedApps },
+    { id: 'Interview Scheduled', label: 'Interviewing', count: interviewScheduledApps },
+    { id: 'Hired', label: 'Hired', count: hiredApps },
+    { id: 'Rejected', label: 'Archived', count: rejectedApps },
+  ];
+
   return (
-    <div className="space-y-6 text-left" id="careers-tab-manager">
+    <div className="space-y-5 text-left" id="careers-tab-manager">
       
-      {/* 1. Header Panel */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-5">
+      {/* Top Executive Bento Header */}
+      <div className="bg-[#F6F7FA] border border-white/90 rounded-[28px] p-5 sm:p-6 shadow-[0_18px_38px_-10px_rgba(23,26,36,0.06),inset_0_1px_0_0_rgba(255,255,255,0.95)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[10px] font-mono uppercase text-[#BFA15A] tracking-widest font-bold">Talent Acquisition Portals</span>
-          <h2 className="font-display text-2xl font-black text-matte-black tracking-tight mt-0.5">Job Applications</h2>
+          <span className="text-xs font-semibold text-[#6355E8] tracking-tight block">Talent & Hiring Pipeline</span>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-tight mt-0.5">Job Applications</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
+            type="button"
             onClick={exportToCSV}
             disabled={filteredApplications.length === 0}
-            className="px-4 py-2 bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-all text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer flex items-center gap-2 shadow-sm active:scale-95"
+            className="px-4 py-2 rounded-full bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white disabled:opacity-40 transition-all text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-[0_10px_20px_-6px_rgba(16,185,129,0.35)]"
           >
-            <Download className="w-4 h-4" />
-            Export CSV
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
           </button>
           <button
+            type="button"
             onClick={exportToJSON}
             disabled={filteredApplications.length === 0}
-            className="px-4 py-2 bg-[#111111] text-[#D6B46A] hover:bg-[#1a1a1a] border border-[#D6B46A]/30 disabled:opacity-40 transition-all text-xs font-mono uppercase font-bold tracking-wider rounded-xl cursor-pointer flex items-center gap-2 shadow-sm active:scale-95"
+            className="px-4 py-2 rounded-full bg-white hover:bg-[#F6F7FA] border border-slate-900/[0.08] text-[#171A24] disabled:opacity-40 transition-all text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]"
           >
-            <Code2 className="w-4 h-4" />
-            Export JSON
+            <Code2 className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span>Export JSON</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Interactive Stage Switcher Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-        {[
-          { id: 'All', label: 'All Applicants', count: totalApps, color: 'border-[#D6B46A]/30 text-[#111111]' },
-          { id: 'New', label: 'New / Unreviewed', count: newApps, color: 'border-blue-300 text-blue-800' },
-          { id: 'Shortlisted', label: 'Shortlisted', count: shortlistedApps, color: 'border-amber-300 text-amber-800' },
-          { id: 'Interview Scheduled', label: 'Interview Scheduled', count: interviewScheduledApps, color: 'border-purple-300 text-purple-800' },
-          { id: 'Hired', label: 'Hired Specialists', count: hiredApps, color: 'border-emerald-300 text-emerald-800' },
-          { id: 'Rejected', label: 'Archived / Rejected', count: rejectedApps, color: 'border-rose-300 text-rose-800' },
-        ].map(stage => {
+      {/* Zero-Glitch Sliding Soft-3D Stage Filter Pill Bar */}
+      <SlidingPillTrack
+        items={stageTabs.map((stage) => {
           const isActive = selectedStatus === stage.id;
-          return (
-            <button
-              key={stage.id}
-              onClick={() => setSelectedStatus(stage.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 border ${
-                isActive 
-                  ? 'bg-[#111111] text-[#D6B46A] border-[#111111] shadow-sm' 
-                  : `bg-white hover:bg-neutral-50 ${stage.color}`
-              }`}
-            >
-              <span>{stage.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                isActive ? 'bg-[#D6B46A] text-[#111111] font-black' : 'bg-neutral-100 text-neutral-700'
-              }`}>
+          return {
+            id: stage.id,
+            label: stage.label,
+            badge: (
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tabular-nums ${
+                  isActive ? 'bg-[#6355E8] text-white' : 'bg-white/80 text-[#5B6475]'
+                }`}
+              >
                 {stage.count}
               </span>
-            </button>
-          );
+            ),
+          };
         })}
-      </div>
+        activeId={selectedStatus}
+        onChange={setSelectedStatus}
+        ariaLabel="Filter applicants by stage"
+        insetY={6}
+        trackClassName="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
+        pillClassName="rounded-full bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.08)]"
+        buttonClassName="px-4 py-2 rounded-full text-xs font-semibold gap-2"
+        activeButtonClassName="text-[#171A24]"
+        inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+      />
 
-      {/* 3. Search and Filters Row */}
-      <div className="bg-white border border-[#D6B46A]/15 rounded-2xl p-5 space-y-4 shadow-sm">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          
+      {/* Search and Filters Row */}
+      <div className="bg-white border border-slate-900/[0.06] rounded-[24px] p-5 space-y-4 shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
           <div className="md:col-span-6 relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#8A8178]">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#8C96A8]">
               <Search className="w-4 h-4" />
             </span>
             <input 
               type="text" 
-              placeholder="Search prospects by Name, Phone, City..."
+              placeholder="Search applicants by name, phone, city..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#FFFDF8] border border-[#D6B46A]/15 focus:border-[#D6B46A] text-xs font-semibold text-matte-black rounded-xl outline-none transition-all placeholder:text-[#8A8178]/70"
+              className="w-full pl-10 pr-4 py-2.5 bg-[#E9ECF1] focus:bg-white border border-slate-900/[0.06] focus:border-[#6355E8] text-xs font-semibold text-[#171A24] rounded-[14px] outline-none transition-all placeholder:text-[#8C96A8]"
             />
           </div>
 
@@ -264,163 +266,155 @@ export default function CareersTab({
               options={statusesList}
             />
           </div>
-
         </div>
 
-        <div className="text-[11px] font-mono font-bold text-[#8A8178] flex items-center justify-between">
-          <span>Active filter query matches: {filteredApplications.length} candidates listed</span>
+        <div className="text-xs font-medium text-[#5B6475] flex items-center justify-between">
+          <span className="tabular-nums">Showing {filteredApplications.length} matching candidates</span>
           <button 
+            type="button"
             onClick={() => {
               setSearchTerm('');
               setSelectedPosition('All');
               setSelectedStatus('All');
             }} 
-            className="text-[#BFA15A] hover:text-[#111111] transition-colors uppercase tracking-wider cursor-pointer"
+            className="text-[#6355E8] hover:underline font-semibold cursor-pointer"
           >
-            Clear Filters
+            Reset Filters
           </button>
         </div>
       </div>
 
-      {/* 4. Split Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Split Master-Detail Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
         {/* Candidates Listing (Left) */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 space-y-3">
           {filteredApplications.length === 0 ? (
-            <div className="bg-white border border-[#D6B46A]/15 rounded-3xl p-12 text-center text-[#8A8178] font-medium text-xs">
+            <div className="bg-white border border-slate-900/[0.06] rounded-[24px] p-12 text-center text-[#5B6475] text-xs">
               No matching job applications found.
             </div>
           ) : (
-            filteredApplications.map((app) => (
-              <div 
-                key={app.id} 
-                onClick={() => setActiveApp(app)}
-                className={`bg-white border transition-all duration-300 rounded-2xl p-5 cursor-pointer shadow-sm relative group text-left ${
-                  activeApp?.id === app.id 
-                    ? 'border-champagne-gold bg-[#FFFDF8]' 
-                    : 'border-champagne-gold/10 hover:border-champagne-gold/45 hover:bg-[#FFFDF8]/20'
-                }`}
-              >
-                {activeApp?.id === app.id && (
-                  <div className="absolute top-0 bottom-0 left-0 w-1.5 bg-[#D6B46A] rounded-l-2xl" />
-                )}
-
-                <div className="flex justify-between items-start gap-4">
-                  <div>
-                    <h4 className="font-display font-black text-sm text-matte-black group-hover:text-[#BFA15A] transition-colors">
-                      {app.full_name}
-                    </h4>
-                    <span className="text-[10px] font-mono font-bold text-[#8A8178] block mt-0.5">
-                      {app.position}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`px-2.5 py-0.5 text-[9px] font-mono uppercase font-bold rounded-full border ${getStatusStyle(app.status)}`}>
+            filteredApplications.map((app) => {
+              const isSelected = activeApp?.id === app.id;
+              return (
+                <div 
+                  key={app.id} 
+                  onClick={() => setActiveApp(app)}
+                  className={`bg-white border transition-all duration-200 rounded-[22px] p-5 cursor-pointer shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] hover:-translate-y-0.5 text-left ${
+                    isSelected 
+                      ? 'border-[#6355E8] ring-2 ring-[#6355E8]/20' 
+                      : 'border-slate-900/[0.06] hover:border-[#6355E8]/40'
+                  }`}
+                >
+                  <div className="flex justify-between items-start gap-4">
+                    <div>
+                      <h4 className="font-display font-bold text-sm text-[#171A24]">
+                        {app.full_name}
+                      </h4>
+                      <span className="text-xs font-medium text-[#6355E8] block mt-0.5">
+                        {app.position}
+                      </span>
+                    </div>
+                    <span className={`px-3 py-0.5 text-[11px] font-semibold rounded-full ${getStatusStyle(app.status)}`}>
                       {app.status || 'New'}
                     </span>
                   </div>
-                </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2 text-[10px] text-warm-grey font-medium border-t border-[#D6B46A]/10 pt-3.5">
-                  <div className="flex items-center gap-x-3">
-                    <span>City: <strong className="text-matte-black">{app.city}</strong></span>
-                    <div className="w-1 h-1 bg-neutral-300 rounded-full" />
-                    <span>Age: <strong className="text-matte-black">{app.age}</strong></span>
-                    <div className="w-1 h-1 bg-neutral-300 rounded-full" />
-                    <span>{new Date(app.created_at || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
-                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-y-2 text-xs text-[#5B6475] border-t border-slate-900/[0.05] pt-3.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span>City: <strong className="text-[#171A24]">{app.city}</strong></span>
+                      <span>·</span>
+                      <span className="tabular-nums">Age: <strong className="text-[#171A24]">{app.age}</strong></span>
+                      <span>·</span>
+                      <span className="tabular-nums">{new Date(app.created_at || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                    </div>
 
-                  {/* Direct Contact triggers right on the card */}
-                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    {(app.whatsapp || app.phone) && (
-                      <a
-                        href={getCandidateWhatsAppLink(app.whatsapp || app.phone, app.full_name, app.position)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg transition-all"
-                        title="Direct WhatsApp"
-                      >
-                        <MessageSquare className="w-3 h-3" />
-                      </a>
-                    )}
-                    {app.email && (
-                      <a
-                        href={getCandidateInterviewEmailLink(app.email, app.full_name, app.position)}
-                        className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg transition-all"
-                        title="Send Interview Invitation"
-                      >
-                        <Mail className="w-3 h-3" />
-                      </a>
-                    )}
-                    {app.resume_url && (
-                      <a
-                        href={app.resume_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 rounded-lg transition-all"
-                        title="View Resume PDF"
-                      >
-                        <FileText className="w-3 h-3" />
-                      </a>
-                    )}
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      {(app.whatsapp || app.phone) && (
+                        <a
+                          href={getCandidateWhatsAppLink(app.whatsapp || app.phone, app.full_name, app.position)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="WhatsApp candidate"
+                          className="w-8 h-8 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 rounded-full flex items-center justify-center transition-colors"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {app.email && (
+                        <a
+                          href={getCandidateInterviewEmailLink(app.email, app.full_name, app.position)}
+                          aria-label="Email candidate"
+                          className="w-8 h-8 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 rounded-full flex items-center justify-center transition-colors"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {app.resume_url && (
+                        <a
+                          href={app.resume_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Open Resume PDF"
+                          className="w-8 h-8 bg-[#F6F7FA] hover:bg-[#E9ECF1] text-[#171A24] rounded-full flex items-center justify-center transition-colors"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
         {/* Details Panel (Right) */}
-        <div className="lg:col-span-6 bg-white border border-[#D6B46A]/15 rounded-3xl shadow-sm overflow-hidden text-left">
+        <div className="lg:col-span-6 bg-white border border-slate-900/[0.06] rounded-[26px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] overflow-hidden text-left">
           {activeApp ? (
             <div id="jobapp-details-panel">
-              {/* Card Header */}
-              <div className="bg-[#111111] text-[#FFFDF8] p-6 border-b border-[#D6B46A]/25">
-                <span className="text-[9px] font-mono text-[#D6B46A] uppercase tracking-widest font-black block">Applicant Dossier</span>
-                <h3 className="font-display text-lg font-black tracking-tight mt-0.5">{activeApp.full_name}</h3>
-                <p className="text-xs text-white/70 mt-1">{activeApp.position} — {activeApp.city}</p>
+              <div className="bg-[#F6F7FA] p-6 border-b border-slate-900/[0.06]">
+                <span className="text-xs font-semibold text-[#6355E8] block">Candidate Profile</span>
+                <h3 className="font-display text-xl font-bold text-[#171A24] tracking-tight mt-0.5">{activeApp.full_name}</h3>
+                <p className="text-xs text-[#5B6475] mt-1">{activeApp.position} · {activeApp.city}</p>
                 
-                {/* Contact triggers */}
-                <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono tracking-wider uppercase font-bold">
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                   <a 
                     href={getCandidateInterviewEmailLink(activeApp.email, activeApp.full_name, activeApp.position)}
-                    className="px-3.5 py-2 bg-[#D6B46A] hover:bg-[#c4a157] text-[#111111] rounded-lg transition-colors flex items-center gap-1.5 font-black shadow-sm"
+                    className="px-4 py-2 rounded-full bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_8px_18px_-4px_rgba(99,85,232,0.38)] flex items-center gap-1.5"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    Invite for Interview
+                    <span>Invite to Interview</span>
                   </a>
                   <a 
                     href={getCandidateWhatsAppLink(activeApp?.whatsapp || activeApp?.phone, activeApp.full_name, activeApp.position)}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3.5 py-2 bg-emerald-600/35 hover:bg-emerald-600 border border-emerald-500/40 text-[#FFFDF8] rounded-lg transition-colors flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white shadow-[0_8px_18px_-4px_rgba(16,185,129,0.35)] flex items-center gap-1.5"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-300" />
-                    WhatsApp
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
                   </a>
                   <a 
                     href={`tel:${activeApp.phone}`}
-                    className="px-3.5 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-[#FFFDF8] hover:text-[#D6B46A] rounded-lg transition-colors flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-white border border-slate-900/[0.08] text-[#171A24] hover:bg-[#E9ECF1] flex items-center gap-1.5"
                   >
-                    <Phone className="w-3.5 h-3.5 text-champagne-gold" />
-                    Call Phone
+                    <Phone className="w-3.5 h-3.5 text-[#6355E8]" />
+                    <span>Call</span>
                   </a>
                 </div>
               </div>
 
-              {/* Questionnaire details */}
-              <div className="p-6 space-y-6">
-                
+              <div className="p-6 space-y-5">
                 {/* Resume block */}
-                <div className="p-4 bg-champagne-gold/5 border border-champagne-gold/15 rounded-2xl flex items-center justify-between">
+                <div className="p-4 bg-[#F6F7FA] border border-slate-900/[0.05] rounded-[20px] flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-champagne-gold/10 flex items-center justify-center text-[#BFA15A]">
+                    <div className="w-10 h-10 rounded-[14px] bg-[#6355E8]/10 flex items-center justify-center text-[#6355E8]">
                       <FileText className="w-5 h-5" />
                     </div>
                     <div>
-                      <span className="text-[9px] font-mono uppercase text-warm-grey">Candidate Resume</span>
-                      <p className="text-xs font-bold text-matte-black">Uploaded Curriculum Vitae (PDF)</p>
+                      <span className="text-[11px] text-[#5B6475] block">Curriculum Vitae</span>
+                      <p className="text-xs font-bold text-[#171A24]">Candidate Resume Document</p>
                     </div>
                   </div>
                   {activeApp.resume_url ? (
@@ -428,83 +422,81 @@ export default function CareersTab({
                       href={activeApp.resume_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-3.5 py-2 bg-matte-black hover:bg-charcoal text-white hover:text-champagne-gold text-[10px] font-mono font-bold tracking-wider uppercase rounded-xl border border-champagne-gold/20 flex items-center gap-1.5"
+                      className="px-4 py-2 bg-white hover:bg-[#E9ECF1] text-[#171A24] text-xs font-semibold rounded-full border border-slate-900/[0.08] flex items-center gap-1.5"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      View PDF
+                      <ExternalLink className="w-3.5 h-3.5 text-[#6355E8]" />
+                      <span>Open Resume</span>
                     </a>
                   ) : (
-                    <span className="text-xs text-rose-600 font-mono font-bold">No Resume Found</span>
+                    <span className="text-xs text-[#8C96A8] font-medium">No file attached</span>
                   )}
                 </div>
 
-                {/* Candidate stats list grid */}
-                <div className="grid grid-cols-2 gap-4 text-xs font-sans">
-                  <div className="p-3 bg-neutral-50 rounded-xl">
-                    <span className="text-[9px] font-mono text-warm-grey block uppercase">Education Level</span>
-                    <strong className="text-matte-black font-semibold">{activeApp.education}</strong>
+                {/* Candidate stats grid */}
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 bg-[#F6F7FA] rounded-[16px]">
+                    <span className="text-[11px] text-[#5B6475] block">Education</span>
+                    <strong className="text-[#171A24] font-semibold mt-0.5 block">{activeApp.education}</strong>
                   </div>
-                  <div className="p-3 bg-neutral-50 rounded-xl">
-                    <span className="text-[9px] font-mono text-warm-grey block uppercase">Languages Known</span>
-                    <strong className="text-matte-black font-semibold">{activeApp.languages}</strong>
+                  <div className="p-3.5 bg-[#F6F7FA] rounded-[16px]">
+                    <span className="text-[11px] text-[#5B6475] block">Languages</span>
+                    <strong className="text-[#171A24] font-semibold mt-0.5 block">{activeApp.languages}</strong>
                   </div>
-                  <div className="p-3 bg-neutral-50 rounded-xl">
-                    <span className="text-[9px] font-mono text-warm-grey block uppercase">Age & Gender</span>
-                    <strong className="text-matte-black font-semibold">{activeApp.gender} ({activeApp.age} years)</strong>
+                  <div className="p-3.5 bg-[#F6F7FA] rounded-[16px]">
+                    <span className="text-[11px] text-[#5B6475] block">Age &amp; Profile</span>
+                    <strong className="text-[#171A24] font-semibold mt-0.5 block tabular-nums">{activeApp.gender} ({activeApp.age} yrs)</strong>
                   </div>
-                  <div className="p-3 bg-neutral-50 rounded-xl">
-                    <span className="text-[9px] font-mono text-warm-grey block uppercase">Expected Salary</span>
-                    <strong className="text-matte-black font-semibold text-emerald-800">{activeApp.expected_salary}</strong>
+                  <div className="p-3.5 bg-[#F6F7FA] rounded-[16px]">
+                    <span className="text-[11px] text-[#5B6475] block">Expected Compensation</span>
+                    <strong className="text-emerald-700 font-semibold mt-0.5 block tabular-nums">{activeApp.expected_salary}</strong>
                   </div>
                 </div>
 
-                {/* Voice sample */}
                 {activeApp.voice_sample_link && (
-                  <div className="p-3.5 bg-purple-50/40 border border-purple-100 rounded-xl">
-                    <span className="text-[9px] font-mono text-purple-700 block uppercase font-bold tracking-wide">Audio Voice Sample Link</span>
+                  <div className="p-3.5 bg-[#6355E8]/5 border border-[#6355E8]/15 rounded-[16px]">
+                    <span className="text-[11px] text-[#6355E8] block font-semibold">Voice / Portfolio Sample</span>
                     <a 
                       href={activeApp.voice_sample_link} 
                       target="_blank" 
                       rel="noreferrer"
-                      className="text-xs font-bold text-purple-900 underline hover:text-purple-700 mt-1 flex items-center gap-1"
+                      className="text-xs font-bold text-[#171A24] hover:text-[#6355E8] mt-1 flex items-center gap-1.5"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      Listen Candidate Audition URL
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#6355E8]" />
+                      <span>Open Candidate Sample Link</span>
                     </a>
                   </div>
                 )}
 
-                {/* Text responses */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#8A8178] block">Experience Breakdown:</span>
-                    <p className="text-xs text-[#111111] mt-1 p-3.5 bg-neutral-50 rounded-xl border border-neutral-100 leading-relaxed italic">
-                      “{activeApp.experience}”
+                    <span className="text-xs font-semibold text-[#5B6475] block">Experience Summary</span>
+                    <p className="text-xs text-[#171A24] mt-1 p-3.5 bg-[#F6F7FA] rounded-[16px] leading-relaxed">
+                      {activeApp.experience}
                     </p>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#8A8178] block">Why should SamaXon hire this candidate:</span>
-                    <p className="text-xs text-[#111111] mt-1 p-3.5 bg-neutral-50 rounded-xl border border-neutral-100 leading-relaxed font-sans">
+                    <span className="text-xs font-semibold text-[#5B6475] block">Candidate Pitch</span>
+                    <p className="text-xs text-[#171A24] mt-1 p-3.5 bg-[#F6F7FA] rounded-[16px] leading-relaxed">
                       {activeApp.why_hire}
                     </p>
                   </div>
                 </div>
 
-                {/* Interactive Decision buttons */}
-                <div className="border-t border-[#D6B46A]/15 pt-5 space-y-4">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#BFA15A] block">Aquisition Board Controls</span>
+                {/* Decision Controls */}
+                <div className="border-t border-slate-900/[0.06] pt-5 space-y-4">
+                  <span className="text-xs font-bold text-[#171A24] block">Hiring Stage Controls</span>
                   
-                  {/* Status selection strip */}
                   <div className="flex flex-wrap gap-2">
                     {['New', 'Shortlisted', 'Interview Scheduled'].map((statusOption) => (
                       <button
                         key={statusOption}
+                        type="button"
                         onClick={() => handleUpdateStatus(activeApp, statusOption as any)}
-                        className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                           activeApp.status === statusOption
-                            ? 'bg-[#111111] border-[#111111] text-[#D6B46A]'
-                            : 'bg-white hover:bg-neutral-50 border-neutral-200 text-[#8A8178]'
+                            ? 'bg-[#6355E8] text-white shadow-[0_6px_14px_-4px_rgba(99,85,232,0.4)]'
+                            : 'bg-[#E9ECF1] hover:bg-[#dfe3eb] text-[#171A24]'
                         }`}
                       >
                         {statusOption}
@@ -512,86 +504,85 @@ export default function CareersTab({
                     ))}
                   </div>
 
-                  {/* Hire or Reject absolute values */}
                   <div className="grid grid-cols-2 gap-3">
                     <button
+                      type="button"
                       onClick={() => {
                         showConfirm({
-                          title: 'Hire Candidate?',
-                          message: `Confirm you want to hire applicant "${activeApp.full_name}"? This action flags them as a selected onboarding specialist.`,
+                          title: 'Mark Candidate Hired?',
+                          message: `Confirm hiring "${activeApp.full_name}"?`,
                           confirmText: 'Confirm Hire',
                           onConfirm: () => {
                             handleUpdateStatus(activeApp, 'Hired');
-                            showToast(`Applicant ${activeApp.full_name} is officially hired!`, 'success');
+                            showToast(`${activeApp.full_name} marked as Hired.`, 'success');
                           }
                         });
                       }}
-                      className="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+                      className="px-4 py-2.5 rounded-full bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] text-white text-xs font-semibold shadow-[0_10px_20px_-6px_rgba(16,185,129,0.35)] flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      Officially Hire
+                      <span>Mark Hired</span>
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => {
                         showConfirm({
-                          title: 'Reject Applications?',
-                          message: `Confirm you want to reject applicant "${activeApp.full_name}"? This will move them to the Rejected stage.`,
-                          confirmText: 'Reject Prospect',
+                          title: 'Archive Application?',
+                          message: `Move "${activeApp.full_name}" to archived/rejected applications?`,
+                          confirmText: 'Archive',
                           onConfirm: () => {
                             handleUpdateStatus(activeApp, 'Rejected');
-                            showToast(`Applicant ${activeApp.full_name} marked as rejected.`, 'info');
+                            showToast(`${activeApp.full_name} moved to Archived.`, 'info');
                           }
                         });
                       }}
-                      className="px-4 py-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2.5 rounded-full bg-[#E9ECF1] hover:bg-rose-50 text-[#5B6475] hover:text-rose-600 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <X className="w-3.5 h-3.5 border-rose-400" />
-                      Mark Rejected
+                      <X className="w-3.5 h-3.5" />
+                      <span>Archive</span>
                     </button>
                   </div>
 
-                  {/* Deletion action */}
-                  <div className="bg-red-50/40 rounded-xl p-3 border border-red-100 flex items-center justify-between gap-3 text-xs text-red-700 mt-6">
-                    <span className="font-mono text-[10px] text-warm-grey">Danger Zone operations</span>
+                  <div className="bg-rose-50/60 rounded-[16px] p-3.5 border border-rose-200/70 flex items-center justify-between gap-3 text-xs">
+                    <span className="text-[#5B6475] font-medium">Remove record permanently</span>
                     <button
+                      type="button"
                       onClick={() => {
                         showConfirm({
-                          title: 'Delete Job Application Permanently?',
-                          message: `Are you absolutely sure you want to permanently delete the application of "${activeApp.full_name}"? This behavior is irreversible.`,
-                          confirmText: 'Proceed and Delete',
+                          title: 'Delete Application?',
+                          message: `Permanently delete the application of "${activeApp.full_name}"?`,
+                          confirmText: 'Delete',
                           onConfirm: () => {
                             onDeleteJobApplication(activeApp.id);
                             setActiveApp(null);
-                            showToast(`Application deleted successfully.`, 'success');
+                            showToast('Application deleted.', 'success');
                           }
                         });
                       }}
-                      className="text-xs font-bold uppercase tracking-wider hover:underline text-red-700"
+                      className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
                     >
                       Delete Application
                     </button>
                   </div>
-
                 </div>
-
               </div>
             </div>
           ) : (
-            <div className="py-24 text-center px-8 flex flex-col items-center justify-center gap-4">
-              <Users className="w-12 h-12 text-[#D6B46A]/20" />
+            <div className="py-24 text-center px-8 flex flex-col items-center justify-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-[#F6F7FA] flex items-center justify-center text-[#6355E8]">
+                <Users className="w-6 h-6" />
+              </div>
               <div className="space-y-1">
-                <h4 className="font-display font-bold text-xs uppercase tracking-wider text-matte-black">Candidate Dashboard Previewer</h4>
-                <p className="text-[11px] text-[#8A8178] max-w-xs leading-normal font-sans">
-                  Select an applicant from the left list to review their full credentials questionnaire, listen to the audition link, open the PDF curriculum vitae, and change acquisition status.
+                <h4 className="font-display font-bold text-sm text-[#171A24]">Select a Candidate</h4>
+                <p className="text-xs text-[#5B6475] max-w-xs leading-relaxed">
+                  Click any applicant on the left to review their resume, experience, compensation expectations, and hiring stage.
                 </p>
               </div>
             </div>
           )}
         </div>
-
       </div>
-
     </div>
   );
 }

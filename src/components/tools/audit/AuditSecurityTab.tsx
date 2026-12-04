@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  Shield, Lock, Unlock, AlertTriangle, CheckCircle2, 
-  XCircle, Copy, Check, Terminal, Wrench, ExternalLink, 
-  FileWarning, ShieldCheck, EyeOff
+  Shield, AlertTriangle, CheckCircle2, XCircle, 
+  Copy, Check, Wrench, ShieldCheck
 } from 'lucide-react';
 import { ComprehensiveAuditReport, SecurityHeaderStatus } from '../../../utils/auditEngine/types';
 
@@ -94,123 +93,114 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
   const presentCount = headersList.filter(h => h.present).length;
 
   return (
-    <div className="space-y-6 text-left animate-fade-in">
-      {/* Top Banner */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D6B46A]/15 pb-4">
+    <div className="space-y-6 text-left">
+      <div className="soft-bento-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase text-[#85641C]">
-              <Shield className="w-4 h-4 text-[#D6B46A]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+              <Shield className="w-4 h-4" />
               <span>Cryptographic Transport &amp; HTTP Security Headers</span>
             </div>
-            <h3 className="font-display font-black text-xl sm:text-2xl text-[#111111]">
+            <h3 className="font-display font-bold text-xl sm:text-2xl text-[#1A202C] tracking-tight">
               TLS Transport &amp; Defensive Header Telemetry
             </h3>
-            <p className="text-xs text-[#8A8178]">
+            <p className="text-xs text-[#5A6475]">
               Automated audit of SSL encryption, Strict-Transport-Security, Content Security Policy, Clickjacking defense, and server version leakage.
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-[10px] uppercase font-mono text-[#8A8178] block">Security Score</span>
-            <span className="font-display font-black text-3xl text-[#111111]">
+            <span className="text-[10px] uppercase font-mono text-[#7C8798] block">Security Score</span>
+            <span className="font-display font-bold text-3xl text-[#1A202C]">
               {report.categoryStats?.security?.score ?? report.scores?.security ?? 0}
             </span>
-            <span className="text-xs font-mono text-[#8A8178]">/100</span>
+            <span className="text-xs font-mono text-[#7C8798]">/100</span>
           </div>
         </div>
 
-        {/* 4 Core Security Stat Blocks */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
-            <span className="text-[10px] font-mono uppercase text-[#8A8178] block">HTTPS Encryption</span>
-            <span className={`font-display font-black text-2xl ${sec.isHttps ? 'text-emerald-700' : 'text-rose-600'}`}>
-              {sec.isHttps ? 'Enforced' : 'Plaintext HTTP'}
+          <div className="soft-card-elevated p-4 rounded-2xl">
+            <span className="text-[10px] font-mono uppercase text-[#7C8798] block">HTTPS Encryption</span>
+            <span className={`font-display font-bold text-2xl ${sec.isHttps ? 'text-[#059669]' : 'text-[#E11D48]'}`}>
+              {sec.isHttps ? 'Enforced' : 'Plaintext'}
             </span>
           </div>
 
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
-            <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Security Headers</span>
-            <span className={`font-display font-black text-2xl ${presentCount >= 4 ? 'text-emerald-700' : 'text-amber-600'}`}>
+          <div className="soft-card-elevated p-4 rounded-2xl">
+            <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Security Headers</span>
+            <span className={`font-display font-bold text-2xl ${presentCount >= 4 ? 'text-[#059669]' : 'text-[#D97706]'}`}>
               {presentCount} / {headersList.length}
             </span>
           </div>
 
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
-            <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Mixed Content</span>
-            <span className={`font-display font-black text-2xl ${sec.mixedContentCount > 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
+          <div className="soft-card-elevated p-4 rounded-2xl">
+            <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Mixed Content</span>
+            <span className={`font-display font-bold text-2xl ${sec.mixedContentCount > 0 ? 'text-[#E11D48]' : 'text-[#059669]'}`}>
               {sec.mixedContentCount}
             </span>
           </div>
 
-          <div className="p-4 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
-            <span className="text-[10px] font-mono uppercase text-[#8A8178] block">Server Leakage</span>
-            <span className={`font-display font-black text-2xl ${sec.exposesServerVersion ? 'text-rose-600' : 'text-emerald-700'}`}>
-              {sec.exposesServerVersion ? 'Version Leaked' : 'Protected'}
+          <div className="soft-card-elevated p-4 rounded-2xl">
+            <span className="text-[10px] font-mono uppercase text-[#7C8798] block">Server Leakage</span>
+            <span className={`font-display font-bold text-2xl ${sec.exposesServerVersion ? 'text-[#E11D48]' : 'text-[#059669]'}`}>
+              {sec.exposesServerVersion ? 'Leaked' : 'Protected'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Security Headers Inspection Table */}
-      <div className="bg-white border border-[#D6B46A]/30 rounded-3xl p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-          <div className="space-y-0.5">
-            <h4 className="font-display font-black text-sm text-[#111111]">
-              HTTP Response Header Defense Matrix
-            </h4>
-            <p className="text-xs text-[#8A8178]">
-              Standard browser defensive headers required to mitigate XSS, Clickjacking, and MIME confusion.
-            </p>
-          </div>
+      <div className="soft-bento-card p-6 space-y-4">
+        <div className="space-y-0.5 border-b border-slate-900/[0.06] pb-3">
+          <h4 className="font-display font-bold text-sm text-[#1A202C]">
+            HTTP Response Header Defense Matrix
+          </h4>
+          <p className="text-xs text-[#5A6475]">
+            Standard browser defensive headers required to mitigate XSS, Clickjacking, and MIME confusion.
+          </p>
         </div>
 
         <div className="space-y-3">
           {headersList.map((header) => (
             <div
               key={header.name}
-              className={`p-4 rounded-2xl border text-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${
-                header.present 
-                  ? 'bg-emerald-50/30 border-emerald-200 text-emerald-950' 
-                  : 'bg-rose-50/30 border-rose-200 text-rose-950'
-              }`}
+              className="soft-card-elevated p-4 rounded-2xl text-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
-              <div className="space-y-1.5 flex-1">
+              <div className="space-y-2 flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   {header.present ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
                   ) : (
-                    <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <XCircle className="w-4 h-4 text-[#EF5B5B] shrink-0" />
                   )}
-                  <span className="font-mono font-bold text-[#111111] text-sm">
+                  <span className="font-mono font-bold text-[#1A202C] text-sm">
                     {header.name}
                   </span>
-                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider ${
-                    header.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${
+                    header.present ? 'bg-[#ECFDF5] text-[#059669] border-[#10B981]/25' : 'bg-[#FFF1F2] text-[#E11D48] border-[#EF5B5B]/30'
                   }`}>
                     {header.present ? 'Present' : 'Missing'}
                   </span>
                 </div>
 
-                <p className="text-[#8A8178] text-[11px] leading-relaxed">
+                <p className="text-[#5A6475] text-xs leading-relaxed">
                   {header.description}
                 </p>
 
                 {header.present && header.value && (
-                  <div className="font-mono text-[11px] bg-white/80 p-2 rounded-lg border border-emerald-200/80 text-emerald-900 truncate">
+                  <div className="font-mono text-[11px] soft-inset-well p-2.5 rounded-xl text-[#059669] truncate">
                     Current value: {header.value}
                   </div>
                 )}
 
                 {!header.present && (
-                  <div className="font-mono text-[11px] bg-white/80 p-2 rounded-lg border border-rose-200/80 text-rose-900 flex items-center justify-between gap-2">
+                  <div className="font-mono text-[11px] soft-inset-well p-2.5 rounded-xl text-[#1A202C] flex items-center justify-between gap-2">
                     <span className="truncate">Recommended: {header.recommendedHeader}</span>
                     <button
                       type="button"
                       onClick={() => copyConfigSnippet(header.name, `${header.name}: ${header.recommendedHeader}`)}
-                      className="shrink-0 text-[10px] font-mono text-[#85641C] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="shrink-0 text-[11px] font-mono text-[#6355E8] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                     >
-                      {copiedHeader === header.name ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                      {copiedHeader === header.name ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedHeader === header.name ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
@@ -221,7 +211,7 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
                 <button
                   type="button"
                   onClick={() => onRequestFix(`Configure ${header.name} Security Header`)}
-                  className="px-3 py-1.5 bg-[#111111] hover:bg-[#222222] text-[#D6B46A] hover:text-[#FFFDF8] rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
+                  className="soft-pill-primary px-4 py-2 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Wrench className="w-3.5 h-3.5" />
                   <span>Fix Header</span>
@@ -232,38 +222,37 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
         </div>
       </div>
 
-      {/* Subpage Vulnerabilities & Server Leaks */}
       {(sec.mixedContentCount > 0 || sec.unsafeBlankLinksCount > 0 || sec.exposesServerVersion) && (
-        <div className="bg-rose-50/50 border border-rose-300 rounded-3xl p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-rose-900 font-bold font-display text-sm">
-            <AlertTriangle className="w-4 h-4 text-rose-600" />
+        <div className="soft-bento-card p-6 space-y-4">
+          <div className="flex items-center gap-2 text-[#E11D48] font-bold font-display text-sm">
+            <AlertTriangle className="w-4 h-4" />
             <span>Targeted Vulnerability Alerts</span>
           </div>
 
-          <div className="space-y-2 text-xs">
+          <div className="space-y-2.5 text-xs">
             {sec.mixedContentCount > 0 && (
-              <div className="p-3 bg-white rounded-xl border border-rose-200 space-y-1">
-                <span className="font-bold text-rose-900 block">Mixed Content Detected ({sec.mixedContentCount} resources)</span>
-                <p className="text-[#8A8178]">
+              <div className="p-3.5 soft-card-elevated rounded-xl space-y-1">
+                <span className="font-bold text-[#1A202C] block">Mixed Content Detected ({sec.mixedContentCount} resources)</span>
+                <p className="text-[#5A6475]">
                   Insecure HTTP resources loaded on an HTTPS document cause browser security warnings and script blocking.
                 </p>
               </div>
             )}
 
             {sec.unsafeBlankLinksCount > 0 && (
-              <div className="p-3 bg-white rounded-xl border border-rose-200 space-y-1">
-                <span className="font-bold text-rose-900 block">Unsafe target="_blank" Links ({sec.unsafeBlankLinksCount} links)</span>
-                <p className="text-[#8A8178]">
+              <div className="p-3.5 soft-card-elevated rounded-xl space-y-1">
+                <span className="font-bold text-[#1A202C] block">Unsafe target="_blank" Links ({sec.unsafeBlankLinksCount} links)</span>
+                <p className="text-[#5A6475]">
                   Links missing <code>rel="noopener noreferrer"</code> allow destination pages to manipulate the opener window location.
                 </p>
               </div>
             )}
 
             {sec.exposesServerVersion && (
-              <div className="p-3 bg-white rounded-xl border border-rose-200 space-y-1">
-                <span className="font-bold text-rose-900 block">Server Software Fingerprinting ({sec.serverHeader})</span>
-                <p className="text-[#8A8178]">
-                  Disclose exact server software and version numbers to attackers scanning for known CVE vulnerabilities.
+              <div className="p-3.5 soft-card-elevated rounded-xl space-y-1">
+                <span className="font-bold text-[#1A202C] block">Server Software Fingerprinting ({sec.serverHeader})</span>
+                <p className="text-[#5A6475]">
+                  Discloses exact server software and version numbers to automated vulnerability scanners.
                 </p>
               </div>
             )}
@@ -272,9 +261,9 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
           <button
             type="button"
             onClick={() => onRequestFix('Remediate Security Vulnerabilities & Headers')}
-            className="w-full py-2.5 bg-rose-900 hover:bg-rose-800 text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            className="w-full py-3 soft-pill-primary rounded-2xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-4 h-4" />
             <span>Harden Server Security Configurations</span>
           </button>
         </div>

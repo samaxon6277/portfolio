@@ -290,24 +290,22 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
   return (
     <div className="space-y-10 text-left" id="website-roi-calculator-tool">
       {/* Tool Hero Header */}
-      <div className="bg-[#111111] text-[#FFFDF8] border border-[#D6B46A]/25 rounded-[32px] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
-        
+      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <CustomBadge variant="gold" size="md" icon={<TrendingUp className="w-3 h-3" />}>
               Financial Modeling Engine
             </CustomBadge>
-            <span className="text-[10px] font-mono text-[#D6B46A]/80 uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
               100% Client-Side Calculations
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Website Return on Investment <span className="text-[#D6B46A]">(ROI)</span> Calculator
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
+            Website Return on Investment <span className="text-[#6355E8]">(ROI)</span> Calculator
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
             Quantify the precise revenue impact of improving your website’s conversion architecture. Compare conservative, target, and high-performance trajectories with automated break-even modeling.
           </p>
         </div>
@@ -316,17 +314,17 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
       {/* Main Grid: Inputs vs Real-Time Projections */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Form Controls (5 cols) */}
-        <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-4">
+        <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">Parameters</span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">Business Assumptions</h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Parameters</span>
+              <h3 className="font-display text-lg font-bold text-[#141720]">Business Assumptions</h3>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
-              title="Reset to defaults"
+              aria-label="Reset to defaults"
+              className="soft-pill-secondary px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Reset</span>
@@ -469,8 +467,8 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
                 minLabel="+10% Modest"
                 maxLabel="+300% Multi-Fold"
               />
-              <p className="text-[11px] text-[#8A8178] mt-1.5">
-                Target conversion rate will become: <strong className="text-[#111111]">{(currentConvRate * (1 + expectedUpliftPercent / 100)).toFixed(2)}%</strong> (from {currentConvRate}%)
+              <p className="text-[11px] text-[#5C6475] mt-1.5">
+                Target conversion rate will become: <strong className="text-[#141720]">{(currentConvRate * (1 + expectedUpliftPercent / 100)).toFixed(2)}%</strong> (from {currentConvRate}%)
               </p>
             </div>
           </div>
@@ -479,7 +477,7 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
         {/* Right Column: Dynamic Projections & Visuals (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Scenario Tabs */}
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-2xl p-2 flex items-center gap-1.5 shadow-sm">
+          <div className="bg-[#E9ECF1] border border-slate-200/70 rounded-2xl p-1.5 flex items-center gap-1.5">
             {(['conservative', 'moderate', 'optimistic'] as const).map((scKey) => {
               const sc = calculations.scenarioResults.find(s => s.key === scKey)!;
               const isSelected = activeScenario === scKey;
@@ -490,12 +488,12 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
                   onClick={() => setActiveScenario(scKey)}
                   className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer text-center select-none ${
                     isSelected
-                      ? 'bg-[#111111] text-[#D6B46A] shadow-md'
-                      : 'text-[#8A8178] hover:text-[#111111] hover:bg-[#FAF6F0]'
+                      ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
+                      : 'text-[#5C6475] hover:text-[#141720]'
                   }`}
                 >
                   <span className="block truncate capitalize">{scKey} Scenario</span>
-                  <span className={`text-[9px] font-mono block ${isSelected ? 'text-neutral-300' : 'text-[#8A8178]'}`}>
+                  <span className={`text-[9px] font-mono block ${isSelected ? 'text-[#6355E8]' : 'text-[#8C94A6]'}`}>
                     +{sc.upliftPercent.toFixed(0)}% uplift
                   </span>
                 </button>
@@ -506,54 +504,54 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
           {/* Primary ROI Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Projected ROI */}
-            <div className="bg-[#111111] text-white border border-[#D6B46A]/30 rounded-2xl p-5 shadow-md flex flex-col justify-between space-y-3">
+            <div className="soft-card-elevated p-5 flex flex-col justify-between space-y-3 border-indigo-200/80 bg-indigo-50/40">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D6B46A] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">
                   Estimated ROI
                 </span>
-                <TrendingUp className="w-4 h-4 text-[#D6B46A]" />
+                <TrendingUp className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
-                <span className="text-3xl font-display font-black text-white">
+                <span className="text-3xl font-display font-black text-[#141720]">
                   {activeRes.roiPercent.toFixed(0)}%
                 </span>
-                <span className="text-[11px] text-neutral-400 block mt-0.5">
+                <span className="text-[11px] text-[#5C6475] block mt-0.5">
                   Over {timeHorizonMonths} months
                 </span>
               </div>
             </div>
 
             {/* Net Financial Gain */}
-            <div className="bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+            <div className="soft-card-elevated p-5 flex flex-col justify-between space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#5C6475] font-bold">
                   Net Financial Gain
                 </span>
-                <DollarSign className="w-4 h-4 text-[#85641C]" />
+                <DollarSign className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
                 <span className={`text-2xl font-display font-black ${activeRes.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
                   {formatMoney(activeRes.netProfit)}
                 </span>
-                <span className="text-[11px] text-[#8A8178] block mt-0.5">
+                <span className="text-[11px] text-[#8C94A6] block mt-0.5">
                   Gross Return - Total Cost
                 </span>
               </div>
             </div>
 
             {/* Break-Even Period */}
-            <div className="bg-[#FFFDF8] border border-[#D6B46A]/35 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+            <div className="soft-card-elevated p-5 flex flex-col justify-between space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#5C6475] font-bold">
                   Break-Even Window
                 </span>
-                <Clock className="w-4 h-4 text-[#85641C]" />
+                <Clock className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
-                <span className="text-2xl font-display font-black text-[#111111]">
+                <span className="text-2xl font-display font-black text-[#141720]">
                   {activeRes.breakEvenMonths ? `${activeRes.breakEvenMonths} Mos` : 'N/A'}
                 </span>
-                <span className="text-[11px] text-[#8A8178] block mt-0.5">
+                <span className="text-[11px] text-[#8C94A6] block mt-0.5">
                   To recover initial capital
                 </span>
               </div>
@@ -561,13 +559,13 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
           </div>
 
           {/* Interactive Trajectory Chart */}
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-3xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
+          <div className="soft-card-elevated p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">Visual Cashflow</span>
-                <h4 className="font-display text-sm font-bold text-[#111111]">Cumulative Revenue vs Total Investment</h4>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Visual Cashflow</span>
+                <h4 className="font-display text-sm font-bold text-[#141720]">Cumulative Revenue vs Total Investment</h4>
               </div>
-              <span className="text-[10px] font-mono text-[#8A8178] font-bold">
+              <span className="text-[10px] font-mono text-[#5C6475] font-bold">
                 {activeRes.name}
               </span>
             </div>
@@ -576,89 +574,89 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={calculations.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <defs>
-                    <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#D6B46A" stopOpacity={0.4}/>
-                      <stop offset="95%" stopColor="#D6B46A" stopOpacity={0.0}/>
+                    <linearGradient id="indigoGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#6355E8" stopOpacity={0.35}/>
+                      <stop offset="95%" stopColor="#6355E8" stopOpacity={0.0}/>
                     </linearGradient>
-                    <linearGradient id="blackGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#111111" stopOpacity={0.25}/>
-                      <stop offset="95%" stopColor="#111111" stopOpacity={0.0}/>
+                    <linearGradient id="slateGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#64748B" stopOpacity={0.2}/>
+                      <stop offset="95%" stopColor="#64748B" stopOpacity={0.0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EAE4D9" />
-                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#8A8178' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#5C6475' }} />
                   <YAxis 
-                    tick={{ fontSize: 10, fill: '#8A8178' }}
+                    tick={{ fontSize: 10, fill: '#5C6475' }}
                     tickFormatter={(val) => `${symbol}${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
                   />
                   <Tooltip 
                     formatter={(value: any, name: any) => [formatMoney(Number(value)), name === 'grossRevenue' ? 'Cumulative Revenue' : 'Cumulative Cost']}
-                    contentStyle={{ backgroundColor: '#111111', borderColor: '#D6B46A', borderRadius: 12, color: '#FFFDF8', fontSize: 12 }}
+                    contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, color: '#141720', fontSize: 12 }}
                   />
                   <Legend 
                     verticalAlign="top" 
                     height={36} 
-                    formatter={(value) => <span className="text-[11px] font-semibold text-[#111111]">{value === 'grossRevenue' ? 'Cumulative Revenue' : 'Cumulative Investment'}</span>} 
+                    formatter={(value) => <span className="text-[11px] font-semibold text-[#141720]">{value === 'grossRevenue' ? 'Cumulative Revenue' : 'Cumulative Investment'}</span>} 
                   />
-                  <Area type="monotone" dataKey="grossRevenue" stroke="#D6B46A" strokeWidth={2.5} fillOpacity={1} fill="url(#goldGradient)" />
-                  <Area type="monotone" dataKey="investment" stroke="#111111" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#blackGradient)" />
+                  <Area type="monotone" dataKey="grossRevenue" stroke="#6355E8" strokeWidth={2.5} fillOpacity={1} fill="url(#indigoGradient)" />
+                  <Area type="monotone" dataKey="investment" stroke="#64748B" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#slateGradient)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* Granular Breakdown Table */}
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-3xl p-6 shadow-sm space-y-4">
-            <h4 className="font-display text-sm font-bold text-[#111111] border-b border-[#D6B46A]/15 pb-2">
+          <div className="soft-card-elevated p-6 space-y-4">
+            <h4 className="font-display text-sm font-bold text-[#141720] border-b border-slate-200/70 pb-2">
               Monthly & Aggregate Impact Breakdown
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2">
-                <div className="flex justify-between text-[#8A8178]">
+              <div className="p-3.5 bg-[#F6F7FA] border border-slate-200/80 rounded-xl space-y-2">
+                <div className="flex justify-between text-[#5C6475]">
                   <span>Current Monthly Conversions:</span>
-                  <strong className="text-[#111111]">{calculations.currentMonthlyConversions.toFixed(1)}</strong>
+                  <strong className="text-[#141720]">{calculations.currentMonthlyConversions.toFixed(1)}</strong>
                 </div>
-                <div className="flex justify-between text-[#8A8178]">
+                <div className="flex justify-between text-[#5C6475]">
                   <span>Projected Monthly Conversions:</span>
-                  <strong className="text-[#85641C]">+{activeRes.additionalMonthlyConversions.toFixed(1)} / mo</strong>
+                  <strong className="text-[#6355E8]">+{activeRes.additionalMonthlyConversions.toFixed(1)} / mo</strong>
                 </div>
-                <div className="flex justify-between border-t border-[#D6B46A]/20 pt-1.5 font-bold">
-                  <span className="text-[#111111]">New Total Conversions:</span>
-                  <span className="text-[#111111]">{activeRes.improvedMonthlyConversions.toFixed(1)} / mo</span>
+                <div className="flex justify-between border-t border-slate-200/70 pt-1.5 font-bold">
+                  <span className="text-[#141720]">New Total Conversions:</span>
+                  <span className="text-[#141720]">{activeRes.improvedMonthlyConversions.toFixed(1)} / mo</span>
                 </div>
               </div>
 
-              <div className="p-3 bg-[#FAF6F0] rounded-xl space-y-2">
-                <div className="flex justify-between text-[#8A8178]">
+              <div className="p-3.5 bg-[#F6F7FA] border border-slate-200/80 rounded-xl space-y-2">
+                <div className="flex justify-between text-[#5C6475]">
                   <span>Current Monthly Run-Rate:</span>
-                  <strong className="text-[#111111]">{formatMoney(calculations.currentMonthlyRevenue)}</strong>
+                  <strong className="text-[#141720]">{formatMoney(calculations.currentMonthlyRevenue)}</strong>
                 </div>
-                <div className="flex justify-between text-[#8A8178]">
+                <div className="flex justify-between text-[#5C6475]">
                   <span>Additional Monthly Revenue:</span>
                   <strong className="text-emerald-700">+{formatMoney(activeRes.additionalMonthlyRevenue)}</strong>
                 </div>
-                <div className="flex justify-between border-t border-[#D6B46A]/20 pt-1.5 font-bold">
-                  <span className="text-[#111111]">Total Additional ({timeHorizonMonths} Mo):</span>
-                  <span className="text-[#111111]">{formatMoney(activeRes.totalAdditionalRevenue)}</span>
+                <div className="flex justify-between border-t border-slate-200/70 pt-1.5 font-bold">
+                  <span className="text-[#141720]">Total Additional ({timeHorizonMonths} Mo):</span>
+                  <span className="text-[#141720]">{formatMoney(activeRes.totalAdditionalRevenue)}</span>
                 </div>
               </div>
             </div>
 
             {/* Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#D6B46A]/15">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="px-4 py-2.5 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-md"
+                className="soft-pill-primary px-4 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer flex items-center gap-2"
               >
-                {copiedSummary ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copiedSummary ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedSummary ? 'Summary Copied' : 'Copy Executive Summary'}</span>
               </button>
 
               <a
                 href="/service-request"
-                className="px-4 py-2.5 bg-[#FFFDF8] border border-[#D6B46A] text-[#111111] hover:bg-[#FAF6F0] text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                className="soft-pill-secondary px-4 py-2.5 text-xs font-bold uppercase tracking-wider cursor-pointer flex items-center gap-1.5"
               >
                 <span>Request Custom Conversion Build</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -667,10 +665,10 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
           </div>
 
           {/* Professional Mathematical Disclaimer */}
-          <div className="p-4 bg-[#FAF6F0] border border-[#D6B46A]/20 rounded-2xl flex items-start gap-3 text-xs text-[#8A8178] leading-relaxed">
-            <Info className="w-4 h-4 text-[#85641C] shrink-0 mt-0.5" />
+          <div className="p-4 bg-[#F6F7FA] border border-slate-200/80 rounded-2xl flex items-start gap-3 text-xs text-[#5C6475] leading-relaxed">
+            <Info className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
             <div>
-              <strong className="text-[#111111] block mb-0.5">Transparent Projection Assumptions:</strong>
+              <strong className="text-[#141720] block mb-0.5">Transparent Projection Assumptions:</strong>
               Calculations assume uniform visitor traffic distribution throughout the selected period. Real-world conversion gains correlate directly with mobile responsiveness, Core Web Vitals speed (sub-0.5s TTFB), copy clarity, and traffic qualification. These models do not guarantee sales outcomes.
             </div>
           </div>
@@ -679,3 +677,4 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
     </div>
   );
 }
+

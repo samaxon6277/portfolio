@@ -1,44 +1,42 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ArrowUpRight, 
-  Sparkles, 
-  CheckSquare, 
-  Sliders, 
-  Palette, 
-  Eye, 
-  FileText, 
-  Layers, 
-  Network, 
-  Smartphone, 
-  GitCompare, 
-  ShieldCheck, 
-  SearchCode, 
-  Terminal, 
-  HelpCircle, 
-  Lock, 
-  Hash, 
-  Calendar, 
-  Code, 
-  Globe, 
-  Clock, 
-  Percent, 
-  QrCode, 
-  Briefcase, 
-  Scissors, 
-  Maximize2, 
-  Shapes, 
-  RefreshCw, 
-  Calculator, 
-  Minimize2, 
+import {
+  ArrowRight,
+  Sparkles,
+  CheckSquare,
+  Sliders,
+  Palette,
+  Eye,
+  FileText,
+  Layers,
+  Network,
+  Smartphone,
+  GitCompare,
+  ShieldCheck,
+  SearchCode,
+  Terminal,
+  HelpCircle,
+  Lock,
+  Hash,
+  Calendar,
+  Code,
+  Globe,
+  Clock,
+  Percent,
+  QrCode,
+  Briefcase,
+  Scissors,
+  Maximize2,
+  Shapes,
+  RefreshCw,
+  Calculator,
+  Minimize2,
   Crop,
   Zap,
-  Cpu
+  Cpu,
 } from 'lucide-react';
 import type { CatalogTool } from '../../../data/toolsCatalog';
-import { ToolMiniVisualizer } from './ToolMiniVisualizer';
 
-// Dynamic Lucide Icon Resolver
 const ICON_MAP: Record<string, React.ElementType> = {
   CheckSquare,
   Sliders,
@@ -71,8 +69,15 @@ const ICON_MAP: Record<string, React.ElementType> = {
   Crop,
   Zap,
   Cpu,
-  Sparkles
+  Sparkles,
 };
+
+const PASTEL_ACCENTS = [
+  'bg-[#6355E8]/10 text-[#6355E8] border-[#6355E8]/15',
+  'bg-[#38BDF8]/12 text-[#0284C7] border-[#38BDF8]/20',
+  'bg-[#10B981]/10 text-[#059669] border-[#10B981]/20',
+  'bg-[#F59E0B]/12 text-[#D97706] border-[#F59E0B]/20',
+];
 
 interface ToolCardProps {
   tool: CatalogTool;
@@ -81,105 +86,71 @@ interface ToolCardProps {
 }
 
 export const ToolCard: React.FC<ToolCardProps> = ({ tool, onClick, featured = false }) => {
-  const cardRef = useRef<HTMLAnchorElement>(null);
-
   const IconComponent = ICON_MAP[tool.iconName] || Sparkles;
+  const accentIdx =
+    tool.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % PASTEL_ACCENTS.length;
+  const iconAccent = PASTEL_ACCENTS[accentIdx];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!cardRef.current) return;
-    cardRef.current.style.setProperty('--spotlight-x', `${e.nativeEvent.offsetX}px`);
-    cardRef.current.style.setProperty('--spotlight-y', `${e.nativeEvent.offsetY}px`);
-  };
-
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    try {
-      const scrollPos = window.scrollY || document.documentElement.scrollTop || 0;
-      sessionStorage.setItem('samaxon_tools_scroll_pos', scrollPos.toString());
-      sessionStorage.setItem('samaxon_last_tool_id', tool.id);
-    } catch {}
+  const handleClick = () => {
     onClick?.();
   };
 
   return (
     <Link
-      ref={cardRef}
       id={`tool-card-${tool.id}`}
       to={tool.route}
       onClick={handleClick}
-      onMouseMove={handleMouseMove}
-      className={`group relative flex flex-col justify-between rounded-2xl bg-[#FFFDF8] border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B46A] focus-visible:ring-offset-2 overflow-hidden cursor-pointer ${
-        featured 
-          ? 'border-[#D6B46A]/60 shadow-md shadow-[#D6B46A]/10 hover:border-[#D6B46A]' 
-          : 'border-neutral-200/90 hover:border-[#D6B46A]/60 hover:shadow-lg hover:shadow-neutral-900/5'
-      } hover:-translate-y-1 active:translate-y-0`}
+      className={`group soft-card-elevated p-5 sm:p-6 relative flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1 active:translate-y-0 overflow-hidden cursor-pointer ${
+        featured ? 'ring-1 ring-[#6355E8]/25' : ''
+      }`}
     >
-      {/* GPU Accelerated Spotlight Layer via CSS Variables */}
-      <div 
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{
-          background: 'radial-gradient(350px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(214, 180, 106, 0.09), transparent 80%)'
-        }}
-      />
-      {/* Top Section */}
-      <div className="p-5 pb-3">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#111111] text-[#D6B46A] flex items-center justify-center border border-neutral-800 shadow-xs transition-transform duration-200 group-hover:scale-105">
-              <IconComponent className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-[#85641C] block">
-                {tool.badge || 'PRO INSTRUMENT'}
-              </span>
-              <span className="text-[10px] font-mono text-neutral-400">
-                CLIENT SANDBOX
-              </span>
-            </div>
+      {/* Top Section: Clean Pastel Icon Badge + Category Chip */}
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div
+            className={`w-11 h-11 rounded-[15px] flex items-center justify-center border shadow-xs transition-transform duration-200 group-hover:scale-105 ${iconAccent}`}
+          >
+            <IconComponent className="w-5 h-5" strokeWidth={1.85} />
           </div>
 
-          <div className="w-7 h-7 rounded-lg bg-neutral-100 group-hover:bg-[#111111] group-hover:text-[#D6B46A] text-neutral-400 flex items-center justify-center transition-colors duration-200">
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </div>
+          <span className="px-3 py-1 rounded-full bg-[#F6F7FA] border border-slate-900/[0.05] text-[10.5px] font-mono font-semibold text-[#5B6475] tracking-wider uppercase">
+            {tool.badge || 'Free Utility'}
+          </span>
         </div>
 
-        <h3 className="font-display font-bold text-base text-[#111111] group-hover:text-[#85641C] transition-colors duration-150 line-clamp-1 mb-1.5">
-          {tool.name}
-        </h3>
+        <div className="space-y-1.5">
+          <h3 className="font-display font-bold text-[17px] text-[#171A24] group-hover:text-[#6355E8] transition-colors duration-150 line-clamp-1">
+            {tool.name}
+          </h3>
 
-        <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2 h-9 mb-3">
-          {tool.description}
-        </p>
+          <p className="text-[13.5px] text-[#5B6475] leading-relaxed line-clamp-2">
+            {tool.description}
+          </p>
+        </div>
+      </div>
 
-        {/* Feature Pills */}
-        {tool.featurePills && tool.featurePills.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-3">
-            {tool.featurePills.slice(0, 2).map((pill, idx) => (
-              <span 
-                key={idx} 
-                className="text-[9.5px] font-mono px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 border border-neutral-200/60 truncate max-w-[150px]"
+      {/* Bottom Section: 1-2 Subtle Feature Chips + Open Tool Hover Glide */}
+      <div className="pt-3.5 border-t border-slate-900/[0.05] flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          {tool.featurePills && tool.featurePills.length > 0 ? (
+            tool.featurePills.slice(0, 2).map((pill, idx) => (
+              <span
+                key={idx}
+                className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05] truncate max-w-[140px]"
               >
                 {pill}
               </span>
-            ))}
-          </div>
-        )}
-      </div>
+            ))
+          ) : (
+            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05]">
+              Browser Native
+            </span>
+          )}
+        </div>
 
-      {/* Miniature Interactive Function Visualizer */}
-      <div className="px-5 pb-4">
-        <ToolMiniVisualizer toolId={tool.id} />
-      </div>
-
-      {/* Card Footer */}
-      <div className="px-5 py-3 bg-neutral-50/80 border-t border-neutral-100 flex items-center justify-between text-[11px] font-mono">
-        <span className="text-neutral-500 flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          Instant Run
-        </span>
-        <span className="font-bold text-[#111111] group-hover:text-[#85641C] flex items-center gap-1 transition-colors">
-          Launch
-          <span className="text-xs">→</span>
+        <span className="text-[12.5px] font-bold text-[#171A24] group-hover:text-[#6355E8] inline-flex items-center gap-1 shrink-0 transition-colors">
+          <span>Open Tool</span>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} />
         </span>
       </div>
     </Link>

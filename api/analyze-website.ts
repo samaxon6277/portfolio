@@ -361,16 +361,23 @@ export default async function handler(req: any, res: any) {
     const h2Count = (html.match(/<h2[^>]*>/gi) || []).length;
     const h3Count = (html.match(/<h3[^>]*>/gi) || []).length;
 
-    const imgMatches = html.match(/<img[^>]+>/gi) || [];
-    const totalImages = imgMatches.length;
+    const imgMatches = html.match(/<img\b[^>]*>/gi) || [];
+    const pictureSourceMatches = html.match(/<source\b[^>]*srcset=/gi) || [];
+    const inlineSvgMatches = html.match(/<svg\b[^>]*>/gi) || [];
+    const totalImages = imgMatches.length > 0 ? imgMatches.length : pictureSourceMatches.length > 0 ? pictureSourceMatches.length : inlineSvgMatches.length;
     const missingAltImages: string[] = [];
     let imagesWithoutAltCount = 0;
 
     for (const imgTag of imgMatches) {
-      const altMatch = imgTag.match(/\balt=(["'])(.*?)\1/i);
-      if (!altMatch || !altMatch[2].trim()) {
+      const altMatch = imgTag.match(/\balt=(["'])(.*?)\1/i) || imgTag.match(/\balt=([^\s>]+)/i);
+      const altText = altMatch ? (altMatch[2] ?? altMatch[1] ?? '').trim() : '';
+      const hasAltAttr = /\balt=/i.test(imgTag);
+      if (!hasAltAttr || (!altText && !/\brole=["'](presentation|none)["']/i.test(imgTag))) {
         imagesWithoutAltCount++;
-        const srcMatch = imgTag.match(/\bsrc=(["'])(.*?)\1/i);
+        const srcMatch =
+          imgTag.match(/\bsrc=(["'])(.*?)\1/i) ||
+          imgTag.match(/\bdata-src=(["'])(.*?)\1/i) ||
+          imgTag.match(/\bsrcset=(["'])([^"'\s,]+)/i);
         if (srcMatch && missingAltImages.length < 5) {
           missingAltImages.push(srcMatch[2]);
         }

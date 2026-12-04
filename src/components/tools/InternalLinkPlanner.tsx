@@ -311,30 +311,30 @@ export default function InternalLinkPlanner() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="internal-link-planner-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="internal-link-planner-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
             <Network className="w-3.5 h-3.5" />
             <span>Pillar-Cluster & Internal Equity Mapping</span>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#181A20]">
             Internal Link Planner
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#687082] max-w-3xl leading-relaxed">
             Architect topical authority with intentional pillar-cluster models. Eliminate orphan pages, optimize keyword-rich anchor text distribution, establish contextual inbound pathways, and generate valid JSON-LD Breadcrumb schemas.
           </p>
         </div>
       </div>
 
       {/* Preset Archetype Loader Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-neutral-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="soft-card-elevated p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#D6B46A]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+          <Layers className="w-4 h-4 text-[#6355E8]" />
+          <span className="text-xs font-bold uppercase tracking-wider text-[#181A20]">
             Pre-Built Topic Cluster Architectures:
           </span>
         </div>
@@ -344,7 +344,7 @@ export default function InternalLinkPlanner() {
               key={preset}
               type="button"
               onClick={() => handleLoadPreset(preset)}
-              className="px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold transition-colors cursor-pointer"
+              className="soft-pill-secondary px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
               {preset}
             </button>
@@ -371,63 +371,63 @@ export default function InternalLinkPlanner() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Planned Pages</span>
-          <div className="text-2xl font-bold font-display text-neutral-900">{pages.length}</div>
-          <span className="text-[10px] text-neutral-400">Total in blueprint</span>
+        <div className="soft-card-elevated p-4 rounded-2xl space-y-1">
+          <span className="text-[11px] text-[#687082] font-bold uppercase tracking-wider">Planned Pages</span>
+          <div className="text-2xl font-bold font-display text-[#181A20]">{pages.length}</div>
+          <span className="text-[10px] text-[#687082]">Total in blueprint</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Pillar Hubs</span>
-          <div className="text-2xl font-bold font-display text-[#8F722E]">
+        <div className="soft-card-elevated p-4 rounded-2xl space-y-1">
+          <span className="text-[11px] text-[#687082] font-bold uppercase tracking-wider">Pillar Hubs</span>
+          <div className="text-2xl font-bold font-display text-[#6355E8]">
             {pages.filter(p => p.role === 'Pillar Hub').length}
           </div>
-          <span className="text-[10px] text-neutral-400">Topical authority anchors</span>
+          <span className="text-[10px] text-[#687082]">Topical authority anchors</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Cluster Subtopics</span>
-          <div className="text-2xl font-bold font-display text-neutral-900">
+        <div className="soft-card-elevated p-4 rounded-2xl space-y-1">
+          <span className="text-[11px] text-[#687082] font-bold uppercase tracking-wider">Cluster Subtopics</span>
+          <div className="text-2xl font-bold font-display text-[#181A20]">
             {pages.filter(p => p.role === 'Cluster Topic').length}
           </div>
-          <span className="text-[10px] text-neutral-400">Supporting deep articles</span>
+          <span className="text-[10px] text-[#687082]">Supporting deep articles</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs space-y-1">
-          <span className="text-[11px] text-neutral-500 font-bold uppercase tracking-wider">Orphan Risks</span>
+        <div className="soft-card-elevated p-4 rounded-2xl space-y-1">
+          <span className="text-[11px] text-[#687082] font-bold uppercase tracking-wider">Orphan Risks</span>
           <div className={`text-2xl font-bold font-display ${orphanPages.length > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
             {orphanPages.length}
           </div>
-          <span className="text-[10px] text-neutral-400">Pages with 0 inbound links</span>
+          <span className="text-[10px] text-[#687082]">Pages with 0 inbound links</span>
         </div>
       </div>
 
       {/* Add Page Form */}
-      <form onSubmit={handleAddPage} className="p-5 sm:p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4">
-        <h4 className="font-display text-sm font-bold text-neutral-900 uppercase tracking-wider">
+      <form onSubmit={handleAddPage} className="soft-card-elevated p-5 sm:p-6 rounded-3xl space-y-4">
+        <h4 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider">
           + Add New Page to Link Architecture
         </h4>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-neutral-700 mb-1">Path / URL Slug</label>
+            <label className="block text-[11px] font-bold text-[#181A20] mb-1">Path / URL Slug</label>
             <input
               type="text"
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="e.g. /resort-wedding-lawn"
-              className="w-full h-10 px-3 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3 text-xs font-mono rounded-xl"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-neutral-700 mb-1">Page Title</label>
+            <label className="block text-[11px] font-bold text-[#181A20] mb-1">Page Title</label>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="e.g. Luxury Resort Wedding Lawns"
-              className="w-full h-10 px-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3 text-xs rounded-xl"
             />
           </div>
 
@@ -446,20 +446,20 @@ export default function InternalLinkPlanner() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-neutral-700 mb-1">Recommended Anchor</label>
+            <label className="block text-[11px] font-bold text-[#181A20] mb-1">Recommended Anchor</label>
             <input
               type="text"
               value={newAnchor}
               onChange={(e) => setNewAnchor(e.target.value)}
               placeholder="e.g. resort wedding lawns"
-              className="w-full h-10 px-3 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="soft-input w-full h-10 px-3 text-xs rounded-xl"
             />
           </div>
 
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full h-10 px-4 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+              className="soft-pill-primary w-full h-10 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Page</span>
@@ -470,7 +470,7 @@ export default function InternalLinkPlanner() {
 
       {/* Main Tabs Area */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-neutral-200 shadow-xs">
+        <div className="soft-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl">
           <CustomTabs
             tabs={[
               { id: 'matrix', label: 'Interactive Link Matrix', icon: <Table className="w-3.5 h-3.5" /> },
@@ -493,10 +493,10 @@ export default function InternalLinkPlanner() {
 
         {/* Tab 1: Link Matrix */}
         {activeTab === 'matrix' && (
-          <div className="p-6 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4 overflow-x-auto">
+          <div data-lenis-prevent className="soft-card-elevated p-6 rounded-3xl space-y-4 overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse min-w-[700px]">
               <thead>
-                <tr className="border-b border-neutral-200 text-[10px] font-bold font-mono text-neutral-400 uppercase tracking-wider">
+                <tr className="border-b border-[#E3E6EE] text-[10px] font-bold font-mono text-[#687082] uppercase tracking-wider">
                   <th className="py-3 px-3">Page / Path</th>
                   <th className="py-3 px-3">Role</th>
                   <th className="py-3 px-3">Target Anchor Text</th>
@@ -505,45 +505,45 @@ export default function InternalLinkPlanner() {
                   <th className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-[#E3E6EE]">
                 {pages.map((page) => (
-                  <tr key={page.id} className="hover:bg-neutral-50/80 transition-colors">
+                  <tr key={page.id} className="hover:bg-[#F6F7FA] transition-colors">
                     <td className="py-3 px-3">
-                      <div className="font-bold text-neutral-900">{page.title}</div>
-                      <div className="font-mono text-[11px] text-neutral-500">{page.url}</div>
+                      <div className="font-bold text-[#181A20]">{page.title}</div>
+                      <div className="font-mono text-[11px] text-[#687082]">{page.url}</div>
                     </td>
                     <td className="py-3 px-3">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                         page.role === 'Pillar Hub'
-                          ? 'bg-[#D6B46A]/20 text-[#8F722E]'
+                          ? 'bg-[#6355E8]/15 text-[#6355E8]'
                           : page.role === 'Cluster Topic'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-neutral-100 text-neutral-700'
+                          ? 'bg-sky-100 text-sky-800'
+                          : 'bg-[#E9ECF1] text-[#181A20]'
                       }`}>
                         {page.role}
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-medium text-neutral-700">
+                    <td className="py-3 px-3 font-medium text-[#687082]">
                       "{page.recommendedAnchor}"
                     </td>
                     <td className="py-3 px-3 text-center">
                       <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${
                         page.inboundLinkIds.length === 0 && page.url !== '/'
                           ? 'bg-rose-100 text-rose-800'
-                          : 'bg-neutral-100 text-neutral-800'
+                          : 'bg-[#E9ECF1] text-[#181A20]'
                       }`}>
                         {page.inboundLinkIds.length}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-center font-mono font-bold text-neutral-800">
+                    <td className="py-3 px-3 text-center font-mono font-bold text-[#181A20]">
                       {page.outboundLinkIds.length}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => handleDeletePage(page.id)}
-                        className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                        title="Delete page"
+                        className="p-1.5 rounded-lg text-[#687082] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        aria-label={`Delete page ${page.url}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -561,30 +561,30 @@ export default function InternalLinkPlanner() {
             {pages.map((page) => (
               <div 
                 key={page.id}
-                className="p-5 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-3 flex flex-col justify-between"
+                className="soft-card-elevated p-5 rounded-3xl space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 text-neutral-600">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#E9ECF1] text-[#687082]">
                       {page.role}
                     </span>
-                    <span className="text-[10px] font-mono text-neutral-400">
+                    <span className="text-[10px] font-mono text-[#687082]">
                       {page.inboundLinkIds.length} in / {page.outboundLinkIds.length} out
                     </span>
                   </div>
 
-                  <h5 className="font-bold text-sm text-neutral-900 line-clamp-1">
+                  <h5 className="font-bold text-sm text-[#181A20] line-clamp-1">
                     {page.title}
                   </h5>
-                  <p className="text-[11.5px] font-mono text-[#8F722E] truncate">
+                  <p className="text-[11.5px] font-mono text-[#6355E8] truncate">
                     {page.url}
                   </p>
 
                   <div className="pt-1">
-                    <span className="text-[10px] uppercase font-bold text-neutral-400 block mb-1">
+                    <span className="text-[10px] uppercase font-bold text-[#687082] block mb-1">
                       Target Link Destinations:
                     </span>
-                    <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                    <div data-lenis-prevent className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
                       {pages.filter(p => p.id !== page.id).map(targetPage => {
                         const isLinked = page.outboundLinkIds.includes(targetPage.id);
                         return (
@@ -594,10 +594,10 @@ export default function InternalLinkPlanner() {
                             onClick={() => handleToggleLink(page.id, targetPage.id)}
                             className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
                               isLinked
-                                ? 'bg-[#111111] text-[#D6B46A] font-bold shadow-xs'
-                                : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
+                                ? 'bg-[#6355E8] text-white font-bold shadow-xs'
+                                : 'bg-[#E9ECF1] text-[#687082] hover:bg-[#DFE3EB]'
                             }`}
-                            title={`Toggle link to ${targetPage.url}`}
+                            aria-label={`Toggle link to ${targetPage.url}`}
                           >
                             {targetPage.url} {isLinked ? '✓' : '+'}
                           </button>
@@ -607,8 +607,8 @@ export default function InternalLinkPlanner() {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-neutral-100 text-[11px] text-neutral-500 flex items-center justify-between">
-                  <span>Anchor: <strong>"{page.recommendedAnchor}"</strong></span>
+                <div className="pt-2 border-t border-[#E3E6EE] text-[11px] text-[#687082] flex items-center justify-between">
+                  <span>Anchor: <strong className="text-[#181A20]">"{page.recommendedAnchor}"</strong></span>
                 </div>
               </div>
             ))}
@@ -617,20 +617,23 @@ export default function InternalLinkPlanner() {
 
         {/* Tab 3: JSON-LD Breadcrumbs */}
         {activeTab === 'schema' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-4 animate-fade-in">
+          <div className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-4 animate-fade-in">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-display text-base font-bold text-neutral-900">
+                <h4 className="font-display text-base font-bold text-[#181A20]">
                   JSON-LD BreadcrumbList Schema
                 </h4>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[#687082]">
                   Google rich snippet schema generated directly from your page hierarchy.
                 </p>
               </div>
               <CustomCopyButton text={breadcrumbSchemaJson} label="Copy JSON-LD" />
             </div>
 
-            <pre className="p-4 rounded-2xl bg-neutral-900 text-neutral-200 font-mono text-xs overflow-x-auto leading-relaxed max-h-96">
+            <pre
+              data-lenis-prevent
+              className="soft-input p-4 rounded-2xl text-[#181A20] font-mono text-xs overflow-x-auto leading-relaxed max-h-96"
+            >
               {breadcrumbSchemaJson}
             </pre>
           </div>

@@ -99,9 +99,9 @@ const DETAILED_CASE_STUDIES: Record<string, CaseStudyDetails> = {
       quote: "SamaXon turned our banquet hall from a simple local listing into a premium digital brand. The custom menu cost estimator lets parents structure tiers and book events directly. A total game-changer for our business.",
       author: "Manpreet Oberoi",
       role: "Managing Director",
-      photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200'
+      photoUrl: '/logo.png'
     },
-    screenshotUrl: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&q=80&w=800'
+    screenshotUrl: '/og-image.jpg'
   },
   'case-2': {
     id: 'case-2',
@@ -166,9 +166,9 @@ const DETAILED_CASE_STUDIES: Record<string, CaseStudyDetails> = {
       quote: "Operating a heritage resort requires expressing luxury. SamaXon designed an interface that looks like a high-end estate. Direct OTA commission outgo savings paid back the build cost in under 3 weeks.",
       author: "Shruti Sen",
       role: "Corporate Sales Head",
-      photoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200'
+      photoUrl: '/logo.png'
     },
-    screenshotUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800'
+    screenshotUrl: '/og-image.jpg'
   },
   'case-3': {
     id: 'case-3',
@@ -233,9 +233,9 @@ const DETAILED_CASE_STUDIES: Record<string, CaseStudyDetails> = {
       quote: "Our gym members expect high-end digital services. Getting automated membership sign-ups and schedules directly on our custom app modernised our entire club experience.",
       author: "Kabir Mehra",
       role: "Founder & Chief Coach",
-      photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200'
+      photoUrl: '/logo.png'
     },
-    screenshotUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=800'
+    screenshotUrl: '/og-image.jpg'
   }
 };
 
@@ -249,93 +249,105 @@ export default function CaseStudyDetail() {
   }
 
   return (
-    <div className="pt-28 pb-20 min-h-screen text-matte-black bg-soft-ivory relative" id={`case-detail-${study.id}`}>
-      <SEO 
+    <div
+      className="pt-24 sm:pt-28 pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left"
+      id={`case-detail-${study.id}`}
+    >
+      <SEO
         title={study.metaTitle}
         description={study.metaDesc}
         canonicalPath={`/case-study/${study.id}`}
         keywords={study.targetKeywords}
       />
 
-      <div className="max-w-5xl mx-auto px-6 relative z-10">
-        
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
         {/* Navigation Breadcrumb */}
-        <div className="mb-8">
-          <Link 
-            to="/case-studies" 
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#BFA15A] hover:text-[#111111] transition-colors uppercase"
+        <div>
+          <Link
+            to="/case-studies"
+            className="soft-pill px-4 py-2 text-[12.5px] inline-flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Case Studies
+            <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span>Back to Case Studies</span>
           </Link>
         </div>
 
-        {/* Header Block */}
-        <div className="space-y-6 mb-12">
+        {/* Header Bento */}
+        <div className="bento-surface p-6 sm:p-10 space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full text-[9px] font-mono bg-champagne-gold/15 text-[#BFA15A] border border-champagne-gold/25 font-bold uppercase tracking-wider">
+            <span className="soft-pill-indigo px-3.5 py-1 rounded-full text-xs font-semibold">
               {study.industry}
             </span>
-            <span className="px-3 py-1 rounded-full text-[9px] font-mono bg-neutral-900 text-white font-bold uppercase tracking-wider flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-champagne-gold" />
-              Elite Success Story
+            <span className="soft-pill-inset px-3.5 py-1 text-xs font-semibold text-[#171A24] inline-flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-[#6355E8]" />
+              <span>Architecture Case Study</span>
             </span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-display font-black tracking-tight text-neutral-900 leading-tight uppercase">
+          <h1 className="text-2xl sm:text-4xl font-bold text-[#171A24] leading-tight">
             {study.title}
           </h1>
 
-          <p className="text-xs text-[#8A8178] font-mono uppercase tracking-wide">
-            IMPLEMENTATION ARCHITECT: <span className="font-extrabold text-[#111111]">SAMAR KHAN (PRINCIPAL SYS ARCHITECT)</span> | STATUS: <span className="text-emerald-700 font-extrabold">LIVE & OPERATIONAL</span>
+          <p className="text-xs font-semibold text-[#5B6475]">
+            Principal Architect:{' '}
+            <span className="text-[#171A24]">Samar Khan (SamaXon Digital Solutions)</span> &middot;
+            Status: <span className="text-[#10B981]">Production Architecture</span>
           </p>
         </div>
 
         {/* Hero Visual Banner */}
-        <div className="relative rounded-3xl overflow-hidden shadow-md bg-neutral-950 min-h-[400px] mb-12">
-          <img 
-            src={study.screenshotUrl} 
-            alt={study.clientName}
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent" />
-          
-          <div className="absolute bottom-8 left-8 right-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <div className="bento-surface p-4 sm:p-5 space-y-4">
+          <div className="relative rounded-[20px] overflow-hidden bg-[#E9ECF1] h-[320px] sm:h-[400px]">
+            <img
+              src={study.screenshotUrl}
+              alt={study.clientName}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
+
+          <div className="soft-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-wider text-champagne-gold font-bold block">Enterprise Client</span>
-              <h2 className="text-2xl md:text-3xl font-display font-bold text-white uppercase">{study.clientName}</h2>
+              <span className="section-eyebrow block">Project Spotlight</span>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#171A24]">
+                {study.clientName}
+              </h2>
             </div>
-            
-            <div className="bg-[#111111]/90 border border-champagne-gold/25 p-4 rounded-2xl flex items-center gap-3.5 backdrop-blur-sm shrink-0">
-              <div className="w-10 h-10 bg-champagne-gold/10 rounded-xl flex items-center justify-center border border-champagne-gold/30">
-                <TrendingUp className="w-5.5 h-5.5 text-champagne-gold" />
-              </div>
+
+            <div className="soft-pill-mint px-4 py-2.5 rounded-[16px] flex items-center gap-2.5 shrink-0">
+              <TrendingUp className="w-5 h-5 text-white" />
               <div>
-                <span className="text-[9px] font-mono text-champagne-gold uppercase tracking-wider block font-bold">Key Growth Parameter</span>
-                <span className="text-sm md:text-base text-white font-display font-black uppercase tracking-wide">{study.results[0].split(' ').slice(-3).join(' ')}</span>
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-white/85 block">
+                  Key Outcome
+                </span>
+                <span className="text-sm font-bold text-white">
+                  {study.results[0].split(' ').slice(-3).join(' ')}
+                </span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Before / After Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-          
-          {/* Before Column */}
-          <div className="bg-rose-50/50 border border-rose-100 p-8 rounded-3xl space-y-6">
-            <div className="flex items-center gap-2.5 text-rose-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="soft-card p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-2.5 text-rose-600">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h3 className="font-display font-black text-sm uppercase tracking-wider">Historical Legacy Bottlenecks</h3>
+              <h3 className="font-bold text-base text-[#171A24]">Legacy Bottlenecks</h3>
             </div>
-            <p className="text-xs text-[#8A8178] leading-relaxed font-sans">{study.problem}</p>
-            
-            <div className="pt-4 border-t border-rose-100/50 space-y-3">
-              <h4 className="text-[9px] font-mono uppercase tracking-wider font-extrabold text-rose-900">Diagnostics Metrics:</h4>
+            <p className="text-[14px] text-[#5B6475] leading-relaxed">{study.problem}</p>
+
+            <div className="pt-4 border-t border-slate-900/[0.06] space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-600">
+                Before SamaXon:
+              </h4>
               <div className="space-y-2">
                 {study.beforeMetrics.map((bm, idx) => (
-                  <div key={idx} className="flex gap-2.5 items-center text-xs text-rose-800 font-semibold">
-                    <span className="w-1.5 h-1.5 bg-rose-500 rounded-full shrink-0" />
+                  <div
+                    key={idx}
+                    className="flex gap-2.5 items-center text-[13.5px] text-[#171A24] font-medium"
+                  >
+                    <span className="w-2 h-2 bg-rose-500 rounded-full shrink-0" />
                     <span>{bm}</span>
                   </div>
                 ))}
@@ -343,120 +355,125 @@ export default function CaseStudyDetail() {
             </div>
           </div>
 
-          {/* After Column */}
-          <div className="bg-emerald-50/40 border border-emerald-100 p-8 rounded-3xl space-y-6">
-            <div className="flex items-center gap-2.5 text-emerald-800">
+          <div className="soft-card p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-2.5 text-[#10B981]">
               <ShieldCheck className="w-5 h-5 shrink-0" />
-              <h3 className="font-display font-black text-sm uppercase tracking-wider">SamaXon Engineered Architectures</h3>
+              <h3 className="font-bold text-base text-[#171A24]">SamaXon Solution</h3>
             </div>
-            <p className="text-xs text-neutral-800 leading-relaxed font-sans">{study.solution}</p>
-            
-            <div className="pt-4 border-t border-emerald-100/50 space-y-3">
-              <h4 className="text-[9px] font-mono uppercase tracking-wider font-extrabold text-emerald-900">Success Milestones:</h4>
+            <p className="text-[14px] text-[#5B6475] leading-relaxed">{study.solution}</p>
+
+            <div className="pt-4 border-t border-slate-900/[0.06] space-y-2.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#10B981]">
+                After Implementation:
+              </h4>
               <div className="space-y-2">
                 {study.afterMetrics.map((am, idx) => (
-                  <div key={idx} className="flex gap-2.5 items-center text-xs text-emerald-800 font-extrabold">
-                    <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div
+                    key={idx}
+                    className="flex gap-2.5 items-center text-[13.5px] text-[#171A24] font-semibold"
+                  >
+                    <CheckCircle className="w-4 h-4 text-[#10B981] shrink-0" />
                     <span>{am}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-
         </div>
 
         {/* Detailed Technical Breakdown Stories */}
-        <div className="bg-white border border-[#D6B46A]/15 rounded-3xl p-8 md:p-12 space-y-10 mb-12">
-          
-          <div className="space-y-2 border-b border-neutral-100 pb-6">
-            <h3 className="font-display font-black text-lg text-neutral-900 uppercase">Technical Case Breakdown</h3>
-            <p className="text-xs text-[#8A8178]">Detailed execution logs, workflow architecture, and engineering strategies.</p>
+        <div className="bento-surface p-6 sm:p-10 space-y-8">
+          <div className="space-y-1 border-b border-slate-900/[0.06] pb-5">
+            <span className="section-eyebrow block">Engineering Deep Dive</span>
+            <h3 className="text-2xl font-bold text-[#171A24]">Technical Case Breakdown</h3>
           </div>
 
-          {study.detailedStory.map((sec, idx) => (
-            <div key={idx} className="space-y-4">
-              <h4 className="font-display font-extrabold text-base text-neutral-900 uppercase tracking-tight flex items-center gap-2">
-                <ChevronRight className="w-4.5 h-4.5 text-[#BFA15A]" />
-                {sec.sectionHeading}
-              </h4>
-              <div className="space-y-3.5 text-xs text-[#555555] leading-relaxed pl-6 font-sans">
-                {sec.paragraphs.map((p, pi) => (
-                  <p key={pi}>{p}</p>
-                ))}
+          <div className="space-y-6">
+            {study.detailedStory.map((sec, idx) => (
+              <div key={idx} className="soft-card p-6 space-y-3">
+                <h4 className="font-bold text-lg text-[#171A24] flex items-center gap-2">
+                  <ChevronRight className="w-4 h-4 text-[#6355E8]" />
+                  <span>{sec.sectionHeading}</span>
+                </h4>
+                <div className="space-y-3 text-[14.5px] text-[#5B6475] leading-relaxed">
+                  {sec.paragraphs.map((p, pi) => (
+                    <p key={pi}>{p}</p>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
 
           {/* Tech Stack Block */}
-          <div className="pt-6 border-t border-neutral-100 space-y-3.5">
-            <h4 className="text-[10px] font-mono uppercase tracking-wider font-extrabold text-[#111111] flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[#BFA15A]" />
-              System Stack &amp; Libraries:
+          <div className="pt-4 border-t border-slate-900/[0.06] space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8C96A8] flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[#6355E8]" />
+              <span>System Stack &amp; Libraries</span>
             </h4>
-            <div className="flex flex-wrap gap-2 pl-6">
+            <div className="flex flex-wrap gap-2">
               {study.techStack.map((tech, ti) => (
-                <span 
-                  key={ti} 
-                  className="px-3 py-1 bg-neutral-100 text-neutral-800 border border-neutral-200 text-[10px] font-mono font-bold rounded-lg uppercase tracking-wider"
+                <span
+                  key={ti}
+                  className="soft-pill-inset px-3.5 py-1.5 text-[12.5px] font-semibold text-[#171A24]"
                 >
                   {tech}
                 </span>
               ))}
             </div>
           </div>
-
         </div>
 
         {/* Testimonial Quotation */}
-        <div className="bg-[#111111] text-white border border-champagne-gold/25 rounded-3xl p-8 md:p-12 relative overflow-hidden mb-12">
-          <div className="absolute top-0 right-0 p-8 opacity-10">
-            <MessageSquare className="w-32 h-32 text-[#D6B46A]" />
-          </div>
+        <div className="soft-pill-indigo rounded-[26px] p-7 sm:p-10 space-y-4">
+          <span className="text-[11.5px] font-semibold uppercase tracking-wider text-white/80 block">
+            Client Feedback
+          </span>
 
-          <div className="space-y-6 relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-gold/15 border border-champagne-gold/25 text-champagne-gold text-[9px] font-bold font-mono uppercase tracking-widest">
-              Verified Client Endorsement
-            </div>
+          <p className="text-base sm:text-lg font-medium text-white italic leading-relaxed">
+            &ldquo;{study.testimonial.quote}&rdquo;
+          </p>
 
-            <p className="text-sm md:text-base font-display font-medium text-slate-100 italic leading-relaxed">
-              "{study.testimonial.quote}"
-            </p>
-
-            <div className="flex items-center gap-3 pt-4 border-t border-white/10">
-              {study.testimonial.photoUrl && (
-                <img 
-                  src={study.testimonial.photoUrl} 
-                  alt={study.testimonial.author}
-                  referrerPolicy="no-referrer"
-                  className="w-10 h-10 rounded-full object-cover border border-champagne-gold/30"
-                />
-              )}
-              <div>
-                <span className="font-bold text-[#FFFDF8] block text-xs uppercase font-mono tracking-wide">{study.testimonial.author}</span>
-                <span className="text-[#A89F91] block text-[10.5px] font-mono">{study.testimonial.role}, {study.clientName}</span>
-              </div>
+          <div className="flex items-center gap-3 pt-3 border-t border-white/15">
+            {study.testimonial.photoUrl && (
+              <img
+                src={study.testimonial.photoUrl}
+                alt={study.testimonial.author}
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 rounded-full object-cover border border-white/40"
+              />
+            )}
+            <div>
+              <span className="font-bold text-white block text-sm">
+                {study.testimonial.author}
+              </span>
+              <span className="text-white/80 block text-xs">
+                {study.testimonial.role}, {study.clientName}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Dynamic bottom action block */}
-        <div className="text-center bg-[#FFFDF8] border border-[#D6B46A]/20 p-8 rounded-3xl space-y-4">
-          <h4 className="font-display font-black text-sm text-neutral-900 uppercase">Upgrade Your Brand’s Technical Infrastructure</h4>
-          <p className="text-xs text-[#8A8178] max-w-lg mx-auto leading-relaxed">
-            Ready to secure direct, zero-commission bookings and rank at the top of local SEO search packs? We build custom-coded visual engines in 48 hours.
-          </p>
-          <button 
+        {/* Bottom CTA */}
+        <div className="bento-surface p-7 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <h4 className="text-xl font-bold text-[#171A24]">
+              Ready to upgrade your brand&rsquo;s digital platform?
+            </h4>
+            <p className="text-[14.5px] text-[#5B6475]">
+              Request a clickable 48-hour live demo tailored to your industry.
+            </p>
+          </div>
+          <button
+            type="button"
             onClick={() => {
               navigate('/contact');
               window.scrollTo(0, 0);
             }}
-            className="px-6 py-2.5 bg-matte-black hover:bg-[#1C1C1C] text-[#FFFDF8] hover:text-champagne-gold text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all border border-[#D6B46A]/15 cursor-pointer shadow-md inline-block font-mono"
+            className="soft-cta-dark px-6 py-3.5 text-[14px] shrink-0 self-start sm:self-center cursor-pointer"
           >
-            Initiate Your 48hr Build
+            <span>Request 48-Hour Demo</span>
           </button>
         </div>
-
       </div>
     </div>
   );

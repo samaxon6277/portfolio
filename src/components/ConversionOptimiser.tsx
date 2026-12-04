@@ -1,39 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, Calendar, Zap, X } from 'lucide-react';
+import { MessageSquare, Calendar, ArrowRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
+import { getWhatsAppInquiryUrl } from '../config/siteConfig';
+import { CustomTooltip } from './ui/CustomTooltip';
 
 export default function ConversionOptimiser() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [phoneWhatsapp, setPhoneWhatsapp] = useState(SITE_CONFIG.phoneWhatsappRaw);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const loadSettings = () => {
-      try {
-        const stored = localStorage.getItem('samaxon_website_settings');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          const rawPhone = parsed.phoneWhatsapp || SITE_CONFIG.phoneWhatsappRaw;
-          const sanitized = rawPhone.replace(/[^\d]/g, '');
-          setPhoneWhatsapp(sanitized || SITE_CONFIG.phoneWhatsappRaw);
-        }
-      } catch (e) {
-        // Safe fail
-      }
-    };
-
-    loadSettings();
-    window.addEventListener('samaxon_website_settings_updated', loadSettings);
-    return () => {
-      window.removeEventListener('samaxon_website_settings_updated', loadSettings);
-    };
-  }, []);
-
-  // Click outside to close the expandable floating menu - ONLY when open to prevent race conditions
   useEffect(() => {
     if (!isOpen) return;
 
@@ -53,7 +30,9 @@ export default function ConversionOptimiser() {
 
   const handleWhatsAppClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const url = getWhatsAppInquiryUrl('Hello SamaXon team, I would like to discuss initiating a 48-hour digital build.');
+    const url = getWhatsAppInquiryUrl(
+      'Hello SamaXon team, I would like to discuss a 48-hour interactive prototype for my project.'
+    );
     window.open(url, '_blank', 'noopener,noreferrer');
     setIsOpen(false);
   };
@@ -64,95 +43,73 @@ export default function ConversionOptimiser() {
     setIsOpen(false);
   };
 
-  const handleStartProject = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigate('/contact', { state: { source: 'floating-cta-start-project' } });
-    setIsOpen(false);
-  };
-
-  const toggleMenu = () => {
-    setIsOpen(prev => !prev);
-  };
-
-  // Hide on Admin Panel to avoid covering control dashboards (safe early return after hooks)
-  if (location.pathname === '/admin') return null;
+  // Hide on Admin Panel or Contact page so it never overlaps form submit buttons
+  if (location.pathname.startsWith('/admin') || location.pathname === '/contact') {
+    return null;
+  }
 
   return (
     <div id="conversion-optimiser-global-hooks">
-      {/* UNIFIED EXPANDABLE FLOATING ACTION BUTTON (FAB) FOR ALL SCREEN SIZES */}
-      <div 
+      <div
         ref={containerRef}
-        className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 flex flex-col items-end font-sans"
+        className="fixed bottom-4 right-4 z-40 flex flex-col items-end font-sans"
       >
-        {/* Expanded Action Stack */}
         <AnimatePresence>
           {isOpen && (
-            <motion.div 
-              initial={{ opacity: 0, y: 15, scale: 0.88 }}
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.88 }}
-              transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              className="flex flex-col items-end gap-2.5 mb-3"
+              exit={{ opacity: 0, y: 10, scale: 0.92 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col items-end gap-2 mb-2.5 p-2 rounded-[20px] bg-[#F6F7FA]/95 backdrop-blur-xl border border-white/95 shadow-[0_20px_44px_-12px_rgba(23,26,36,0.14),0_0_0_1px_rgba(15,23,42,0.06)]"
             >
-              {/* Action 1: Start Project */}
-              <motion.button
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={handleStartProject}
-                className="flex items-center gap-2 px-4 py-2.5 bg-champagne-gold text-matte-black rounded-full shadow-[0_8px_20px_-4px_rgba(214,180,106,0.38)] hover:shadow-[0_12px_28px_-4px_rgba(214,180,106,0.5)] font-bold text-[10.5px] uppercase tracking-[0.12em] whitespace-nowrap border border-white/30 cursor-pointer transition-all duration-200"
-              >
-                <Zap className="w-3.5 h-3.5 text-matte-black fill-current" />
-                <span>Start Project</span>
-              </motion.button>
-
-              {/* Action 2: Book Consultation */}
-              <motion.button
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+              <button
+                type="button"
                 onClick={handleBookConsultation}
-                className="flex items-center gap-2 px-4 py-2.5 bg-matte-black/95 backdrop-blur-md text-soft-ivory rounded-full shadow-[0_8px_20px_-4px_rgba(17,17,17,0.3)] hover:shadow-[0_12px_28px_-4px_rgba(17,17,17,0.45)] font-bold text-[10.5px] uppercase tracking-[0.12em] whitespace-nowrap border border-champagne-gold/30 cursor-pointer hover:border-champagne-gold transition-all duration-200"
+                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-[#FAFBFD] text-[#171A24] rounded-full shadow-[0_4px_10px_-2px_rgba(23,26,36,0.06)] font-semibold text-xs whitespace-nowrap border border-slate-900/[0.06] cursor-pointer transition-all"
               >
-                <Calendar className="w-3.5 h-3.5 text-champagne-gold" />
-                <span>Consultation</span>
-              </motion.button>
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+                  <span>Request 48h Demo</span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#8C96A8]" strokeWidth={1.85} />
+              </button>
 
-              {/* Action 3: WhatsApp Chat */}
-              <motion.button
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+              <button
+                type="button"
                 onClick={handleWhatsAppClick}
-                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-full shadow-[0_8px_20px_-4px_rgba(16,185,129,0.35)] hover:shadow-[0_12px_28px_-4px_rgba(16,185,129,0.48)] font-bold text-[10.5px] uppercase tracking-[0.12em] whitespace-nowrap border border-emerald-400/20 cursor-pointer hover:bg-emerald-700 transition-all duration-200"
+                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-[linear-gradient(135deg,#34D399_0%,#10B981_100%)] hover:brightness-105 text-white rounded-full shadow-[0_8px_18px_-4px_rgba(16,185,129,0.32)] font-semibold text-xs whitespace-nowrap border border-white/25 cursor-pointer transition-all"
               >
-                <MessageSquare className="w-3.5 h-3.5 fill-white text-white" />
-                <span>WhatsApp Chat</span>
-              </motion.button>
+                <span className="flex items-center gap-2">
+                  <MessageSquare className="w-3.5 h-3.5 text-white" strokeWidth={1.85} />
+                  <span>WhatsApp Studio Desk</span>
+                </span>
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Master FAB Trigger Button */}
-        <motion.button
-          onClick={toggleMenu}
-          whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.94 }}
-          className="w-13 h-13 md:w-15 md:h-15 rounded-full bg-champagne-gold text-matte-black flex items-center justify-center shadow-[0_10px_28px_-4px_rgba(214,180,106,0.45)] hover:shadow-[0_16px_36px_-4px_rgba(214,180,106,0.6)] border border-white/40 cursor-pointer focus:outline-none relative overflow-hidden group transition-shadow duration-300"
-          title="SamaXon Quick Actions"
+        {/* Compact Circular Soft-3D Quick Action Trigger */}
+        <CustomTooltip
+          content={isOpen ? 'Close quick chat' : 'Quick Studio Chat'}
+          position="left"
         >
-          {/* Subtle sheen effect */}
-          <span className="absolute inset-0 bg-white/15 opacity-0 group-hover:opacity-100 transition-opacity" />
-          
-          <motion.div
-            animate={{ rotate: isOpen ? 135 : 0 }}
-            transition={{ type: "spring", stiffness: 280, damping: 22 }}
-            className="flex items-center justify-center"
+          <motion.button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.95 }}
+            className="relative w-11 h-11 rounded-full bg-white text-[#171A24] flex items-center justify-center shadow-[0_12px_28px_-6px_rgba(23,26,36,0.14),0_2px_6px_-1px_rgba(23,26,36,0.06),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.08] hover:border-[#6355E8]/35 cursor-pointer focus:outline-none transition-all"
+            aria-label="Quick Studio Contact"
           >
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-white" />
             {isOpen ? (
-              <X className="w-5 h-5 md:w-6 md:h-6 text-matte-black" />
+              <X className="w-4 h-4 text-[#5B6475]" strokeWidth={1.85} />
             ) : (
-              <Zap className="w-5 h-5 md:w-6 md:h-6 text-matte-black fill-matte-black/10" />
+              <MessageSquare className="w-4 h-4 text-[#6355E8]" strokeWidth={1.85} />
             )}
-          </motion.div>
-        </motion.button>
+          </motion.button>
+        </CustomTooltip>
       </div>
     </div>
   );

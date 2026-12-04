@@ -240,42 +240,42 @@ export default function WebsiteContentBriefGenerator() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-neutral-900" id="content-brief-generator-tool">
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="content-brief-generator-tool">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#111111] text-white border border-[#D6B46A]/30 relative overflow-hidden shadow-xl">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D6B46A]/20 border border-[#D6B46A]/40 text-[#D6B46A] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
               <FileEdit className="w-3.5 h-3.5" />
               <span>Editorial Strategy & SEO Briefing</span>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 border border-white/15"
+              className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+              <RotateCcw className="w-3.5 h-3.5 text-rose-500" />
               <span>Reset</span>
             </button>
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#151821]">
             Website Content Brief Generator
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
             Generate high-performance content briefs with precise search intent calibration, structured H1/H2/H3 outlines, keyword distribution matrices, People-Also-Ask targets, and conversion anchor guidelines for copywriters and digital agencies.
           </p>
         </div>
       </div>
 
       {/* Input Parameters Form */}
-      <form onSubmit={handleGenerate} className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-xs space-y-6">
-        <div className="border-b border-neutral-100 pb-3">
-          <h3 className="font-display text-base font-bold text-neutral-900">
+      <form onSubmit={handleGenerate} className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-6">
+        <div className="border-b border-black/[0.06] pb-3">
+          <h3 className="font-display text-base font-bold text-[#151821]">
             Page Strategy & Keyword Anchors
           </h3>
-          <p className="text-xs text-neutral-500">Provide topic parameters to generate the comprehensive brief.</p>
+          <p className="text-xs text-[#5A6275]">Provide topic parameters to generate the comprehensive brief.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -289,7 +289,7 @@ export default function WebsiteContentBriefGenerator() {
                 type="text"
                 value={inputs.topic}
                 onChange={(e) => setInputs({ ...inputs, topic: e.target.value })}
-                className="w-full h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="w-full h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
                 required
               />
             </FormField>
@@ -304,7 +304,7 @@ export default function WebsiteContentBriefGenerator() {
               type="text"
               value={inputs.primaryKeyword}
               onChange={(e) => setInputs({ ...inputs, primaryKeyword: e.target.value })}
-              className="w-full h-11 px-4 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="w-full h-11 px-4 text-xs font-mono soft-input rounded-xl focus:outline-none"
               required
             />
           </FormField>
@@ -330,7 +330,7 @@ export default function WebsiteContentBriefGenerator() {
                 rows={2}
                 value={inputs.secondaryKeywords}
                 onChange={(e) => setInputs({ ...inputs, secondaryKeywords: e.target.value })}
-                className="w-full p-3 text-xs font-mono bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="w-full p-3 text-xs font-mono soft-input rounded-xl focus:outline-none"
               />
             </FormField>
           </div>
@@ -343,7 +343,7 @@ export default function WebsiteContentBriefGenerator() {
               type="text"
               value={inputs.targetAudience}
               onChange={(e) => setInputs({ ...inputs, targetAudience: e.target.value })}
-              className="w-full h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="w-full h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
             />
           </FormField>
 
@@ -367,7 +367,7 @@ export default function WebsiteContentBriefGenerator() {
                 type="text"
                 value={inputs.uniqueValueProp}
                 onChange={(e) => setInputs({ ...inputs, uniqueValueProp: e.target.value })}
-                className="w-full h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+                className="w-full h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
               />
             </FormField>
           </div>
@@ -380,7 +380,7 @@ export default function WebsiteContentBriefGenerator() {
               type="text"
               value={inputs.callToAction}
               onChange={(e) => setInputs({ ...inputs, callToAction: e.target.value })}
-              className="w-full h-11 px-4 text-xs bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#D6B46A]"
+              className="w-full h-11 px-4 text-xs soft-input rounded-xl focus:outline-none"
             />
           </FormField>
 
@@ -401,11 +401,11 @@ export default function WebsiteContentBriefGenerator() {
           <button
             type="submit"
             disabled={isGenerating}
-            className="px-6 py-3 rounded-xl bg-[#111111] hover:bg-[#222222] text-[#D6B46A] text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md flex items-center gap-2"
+            className="px-6 py-3 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center gap-2"
           >
             {isGenerating ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D6B46A]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
                 <span>Compiling Brief...</span>
               </>
             ) : (
@@ -420,13 +420,13 @@ export default function WebsiteContentBriefGenerator() {
 
       {/* Generated Brief Dashboard */}
       <div className="space-y-6 animate-fade-in">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl soft-card-elevated">
           <div>
-            <h3 className="font-display text-base font-bold text-neutral-900">
+            <h3 className="font-display text-base font-bold text-[#151821]">
               Content Brief & Editorial Specification
             </h3>
-            <p className="text-xs text-neutral-500">
-              Targeting: <span className="font-mono font-bold text-[#8F722E]">{inputs.primaryKeyword}</span>
+            <p className="text-xs text-[#5A6275]">
+              Targeting: <span className="font-mono font-bold text-[#6355E8]">{inputs.primaryKeyword}</span>
             </p>
           </div>
 
@@ -453,29 +453,32 @@ export default function WebsiteContentBriefGenerator() {
 
         {/* Tab 1: Executive Dossier */}
         {activeTab === 'brief' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-6 animate-fade-in">
+          <div className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80">
-                <span className="text-[10px] uppercase font-bold text-neutral-400">Target Word Count</span>
-                <p className="text-sm font-bold text-neutral-900 mt-1">{inputs.wordCountTarget}</p>
+              <div className="p-4 rounded-2xl soft-card-elevated">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Target Word Count</span>
+                <p className="text-sm font-bold text-[#151821] mt-1">{inputs.wordCountTarget}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80">
-                <span className="text-[10px] uppercase font-bold text-neutral-400">Search Intent</span>
-                <p className="text-sm font-bold text-neutral-900 mt-1 truncate">{inputs.searchIntent.split('(')[0]}</p>
+              <div className="p-4 rounded-2xl soft-card-elevated">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Search Intent</span>
+                <p className="text-sm font-bold text-[#151821] mt-1 truncate">{inputs.searchIntent.split('(')[0]}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80">
-                <span className="text-[10px] uppercase font-bold text-neutral-400">Voice & Tone</span>
-                <p className="text-sm font-bold text-neutral-900 mt-1">{inputs.toneOfVoice.split(',')[0]}</p>
+              <div className="p-4 rounded-2xl soft-card-elevated">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Voice & Tone</span>
+                <p className="text-sm font-bold text-[#151821] mt-1">{inputs.toneOfVoice.split(',')[0]}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80">
-                <span className="text-[10px] uppercase font-bold text-neutral-400">Slug Target</span>
-                <p className="text-xs font-mono text-[#8F722E] font-bold mt-1 truncate">/{generatedBrief.slug}</p>
+              <div className="p-4 rounded-2xl soft-card-elevated">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Slug Target</span>
+                <p className="text-xs font-mono text-[#6355E8] font-bold mt-1 truncate">/{generatedBrief.slug}</p>
               </div>
             </div>
 
             {/* Markdown Viewer */}
-            <div className="p-6 rounded-2xl bg-neutral-50/70 border border-neutral-200 font-sans text-xs leading-relaxed text-neutral-800 space-y-4">
-              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed">
+            <div className="p-6 rounded-2xl soft-input font-sans text-xs leading-relaxed text-[#151821] space-y-4">
+              <pre
+                data-lenis-prevent
+                className="whitespace-pre-wrap font-sans text-xs leading-relaxed overflow-y-auto max-h-[550px]"
+              >
                 {generatedBrief.fullMarkdown}
               </pre>
             </div>
@@ -484,12 +487,12 @@ export default function WebsiteContentBriefGenerator() {
 
         {/* Tab 2: Outline */}
         {activeTab === 'outline' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-4 animate-fade-in">
+          <div className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-4 animate-fade-in">
             <div>
-              <h4 className="font-display text-base font-bold text-neutral-900">
+              <h4 className="font-display text-base font-bold text-[#151821]">
                 Sequential Heading Hierarchy (H1 &rarr; H2 &rarr; H3)
               </h4>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-[#5A6275]">
                 Structured to satisfy user search queries with logical progressive depth.
               </p>
             </div>
@@ -500,28 +503,28 @@ export default function WebsiteContentBriefGenerator() {
                   key={idx}
                   className={`p-4 rounded-2xl border transition-all ${
                     item.level === 'H1'
-                      ? 'bg-[#111111] text-white border-[#D6B46A]/40 shadow-sm'
+                      ? 'soft-card-elevated border-[#6355E8]/30 bg-[#6355E8]/[0.04]'
                       : item.level === 'H2'
-                      ? 'bg-neutral-50 border-neutral-200 ml-0 sm:ml-4'
-                      : 'bg-white border-neutral-200 ml-0 sm:ml-8'
+                      ? 'soft-card-elevated border-white/90 ml-0 sm:ml-4'
+                      : 'soft-input border-black/[0.04] ml-0 sm:ml-8'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                       item.level === 'H1'
-                        ? 'bg-[#D6B46A] text-[#111111]'
+                        ? 'bg-[#6355E8] text-white'
                         : item.level === 'H2'
-                        ? 'bg-neutral-200 text-neutral-800'
-                        : 'bg-neutral-100 text-neutral-600'
+                        ? 'bg-[#6355E8]/15 text-[#6355E8]'
+                        : 'bg-white text-[#5A6275]'
                     }`}>
                       {item.level}
                     </span>
-                    <h5 className={`font-bold text-xs sm:text-sm ${item.level === 'H1' ? 'text-white' : 'text-neutral-900'}`}>
+                    <h5 className="font-bold text-xs sm:text-sm text-[#151821]">
                       {item.title}
                     </h5>
                   </div>
-                  <p className={`text-xs mt-1.5 ${item.level === 'H1' ? 'text-neutral-300' : 'text-neutral-600'}`}>
-                    <strong>Mandate: </strong>{item.notes}
+                  <p className="text-xs mt-1.5 text-[#5A6275]">
+                    <strong className="text-[#151821]">Mandate: </strong>{item.notes}
                   </p>
                 </div>
               ))}
@@ -531,40 +534,40 @@ export default function WebsiteContentBriefGenerator() {
 
         {/* Tab 3: SEO Matrix */}
         {activeTab === 'seo-matrix' && (
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-6 animate-fade-in">
+          <div className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-6 animate-fade-in">
             <div>
-              <h4 className="font-display text-base font-bold text-neutral-900">
+              <h4 className="font-display text-base font-bold text-[#151821]">
                 Metadata & Keyword Placement Matrix
               </h4>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-[#5A6275]">
                 Ensure strict alignment with Google search ranking guidelines.
               </p>
             </div>
 
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500">Recommended Title Tag</span>
-                <p className="text-xs font-bold text-neutral-900">{generatedBrief.metaTitle}</p>
-                <span className="text-[10px] font-mono text-neutral-400 block">{generatedBrief.metaTitle.length} characters</span>
+              <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Recommended Title Tag</span>
+                <p className="text-xs font-bold text-[#151821]">{generatedBrief.metaTitle}</p>
+                <span className="text-[10px] font-mono text-[#8E96A8] block">{generatedBrief.metaTitle.length} characters</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-neutral-500">Recommended Meta Description</span>
-                <p className="text-xs text-neutral-700 leading-relaxed">{generatedBrief.metaDescription}</p>
-                <span className="text-[10px] font-mono text-neutral-400 block">{generatedBrief.metaDescription.length} characters</span>
+              <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
+                <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Recommended Meta Description</span>
+                <p className="text-xs text-[#5A6275] leading-relaxed">{generatedBrief.metaDescription}</p>
+                <span className="text-[10px] font-mono text-[#8E96A8] block">{generatedBrief.metaDescription.length} characters</span>
               </div>
 
               <div className="pt-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#151821] block mb-2">
                   People Also Ask / FAQ Section Targets
                 </span>
                 <div className="space-y-2">
                   {generatedBrief.questionsToAnswer.map((q, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-white border border-neutral-200 text-xs flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#111111] text-[#D6B46A] text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <div key={idx} className="p-3 rounded-xl soft-card-elevated text-xs flex items-center gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-[#6355E8]/15 text-[#6355E8] text-[10px] font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-neutral-800 font-medium">{q}</span>
+                      <span className="text-[#151821] font-medium">{q}</span>
                     </div>
                   ))}
                 </div>

@@ -25,12 +25,15 @@ export default function CustomExportControls({
   className = '',
   compact = false
 }: CustomExportControlsProps) {
+  const pillBtnClass =
+    'px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#6355E8]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 cursor-pointer flex items-center gap-1.5';
+
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {copyText && (
-        <CustomCopyButton 
-          text={copyText} 
-          label={copyLabel} 
+        <CustomCopyButton
+          text={copyText}
+          label={copyLabel}
           variant={compact ? 'secondary' : 'primary'}
         />
       )}
@@ -39,10 +42,10 @@ export default function CustomExportControls({
         <button
           type="button"
           onClick={onExportMarkdown}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+          className={pillBtnClass}
           title="Download Markdown (.md)"
         >
-          <FileText className="w-3.5 h-3.5 text-neutral-500" />
+          <FileText className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
           <span>Markdown</span>
         </button>
       )}
@@ -51,10 +54,10 @@ export default function CustomExportControls({
         <button
           type="button"
           onClick={onExportJson}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+          className={pillBtnClass}
           title="Download Structured JSON (.json)"
         >
-          <Code2 className="w-3.5 h-3.5 text-neutral-500" />
+          <Code2 className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
           <span>JSON</span>
         </button>
       )}
@@ -63,10 +66,10 @@ export default function CustomExportControls({
         <button
           type="button"
           onClick={onExportTxt}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+          className={pillBtnClass}
           title="Download Plain Text (.txt)"
         >
-          <Download className="w-3.5 h-3.5 text-neutral-500" />
+          <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
           <span>TXT</span>
         </button>
       )}
@@ -75,10 +78,10 @@ export default function CustomExportControls({
         <button
           type="button"
           onClick={onExportCsv}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+          className={pillBtnClass}
           title="Download Spreadsheet (.csv)"
         >
-          <Table className="w-3.5 h-3.5 text-neutral-500" />
+          <Table className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
           <span>CSV</span>
         </button>
       )}
@@ -87,10 +90,10 @@ export default function CustomExportControls({
         <button
           type="button"
           onClick={onPrint}
-          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200 hover:border-neutral-300 shadow-xs transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+          className={pillBtnClass}
           title="Print Friendly View"
         >
-          <Printer className="w-3.5 h-3.5 text-neutral-500" />
+          <Printer className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
           <span>Print</span>
         </button>
       )}

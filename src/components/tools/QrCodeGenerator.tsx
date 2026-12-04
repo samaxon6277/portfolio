@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import CustomSelect from '../CustomSelect';
 import CustomSlider from '../ui/CustomSlider';
+import CustomColorPicker from '../ui/CustomColorPicker';
 import FormField from '../ui/FormField';
 import CustomInput from '../ui/CustomInput';
 import CustomTextarea from '../ui/CustomTextarea';
@@ -30,19 +31,19 @@ export type QrErrorCorrection = 'L' | 'M' | 'Q' | 'H';
 
 // Color Presets
 const FOREGROUND_COLORS = [
-  { name: 'Matte Black', hex: '#111111' },
-  { name: 'Champagne Gold', hex: '#D6B46A' },
-  { name: 'Deep Charcoal', hex: '#262626' },
-  { name: 'Rich Bronze', hex: '#5B4019' },
+  { name: 'Deep Slate Ink', hex: '#171A24' },
+  { name: 'Electric Indigo', hex: '#6355E8' },
+  { name: 'Sky Cyan', hex: '#0284C7' },
+  { name: 'Emerald Mint', hex: '#059669' },
   { name: 'Navy Midnight', hex: '#0F172A' },
-  { name: 'Forest Emerald', hex: '#064E3B' }
+  { name: 'Deep Charcoal', hex: '#262626' }
 ];
 
 const BACKGROUND_COLORS = [
   { name: 'Pure White', hex: '#FFFFFF' },
-  { name: 'Soft Ivory', hex: '#FFFDF8' },
-  { name: 'Pearl Mist', hex: '#F8F4EE' },
-  { name: 'Matte Black', hex: '#111111' }
+  { name: 'Soft Cloud', hex: '#F6F7FA' },
+  { name: 'Cool Mist', hex: '#EEF0F4' },
+  { name: 'Deep Slate Ink', hex: '#171A24' }
 ];
 
 // Helper to calculate relative luminance & contrast ratio
@@ -70,11 +71,11 @@ export default function QrCodeGenerator() {
   const [contentType, setContentType] = useState<QrContentType>('url');
 
   // Payload fields
-  const [url, setUrl] = useState('https://samaxon.com');
+  const [url, setUrl] = useState('https://samaxon.site');
   const [text, setText] = useState('SamaXon Digital Solutions — Premium Web Design & High-Conversion Architecture');
   
   // Email fields
-  const [emailTo, setEmailTo] = useState('contact@samaxon.com');
+  const [emailTo, setEmailTo] = useState('contact@samaxon.site');
   const [emailSubject, setEmailSubject] = useState('Project Inquiry: High-Conversion Website');
   const [emailBody, setEmailBody] = useState('Hello SamaXon team, I would like to schedule an architectural consultation for our company.');
   
@@ -96,21 +97,21 @@ export default function QrCodeGenerator() {
   const [vcardOrg, setVcardOrg] = useState('SamaXon Digital Solutions');
   const [vcardTitle, setVcardTitle] = useState('Principal Digital Architect');
   const [vcardPhone, setVcardPhone] = useState('+919876543210');
-  const [vcardEmail, setVcardEmail] = useState('contact@samaxon.com');
-  const [vcardUrl, setVcardUrl] = useState('https://samaxon.com');
+  const [vcardEmail, setVcardEmail] = useState('contact@samaxon.site');
+  const [vcardUrl, setVcardUrl] = useState('https://samaxon.site');
 
   // SMS fields
   const [smsNumber, setSmsNumber] = useState('+919876543210');
   const [smsMessage, setSmsMessage] = useState('Requesting website portfolio and pricing guide.');
 
   // Event fields
-  const [eventTitle, setEventTitle] = useState('SamaXon Luxury Digital Showcase');
-  const [eventLocation, setEventLocation] = useState('Taj Palace, New Delhi / Virtual');
+  const [eventTitle, setEventTitle] = useState('SamaXon Digital Showcase');
+  const [eventLocation, setEventLocation] = useState('New Delhi / Virtual');
   const [eventStartDate, setEventStartDate] = useState('2026-10-15T18:00');
   const [eventEndDate, setEventEndDate] = useState('2026-10-15T21:00');
 
   // QR Customization
-  const [fgColor, setFgColor] = useState('#111111');
+  const [fgColor, setFgColor] = useState('#171A24');
   const [bgColor, setBgColor] = useState('#FFFFFF');
   const [qrSize, setQrSize] = useState<number>(1024);
   const [errorCorrection, setErrorCorrection] = useState<QrErrorCorrection>('H');
@@ -134,7 +135,7 @@ export default function QrCodeGenerator() {
   const rawQrPayload = useMemo(() => {
     switch (contentType) {
       case 'url':
-        return url.trim() || 'https://samaxon.com';
+        return url.trim() || 'https://samaxon.site';
       case 'text':
         return text.trim() || 'SamaXon';
       case 'email': {
@@ -177,7 +178,7 @@ DESCRIPTION:Organized by SamaXon Digital Solutions
 END:VEVENT`;
       }
       default:
-        return 'https://samaxon.com';
+        return 'https://samaxon.site';
     }
   }, [
     contentType, url, text, emailTo, emailSubject, emailBody, 
@@ -347,8 +348,8 @@ END:VEVENT`;
 
   const handleReset = () => {
     setContentType('url');
-    setUrl('https://samaxon.com');
-    setFgColor('#111111');
+    setUrl('https://samaxon.site');
+    setFgColor('#171A24');
     setBgColor('#FFFFFF');
     setQrSize(1024);
     setErrorCorrection('H');
@@ -361,24 +362,24 @@ END:VEVENT`;
   return (
     <div className="space-y-10 text-left" id="qr-code-generator-tool">
       {/* Hero Header */}
-      <div className="bg-[#111111] text-[#FFFDF8] border border-[#D6B46A]/25 rounded-[32px] p-8 sm:p-12 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D6B46A]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#6355E8]/[0.06] rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
-            <CustomBadge variant="gold" size="md" icon={<QrCode className="w-3 h-3" />}>
+            <CustomBadge variant="indigo" size="md" icon={<QrCode className="w-3 h-3" />}>
               Vector & Print Engine
             </CustomBadge>
-            <span className="text-[10px] font-mono text-[#D6B46A]/80 uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-[#6355E8] font-bold uppercase tracking-wider">
               Zero Server Uploads · 100% Private
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
-            Custom High-Resolution <span className="text-[#D6B46A]">QR Code</span> Generator
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#171A24]">
+            Custom High-Resolution <span className="text-[#6355E8]">QR Code</span> Generator
           </h2>
 
-          <p className="text-sm sm:text-base text-neutral-300 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-[#5B6475] leading-relaxed font-normal">
             Create publication-grade, vector-crisp QR codes for websites, WhatsApp, Wi-Fi access, vCards, and marketing collateral. Customize brand colors, quiet margins, and center logos with real-time scan verification.
           </p>
         </div>
@@ -387,17 +388,17 @@ END:VEVENT`;
       {/* Main Grid: Builder Controls (Left) vs Live Preview & Downloads (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Input Forms & Settings (7 cols) */}
-        <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-7">
+        <div className="lg:col-span-7 soft-card-elevated p-6 sm:p-8 space-y-7">
           {/* Header with Type Selector */}
-          <div className="flex items-center justify-between border-b border-[#D6B46A]/20 pb-4">
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">Content Type</span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">Choose QR Data Paradigm</h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Content Type</span>
+              <h3 className="font-display text-lg font-bold text-[#171A24]">Choose QR Data Paradigm</h3>
             </div>
             <button
               type="button"
               onClick={handleReset}
-              className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+              className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
             >
               <RefreshCw className="w-3 h-3" />
               <span>Reset</span>
@@ -426,11 +427,11 @@ END:VEVENT`;
                   onClick={() => setContentType(item.id as QrContentType)}
                   className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#111111] border-[#D6B46A] text-[#D6B46A] shadow-md'
-                      : 'bg-[#FAF6F0] border-[#D6B46A]/20 text-[#111111] hover:border-[#D6B46A]'
+                      ? 'soft-pill-primary text-white border-transparent shadow-sm'
+                      : 'bg-[#F6F7FA] border-slate-900/[0.06] text-[#171A24] hover:border-[#6355E8]/40'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isSelected ? 'text-[#D6B46A]' : 'text-[#8A8178]'}`} />
+                  <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#5B6475]'}`} />
                   <span className="text-[10px] font-bold truncate max-w-full">{item.label}</span>
                 </button>
               );
@@ -438,7 +439,7 @@ END:VEVENT`;
           </div>
 
           {/* Dynamic Content Form */}
-          <div className="p-5 bg-[#FAF6F0]/60 border border-[#D6B46A]/25 rounded-2xl space-y-4">
+          <div className="p-5 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-2xl space-y-4">
             {contentType === 'url' && (
               <FormField
                 label="Destination Website URL"
@@ -709,38 +710,28 @@ END:VEVENT`;
 
           {/* Styling & Color Controls */}
           <div className="space-y-4 pt-2">
-            <h4 className="font-display text-sm font-bold text-[#111111] uppercase tracking-wider">
+            <h4 className="font-display text-sm font-bold text-[#171A24] uppercase tracking-wider">
               Color Palette & Visual Styling
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Foreground Color */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-[#111111]">
-                  Pattern Foreground Color
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={fgColor}
-                    onChange={(e) => setFgColor(e.target.value)}
-                    className="w-10 h-10 rounded-xl border border-[#D6B46A]/40 p-1 cursor-pointer bg-white"
-                  />
-                  <CustomInput
-                    value={fgColor}
-                    onChange={(e) => setFgColor(e.target.value)}
-                    className="font-mono uppercase"
-                  />
-                </div>
+                <CustomColorPicker
+                  label="Pattern Foreground Color"
+                  value={fgColor}
+                  onChange={setFgColor}
+                  presets={FOREGROUND_COLORS.map(c => c.hex)}
+                />
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   {FOREGROUND_COLORS.map(c => (
                     <button
                       key={c.hex}
                       type="button"
                       onClick={() => setFgColor(c.hex)}
-                      className="w-6 h-6 rounded-lg border border-neutral-300 transition-transform hover:scale-110"
+                      className="w-6 h-6 rounded-lg border border-slate-900/15 transition-transform hover:scale-110 cursor-pointer"
                       style={{ backgroundColor: c.hex }}
-                      title={c.name}
+                      aria-label={c.name}
                     />
                   ))}
                 </div>
@@ -748,31 +739,21 @@ END:VEVENT`;
 
               {/* Background Color */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-[#111111]">
-                  Quiet Zone Background Color
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={bgColor}
-                    onChange={(e) => setBgColor(e.target.value)}
-                    className="w-10 h-10 rounded-xl border border-[#D6B46A]/40 p-1 cursor-pointer bg-white"
-                  />
-                  <CustomInput
-                    value={bgColor}
-                    onChange={(e) => setBgColor(e.target.value)}
-                    className="font-mono uppercase"
-                  />
-                </div>
+                <CustomColorPicker
+                  label="Quiet Zone Background Color"
+                  value={bgColor}
+                  onChange={setBgColor}
+                  presets={BACKGROUND_COLORS.map(c => c.hex)}
+                />
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
                   {BACKGROUND_COLORS.map(c => (
                     <button
                       key={c.hex}
                       type="button"
                       onClick={() => setBgColor(c.hex)}
-                      className="w-6 h-6 rounded-lg border border-neutral-300 transition-transform hover:scale-110"
+                      className="w-6 h-6 rounded-lg border border-slate-900/15 transition-transform hover:scale-110 cursor-pointer"
                       style={{ backgroundColor: c.hex }}
-                      title={c.name}
+                      aria-label={c.name}
                     />
                   ))}
                 </div>
@@ -789,7 +770,7 @@ END:VEVENT`;
           </div>
 
           {/* Advanced Technical Controls: Error Correction, Margins, Dimensions */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#D6B46A]/15">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-900/[0.06]">
             <FormField
               label="Error Correction"
               description="Restoration capability if printed QR is damaged or obscured"
@@ -839,11 +820,11 @@ END:VEVENT`;
           </div>
 
           {/* Optional Center Logo Upload */}
-          <div className="p-4 bg-[#FAF6F0] border border-[#D6B46A]/20 rounded-2xl space-y-3">
+          <div className="p-4 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-[#111111] block">Affix Center Brand Logo (Optional)</span>
-                <span className="text-[11px] text-[#8A8178]">Adds your brand mark in the center of the QR matrix</span>
+                <span className="text-xs font-bold text-[#171A24] block">Affix Center Brand Logo (Optional)</span>
+                <span className="text-[11px] text-[#5B6475]">Adds your brand mark in the center of the QR matrix</span>
               </div>
 
               {logoDataUrl ? (
@@ -859,7 +840,7 @@ END:VEVENT`;
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="px-3 py-1.5 bg-[#111111] text-[#D6B46A] hover:text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  className="soft-pill-primary px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload Logo</span>
@@ -876,13 +857,13 @@ END:VEVENT`;
             />
 
             {logoDataUrl && (
-              <div className="space-y-3 pt-2 border-t border-[#D6B46A]/15">
+              <div className="space-y-3 pt-2 border-t border-slate-900/[0.06]">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl border border-[#D6B46A]/30 p-1 bg-white flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-xl border border-slate-900/[0.08] p-1 bg-white flex items-center justify-center shrink-0">
                     <img src={logoDataUrl} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
                   </div>
-                  <div className="text-xs text-[#8A8178]">
-                    <p className="font-semibold text-[#111111]">{logoFile?.name}</p>
+                  <div className="text-xs text-[#5B6475]">
+                    <p className="font-semibold text-[#171A24]">{logoFile?.name}</p>
                     <p className="text-[10px]">Scale: {logoScalePercent}% (Recommended 15%–22%)</p>
                   </div>
                 </div>
@@ -905,19 +886,19 @@ END:VEVENT`;
 
         {/* Right Column: Live Responsive Preview & Exports (5 cols) */}
         <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 text-center">
+          <div className="soft-card-elevated p-6 sm:p-8 space-y-6 text-center">
             <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#85641C] font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">
                 Real-Time Vector Preview
               </span>
-              <h3 className="font-display text-lg font-bold text-[#111111]">
+              <h3 className="font-display text-lg font-bold text-[#171A24]">
                 Scannable Preview Plate
               </h3>
             </div>
 
             {/* QR Code Presentation Box */}
             <div 
-              className="p-6 sm:p-8 rounded-3xl border border-[#D6B46A]/25 flex items-center justify-center shadow-inner relative transition-all duration-300"
+              className="p-6 sm:p-8 rounded-3xl border border-slate-900/[0.08] flex items-center justify-center shadow-inner relative transition-all duration-300"
               style={{ backgroundColor: bgColor }}
             >
               {qrDataUrl ? (
@@ -929,22 +910,22 @@ END:VEVENT`;
                   />
                   {isRendering && (
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-xs flex items-center justify-center rounded-lg">
-                      <RefreshCw className="w-6 h-6 text-[#D6B46A] animate-spin" />
+                      <RefreshCw className="w-6 h-6 text-[#6355E8] animate-spin" />
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="w-56 h-56 flex items-center justify-center text-[#8A8178] text-xs">
+                <div className="w-56 h-56 flex items-center justify-center text-[#5B6475] text-xs">
                   Generating Matrix...
                 </div>
               )}
             </div>
 
             {/* Test Scanner Advisory */}
-            <div className="p-3.5 bg-[#FAF6F0] border border-[#D6B46A]/25 rounded-2xl flex items-start gap-2.5 text-left text-xs text-[#8A8178] leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#85641C] shrink-0 mt-0.5" />
+            <div className="p-3.5 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-2xl flex items-start gap-2.5 text-left text-xs text-[#5B6475] leading-relaxed">
+              <ShieldCheck className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
               <div>
-                <strong className="text-[#111111] block mb-0.5">Verification Mandate:</strong>
+                <strong className="text-[#171A24] block mb-0.5">Verification Mandate:</strong>
                 Test your QR code with multiple devices and ambient lighting conditions before mass printing or publishing.
               </div>
             </div>
@@ -955,7 +936,7 @@ END:VEVENT`;
                 type="button"
                 onClick={handleDownloadPng}
                 disabled={!qrDataUrl}
-                className="w-full py-3 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md hover:shadow-lg disabled:opacity-50"
+                className="soft-pill-primary w-full py-3 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 <span>Download PNG ({qrSize} × {qrSize} px)</span>
@@ -965,16 +946,16 @@ END:VEVENT`;
                 type="button"
                 onClick={handleDownloadSvg}
                 disabled={!qrSvgString}
-                className="w-full py-2.5 bg-[#FFFDF8] border border-[#D6B46A] text-[#111111] hover:bg-[#FAF6F0] text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+                className="soft-pill-secondary w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                <Download className="w-4 h-4 text-[#85641C]" />
+                <Download className="w-4 h-4 text-[#6355E8]" />
                 <span>Download Scalable SVG (Vector)</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyRawPayload}
-                className="w-full py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full py-2 bg-[#EEF0F4] hover:bg-slate-200/80 text-[#171A24] text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 {copiedPayload ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedPayload ? 'Payload Copied' : 'Copy Raw QR Text Payload'}</span>
@@ -982,8 +963,8 @@ END:VEVENT`;
             </div>
 
             {/* Payload preview snippet */}
-            <div className="text-left p-3 bg-neutral-100 rounded-xl border border-neutral-200 text-[10px] font-mono text-[#8A8178] break-all max-h-20 overflow-y-auto">
-              <span className="text-[#111111] font-bold block mb-0.5 uppercase tracking-wider">Payload Content:</span>
+            <div data-lenis-prevent className="text-left p-3 bg-[#EEF0F4] rounded-xl border border-slate-900/[0.06] text-[10px] font-mono text-[#5B6475] break-all max-h-20 overflow-y-auto">
+              <span className="text-[#171A24] font-bold block mb-0.5 uppercase tracking-wider">Payload Content:</span>
               {rawQrPayload}
             </div>
           </div>

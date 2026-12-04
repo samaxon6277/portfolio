@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { EASING } from '../../utils/motion';
 
 export interface CustomModalProps {
   isOpen: boolean;
@@ -20,7 +22,7 @@ export default function CustomModal({
   children,
   footer,
   maxWidth = 'lg',
-  showCloseButton = true
+  showCloseButton = true,
 }: CustomModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedElement = useRef<HTMLElement | null>(null);
@@ -28,10 +30,8 @@ export default function CustomModal({
   useEffect(() => {
     if (isOpen) {
       previouslyFocusedElement.current = document.activeElement as HTMLElement;
-      // Prevent body scroll
       document.body.style.overflow = 'hidden';
 
-      // Focus first focusable element
       setTimeout(() => {
         const focusable = modalRef.current?.querySelectorAll<HTMLElement>(
           'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -64,69 +64,83 @@ export default function CustomModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const maxWidthClass = {
     sm: 'max-w-sm',
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
-    '4xl': 'max-w-4xl'
+    '4xl': 'max-w-4xl',
   }[maxWidth];
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="custom-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div 
-        ref={modalRef}
-        className={`w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-[#D6B46A]/30 overflow-hidden flex flex-col max-h-[90vh]`}
-      >
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-neutral-100 flex items-center justify-between gap-4 bg-[#FFFDF8]">
-          <div className="min-w-0 flex-1">
-            <h3 id="custom-modal-title" className="font-display text-base font-bold text-[#111111] truncate">
-              {title}
-            </h3>
-            {subtitle && (
-              <p className="text-xs text-[#8A8178] mt-0.5 truncate">
-                {subtitle}
-              </p>
-            )}
-          </div>
-          {showCloseButton && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Close modal"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: EASING.outQuint }}
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="custom-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              onClose();
+            }
+          }}
+        >
+          <motion.div
+            ref={modalRef}
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={EASING.springTactile}
+            className={`w-full ${maxWidthClass} bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/95 overflow-hidden flex flex-col max-h-[90vh]`}
+          >
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-slate-900/[0.06] flex items-center justify-between gap-4 bg-white">
+              <div className="min-w-0 flex-1 text-left">
+                <h3 id="custom-modal-title" className="font-display text-base font-bold text-[#171A24] truncate">
+                  {title}
+                </h3>
+                {subtitle && (
+                  <p className="text-xs text-[#5B6475] mt-0.5 truncate">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              {showCloseButton && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-8 h-8 rounded-full bg-[#E9ECF1] hover:bg-[#dfe3eb] text-[#5B6475] hover:text-[#171A24] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.85} />
+                </button>
+              )}
+            </div>
+
+            {/* Content Body */}
+            <div
+              data-lenis-prevent
+              className="p-6 overflow-y-auto flex-1 text-[#171A24] text-xs leading-relaxed space-y-4"
             >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+              {children}
+            </div>
 
-        {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 text-neutral-800 text-xs leading-relaxed space-y-4">
-          {children}
-        </div>
-
-        {/* Footer */}
-        {footer && (
-          <div className="px-6 py-3.5 border-t border-neutral-100 bg-neutral-50/70 flex items-center justify-end gap-3">
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>
+            {/* Footer */}
+            {footer && (
+              <div className="px-6 py-3.5 border-t border-slate-900/[0.06] bg-white flex items-center justify-end gap-3">
+                {footer}
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
