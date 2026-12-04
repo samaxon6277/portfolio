@@ -57,7 +57,7 @@ export const TactileCard: React.FC<TactileCardProps> = ({
     bento:
       'bg-[#F6F7FA] border border-white/95 text-[#171A24] shadow-[0_22px_48px_-12px_rgba(23,26,36,0.065),0_4px_14px_-2px_rgba(23,26,36,0.03),inset_0_2px_0_0_rgba(255,255,255,0.98),0_0_0_1px_rgba(15,23,42,0.055)]',
     glass:
-      'bg-white/92 backdrop-blur-xl border border-slate-900/[0.06] text-[#171A24] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05),inset_0_1.5px_0_0_rgba(255,255,255,0.95)]',
+      'bg-white/96 border border-slate-900/[0.06] text-[#171A24] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05),inset_0_1.5px_0_0_rgba(255,255,255,0.95)]',
     dark:
       'bg-[#F6F7FA] border border-slate-900/[0.07] text-[#171A24] shadow-[0_14px_30px_-8px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)]',
     outline:

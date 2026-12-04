@@ -7,7 +7,7 @@
 
 import { ComprehensiveAuditReport, AuditHistoryEntry, AuditComparisonResult } from './types';
 
-const STORAGE_KEY = 'samaxon_audit_history_v3';
+const STORAGE_KEY = 'samaxon_audit_history_v4';
 
 /**
  * Save an audit report to local storage history (and Supabase if client initialized)

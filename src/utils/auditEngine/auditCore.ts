@@ -396,7 +396,7 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
   // 2. Fetch the target document with strict timeout, redirect tracking and size limits
   const ttfbStart = Date.now();
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), 5500);
 
   let response: Response;
   let finalUrl = targetUrl;
@@ -1173,7 +1173,7 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
   }
 
   // 12. Subpages Health Crawler
-  const crawledSubpages = await crawlDiscoveredInternalPages(parsedOrigin, discoveredPaths, 6);
+  const crawledSubpages = await crawlDiscoveredInternalPages(parsedOrigin, discoveredPaths, 3);
   const internalPages: ScannedSubpageHealth[] = [
     {
       path: new URL(finalUrl).pathname || '/',

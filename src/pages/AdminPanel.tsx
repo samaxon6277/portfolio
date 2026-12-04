@@ -27,8 +27,7 @@ const SystemSettingsTab = lazy(() => import('./admin/SystemSettingsTab'));
 const ToolsControlTab = lazy(() => import('./admin/ToolsControlTab'));
 const UpdatesTab = lazy(() => import('./admin/UpdatesTab'));
 const AuditLeadsTab = lazy(() => import('../components/admin/AuditLeadsTab'));
-const NavbarStudio = lazy(() => import('../components/admin/NavbarStudio').then(m => ({ default: m.NavbarStudio })));
-const InteractiveLogoEditor = lazy(() => import('../components/admin/InteractiveLogoEditor'));
+const NavbarStudio = lazy(() => import('../components/admin/NavbarStudio'));
 const WebsiteAnalyzer = lazy(() => import('../components/tools/WebsiteAnalyzer'));
 
 function AdminTabSkeleton() {
@@ -766,44 +765,21 @@ export default function AdminPanel() {
 
   const menuGroups: MenuGroup[] = [
     {
-      category: 'Pipeline & Talent',
+      category: 'Executive & Pipeline',
       items: [
-        { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-        { id: 'leads', label: 'Client Inquiries', icon: FileSpreadsheet, badge: unreadLeadsCount },
-        { id: 'audit-leads', label: 'Audit Bug Leads', icon: Bug, badge: unreadAuditLeadsCount },
-        { id: 'careers', label: 'Job Applications', icon: Briefcase, badge: unreadApplicantsCount },
+        { id: 'dashboard', label: 'Overview & Analytics', icon: LayoutDashboard },
+        { id: 'leads', label: 'Inquiries & Leads', icon: FileSpreadsheet, badge: unreadLeadsCount },
+        { id: 'audit-leads', label: 'Audit Leads', icon: Bug, badge: unreadAuditLeadsCount },
+        { id: 'careers', label: 'Careers & Hiring', icon: Briefcase, badge: unreadApplicantsCount },
       ]
     },
     {
-      category: 'Content & Pages',
+      category: 'Brand, Content & Systems',
       items: [
-        { id: 'navbar-studio', label: 'Navbar Studio', icon: Sliders },
-        { id: 'services', label: 'Services Manager', icon: FolderEdit },
-        { id: 'portfolio', label: 'Portfolio Projects', icon: Sparkles },
-        { id: 'testimonials', label: 'Client Reviews', icon: Award },
-        { id: 'blogs', label: 'Articles & Blog', icon: FileText },
-        { id: 'updates', label: 'Studio Updates', icon: Megaphone },
-        { id: 'pages', label: 'Page Sections', icon: Globe },
-        { id: 'legal', label: 'Legal & Policies', icon: ShieldCheck },
-      ]
-    },
-    {
-      category: 'Brand & Assets',
-      items: [
-        { id: 'logo-studio', label: 'Logo Studio', icon: Crown },
-        { id: 'brand', label: 'Brand Settings', icon: Globe },
-        { id: 'media', label: 'Media Library', icon: ImageIcon },
-      ]
-    },
-    {
-      category: 'Systems & Telemetry',
-      items: [
-        { id: 'siteaudit', label: 'URL Health Audit', icon: SearchCode },
-        { id: 'tools', label: 'Free Tools Control', icon: Sliders },
-        { id: 'analytics', label: 'Traffic Analytics', icon: BarChart2 },
-        { id: 'botlogs', label: 'Webhooks & Bots', icon: ShieldAlert },
-        { id: 'team', label: 'Team & Roles', icon: Users },
-        { id: 'audit', label: 'Activity Audit', icon: History },
+        { id: 'navbar-studio', label: 'Brand & Navbar Studio', icon: Crown },
+        { id: 'content', label: 'Website Content', icon: FolderEdit },
+        { id: 'tools-updates', label: 'Tools & Updates', icon: Sliders },
+        { id: 'system', label: 'System & Security', icon: ShieldCheck },
       ]
     }
   ];
@@ -824,13 +800,30 @@ export default function AdminPanel() {
     : 'SA';
 
   const handleSelectNavTab = (tabId: string) => {
+    if (tabId === 'logo-studio') {
+      setActiveTab('navbar-studio');
+      setMobileDrawerOpen(false);
+      return;
+    }
+    if (['services', 'portfolio', 'testimonials', 'blogs', 'pages', 'legal'].includes(tabId)) {
+      setActiveTab('content');
+      setMobileDrawerOpen(false);
+      return;
+    }
+    if (['tools', 'updates'].includes(tabId)) {
+      setActiveTab('tools-updates');
+      setMobileDrawerOpen(false);
+      return;
+    }
+    if (['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'bot-logs', 'activity-logs'].includes(tabId)) {
+      const normalized =
+        tabId === 'bot-logs' ? 'botlogs' : tabId === 'activity-logs' ? 'audit' : tabId;
+      setSystemSubTab(normalized as any);
+      setActiveTab('system');
+      setMobileDrawerOpen(false);
+      return;
+    }
     setActiveTab(tabId);
-    if (tabId === 'brand') setSystemSubTab('brand');
-    if (tabId === 'media') setSystemSubTab('media');
-    if (tabId === 'analytics') setSystemSubTab('analytics');
-    if (tabId === 'botlogs') setSystemSubTab('botlogs');
-    if (tabId === 'team') setSystemSubTab('team');
-    if (tabId === 'audit') setSystemSubTab('audit');
     setMobileDrawerOpen(false);
   };
 
@@ -850,27 +843,32 @@ export default function AdminPanel() {
         
         {/* Left Vertical Soft-3D Rail (Desktop >= 1024px) */}
         <aside
-          className={`hidden lg:flex flex-col justify-between shrink-0 bg-white/95 border border-white/95 rounded-[28px] shadow-[0_18px_38px_-10px_rgba(23,26,36,0.07),0_2px_6px_-1px_rgba(23,26,36,0.03),inset_0_1px_0_0_rgba(255,255,255,1)] transition-all duration-200 overflow-hidden ${
+          className={`hidden lg:flex flex-col justify-between shrink-0 bg-white border border-white/95 rounded-[28px] shadow-[0_18px_38px_-10px_rgba(23,26,36,0.07),0_2px_6px_-1px_rgba(23,26,36,0.03),inset_0_1px_0_0_rgba(255,255,255,1)] transition-all duration-200 overflow-hidden ${
             railCollapsed ? 'w-[76px]' : 'w-64'
           }`}
         >
           {/* Rail Top Brand & Collapse Toggle */}
           <div className="p-3.5 border-b border-slate-900/[0.06] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-[14px] bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white font-display font-bold text-base flex items-center justify-center shrink-0 shadow-[0_8px_18px_-4px_rgba(99,85,232,0.4)]">
+            <button
+              type="button"
+              onClick={() => handleSelectNavTab('navbar-studio')}
+              className="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer"
+              title="Open Brand & Navbar Studio"
+            >
+              <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#3B82F6] text-white font-display font-extrabold text-base flex items-center justify-center shrink-0 shadow-[0_8px_18px_-4px_rgba(79,70,229,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.45)] border border-indigo-400/30">
                 S
               </div>
               {!railCollapsed && (
                 <div className="min-w-0 text-left">
-                  <span className="font-display font-bold text-sm text-[#171A24] tracking-tight block truncate">
+                  <span className="font-display font-bold text-sm text-[#171A24] tracking-tight block truncate group-hover:text-[#6355E8] transition-colors">
                     SamaXon
                   </span>
                   <span className="text-[11px] text-[#5B6475] block truncate">
-                    Studio Admin
+                    Executive Studio
                   </span>
                 </div>
               )}
-            </div>
+            </button>
 
             <CustomTooltip content={railCollapsed ? 'Expand navigation rail' : 'Collapse to icon rail'} position="right">
               <button
@@ -884,12 +882,12 @@ export default function AdminPanel() {
             </CustomTooltip>
           </div>
 
-          {/* Scrollable Nav Items with layoutId Recessed Active Pill */}
-          <nav data-lenis-prevent className="flex-1 overflow-y-auto p-2.5 space-y-4">
+          {/* Scrollable 8-Item Consolidated Nav Rail */}
+          <nav className="flex-1 overflow-y-auto p-2.5 space-y-4">
             {filteredMenuGroups.map(grp => (
               <div key={grp.category} className="space-y-1">
                 {!railCollapsed && (
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8C96A8] px-3 block mb-1 text-left">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8C96A8] px-3 block mb-1.5 text-left">
                     {grp.category}
                   </span>
                 )}
@@ -908,7 +906,7 @@ export default function AdminPanel() {
                         railCollapsed ? 'px-0 justify-center' : 'px-3 justify-between'
                       } rounded-[16px] flex items-center text-xs font-semibold transition-all duration-150 cursor-pointer group ${
                         isSelected
-                          ? 'text-[#171A24] bg-[#E9ECF1] border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.07),0_1px_0_rgba(255,255,255,0.9)]'
+                          ? 'text-[#171A24] bg-[#E9ECF1] border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.9)]'
                           : 'text-[#5B6475] hover:text-[#171A24] hover:bg-[#F6F7FA]'
                       }`}
                     >
@@ -1000,7 +998,7 @@ export default function AdminPanel() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 onClick={() => setMobileDrawerOpen(false)}
-                className="fixed inset-0 bg-slate-950/35 backdrop-blur-xs z-50 lg:hidden"
+                className="fixed inset-0 bg-slate-950/35 z-50 lg:hidden"
               />
 
               <motion.aside
@@ -1008,18 +1006,17 @@ export default function AdminPanel() {
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                data-lenis-prevent
                 className="fixed inset-y-2 left-2 w-72 max-w-[86vw] bg-white rounded-[26px] border border-slate-900/[0.08] z-50 flex flex-col justify-between overflow-y-auto shadow-[0_24px_60px_-15px_rgba(23,26,36,0.22)] lg:hidden text-left"
               >
                 <div>
                   <div className="p-4 border-b border-slate-900/[0.06] flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-[12px] bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white font-display font-bold text-sm flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#3B82F6] text-white font-display font-extrabold text-sm flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(79,70,229,0.45)]">
                         S
                       </div>
                       <div>
                         <span className="font-display font-bold text-sm text-[#171A24] block">SamaXon</span>
-                        <span className="text-[10px] text-[#5B6475] block">Executive Admin</span>
+                        <span className="text-[10px] text-[#5B6475] block">Executive Studio</span>
                       </div>
                     </div>
 
@@ -1135,21 +1132,10 @@ export default function AdminPanel() {
             searchQuery={navSearchQuery}
             onSearchChange={setNavSearchQuery}
             onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
-            onNavigateTab={(tab) => {
-              setMobileDrawerOpen(false);
-              if (tab === 'bot-logs') {
-                setSystemSubTab('botlogs');
-                setActiveTab('botlogs');
-              } else if (tab === 'activity-logs') {
-                setSystemSubTab('audit');
-                setActiveTab('audit');
-              } else {
-                setActiveTab(tab as any);
-              }
-            }}
+            onNavigateTab={handleSelectNavTab}
           />
 
-          <main data-lenis-prevent className="flex-1 min-w-0 p-3.5 sm:p-6 w-full overflow-y-auto">
+          <main className="flex-1 min-w-0 p-3.5 sm:p-6 w-full overflow-y-auto">
             <Suspense fallback={<AdminTabSkeleton />}>
               <AnimatePresence mode="wait">
                 <motion.div
@@ -1166,17 +1152,7 @@ export default function AdminPanel() {
                       careers={jobApplications as any}
                       botVisits={botVisits}
                       activityLogs={activityLogs}
-                      onNavigateTo={(tabId) => {
-                        if (tabId === 'bot-logs') {
-                          setSystemSubTab('botlogs');
-                          setActiveTab('botlogs');
-                        } else if (tabId === 'activity-logs') {
-                          setSystemSubTab('audit');
-                          setActiveTab('audit');
-                        } else {
-                          setActiveTab(tabId);
-                        }
-                      }}
+                      onNavigateTo={handleSelectNavTab}
                     />
                   )}
 
@@ -1202,29 +1178,8 @@ export default function AdminPanel() {
                     />
                   )}
 
-                  {activeTab === 'updates' && (
-                    <UpdatesTab />
-                  )}
-
-                  {activeTab === 'logo-studio' && (
-                    <InteractiveLogoEditor
-                      settings={websiteSettings}
-                      onChange={(updated) => setWebsiteSettings(updated)}
-                      onSave={(updated) => {
-                        handleUpdateWebsiteSettings(updated);
-                        showToast('Logo configuration saved across site.', 'success');
-                      }}
-                    />
-                  )}
-
-                  {activeTab === 'navbar-studio' && (
-                    <NavbarStudio
-                      settings={websiteSettings}
-                      onSave={(updated) => {
-                        handleUpdateWebsiteSettings(updated);
-                        showToast('Header & Navbar settings saved live.', 'success');
-                      }}
-                    />
+                  {['navbar-studio', 'logo-studio'].includes(activeTab) && (
+                    <NavbarStudio showToast={showToast} />
                   )}
 
                   {['services', 'portfolio', 'testimonials', 'blogs', 'pages', 'legal', 'content'].includes(activeTab) && (
@@ -1251,6 +1206,13 @@ export default function AdminPanel() {
                     />
                   )}
 
+                  {['tools-updates', 'tools', 'updates'].includes(activeTab) && (
+                    <div className="space-y-8">
+                      <ToolsControlTab />
+                      <UpdatesTab />
+                    </div>
+                  )}
+
                   {['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'system'].includes(activeTab) && (
                     <SystemSettingsTab
                       initialSubTab={activeTab === 'system' ? systemSubTab : (activeTab as any)}
@@ -1266,8 +1228,6 @@ export default function AdminPanel() {
                       onUpdateAdminUsers={handleUpdateAdminUsers}
                     />
                   )}
-
-                  {activeTab === 'tools' && <ToolsControlTab />}
 
                   {activeTab === 'siteaudit' && <WebsiteAnalyzer />}
                 </motion.div>

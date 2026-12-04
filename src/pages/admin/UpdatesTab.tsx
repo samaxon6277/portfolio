@@ -319,8 +319,8 @@ ${promptGoal || '[Describe the exact feature, layout update, or refinement neede
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#7C8598]">Free Tools Suite</span>
                 <Cpu className="w-4 h-4 text-[#4F46E5]" />
               </div>
-              <div className="text-2xl font-extrabold text-[#14171F] font-display">51 Utilities</div>
-              <div className="text-xs text-[#4A5264] mt-1">6 Categories + Live Switchboard</div>
+              <div className="text-2xl font-extrabold text-[#14171F] font-display">12 Flagship</div>
+              <div className="text-xs text-[#4A5264] mt-1">Curated Default + Live Switchboard</div>
             </div>
 
             <div className="s3d-card p-5">

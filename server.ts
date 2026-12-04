@@ -551,6 +551,8 @@ async function startServer() {
         "img-src 'self' data: blob: https:",
         "media-src 'self' blob: data: https://d2ol7oe51mr4n9.cloudfront.net https:",
         "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.telegram.org https://*.run.app https://*.google.com https://d2ol7oe51mr4n9.cloudfront.net ws: wss:",
+        "worker-src 'self' blob:",
+        "manifest-src 'self'",
         "frame-ancestors 'self' https://*.google.com https://*.run.app https://ai.studio https://*.aistudio.google.com https://localhost.corp.google.com:26001",
         "object-src 'none'",
         "base-uri 'self'"
@@ -2320,6 +2322,22 @@ Do not wrap in markdown quotes if possible, output pure parseable JSON.`;
     }
   });
 
+  // Explicit PWA Web App Manifest & Service Worker routes with compliant MIME types
+  app.get(['/site.webmanifest', '/manifest.json'], (_req, res) => {
+    const manifestPath = path.join(process.cwd(), 'public', 'site.webmanifest');
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    return res.sendFile(manifestPath);
+  });
+
+  app.get('/sw.js', (_req, res) => {
+    const swPath = path.join(process.cwd(), 'public', 'sw.js');
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+    res.setHeader('Service-Worker-Allowed', '/');
+    return res.sendFile(swPath);
+  });
+
   // Serve static public assets directly (favicon.ico, robots.txt, sitemap.xml, images, etc.)
   app.use(express.static(path.join(process.cwd(), 'public')));
 
@@ -2429,7 +2447,7 @@ Do not wrap in markdown quotes if possible, output pure parseable JSON.`;
       const route = req.path;
       
       // If it is an asset, check if exists, otherwise respond 404
-      if (/\.(js|css|png|jpg|jpeg|gif|svg|ico|json|map|xml|txt|woff|woff2|ttf|eot)$/i.test(route)) {
+      if (/\.(js|css|png|jpg|jpeg|gif|svg|ico|json|webmanifest|map|xml|txt|woff|woff2|ttf|eot)$/i.test(route)) {
         const distFile = path.join(distPath, route);
         if (fs.existsSync(distFile)) {
           return res.sendFile(distFile);

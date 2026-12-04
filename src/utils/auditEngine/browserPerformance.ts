@@ -26,14 +26,20 @@ export async function fetchBrowserPerformance(
   targetUrl: string,
   strategy: 'mobile' | 'desktop'
 ): Promise<DevicePerformanceData> {
-  const apiKey = process.env.PAGESPEED_API_KEY || process.env.GOOGLE_PAGESPEED_API_KEY || process.env.GOOGLE_API_KEY;
-  let endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(targetUrl)}&strategy=${strategy}&category=PERFORMANCE`;
-  if (apiKey) {
-    endpoint += `&key=${apiKey}`;
+  const apiKey = process.env.PAGESPEED_API_KEY || process.env.GOOGLE_PAGESPEED_API_KEY;
+  if (!apiKey) {
+    return {
+      device: strategy,
+      available: false,
+      source: 'SERVER',
+      statusMessage: 'Direct Technical & DOM Scan active (real-time origin HTTP & DOM inspection).'
+    };
   }
 
+  const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(targetUrl)}&strategy=${strategy}&category=PERFORMANCE&key=${apiKey}`;
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 16000);
+  const timer = setTimeout(() => controller.abort(), 3800);
 
   try {
     const res = await fetch(endpoint, {

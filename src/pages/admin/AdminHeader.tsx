@@ -1,9 +1,16 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Home, ExternalLink, Bell, RefreshCw, LogOut,
-  AlertTriangle, Bot, FileSpreadsheet, Briefcase,
-  X, Menu, Search, LayoutDashboard, Bug, Settings
+import {
+  ExternalLink,
+  Bell,
+  RefreshCw,
+  LogOut,
+  AlertTriangle,
+  Bot,
+  FileSpreadsheet,
+  Briefcase,
+  X,
+  Menu,
+  Search,
 } from 'lucide-react';
 import { Lead, JobApplication } from '../../types';
 import CustomTooltip from '../../components/ui/CustomTooltip';
@@ -28,6 +35,81 @@ interface AdminHeaderProps {
   onOpenMobileDrawer?: () => void;
 }
 
+const SECTION_META: Record<string, { title: string; subtitle: string }> = {
+  dashboard: {
+    title: 'Overview & Analytics',
+    subtitle: 'Executive KPIs, multi-series velocity & conversion funnel intelligence',
+  },
+  leads: {
+    title: 'Inquiries & Leads',
+    subtitle: 'Inbound project briefs, budget tiers & CRM pipeline triage',
+  },
+  'audit-leads': {
+    title: 'Audit Leads',
+    subtitle: 'Website diagnostic scans & 48h engineering fix requests',
+  },
+  careers: {
+    title: 'Careers & Hiring',
+    subtitle: 'Talent applications, portfolios & interview pipeline',
+  },
+  'navbar-studio': {
+    title: 'Brand & Navbar Studio',
+    subtitle: 'Live interactive logo proportions, X/Y offset loupe & Supabase header sync',
+  },
+  content: {
+    title: 'Website Content',
+    subtitle: 'Core services, portfolio projects, pricing plans, client reviews & legal pages',
+  },
+  services: {
+    title: 'Website Content · Services',
+    subtitle: 'Manage core engineering disciplines & deliverables',
+  },
+  portfolio: {
+    title: 'Website Content · Portfolio',
+    subtitle: 'Curate live client case studies & shipped systems',
+  },
+  testimonials: {
+    title: 'Website Content · Client Reviews',
+    subtitle: 'Verified client feedback & impact quotes',
+  },
+  legal: {
+    title: 'Website Content · Legal & Policies',
+    subtitle: 'Privacy policy, terms of service & compliance copy',
+  },
+  'tools-updates': {
+    title: 'Tools & Updates',
+    subtitle: 'Curated free engineering tools toggle & studio announcements',
+  },
+  tools: {
+    title: 'Tools & Updates · Free Tools Control',
+    subtitle: 'Enable, feature or configure public diagnostic & utility tools',
+  },
+  updates: {
+    title: 'Tools & Updates · Studio Updates',
+    subtitle: 'Publish engineering releases, milestones & studio news',
+  },
+  system: {
+    title: 'System & Security',
+    subtitle: 'Team roles, webhooks, crawler telemetry & administrative audit trail',
+  },
+  brand: {
+    title: 'System & Security · Brand & Contact',
+    subtitle: 'Global studio contact details, WhatsApp routing & maintenance controls',
+  },
+  team: {
+    title: 'System & Security · Team & Roles',
+    subtitle: 'Administrative operators & role permissions',
+  },
+  botlogs: {
+    title: 'System & Security · Webhooks & Bots',
+    subtitle: 'AI answer engine crawlers & search indexing telemetry',
+  },
+  audit: {
+    title: 'System & Security · Activity Log',
+    subtitle: 'Chronological security & administrative event trail',
+  },
+};
+
 export default function AdminHeader({
   currentUser,
   leads = [],
@@ -40,9 +122,8 @@ export default function AdminHeader({
   onSearchChange,
   searchQuery = '',
   activeTab = 'dashboard',
-  onOpenMobileDrawer
+  onOpenMobileDrawer,
 }: AdminHeaderProps) {
-  const navigate = useNavigate();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [localSearch, setLocalSearch] = useState(searchQuery);
@@ -80,7 +161,7 @@ export default function AdminHeader({
       title: `Inquiry: ${lead.name || 'Prospect'}`,
       description: `${lead.serviceNeeded || 'Custom Project'} · ${lead.city || 'India'}`,
       timestamp: lead.createdAt || new Date().toISOString(),
-      tabTarget: 'leads'
+      tabTarget: 'leads',
     });
   });
 
@@ -91,14 +172,15 @@ export default function AdminHeader({
       title: `Applicant: ${job.full_name || 'Candidate'}`,
       description: `${job.position || 'Engineering'} · ${job.status || 'New'}`,
       timestamp: job.created_at || new Date().toISOString(),
-      tabTarget: 'careers'
+      tabTarget: 'careers',
     });
   });
 
-  const aiBots = botVisits.filter(b => 
-    (b.botName || '').toLowerCase().includes('gpt') ||
-    (b.botName || '').toLowerCase().includes('claude') ||
-    (b.botName || '').toLowerCase().includes('perplexity')
+  const aiBots = botVisits.filter(
+    (b) =>
+      (b.botName || '').toLowerCase().includes('gpt') ||
+      (b.botName || '').toLowerCase().includes('claude') ||
+      (b.botName || '').toLowerCase().includes('perplexity')
   );
   if (aiBots.length > 0) {
     const latestBot = aiBots[0];
@@ -108,7 +190,7 @@ export default function AdminHeader({
       title: `AI Crawler: ${latestBot.botName}`,
       description: `Scanned route ${latestBot.pagePath || latestBot.page_url || '/'}`,
       timestamp: latestBot.lastSeenAt || latestBot.createdAt || new Date().toISOString(),
-      tabTarget: 'botlogs'
+      tabTarget: 'system',
     });
   }
 
@@ -119,14 +201,14 @@ export default function AdminHeader({
       title: 'Maintenance Mode Active',
       description: 'Public visitors currently see the maintenance notice.',
       timestamp: new Date().toISOString(),
-      tabTarget: 'brand'
+      tabTarget: 'system',
     });
   }
 
-  const unreadCount = notifications.filter(n => !readNotificationIds.includes(n.id)).length;
+  const unreadCount = notifications.filter((n) => !readNotificationIds.includes(n.id)).length;
 
   const markAllRead = () => {
-    const allIds = notifications.map(n => n.id);
+    const allIds = notifications.map((n) => n.id);
     setReadNotificationIds(allIds);
     try {
       localStorage.setItem('samaxon_read_notifications', JSON.stringify(allIds));
@@ -146,96 +228,44 @@ export default function AdminHeader({
   };
 
   const initials = currentUser?.full_name
-    ? currentUser.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+    ? currentUser.full_name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase()
     : 'SA';
 
-  const tabLabels: Record<string, string> = {
-    dashboard: 'Executive Overview',
-    leads: 'Client Inquiries',
-    'audit-leads': 'Audit Diagnostic Leads',
-    careers: 'Talent Applications',
-    'navbar-studio': 'Navbar & Header Studio',
-    'logo-studio': 'Interactive Logo Studio',
-    services: 'Services Manager',
-    portfolio: 'Portfolio Projects',
-    testimonials: 'Client Reviews',
-    blogs: 'Articles & Insights',
-    pages: 'Page Copy & Sections',
-    legal: 'Legal & Policies',
-    brand: 'Brand & Global Settings',
-    media: 'Media Assets Library',
-    siteaudit: 'Live URL Health Auditor',
-    tools: '51 Free Tools Control',
-    analytics: 'Traffic & Funnel Analytics',
-    botlogs: 'Webhooks & Crawler Logs',
-    team: 'Team Roles & Access',
-    audit: 'Activity Audit Trail',
-    updates: 'Announcements & Updates'
-  };
-  const activeTabLabel = tabLabels[activeTab || 'dashboard'] || 'Executive Overview';
-
-  const quickPills = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'leads', label: 'Inquiries', icon: FileSpreadsheet, count: leads.filter(l => (l.status || 'new').toLowerCase() === 'new').length },
-    { id: 'audit-leads', label: 'Audit Leads', icon: Bug },
-    { id: 'brand', label: 'Settings', icon: Settings }
-  ];
+  const currentMeta = SECTION_META[activeTab || 'dashboard'] || SECTION_META.dashboard;
 
   return (
     <header className="w-full px-3 sm:px-6 pt-3 pb-1 shrink-0 relative z-30">
-      <div className="bg-white/95 backdrop-blur-md border border-white/90 rounded-[22px] px-3.5 sm:px-5 py-2.5 shadow-[0_12px_28px_-8px_rgba(23,26,36,0.06),0_2px_6px_-1px_rgba(23,26,36,0.03),inset_0_1px_0_0_rgba(255,255,255,1)] flex items-center justify-between gap-3">
-        
-        {/* Left: Mobile Drawer Trigger + Top Quick Pills & Live Tab Breadcrumb */}
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div className="bg-white border border-white/95 rounded-[24px] px-4 sm:px-5 py-3 shadow-[0_12px_28px_-8px_rgba(23,26,36,0.06),0_2px_6px_-1px_rgba(23,26,36,0.03),inset_0_1px_0_0_rgba(255,255,255,1)] flex items-center justify-between gap-4">
+        {/* ZONE 1 (Left): Mobile Drawer Toggle + Clean Active Section Title & Subtitle */}
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMobileDrawer}
-            className="w-10 h-10 rounded-[14px] bg-[#E9ECF1] hover:bg-[#dfe3eb] text-[#171A24] flex items-center justify-center transition-colors cursor-pointer lg:hidden shrink-0"
+            className="w-10 h-10 rounded-[14px] bg-[#E9ECF1] hover:bg-[#dfe3eb] text-[#171A24] flex items-center justify-center transition-colors cursor-pointer lg:hidden shrink-0 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]"
             aria-label="Open Navigation Drawer"
           >
             <Menu className="w-4 h-4" strokeWidth={2} />
           </button>
 
-          {/* Soft-3D Top Pill Strip (matches attached Executive Dashboard reference) */}
-          <div className="hidden xl:flex items-center gap-1.5 bg-[#F6F7FA] p-1 rounded-full border border-slate-900/[0.05] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)]">
-            {quickPills.map((pill) => {
-              const Icon = pill.icon;
-              const isCurrent = activeTab === pill.id;
-              return (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => onNavigateTab(pill.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                    isCurrent
-                      ? 'bg-[#E9ECF1] text-[#171A24] shadow-[inset_0_2px_4px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.9)]'
-                      : 'bg-white text-[#5B6475] hover:text-[#171A24] shadow-[0_2px_5px_-1px_rgba(23,26,36,0.05)]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-[#6355E8]' : 'text-[#5B6475]'}`} strokeWidth={1.85} />
-                  <span>{pill.label}</span>
-                  {typeof pill.count === 'number' && pill.count > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-[#6355E8]/10 text-[#6355E8] tabular-nums">
-                      {pill.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Current Tab Title */}
-          <div className="min-w-0 pl-1 xl:pl-2">
-            <span className="text-xs sm:text-sm font-bold text-[#171A24] tracking-tight truncate block">
-              {activeTabLabel}
-            </span>
+          <div className="min-w-0 text-left">
+            <h2 className="text-sm sm:text-base font-display font-bold text-[#171A24] tracking-tight truncate">
+              {currentMeta.title}
+            </h2>
+            <p className="hidden sm:block text-[11px] text-[#5B6475] truncate">
+              {currentMeta.subtitle}
+            </p>
           </div>
         </div>
 
-        {/* Center/Right: Recessed Quick Search + Sync + Notifications + User Profile Pill */}
+        {/* ZONE 2 & 3 (Center/Right): Recessed Search Input + Circular Refresh + View Live Site Pill + Notifications + Profile Pill */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Recessed Quick Search Input */}
-          <div className="hidden md:flex items-center gap-2 bg-[#E9ECF1] border border-slate-900/[0.05] rounded-full px-3.5 py-1.5 w-48 lg:w-60 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.9)] focus-within:bg-white focus-within:border-[#6355E8] focus-within:shadow-[0_0_0_3px_rgba(99,85,232,0.12)] transition-all">
+          {/* Recessed Global Search Input (min-w-[220px] max-w-[320px], zero overlap) */}
+          <div className="hidden md:flex items-center gap-2 bg-[#E9ECF1] border border-slate-900/[0.05] rounded-full px-3.5 py-2 min-w-[220px] lg:min-w-[250px] max-w-[320px] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.06),0_1px_0_0_rgba(255,255,255,0.9)] focus-within:bg-white focus-within:border-[#6355E8] focus-within:shadow-[0_0_0_3px_rgba(99,85,232,0.12)] transition-all">
             <Search className="w-3.5 h-3.5 text-[#8C96A8] shrink-0" strokeWidth={1.85} />
             <input
               type="text"
@@ -244,8 +274,8 @@ export default function AdminHeader({
                 setLocalSearch(e.target.value);
                 onSearchChange?.(e.target.value);
               }}
-              placeholder="Quick filter modules..."
-              aria-label="Quick filter modules"
+              placeholder="Filter navigation modules..."
+              aria-label="Filter navigation modules"
               className="w-full bg-transparent border-none outline-none text-xs text-[#171A24] placeholder:text-[#8C96A8] font-medium p-0 shadow-none focus:ring-0"
             />
             {localSearch && (
@@ -263,50 +293,40 @@ export default function AdminHeader({
             )}
           </div>
 
-          {/* Refresh / Sync Pill Button */}
+          {/* Circular Soft-3D Refresh Button */}
           <CustomTooltip content="Sync live Supabase records" position="bottom">
             <button
               type="button"
               onClick={handleRefresh}
               disabled={isRefreshing}
               aria-label="Sync database records"
-              className="h-9 px-3.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.06] text-xs font-semibold text-[#171A24] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="w-9 h-9 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.06] text-[#171A24] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#6355E8] ${isRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.85} />
-              <span className="hidden sm:inline">Sync</span>
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-[#6355E8] ${isRefreshing ? 'animate-spin' : ''}`}
+                strokeWidth={1.85}
+              />
             </button>
           </CustomTooltip>
 
-          {/* View Live Site Pill */}
+          {/* "View Live Site ↗" Pill Button */}
           <CustomTooltip content="Open live public website" position="bottom">
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden lg:flex h-9 px-3.5 rounded-full bg-white hover:bg-[#F6F7FA] border border-slate-900/[0.07] text-xs font-semibold text-[#171A24] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] items-center gap-1.5 transition-all"
+              className="hidden sm:inline-flex h-9 px-3.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.07] text-xs font-semibold text-[#171A24] shadow-[0_3px_8px_-2px_rgba(23,26,36,0.05),inset_0_1px_0_#FFFFFF] items-center gap-1.5 transition-all whitespace-nowrap"
             >
-              <span>Live Site</span>
-              <ExternalLink className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.85} />
+              <span>View Live Site</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
             </a>
           </CustomTooltip>
 
-          {/* Return Home Icon Button */}
-          <CustomTooltip content="Return to public homepage" position="bottom">
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              aria-label="Return to Public Website"
-              className="hidden sm:flex w-9 h-9 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.06] text-[#5B6475] hover:text-[#171A24] items-center justify-center transition-all cursor-pointer"
-            >
-              <Home className="w-4 h-4" strokeWidth={1.85} />
-            </button>
-          </CustomTooltip>
-
-          {/* Notifications Popover */}
+          {/* Notifications Bell Popover */}
           <div className="relative">
             <button
               type="button"
-              onClick={() => setShowNotifications(prev => !prev)}
+              onClick={() => setShowNotifications((prev) => !prev)}
               aria-label="Notifications"
               className="w-9 h-9 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] border border-slate-900/[0.06] text-[#171A24] flex items-center justify-center relative transition-all cursor-pointer shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)]"
             >
@@ -345,7 +365,7 @@ export default function AdminHeader({
                   </div>
                 </div>
 
-                <div data-lenis-prevent className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                   {notifications.length === 0 ? (
                     <div className="py-6 text-center text-xs text-[#5B6475]">
                       No unread notifications right now.
@@ -368,7 +388,9 @@ export default function AdminHeader({
                             {notif.type === 'lead' && <FileSpreadsheet className="w-4 h-4" />}
                             {notif.type === 'job' && <Briefcase className="w-4 h-4" />}
                             {notif.type === 'bot' && <Bot className="w-4 h-4" />}
-                            {notif.type === 'system' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
+                            {notif.type === 'system' && (
+                              <AlertTriangle className="w-4 h-4 text-amber-600" />
+                            )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
@@ -376,7 +398,10 @@ export default function AdminHeader({
                                 {notif.title}
                               </h4>
                               <span className="text-[10px] font-mono text-[#8C96A8] shrink-0 tabular-nums">
-                                {new Date(notif.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                {new Date(notif.timestamp).toLocaleTimeString([], {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
                               </span>
                             </div>
                             <p className="text-[11px] text-[#5B6475] line-clamp-2 mt-0.5">
@@ -392,8 +417,8 @@ export default function AdminHeader({
             )}
           </div>
 
-          {/* Profile & Logout Pill */}
-          <div className="hidden lg:flex items-center gap-2 pl-1.5 pr-1.5 py-1 rounded-full bg-[#F6F7FA] border border-slate-900/[0.06]">
+          {/* Admin Profile & Logout Pill */}
+          <div className="hidden lg:flex items-center gap-2 pl-1.5 pr-1.5 py-1 rounded-full bg-[#F6F7FA] border border-slate-900/[0.06] shadow-[inset_0_1px_0_#FFFFFF]">
             <div className="w-7 h-7 rounded-full bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white flex items-center justify-center font-display font-bold text-[11px] shrink-0 shadow-[0_4px_10px_-2px_rgba(99,85,232,0.35)]">
               {initials}
             </div>

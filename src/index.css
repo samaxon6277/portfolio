@@ -525,19 +525,17 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
-  /* Legacy Glass Classes Upgraded to Tactile Soft-3D Surfaces */
+  /* Legacy Glass Classes Upgraded to Tactile Soft-3D Surfaces (Opaque for 60fps scroll performance) */
   .glass-panel {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: var(--surface-card);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--elev-card);
   }
 
   .glass-header {
-    background: rgba(246, 247, 250, 0.92);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(246, 247, 250, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1.5px solid rgba(255, 255, 255, 0.95);
     box-shadow: var(--elev-bento), 0 0 0 1px var(--border-hairline);
   }

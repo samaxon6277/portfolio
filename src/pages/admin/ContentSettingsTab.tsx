@@ -88,7 +88,13 @@ export default function ContentSettingsTab({
     try {
       const stored = localStorage.getItem('samaxon_pricing_plans');
       if (stored) {
-        setPricingPlans(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length <= 5 && !parsed.some((p: any) => p.price === '₹28,000')) {
+          setPricingPlans(parsed);
+        } else {
+          setPricingPlans(DEFAULT_PRICING);
+          localStorage.setItem('samaxon_pricing_plans', JSON.stringify(DEFAULT_PRICING));
+        }
       } else {
         setPricingPlans(DEFAULT_PRICING);
       }
@@ -115,14 +121,14 @@ export default function ContentSettingsTab({
   const handleAddService = () => {
     const newSrv: Service = {
       id: `srv-${Date.now()}`,
-      title: 'New Custom Capability',
-      headline: 'Next-Gen Luxury Provisioning',
+      title: 'Custom Web System',
+      headline: 'High-Speed Engineering Discipline',
       category: 'websites',
-      painPoint: 'Obsolete manual pipelines.',
-      solutionCopy: 'Complete premium digital remote automation.',
-      deliverables: ['deliverable placeholder 1', 'deliverable placeholder 2'],
-      ctaText: 'Assemble 48h Sprint',
-      benefitPoints: ['Zero overhead lag', 'Complete local isolations']
+      painPoint: 'Slow legacy workflows and low mobile conversion.',
+      solutionCopy: 'Custom React & TypeScript architecture with 48-hour live working demo.',
+      deliverables: ['48-Hour Live Prototype', 'Lighthouse 95+ Core Web Vitals', '100% Source Code Ownership'],
+      ctaText: 'Request 48h Demo',
+      benefitPoints: ['Zero page-builder bloat', 'Direct WhatsApp & CRM routing']
     };
     onUpdateServices([newSrv, ...services]);
   };
@@ -139,7 +145,7 @@ export default function ContentSettingsTab({
   const handleDeleteService = (srvId: string) => {
     showConfirm({
       title: 'Delete Service Entry?',
-      message: 'Are you absolutely sure you want to permanently delete this service capability? This directly modifies the public website capabilities grid.',
+      message: 'Are you sure you want to delete this service discipline from the public capabilities grid?',
       confirmText: 'Yes, Delete',
       onConfirm: () => {
         onUpdateServices(services.filter(s => s.id !== srvId));
@@ -149,24 +155,21 @@ export default function ContentSettingsTab({
   };
 
   const handleAddProject = (category: 'websites' | 'apps' | 'brand-identity' | 'graphics' | 'automations' | 'bots' | 'admin-ready' = 'websites') => {
-    let type = 'Premium Web Layout';
+    let type = 'Custom Web Platform';
     let title = 'New Website Case Study';
-    if (category === 'apps') { type = 'High-End App Core'; title = 'New App Case Study'; }
-    if (category === 'brand-identity') { type = 'Corporate Visual Brand'; title = 'New Brand Case Study'; }
-    if (category === 'automations') { type = 'High-Speed Automation'; title = 'New Automation Study'; }
-    if (category === 'bots') { type = 'Interactive Telegram Bot'; title = 'New Bot Project'; }
-    if (category === 'admin-ready') { type = 'Custom Admin Interface'; title = 'New Admin Suite Case'; }
+    if (category === 'apps') { type = 'Full-Stack Web Application'; title = 'New Web App Case Study'; }
+    if (category === 'automations') { type = 'Automated Workflow Pipeline'; title = 'New Automation Case Study'; }
 
     const newProj: PortfolioProject = {
       id: `proj-${Date.now()}`,
       title: title,
       type: type,
       category: category,
-      problem: 'The targeted business suffered from major workflow processing latency.',
-      solution: 'Constructed custom micro-container systems with fast deployment assets.',
-      result: 'Lowered response cycles by 94% with massive client volume expansion.',
+      problem: 'Manual workflow bottlenecks and slow mobile pages reduced conversion.',
+      solution: 'Engineered a fast React application with interactive calculators and instant WhatsApp routing.',
+      result: 'Sub-second mobile load times and direct inquiry capture.',
       visualTag: category,
-      accentColor: '#D6B46A'
+      accentColor: '#6355E8'
     };
     onUpdatePortfolio([newProj, ...portfolioProjects]);
     setEditingProject(newProj);
@@ -175,7 +178,7 @@ export default function ContentSettingsTab({
   const handleDeleteProject = (projId: string) => {
     showConfirm({
       title: 'Delete Case Study?',
-      message: 'Are you absolutely certain you want to permanently delete this case study? This action will immediately remove it from the client showcase.',
+      message: 'Are you sure you want to remove this project from the portfolio showcase?',
       confirmText: 'Delete Case Study',
       onConfirm: () => {
         onUpdatePortfolio(portfolioProjects.filter(p => p.id !== projId));
@@ -187,10 +190,10 @@ export default function ContentSettingsTab({
   const handleAddTestimonial = () => {
     const newTest: Testimonial = {
       id: `test-${Date.now()}`,
-      quote: "Humein lagta tha 48 hours me high end design possible nahi hai, but is digital team ne benchmark khade kar diye.",
-      author: "Rajiv Singhal",
-      role: "Founder & Director",
-      company: "Singhal Heritage Jewelry",
+      quote: 'SamaXon delivered our clickable 48-hour live prototype ahead of schedule and connected every inquiry directly to our WhatsApp and admin dashboard.',
+      author: 'Verified Client',
+      role: 'Founder',
+      company: 'Delhi-NCR Business',
       founderNote: true
     };
     onUpdateTestimonials([newTest, ...testimonials]);
@@ -198,12 +201,12 @@ export default function ContentSettingsTab({
 
   const handleDeleteTestimonial = (testId: string) => {
     showConfirm({
-      title: 'Delete Client Recommendation?',
-      message: 'Remove this client recommendation of the executive reviews section?',
+      title: 'Delete Client Review?',
+      message: 'Remove this client review from the testimonials section?',
       confirmText: 'Remove Quote',
       onConfirm: () => {
         onUpdateTestimonials(testimonials.filter(t => t.id !== testId));
-        showToast('Client recommendation removed.', 'success');
+        showToast('Client review removed.', 'success');
       }
     });
   };
@@ -211,10 +214,10 @@ export default function ContentSettingsTab({
   const handleAddBlog = () => {
     const newBlog: BlogPost = {
       id: `blog-${Date.now()}`,
-      title: 'How Ultra-Optimized Code Drastically Doubles Visual Customer Retention',
-      excerpt: 'Static pre-rendering and clean tracking structures can convert higher lead values.',
-      content: 'Every luxury business relies on responsive interactive feedback. We analyze modern edge-routing microservices and visual weights ratios...',
-      author: 'Senior Systems Writer',
+      title: 'How Sub-Second Mobile Load Times Improve High-Intent Lead Conversion',
+      excerpt: 'Pre-rendered React architectures and clean Soft-3D interfaces outperform bloated page builders.',
+      content: 'Modern buyers evaluate your operational credibility within the first two seconds of landing on your site...',
+      author: 'Salman Khan · SamaXon Engineering',
       publishedAt: 'May 23, 2026',
       readTime: '5 min read'
     };
@@ -224,7 +227,7 @@ export default function ContentSettingsTab({
   const handleDeleteBlog = (blogId: string) => {
     showConfirm({
       title: 'Delete Insight Post?',
-      message: 'Are you absolutely sure you want to delete this insight article permanently?',
+      message: 'Are you sure you want to delete this article permanently?',
       confirmText: 'Delete Post',
       onConfirm: () => {
         onUpdateBlogs(blogs.filter(b => b.id !== blogId));
@@ -240,13 +243,10 @@ export default function ContentSettingsTab({
       reader.onloadend = () => {
         if (typeof reader.result === 'string') {
           setRawUploadedImage(reader.result);
-          // Auto-select intelligent initial ratio based on the project's selected category
           if (editingProject) {
             const cat = editingProject.category;
             if (cat === 'apps' || cat === 'bots') {
               setSelectedCropRatio('3:4');
-            } else if (cat === 'brand-identity' || cat === 'graphics') {
-              setSelectedCropRatio('1:1');
             } else {
               setSelectedCropRatio('16:9');
             }
@@ -292,7 +292,6 @@ export default function ContentSettingsTab({
 
   return (
     <div className="space-y-6" id="content-settings-manager">
-      
       {/* Tab Header block */}
       <div className="s3d-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -302,15 +301,15 @@ export default function ContentSettingsTab({
         
         {/* Sub-navigation controls touch-scrollable rail */}
         <div className="relative max-w-full overflow-x-auto scrollbar-none py-1">
-          <div className="flex flex-nowrap items-center bg-[#E9ECF1] shadow-[var(--shadow-recessed)] p-1.5 rounded-2xl text-[10px] font-mono font-bold tracking-widest uppercase gap-1 whitespace-nowrap" id="content-sub-navigator">
+          <div className="flex flex-nowrap items-center bg-[#E9ECF1] shadow-[var(--shadow-recessed)] p-1.5 rounded-2xl text-xs font-semibold gap-1 whitespace-nowrap" id="content-sub-navigator">
             {[
-              { id: 'services', label: 'Services' },
+              { id: 'services', label: 'Core Services (3)' },
               { id: 'portfolio', label: 'Portfolio' },
-              { id: 'testimonials', label: 'Quotes' },
-              { id: 'pages', label: 'Page Text' },
-              { id: 'blog', label: 'Insights blog' },
               { id: 'pricing', label: 'Pricing Plans' },
-              { id: 'legal', label: 'Legal text' }
+              { id: 'testimonials', label: 'Client Reviews' },
+              { id: 'pages', label: 'Page Copy' },
+              { id: 'blog', label: 'Insights Blog' },
+              { id: 'legal', label: 'Legal & Policies' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -332,24 +331,24 @@ export default function ContentSettingsTab({
       {subTab === 'services' && (
         <div className="space-y-4" id="subtab-services-view">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-[#7C8598]">Core Capabilities Grid Items: {services.length}</span>
+            <span className="text-xs font-semibold text-[#5B6475]">Core Engineering Disciplines: {services.length}</span>
             <button 
               onClick={handleAddService}
-              className="s3d-btn-primary px-4 py-2 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 cursor-pointer"
+              className="s3d-btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Custom Service
+              Add Service Discipline
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left">
             {services.map(srv => (
               <div key={srv.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
                     <div>
-                      <h4 className="font-display font-bold text-sm text-[#14171F]">{srv.title}</h4>
-                      <span className="text-[10px] uppercase font-mono tracking-wider font-bold text-[#4F46E5] block mt-0.5">{srv.category}</span>
+                      <h4 className="font-display font-bold text-base text-[#14171F]">{srv.title}</h4>
+                      <span className="text-[11px] uppercase font-mono tracking-wider font-bold text-[#4F46E5] block mt-0.5">{srv.category}</span>
                     </div>
                     <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 border border-[#10B981]/20 bg-[#ECFDF5] text-[#059669] rounded-full">
                       Active
@@ -362,9 +361,9 @@ export default function ContentSettingsTab({
                 <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
                   <button 
                     onClick={() => setEditingService(srv)}
-                    className="s3d-btn-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                    className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Fields
+                    <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Discipline
                   </button>
                   <button 
                     onClick={() => handleDuplicateService(srv)}
@@ -390,26 +389,18 @@ export default function ContentSettingsTab({
       {/* --- PORTFOLIO SUB MODE --- */}
       {subTab === 'portfolio' && (
         <div className="space-y-6" id="subtab-portfolio-view">
-          
-          {/* Sub Navigation for Portfolio Categories */}
-          <div className="s3d-card p-5 space-y-3 text-left">
-            <span className="text-[10px] font-mono uppercase text-[#4F46E5] tracking-wider font-extrabold block">Select Portfolio Category to Manage</span>
-            
+          <div className="s3d-card p-5 flex flex-wrap items-center justify-between gap-4 text-left">
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: 'All Cases' },
+                { id: 'all', label: 'All Projects' },
                 { id: 'websites', label: 'Websites' },
-                { id: 'apps', label: 'Apps' },
-                { id: 'brand-identity', label: 'Brand Identity' },
-                { id: 'graphics', label: 'Visual Design' },
-                { id: 'automations', label: 'Automations' },
-                { id: 'bots', label: 'Telegram Bots' },
-                { id: 'admin-ready', label: 'Admin-Ready Systems' }
+                { id: 'apps', label: 'Web & Mobile Apps' },
+                { id: 'automations', label: 'AI & Automations' }
               ].map(cat => (
                 <button
                   key={cat.id}
                   onClick={() => setPortfolioCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold uppercase cursor-pointer transition-all ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                     portfolioCategory === cat.id
                       ? 's3d-pill-indigo text-white'
                       : 'bg-[#F6F7FA] text-[#4A5264] border border-white hover:text-[#14171F]'
@@ -419,63 +410,15 @@ export default function ContentSettingsTab({
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Quick Adds Section */}
-          <div className="s3d-card p-5 space-y-3 text-left">
-            <span className="text-[10px] font-mono text-[#7C8598] block uppercase font-bold tracking-wider">Quick Add Case Study Direct to Category</span>
             <div className="flex flex-wrap gap-2">
               <button 
                 onClick={() => handleAddProject('websites')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                className="s3d-btn-primary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Websites
-              </button>
-              <button 
-                onClick={() => handleAddProject('apps')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Apps
-              </button>
-              <button 
-                onClick={() => handleAddProject('brand-identity')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Brand Identity
-              </button>
-              <button 
-                onClick={() => handleAddProject('graphics')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Visual Design
-              </button>
-              <button 
-                onClick={() => handleAddProject('automations')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Automations
-              </button>
-              <button 
-                onClick={() => handleAddProject('bots')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Telegram Bots
-              </button>
-              <button 
-                onClick={() => handleAddProject('admin-ready')}
-                className="s3d-btn-secondary px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3 h-3 text-[#4F46E5]" /> + Admin-Ready Systems
+                <Plus className="w-3.5 h-3.5" /> Add Case Study
               </button>
             </div>
-          </div>
-
-          <div className="border-[#E2E6EE] border-t pt-2 text-left">
-            <span className="text-xs font-mono font-bold text-[#7C8598]">
-              {portfolioCategory === 'all' ? 'All' : portfolioCategory.charAt(0).toUpperCase() + portfolioCategory.slice(1)} Case Studies listed: {
-                portfolioProjects.filter(p => portfolioCategory === 'all' || p.category === portfolioCategory).length
-              }
-            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
@@ -487,9 +430,9 @@ export default function ContentSettingsTab({
                     <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
                       <div>
                         <h4 className="font-display font-bold text-sm text-[#14171F]">{proj.title}</h4>
-                        <span className="text-[10px] font-mono text-[#7C8598] block mt-0.5">{proj.type}</span>
+                        <span className="text-[11px] font-mono text-[#7C8598] block mt-0.5">{proj.type}</span>
                       </div>
-                      <span className="text-[9px] uppercase font-mono font-extrabold px-2.5 py-1 bg-[#EEF2FF] text-[#4F46E5] rounded-lg border border-[#4F46E5]/15">
+                      <span className="text-[10px] uppercase font-mono font-bold px-2.5 py-1 bg-[#EEF2FF] text-[#4F46E5] rounded-lg border border-[#4F46E5]/15">
                         {proj.category}
                       </span>
                     </div>
@@ -499,7 +442,7 @@ export default function ContentSettingsTab({
                     )}
 
                     <div className="space-y-1.5 text-xs text-[#4A5264]">
-                      <p><strong>Problem:</strong> {proj.problem.slice(0, 95)}...</p>
+                      <p><strong>Problem:</strong> {proj.problem.slice(0, 110)}...</p>
                       <p><strong>Result:</strong> {proj.result}</p>
                     </div>
                   </div>
@@ -507,7 +450,7 @@ export default function ContentSettingsTab({
                   <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
                     <button 
                       onClick={() => setEditingProject(proj)}
-                      className="s3d-btn-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                      className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Case Study
                     </button>
@@ -529,89 +472,95 @@ export default function ContentSettingsTab({
       {subTab === 'testimonials' && (
         <div className="space-y-4" id="subtab-testimonials-view">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-[#7C8598]">Core Client Testimonials: {testimonials.length}</span>
+            <span className="text-xs font-semibold text-[#5B6475]">Verified Client Reviews: {testimonials.length}</span>
             <button 
               onClick={handleAddTestimonial}
-              className="s3d-btn-primary px-4 py-2 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5 cursor-pointer"
+              className="s3d-btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Testimonial Quote
+              Add Client Review
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
-            {testimonials.map(t => (
-              <div key={t.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
-                    <div>
-                      <h4 className="font-display font-bold text-sm text-[#14171F]">{t.author}</h4>
-                      <span className="text-[10px] text-[#7C8598] font-medium block mt-0.5">{t.role}, {t.company}</span>
+          {testimonials.length === 0 ? (
+            <div className="s3d-card p-8 text-center text-xs text-[#5B6475]">
+              No fake testimonials loaded. Click "Add Client Review" when you are ready to publish a verified client quote.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+              {testimonials.map(t => (
+                <div key={t.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
+                      <div>
+                        <h4 className="font-display font-bold text-sm text-[#14171F]">{t.author}</h4>
+                        <span className="text-[11px] text-[#7C8598] font-medium block mt-0.5">{t.role}, {t.company}</span>
+                      </div>
+                      {t.founderNote && (
+                        <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/15 rounded-full">
+                          Featured
+                        </span>
+                      )}
                     </div>
-                    {t.founderNote && (
-                      <span className="text-[9px] font-mono font-bold px-2.5 py-0.5 bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/15 rounded-full">
-                        Founder Highlight
-                      </span>
-                    )}
+                    <p className="text-xs text-[#4A5264] italic leading-relaxed font-sans">“{t.quote}”</p>
                   </div>
-                  <p className="text-xs text-[#4A5264] italic leading-relaxed font-sans">“{t.quote}”</p>
-                </div>
 
-                <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
-                  <button 
-                    onClick={() => setEditingTestimonial(t)}
-                    className="s3d-btn-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-                  >
-                    <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Quote
-                  </button>
-                  <button 
-                    onClick={() => handleDeleteTestimonial(t.id)}
-                    aria-label="Delete Testimonial"
-                    className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
+                    <button 
+                      onClick={() => setEditingTestimonial(t)}
+                      className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Quote
+                    </button>
+                    <button 
+                      onClick={() => handleDeleteTestimonial(t.id)}
+                      aria-label="Delete Testimonial"
+                      className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* --- PAGES SECTIONS SUB MODE --- */}
       {subTab === 'pages' && (
         <div className="space-y-4 text-left" id="subtab-sections-view">
-          <div className="bg-[#FFFDF8] border border-[#D6B46A]/15 rounded-2xl p-5 flex items-center gap-3">
-            <Info className="w-5 h-5 text-[#BFA15A] shrink-0" />
-            <p className="text-xs text-[#8A8178] leading-relaxed">
-              Below are the public static page sections dynamically initialized for SamaXon text controllers. Direct modifications instantly adjust Hero headings or paragraph quotes.
+          <div className="s3d-card p-5 flex items-center gap-3">
+            <Info className="w-5 h-5 text-[#4F46E5] shrink-0" />
+            <p className="text-xs text-[#4A5264] leading-relaxed">
+              Manage public page headlines and copy blocks below. Changes apply immediately across your live studio pages.
             </p>
           </div>
 
-          <div className="bg-white border border-[#D6B46A]/15 rounded-3xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-[#D6B46A]/10 bg-neutral-50 text-[10px] text-[#8A8178] font-bold uppercase tracking-wider">
-              Static Section Content Blocks
+          <div className="s3d-card overflow-hidden">
+            <div className="p-4 border-b border-[#E2E6EE] bg-[#F6F7FA] text-xs text-[#5B6475] font-bold">
+              Page Section Copy Blocks
             </div>
-            <div className="divide-y divide-[#D6B46A]/10">
+            <div className="divide-y divide-[#E2E6EE]">
               {pageSections.map(sec => (
-                <div key={sec.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/50 transition-colors">
+                <div key={sec.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F6F7FA]/60 transition-colors">
                   <div className="space-y-1 max-w-2xl">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 bg-[#FFFDF8] border border-[#D6B46A]/25 text-[#BFA15A] text-[9px] font-mono uppercase font-black rounded">
+                      <span className="px-2.5 py-0.5 bg-[#EEF2FF] border border-[#4F46E5]/20 text-[#4F46E5] text-[10px] font-mono uppercase font-bold rounded-lg">
                         {sec.pageName}
                       </span>
-                      <strong className="text-xs text-[#111111] font-display uppercase tracking-wider">{sec.sectionKey} section</strong>
+                      <strong className="text-xs text-[#14171F] font-display uppercase tracking-wider">{sec.sectionKey} section</strong>
                     </div>
-                    {sec.sectionSubtitle && <p className="text-[10px] text-[#8A8178] font-bold">{sec.sectionSubtitle}</p>}
-                    <h5 className="text-xs font-bold text-[#111111]">{sec.sectionTitle}</h5>
-                    <p className="text-xs text-[#8A8178] italic line-clamp-2 pr-4">{sec.content}</p>
+                    {sec.sectionSubtitle && <p className="text-[11px] text-[#5B6475] font-semibold">{sec.sectionSubtitle}</p>}
+                    <h5 className="text-sm font-bold text-[#14171F]">{sec.sectionTitle}</h5>
+                    <p className="text-xs text-[#4A5264] line-clamp-2 pr-4">{sec.content}</p>
                   </div>
                   <div>
                     <button 
                       onClick={() => setEditingSection(sec)}
-                      className="px-3.5 py-1.5 bg-[#FFFDF8] hover:bg-[#F8F4EE] border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[10px] font-bold uppercase tracking-wider text-[#BFA15A] hover:text-[#111111] rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      className="s3d-btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Edit2 className="w-3 h-3" /> Edit Content
+                      <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" /> Edit Copy
                     </button>
                   </div>
                 </div>
@@ -625,38 +574,38 @@ export default function ContentSettingsTab({
       {subTab === 'blog' && (
         <div className="space-y-4" id="subtab-blog-view">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold text-[#8A8178]">Published Insights: {blogs.length}</span>
+            <span className="text-xs font-semibold text-[#5B6475]">Published Engineering Insights: {blogs.length}</span>
             <button 
               onClick={handleAddBlog}
-              className="px-4 py-2 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:text-[#D6B46A] active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="s3d-btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Draft New Blog Post
+              Draft New Article
             </button>
           </div>
 
-          <div className="bg-white border border-[#D6B46A]/15 rounded-3xl overflow-hidden shadow-sm text-left">
-            <div className="divide-y divide-[#D6B46A]/10">
+          <div className="s3d-card overflow-hidden text-left">
+            <div className="divide-y divide-[#E2E6EE]">
               {blogs.map(post => (
-                <div key={post.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-6 hover:bg-[#FFFDF8]/40 transition-colors">
+                <div key={post.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-6 hover:bg-[#F6F7FA]/60 transition-colors">
                   <div className="space-y-1.5 max-w-xl">
-                    <span className="text-[9px] font-mono uppercase bg-neutral-100 text-[#8A8178] px-2 py-0.5 rounded font-black">
+                    <span className="text-[10px] font-mono uppercase bg-[#E9ECF1] text-[#4A5264] px-2.5 py-0.5 rounded-lg font-bold">
                       {post.readTime}
                     </span>
-                    <h4 className="font-display font-black text-sm text-[#111111]">{post.title}</h4>
-                    <p className="text-xs text-[#8A8178]">{post.excerpt}</p>
-                    <span className="text-[10px] text-[#8A8178] block">Published Date: {post.publishedAt} — by {post.author}</span>
+                    <h4 className="font-display font-bold text-sm text-[#14171F]">{post.title}</h4>
+                    <p className="text-xs text-[#4A5264]">{post.excerpt}</p>
+                    <span className="text-[11px] text-[#7C8598] block">Published: {post.publishedAt} — by {post.author}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <button 
                       onClick={() => setEditingBlog(post)}
-                      className="px-3.5 py-1.5 bg-[#FFFDF8] hover:bg-[#F8F4EE] border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[10px] font-bold uppercase tracking-wider text-[#BFA15A] hover:text-[#111111] rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                      className="s3d-btn-secondary px-3.5 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit2 className="w-3 h-3" /> Edit Post
+                      <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Post
                     </button>
                     <button 
                       onClick={() => handleDeleteBlog(post.id)}
-                      className="p-1.5 bg-neutral-50 hover:bg-rose-50 border border-neutral-100 hover:border-rose-300 text-[#8A8178] hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                      className="p-2 bg-[#F6F7FA] hover:bg-rose-50 border border-white text-[#7C8598] hover:text-rose-600 rounded-xl transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -671,197 +620,153 @@ export default function ContentSettingsTab({
       {/* --- LEGAL PAGES DISCLOSURES SUB MODE --- */}
       {subTab === 'legal' && (
         <div className="space-y-6 text-left" id="subtab-legal-view">
-          <div className="bg-white border border-[#D6B46A]/15 rounded-3xl p-6 shadow-sm space-y-6">
-            <span className="text-[10px] uppercase font-bold tracking-widest text-[#BFA15A] block border-b border-[#D6B46A]/10 pb-1.5">Configure Corporate Disclosures</span>
+          <div className="s3d-card p-6 space-y-6">
+            <span className="text-xs font-bold text-[#4F46E5] block border-b border-[#E2E6EE] pb-2">Legal &amp; Policy Disclosures</span>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Privacy block */}
-              <div className="bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl p-4 flex flex-col justify-between h-[200px]">
-                <div>
-                  <h4 className="text-xs font-bold text-[#111111] font-display uppercase tracking-wider">{legalPages.privacy?.title || 'Privacy Policy'}</h4>
-                  <span className="text-[9px] font-mono text-[#8A8178] block mt-0.5">Updated: {legalPages.privacy?.lastUpdated}</span>
-                  <p className="text-xs text-[#8A8178] mt-3 line-clamp-4 leading-relaxed font-sans">{legalPages.privacy?.content}</p>
-                </div>
-                <button 
-                  onClick={() => {
-                    showPrompt({
-                      title: 'Edit Privacy Policy',
-                      message: 'Update Privacy Policy body text:',
-                      defaultValue: legalPages.privacy?.content,
-                      confirmText: 'Save Policy',
-                      onConfirm: (nextContent) => {
-                        onUpdateLegalPages({
-                          ...legalPages,
-                          privacy: { ...legalPages.privacy, content: nextContent, lastUpdated: 'May 2026' }
+              {(['privacy', 'terms', 'refund'] as const).map((key) => {
+                const item = legalPages[key] || { title: key, lastUpdated: 'March 2026', content: '' };
+                return (
+                  <div key={key} className="bg-[#F6F7FA] border border-white rounded-2xl p-5 flex flex-col justify-between min-h-[210px] shadow-xs">
+                    <div>
+                      <h4 className="text-sm font-bold text-[#14171F] font-display">{item.title}</h4>
+                      <span className="text-[11px] font-mono text-[#7C8598] block mt-0.5">Updated: {item.lastUpdated}</span>
+                      <p className="text-xs text-[#4A5264] mt-3 line-clamp-4 leading-relaxed">{item.content}</p>
+                    </div>
+                    <button 
+                      onClick={() => {
+                        showPrompt({
+                          title: `Edit ${item.title}`,
+                          message: `Update ${item.title} body text:`,
+                          defaultValue: item.content,
+                          confirmText: 'Save Policy',
+                          onConfirm: (nextContent) => {
+                            onUpdateLegalPages({
+                              ...legalPages,
+                              [key]: { ...item, content: nextContent, lastUpdated: 'May 2026' }
+                            });
+                            showToast(`${item.title} updated.`, 'success');
+                          }
                         });
-                        showToast('Privacy Policy updated.', 'success');
-                      }
-                    });
-                  }}
-                  className="w-full text-center py-2 border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[9px] font-mono font-bold uppercase tracking-widest text-[#BFA15A] hover:text-[#111111] bg-white rounded-lg transition-colors cursor-pointer"
-                >
-                  Edit privacy disclosure
-                </button>
-              </div>
-
-              {/* Terms block */}
-              <div className="bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl p-4 flex flex-col justify-between h-[200px]">
-                <div>
-                  <h4 className="text-xs font-bold text-[#111111] font-display uppercase tracking-wider">{legalPages.terms?.title || 'Terms & Conditions'}</h4>
-                  <span className="text-[9px] font-mono text-[#8A8178] block mt-0.5">Updated: {legalPages.terms?.lastUpdated}</span>
-                  <p className="text-xs text-[#8A8178] mt-3 line-clamp-4 leading-relaxed font-sans">{legalPages.terms?.content}</p>
-                </div>
-                <button 
-                  onClick={() => {
-                    showPrompt({
-                      title: 'Edit Terms & Conditions',
-                      message: 'Update Terms and Conditions body text:',
-                      defaultValue: legalPages.terms?.content,
-                      confirmText: 'Save Terms',
-                      onConfirm: (nextContent) => {
-                        onUpdateLegalPages({
-                          ...legalPages,
-                          terms: { ...legalPages.terms, content: nextContent, lastUpdated: 'May 2026' }
-                        });
-                        showToast('Terms & Conditions updated.', 'success');
-                      }
-                    });
-                  }}
-                  className="w-full text-center py-2 border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[9px] font-mono font-bold uppercase tracking-widest text-[#BFA15A] hover:text-[#111111] bg-white rounded-lg transition-colors cursor-pointer"
-                >
-                  Edit terms contract
-                </button>
-              </div>
-
-              {/* Refund block */}
-              <div className="bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl p-4 flex flex-col justify-between h-[200px]">
-                <div>
-                  <h4 className="text-xs font-bold text-[#111111] font-display uppercase tracking-wider">{legalPages.refund?.title || 'Refund Policy'}</h4>
-                  <span className="text-[9px] font-mono text-[#8A8178] block mt-0.5">Updated: {legalPages.refund?.lastUpdated}</span>
-                  <p className="text-xs text-[#8A8178] mt-3 line-clamp-4 leading-relaxed font-sans">{legalPages.refund?.content}</p>
-                </div>
-                <button 
-                  onClick={() => {
-                    showPrompt({
-                      title: 'Edit Refund Policy',
-                      message: 'Update Refund Policy body text:',
-                      defaultValue: legalPages.refund?.content,
-                      confirmText: 'Save Policy',
-                      onConfirm: (nextContent) => {
-                        onUpdateLegalPages({
-                          ...legalPages,
-                          refund: { ...legalPages.refund, content: nextContent, lastUpdated: 'May 2026' }
-                        });
-                        showToast('Refund Policy updated.', 'success');
-                      }
-                    });
-                  }}
-                  className="w-full text-center py-2 border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[9px] font-mono font-bold uppercase tracking-widest text-[#BFA15A] hover:text-[#111111] bg-white rounded-lg transition-colors cursor-pointer"
-                >
-                  Edit Refund framework
-                </button>
-              </div>
-
+                      }}
+                      className="s3d-btn-secondary w-full text-center py-2 text-xs font-semibold mt-4 cursor-pointer"
+                    >
+                      Edit {item.title}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* --- PRICING PLANS SUB MODE --- */}
+      {/* --- PRICING PLANS SUB MODE (SYNCED TO ₹15,000 / ₹35,000 / ₹80,000+) --- */}
       {subTab === 'pricing' && (
         <div className="space-y-6 text-left" id="subtab-pricing-view">
-          <div className="bg-white border border-[#D6B46A]/15 rounded-3xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-[#D6B46A]/10 pb-4">
+          <div className="s3d-card p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E6EE] pb-4">
               <div>
-                <span className="text-[10px] uppercase font-mono font-bold tracking-widest text-[#BFA15A] block">Public Package Tiers</span>
-                <p className="text-xs text-[#8A8178] mt-0.5">Customize your pricing packages, details, delivery terms, and checklists directly below.</p>
+                <span className="text-xs font-semibold text-[#4F46E5] block">Public Pricing Tiers (Synced across Home &amp; Pricing)</span>
+                <p className="text-xs text-[#5B6475] mt-0.5">Customize your 3 official studio tiers (From ₹15,000 Starter · From ₹35,000 Growth · From ₹80,000 Custom/App).</p>
               </div>
-              <button 
-                onClick={() => {
-                  const newPlan: PricingPlan = {
-                    id: `price-${Date.now()}`,
-                    name: 'New Starter Setup',
-                    price: '₹15,000',
-                    subtitle: 'Elegant Micro-Business Website',
-                    features: ['3 Pages Custom Layout', 'Mobile Responsive design', 'Contact form integration', 'Free Static Hosting'],
-                    popular: false,
-                    deliveryTime: '48 Hours',
-                    sortOrder: pricingPlans.length + 1
-                  };
-                  const updated = [...pricingPlans, newPlan];
-                  handleSavePricingPlans(updated);
-                  setEditingPlan(newPlan);
-                }}
-                className="px-4 py-2 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-widest rounded-xl hover:text-[#D6B46A] active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add New Package
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleSavePricingPlans(DEFAULT_PRICING);
+                    showToast('Pricing plans synced to official ₹15k / ₹35k / ₹80k+ studio tiers.', 'success');
+                  }}
+                  className="s3d-btn-secondary px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                >
+                  Reset to Official 3 Tiers
+                </button>
+                <button 
+                  onClick={() => {
+                    const newPlan: PricingPlan = {
+                      id: `price-${Date.now()}`,
+                      name: 'Custom Tier',
+                      price: 'From ₹15,000',
+                      subtitle: 'High-Speed Conversion Website',
+                      features: ['48-Hour Live Clickable Demo', 'Tactile Soft-3D Light UI', 'Direct WhatsApp & CRM routing', '100% Source Code Ownership'],
+                      popular: false,
+                      deliveryTime: '48h Demo · 1–2 Weeks',
+                      sortOrder: pricingPlans.length + 1
+                    };
+                    const updated = [...pricingPlans, newPlan];
+                    handleSavePricingPlans(updated);
+                    setEditingPlan(newPlan);
+                  }}
+                  className="s3d-btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Pricing Tier
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {pricingPlans.map((plan) => (
                 <div 
                   key={plan.id} 
-                  className={`border rounded-2xl p-5 shadow-sm space-y-4 flex flex-col justify-between transition-all relative ${
-                    plan.popular ? 'border-[#D6B46A] bg-[#FFFDF8]' : 'border-neutral-200 bg-white'
+                  className={`rounded-2xl p-5 space-y-4 flex flex-col justify-between transition-all relative border ${
+                    plan.popular
+                      ? 'border-indigo-300 bg-white shadow-[0_14px_30px_-10px_rgba(79,70,229,0.15)]'
+                      : 'border-white bg-[#F6F7FA] shadow-xs'
                   }`}
                 >
-                  {plan.popular && (
-                    <div className="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-[#111111] text-[#D6B46A] text-[7.5px] font-mono font-bold uppercase tracking-wider">
-                      Popular Tier
-                    </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 bg-neutral-100 rounded text-[#8A8178]">
-                        Sort: {plan.sortOrder}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 bg-[#E9ECF1] rounded-lg text-[#4A5264]">
+                        Tier 0{plan.sortOrder}
                       </span>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded text-[#BFA15A] uppercase">
-                        {plan.category === 'website' ? 'Website' : plan.category === 'app' ? 'App' : plan.category === 'bot' ? 'Bot' : plan.category === 'automation' ? 'Automation' : (plan.category || 'Website')}
-                      </span>
-                      <h4 className="font-display font-bold text-sm uppercase text-neutral-900 w-full mt-1">{plan.name}</h4>
+                      {plan.popular && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-semibold">
+                          Most Popular
+                        </span>
+                      )}
                     </div>
 
-                    <p className="text-[10px] font-mono font-bold text-[#BFA15A] tracking-wider uppercase">
-                      Price: {plan.price} / Timeline: {plan.deliveryTime}
-                    </p>
-                    <p className="text-[11px] text-[#8A8178] italic leading-tight">{plan.subtitle}</p>
+                    <h4 className="font-display font-bold text-base text-[#14171F]">{plan.name}</h4>
+                    <div className="text-xl font-display font-extrabold text-[#4F46E5]">
+                      {plan.price}
+                    </div>
+                    <p className="text-xs text-[#5B6475] font-medium">{plan.deliveryTime}</p>
+                    <p className="text-xs text-[#4A5264] leading-relaxed">{plan.subtitle}</p>
 
-                    <div className="border-t border-neutral-100 pt-2.5 mt-2 space-y-1.5">
-                      <span className="text-[9px] uppercase font-mono tracking-widest text-[#BFA15A] font-bold block mb-1">Included Features:</span>
+                    <div className="border-t border-[#E2E6EE] pt-3 mt-2 space-y-1.5">
+                      <span className="text-[10px] uppercase font-mono tracking-wider text-[#4F46E5] font-bold block mb-1">Included Deliverables:</span>
                       {plan.features.map((feat, fi) => (
-                        <div key={fi} className="flex gap-1.5 items-center text-[10.5px] text-[#8A8178]">
-                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span className="line-clamp-1">{feat}</span>
+                        <div key={fi} className="flex gap-2 items-start text-xs text-[#4A5264]">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <span>{feat}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-2.5 border-t border-neutral-100 pt-3.5 mt-2">
+                  <div className="flex items-center justify-between gap-2 border-t border-[#E2E6EE] pt-3.5 mt-2">
                     <button 
                       onClick={() => setEditingPlan(plan)}
-                      className="px-3.5 py-1.5 bg-[#FFFDF8] border border-[#D6B46A]/20 hover:border-[#D6B46A] text-[9.5px] font-mono font-bold text-[#BFA15A] hover:text-[#111111] rounded-lg transition-colors cursor-pointer uppercase tracking-widest flex items-center gap-1"
+                      className="s3d-btn-secondary px-3.5 py-1.5 text-xs font-semibold cursor-pointer flex items-center gap-1.5"
                     >
-                      <Edit2 className="w-3 h-3" />
-                      Configure
+                      <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" />
+                      Edit Tier
                     </button>
                     <button 
                       onClick={() => {
                         showConfirm({
                           title: 'Remove Pricing Package?',
-                          message: `Are you absolutely sure you want to permanently delete the "${plan.name}" pricing package? This will instantly remove it from the pricing matrix on the website.`,
+                          message: `Delete the "${plan.name}" pricing tier?`,
                           confirmText: 'Yes, Delete',
                           onConfirm: () => {
                             const updated = pricingPlans.filter(p => p.id !== plan.id);
                             handleSavePricingPlans(updated);
-                            showToast('Pricing package deleted successfully.', 'success');
+                            showToast('Pricing package deleted.', 'success');
                           }
                         });
                       }}
-                      className="p-1.5 bg-neutral-50 hover:bg-rose-50 border border-neutral-100 hover:border-rose-200 text-[#8A8178] hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
+                      className="p-2 bg-white hover:bg-rose-50 border border-slate-200/70 text-[#7C8598] hover:text-rose-600 rounded-xl transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -875,40 +780,40 @@ export default function ContentSettingsTab({
 
       {/* --- EDIT MODAL OVERLAYS DIRECT CONTROLS --- */}
       <AnimatePresence>
-        
         {/* EDITING SERVICE MODAL */}
         {editingService && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingService(null)} className="absolute inset-0 bg-neutral-900/60 backdrop-blur-xs" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingService(null)} className="absolute inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-[#D6B46A]/35 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left">
-              <h4 className="font-display font-black text-base text-[#111111]">Update Capability Card</h4>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left z-10">
+              <h4 className="font-display font-bold text-base text-[#14171F]">Update Service Discipline</h4>
               
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Service Title Name</label>
-                  <input type="text" value={editingService.title} onChange={e => setEditingService({ ...editingService, title: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Service Title</label>
+                  <input type="text" value={editingService.title} onChange={e => setEditingService({ ...editingService, title: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Target Headline Tag</label>
-                  <input type="text" value={editingService.headline} onChange={e => setEditingService({ ...editingService, headline: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Headline</label>
+                  <input type="text" value={editingService.headline} onChange={e => setEditingService({ ...editingService, headline: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Client Pain point Statement</label>
-                  <input type="text" value={editingService.painPoint} onChange={e => setEditingService({ ...editingService, painPoint: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Client Pain Point</label>
+                  <input type="text" value={editingService.painPoint} onChange={e => setEditingService({ ...editingService, painPoint: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">SamaXon Studio Solution</label>
-                  <textarea rows={2} value={editingService.solutionCopy} onChange={e => setEditingService({ ...editingService, solutionCopy: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg outline-none" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">SamaXon Solution</label>
+                  <textarea rows={2} value={editingService.solutionCopy} onChange={e => setEditingService({ ...editingService, solutionCopy: e.target.value })} className="s3d-input w-full px-3.5 py-2.5 outline-none" />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3.5 pt-4">
-                <button onClick={() => setEditingService(null)} className="px-4 py-2 border border-neutral-200 text-xs text-[#8A8178] rounded-xl font-bold uppercase tracking-wider">Cancel</button>
+              <div className="flex justify-end gap-3 pt-4">
+                <button onClick={() => setEditingService(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button onClick={() => {
                   onUpdateServices(services.map(s => s.id === editingService.id ? editingService : s));
                   setEditingService(null);
-                }} className="px-5 py-2 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider rounded-xl">Save Changes</button>
+                  showToast('Service discipline updated.', 'success');
+                }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">Save Changes</button>
               </div>
             </motion.div>
           </div>
@@ -917,36 +822,36 @@ export default function ContentSettingsTab({
         {/* EDITING PRICING PLAN MODAL */}
         {editingPlan && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingPlan(null)} className="fixed inset-0 bg-neutral-900/60 backdrop-blur-xs" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingPlan(null)} className="fixed inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-[#D6B46A]/35 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left my-8 z-10">
-              <h4 className="font-display font-black text-base text-[#111111]">Update Package Details</h4>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left my-8 z-10">
+              <h4 className="font-display font-bold text-base text-[#14171F]">Update Pricing Tier</h4>
               
               <div className="space-y-3 text-xs max-h-[60vh] overflow-y-auto pr-1">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Package Name</label>
-                    <input type="text" value={editingPlan.name} onChange={e => setEditingPlan({ ...editingPlan, name: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Tier Name</label>
+                    <input type="text" value={editingPlan.name} onChange={e => setEditingPlan({ ...editingPlan, name: e.target.value })} className="s3d-input w-full px-3 py-2" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Price Label</label>
-                    <input type="text" value={editingPlan.price} onChange={e => setEditingPlan({ ...editingPlan, price: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Price Label</label>
+                    <input type="text" value={editingPlan.price} onChange={e => setEditingPlan({ ...editingPlan, price: e.target.value })} className="s3d-input w-full px-3 py-2" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Subtitle / Target Audience</label>
-                  <input type="text" value={editingPlan.subtitle} onChange={e => setEditingPlan({ ...editingPlan, subtitle: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Subtitle</label>
+                  <input type="text" value={editingPlan.subtitle} onChange={e => setEditingPlan({ ...editingPlan, subtitle: e.target.value })} className="s3d-input w-full px-3 py-2" />
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div className="col-span-2">
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Delivery Timeline</label>
-                    <input type="text" value={editingPlan.deliveryTime} onChange={e => setEditingPlan({ ...editingPlan, deliveryTime: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Delivery Timeline</label>
+                    <input type="text" value={editingPlan.deliveryTime} onChange={e => setEditingPlan({ ...editingPlan, deliveryTime: e.target.value })} className="s3d-input w-full px-3 py-2" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Sort Order</label>
-                    <input type="number" value={editingPlan.sortOrder} onChange={e => setEditingPlan({ ...editingPlan, sortOrder: parseInt(e.target.value) || 1 })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Sort Order</label>
+                    <input type="number" value={editingPlan.sortOrder} onChange={e => setEditingPlan({ ...editingPlan, sortOrder: parseInt(e.target.value) || 1 })} className="s3d-input w-full px-3 py-2" />
                   </div>
                 </div>
 
@@ -954,14 +859,14 @@ export default function ContentSettingsTab({
                   <button
                     type="button"
                     onClick={() => setEditingPlan({ ...editingPlan, popular: !editingPlan.popular })}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                       editingPlan.popular
                         ? 'bg-[#EEF2FF] border-[#4F46E5]/30 text-[#4F46E5]'
                         : 'bg-[#F6F7FA] border-white text-[#4A5264]'
                     }`}
                   >
-                    <span className="text-[11px] font-bold uppercase tracking-wider">
-                      Flag as Popular / Recommended Tier
+                    <span className="text-xs font-semibold">
+                      Mark as Most Popular Tier
                     </span>
                     <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                       editingPlan.popular ? 'bg-[#4F46E5] text-white' : 'bg-[#E9ECF1] text-[#7C8598]'
@@ -972,43 +877,29 @@ export default function ContentSettingsTab({
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Package Category</label>
-                  <CustomSelect
-                    value={editingPlan.category || 'website'}
-                    onChange={val => setEditingPlan({ ...editingPlan, category: val })}
-                    options={[
-                      { value: 'website', label: 'Website Development' },
-                      { value: 'app', label: 'Mobile/Web Apps' },
-                      { value: 'bot', label: 'Custom Bots' },
-                      { value: 'automation', label: 'Workflow Automation' }
-                    ]}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Included Features (One per line)</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Included Features (One per line)</label>
                   <textarea 
                     rows={5} 
                     value={editingPlan.features.join('\n')} 
                     onChange={e => setEditingPlan({ ...editingPlan, features: e.target.value.split('\n').filter(Boolean) })} 
-                    className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg font-sans text-xs outline-none"
+                    className="s3d-input w-full px-3 py-2 font-sans text-xs outline-none"
                     placeholder="Enter one feature statement per line"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3.5 pt-4 border-t border-neutral-100">
-                <button onClick={() => setEditingPlan(null)} className="px-4 py-2 border border-neutral-200 text-xs text-[#8A8178] rounded-xl font-bold uppercase tracking-wider cursor-pointer">Cancel</button>
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E6EE]">
+                <button onClick={() => setEditingPlan(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
                   onClick={() => {
                     const updated = pricingPlans.map(p => p.id === editingPlan.id ? editingPlan : p);
                     handleSavePricingPlans(updated);
                     setEditingPlan(null);
-                    showToast('Package configuration saved!', 'success');
+                    showToast('Pricing tier saved!', 'success');
                   }} 
-                  className="px-5 py-2 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider rounded-xl cursor-pointer"
+                  className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
-                  Save Configuration
+                  Save Pricing Tier
                 </button>
               </div>
             </motion.div>
@@ -1018,14 +909,14 @@ export default function ContentSettingsTab({
         {/* EDITING OUTCOME PORTFOLIO MODAL */}
         {editingProject && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingProject(null)} className="fixed inset-0 bg-neutral-900/60" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingProject(null)} className="fixed inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-[#D6B46A]/35 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left my-8 z-10">
-              <div className="flex items-center justify-between border-b border-[#D6B46A]/15 pb-3">
-                <h4 className="font-display font-black text-base text-[#111111]">Update Portfolio Case Study</h4>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left my-8 z-10">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <h4 className="font-display font-bold text-base text-[#14171F]">Update Portfolio Case Study</h4>
                 <button 
                   onClick={() => setEditingProject(null)}
-                  className="p-1 text-neutral-400 hover:text-neutral-600 rounded-lg transition-colors"
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1033,40 +924,36 @@ export default function ContentSettingsTab({
               
               <div className="space-y-3.5 text-xs max-h-[60vh] overflow-y-auto pr-1">
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Project Name</label>
-                  <input type="text" value={editingProject.title} onChange={e => setEditingProject({ ...editingProject, title: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg focus:border-[#D6B46A] outline-none" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Name</label>
+                  <input type="text" value={editingProject.title} onChange={e => setEditingProject({ ...editingProject, title: e.target.value })} className="s3d-input w-full px-3 py-2" />
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Client Tag (e.g. Modern Web App)</label>
-                    <input type="text" value={editingProject.type} onChange={e => setEditingProject({ ...editingProject, type: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg focus:border-[#D6B46A] outline-none" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Type Subtitle</label>
+                    <input type="text" value={editingProject.type} onChange={e => setEditingProject({ ...editingProject, type: e.target.value })} className="s3d-input w-full px-3 py-2" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Category Group</label>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Category</label>
                     <CustomSelect 
                       value={editingProject.category} 
                       onChange={val => setEditingProject({ ...editingProject, category: val as any })}
                       options={[
                         { value: 'websites', label: 'Websites' },
-                        { value: 'apps', label: 'Apps' },
-                        { value: 'brand-identity', label: 'Brand Identity' },
-                        { value: 'graphics', label: 'Visual Design' },
-                        { value: 'automations', label: 'Automations' },
-                        { value: 'bots', label: 'Telegram Bots' },
-                        { value: 'admin-ready', label: 'Admin-Ready Systems' }
+                        { value: 'apps', label: 'Web & Mobile Apps' },
+                        { value: 'automations', label: 'AI & Automations' }
                       ]}
                     />
                   </div>
                 </div>
 
                 {/* --- IMAGE THUMBNAIL UPLOADER CORES --- */}
-                <div className="space-y-2 border border-[#D6B46A]/15 bg-[#FFFDF8] p-3 rounded-2xl">
-                  <span className="text-[10px] font-mono uppercase text-[#BFA15A] tracking-wider font-extrabold block">Project Showcase Thumbnail</span>
+                <div className="space-y-2 border border-[#E2E6EE] bg-[#F6F7FA] p-3.5 rounded-2xl">
+                  <span className="text-xs font-semibold text-[#4F46E5] block">Project Showcase Thumbnail</span>
                   
                   {editingProject.thumbnailUrl ? (
                     <div className="space-y-2">
-                      <div className={`relative rounded-xl overflow-hidden border border-neutral-200 group transition-all duration-300 ${
+                      <div className={`relative rounded-xl overflow-hidden border border-slate-200 group transition-all duration-300 ${
                         editingImageIsPortrait
                           ? 'aspect-[3/4] h-60 mx-auto'
                           : 'aspect-[16/10] h-32 w-full'
@@ -1077,24 +964,23 @@ export default function ContentSettingsTab({
                           className="w-full h-full object-cover" 
                           onLoad={e => setEditingImageIsPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05)} 
                         />
-                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                           <button 
                             type="button" 
                             onClick={() => setEditingProject({ ...editingProject, thumbnailUrl: undefined })}
-                            className="px-3 py-1.5 bg-rose-600 text-white text-[10px] uppercase font-bold tracking-wider rounded-lg shadow hover:bg-rose-700 transition-colors"
+                            className="px-3 py-1.5 bg-rose-600 text-white text-xs font-semibold rounded-lg shadow hover:bg-rose-700 transition-colors"
                           >
                             Remove
                           </button>
                         </div>
                       </div>
-                      <p className="text-[9px] text-[#8A8178] italic text-center">Thumbnail configured. Hover image to remove or click to replace.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 gap-2">
-                      <label className="border border-dashed border-[#D6B46A]/30 hover:border-[#D6B46A] bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
-                        <Smartphone className="w-6 h-6 text-[#BFA15A] group-hover:scale-110 transition-transform mb-1" />
-                        <span className="text-[11px] font-bold text-[#111111]">Upload local mockup image</span>
-                        <span className="text-[9px] text-[#8A8178]">Drag & drop or Click to browse</span>
+                      <label className="border border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
+                        <Smartphone className="w-6 h-6 text-[#4F46E5] mb-1" />
+                        <span className="text-xs font-bold text-[#14171F]">Upload mockup screenshot</span>
+                        <span className="text-[11px] text-[#7C8598]">Click to browse local image</span>
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -1102,41 +988,41 @@ export default function ContentSettingsTab({
                           className="sr-only" 
                         />
                       </label>
-                      <div className="text-center text-[10px] text-[#8A8178] my-0.5 font-bold">OR</div>
                       <button
                         type="button"
                         onClick={handleThumbnailUrlSubmit}
-                        className="w-full py-2.5 bg-white hover:bg-neutral-50 border border-neutral-200 text-[#111111] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <LinkIcon className="w-3.5 h-3.5 text-[#BFA15A]" />
-                        Import Image via Public Web URL
+                        <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
+                        Set Image URL
                       </button>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Diagnosed Obstacle (Problem)</label>
-                  <textarea rows={2} value={editingProject.problem} onChange={e => setEditingProject({ ...editingProject, problem: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg outline-none focus:border-[#D6B46A]" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Problem</label>
+                  <textarea rows={2} value={editingProject.problem} onChange={e => setEditingProject({ ...editingProject, problem: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Visual Re-construction (Solution)</label>
-                  <textarea rows={2} value={editingProject.solution} onChange={e => setEditingProject({ ...editingProject, solution: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg outline-none focus:border-[#D6B46A]" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Solution</label>
+                  <textarea rows={2} value={editingProject.solution} onChange={e => setEditingProject({ ...editingProject, solution: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Validated Growth (Result)</label>
-                  <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg focus:border-[#D6B46A] outline-none" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Result</label>
+                  <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-3.5 border-t border-neutral-100">
-                <button onClick={() => setEditingProject(null)} className="px-4 py-2 border border-neutral-200 text-xs text-[#8A8178] rounded-xl font-bold uppercase tracking-wider hover:bg-neutral-50 transition-colors">Cancel</button>
+              <div className="flex justify-end gap-3 pt-3.5 border-t border-[#E2E6EE]">
+                <button onClick={() => setEditingProject(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
                   onClick={() => {
                     onUpdatePortfolio(portfolioProjects.map(p => p.id === editingProject.id ? editingProject : p));
                     setEditingProject(null);
+                    showToast('Case study saved.', 'success');
                   }} 
-                  className="px-5 py-2 bg-[#111111] hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors cursor-pointer"
+                  className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Save Case Study
                 </button>
@@ -1148,28 +1034,29 @@ export default function ContentSettingsTab({
         {/* EDITING SECTION CONTENT */}
         {editingSection && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingSection(null)} className="absolute inset-0 bg-neutral-900/60" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingSection(null)} className="absolute inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-[#D6B46A]/35 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left">
-              <h4 className="font-display font-black text-base text-[#111111]">Update Page Section Title & Text</h4>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left z-10">
+              <h4 className="font-display font-bold text-base text-[#14171F]">Update Page Section Copy</h4>
               
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Headline Text Title</label>
-                  <input type="text" value={editingSection.sectionTitle} onChange={e => setEditingSection({ ...editingSection, sectionTitle: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Section Headline</label>
+                  <input type="text" value={editingSection.sectionTitle} onChange={e => setEditingSection({ ...editingSection, sectionTitle: e.target.value })} className="s3d-input w-full px-3 py-2" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-[#8A8178] uppercase block mb-1">Description Content</label>
-                  <textarea rows={4} value={editingSection.content} onChange={e => setEditingSection({ ...editingSection, content: e.target.value })} className="w-full px-3 py-2 border border-[#D6B46A]/20 rounded-lg outline-none leading-relaxed" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Section Description</label>
+                  <textarea rows={4} value={editingSection.content} onChange={e => setEditingSection({ ...editingSection, content: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none leading-relaxed" />
                 </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-4">
-                <button onClick={() => setEditingSection(null)} className="px-4 py-2 border border-neutral-200 text-xs text-[#8A8178] rounded-xl font-bold uppercase tracking-wider">Cancel</button>
+                <button onClick={() => setEditingSection(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button onClick={() => {
                   onUpdatePageSections(pageSections.map(s => s.id === editingSection.id ? editingSection : s));
                   setEditingSection(null);
-                }} className="px-5 py-2 bg-[#111111] text-white text-xs font-bold uppercase tracking-wider rounded-xl">Apply section update</button>
+                  showToast('Section copy updated.', 'success');
+                }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">Save Section</button>
               </div>
             </motion.div>
           </div>
@@ -1183,72 +1070,50 @@ export default function ContentSettingsTab({
               animate={{ opacity: 0.6 }} 
               exit={{ opacity: 0 }} 
               onClick={() => { if (!isProcessingCrop) setRawUploadedImage(null); }} 
-              className="absolute inset-0 bg-neutral-950/85 backdrop-blur-md" 
+              className="absolute inset-0 bg-slate-950/60" 
             />
             
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.95, opacity: 0 }} 
-              className="relative bg-[#111111] leading-normal text-white border border-[#D6B46A]/25 rounded-[32px] p-6 w-full max-w-2xl shadow-2xl flex flex-col justify-between max-h-[95vh] z-10"
+              className="relative bg-white text-[#14171F] border border-white rounded-[32px] p-6 w-full max-w-2xl shadow-2xl flex flex-col justify-between max-h-[95vh] z-10"
             >
-              {/* Modal Header */}
-              <div className="flex items-start justify-between border-b border-white/10 pb-4">
+              <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-4">
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#D6B46A] animate-pulse" />
-                    <span className="text-[9px] font-mono uppercase text-[#D6B46A] tracking-wider font-extrabold text-left">Creative Crop Lab</span>
-                  </div>
-                  <h3 className="font-display text-lg font-black tracking-tight text-white mt-0.5 text-left">Custom Aspect Ratio & Sharp Crop Assistant</h3>
-                  <p className="text-[#8A8178] text-[11px] mt-0.5 text-left">Choose the standard layout viewport to automatically crop and focus your screenshot.</p>
+                  <span className="text-xs font-semibold text-[#4F46E5] block text-left">Aspect Ratio &amp; Sharp Crop Assistant</span>
+                  <h3 className="font-display text-lg font-bold tracking-tight text-[#14171F] mt-0.5 text-left">Frame Portfolio Screenshot</h3>
                 </div>
                 
                 {!isProcessingCrop && (
                   <button 
                     onClick={() => setRawUploadedImage(null)}
-                    className="p-1.5 border border-white/10 text-neutral-400 hover:text-white rounded-xl transition-colors cursor-pointer"
+                    className="p-1.5 bg-[#E9ECF1] text-slate-600 hover:text-slate-900 rounded-xl transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              {/* Visual Crop Frame Area */}
               <div className="py-5 flex flex-col md:flex-row gap-5 items-stretch">
-                
-                {/* Live Sandbox Preview */}
-                <div className="flex-1 bg-neutral-950 border border-white/5 rounded-2xl flex flex-col items-center justify-center p-4 relative min-h-[220px] max-h-[300px] overflow-hidden">
-                  <span className="absolute top-2 left-3 text-[8px] font-mono text-neutral-500 uppercase tracking-widest bg-black/40 px-2 py-0.5 rounded font-bold">Center-Focused Preview Frame</span>
-                  
-                  <div className={`overflow-hidden rounded-xl border border-[#D6B46A]/40 transition-all duration-300 relative shadow-xl bg-black ${
+                <div className="flex-1 bg-[#E9ECF1] rounded-2xl flex flex-col items-center justify-center p-4 relative min-h-[220px] max-h-[300px] overflow-hidden">
+                  <div className={`overflow-hidden rounded-xl border border-indigo-400 transition-all duration-300 relative shadow-md bg-white ${
                     selectedCropRatio === '16:9' ? 'aspect-video w-full max-w-[280px]' :
                     selectedCropRatio === '9:16' ? 'aspect-[9/16] h-48' :
                     selectedCropRatio === '3:4' ? 'aspect-[3/4] h-48' :
                     selectedCropRatio === '1:1' ? 'aspect-square h-44' : 'w-full max-h-48 object-contain'
                   }`}>
                     <img src={rawUploadedImage} className="w-full h-full object-cover" alt="Crop Viewport Content" />
-                    <div className="absolute inset-0 border border-white/20 pointer-events-none flex items-center justify-center">
-                      {/* Grid lines to feel super laboratory precise */}
-                      <div className="absolute inset-x-0 h-px bg-white/20" />
-                      <div className="absolute inset-y-0 w-px bg-white/20" />
-                      <div className="absolute top-1/3 inset-x-0 h-px bg-white/10" />
-                      <div className="absolute bottom-1/3 inset-x-0 h-px bg-white/10" />
-                      <div className="absolute left-1/3 inset-y-0 w-px bg-white/10" />
-                      <div className="absolute right-1/3 inset-y-0 w-px bg-white/10" />
-                    </div>
                   </div>
                 </div>
 
-                {/* Ratio Selector Sidebar Panels */}
                 <div className="w-full md:w-64 space-y-2 flex flex-col justify-center text-left">
-                  <span className="text-[10px] uppercase font-mono text-neutral-400 font-extrabold tracking-wider block">Standard Crop Layouts</span>
-                  
+                  <span className="text-xs font-semibold text-slate-600 block">Aspect Ratio Presets</span>
                   {[
-                    { id: '16:9', title: '16:9 Widescreen', desc: 'Websites, automations & web interfaces' },
-                    { id: '3:4', title: '3:4 Portrait Screen', desc: 'Premium Telegram bots & classic screen structures' },
-                    { id: '9:16', title: '9:16 Mobile Portrait', desc: 'Mobile App concepts & high-end layouts' },
-                    { id: '1:1', title: '1:1 Balanced Square', desc: 'Logos, graphics & typography shapes' },
-                    { id: 'original', title: 'Keep Source', desc: 'No structural cropping (retains raw aspect)' }
+                    { id: '16:9', title: '16:9 Widescreen', desc: 'Websites & desktop dashboards' },
+                    { id: '3:4', title: '3:4 Portrait', desc: 'Mobile apps & vertical views' },
+                    { id: '1:1', title: '1:1 Square', desc: 'Balanced card preview' },
+                    { id: 'original', title: 'Keep Original', desc: 'No cropping applied' }
                   ].map(option => (
                     <button
                       key={option.id}
@@ -1256,13 +1121,13 @@ export default function ContentSettingsTab({
                       onClick={() => setSelectedCropRatio(option.id as any)}
                       className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                         selectedCropRatio === option.id 
-                          ? 'bg-[#D6B46A] border-[#D6B46A] text-black shadow-lg shadow-[#D6B46A]/10 scale-[1.02]' 
-                          : 'bg-white/5 border-white/5 hover:border-white/10 text-white hover:bg-white/10'
+                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' 
+                          : 'bg-[#F6F7FA] border-slate-200/70 text-slate-800 hover:bg-slate-100'
                       }`}
                     >
                       <div>
-                        <h5 className="text-[11px] font-bold leading-tight">{option.title}</h5>
-                        <p className={`text-[9px] mt-0.5 leading-snug ${selectedCropRatio === option.id ? 'text-black/80' : 'text-neutral-400'}`}>{option.desc}</p>
+                        <h5 className="text-xs font-bold leading-tight">{option.title}</h5>
+                        <p className={`text-[10px] mt-0.5 ${selectedCropRatio === option.id ? 'text-indigo-100' : 'text-slate-500'}`}>{option.desc}</p>
                       </div>
                       {selectedCropRatio === option.id && <Check className="w-3.5 h-3.5 shrink-0 ml-1.5" />}
                     </button>
@@ -1270,21 +1135,12 @@ export default function ContentSettingsTab({
                 </div>
               </div>
 
-              {/* Quality & Sharpness guarantee */}
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/5 flex items-start gap-2.5 mb-2 text-left">
-                <Sparkles className="w-4 h-4 text-champagne-gold shrink-0 mt-0.5" />
-                <p className="text-[10px] text-neutral-300 leading-normal font-sans">
-                  <strong>High-Resolution Assurance:</strong> To answer your quality preference, SamaXon Studio processes details up to <strong>1920px</strong> wide with <strong>95% JPEG sharpness</strong>. This preserves extreme screenshot details while keeping memory limits stable.
-                </p>
-              </div>
-
-              {/* Action Buttons Footer block */}
-              <div className="flex justify-end gap-3 pt-4 border-t border-white/10 mt-2">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E6EE]">
                 <button
                   type="button"
                   disabled={isProcessingCrop}
                   onClick={() => setRawUploadedImage(null)}
-                  className="px-4 py-2 border border-white/10 text-xs text-neutral-400 hover:text-white rounded-xl font-bold uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer"
+                  className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1292,26 +1148,15 @@ export default function ContentSettingsTab({
                   type="button"
                   disabled={isProcessingCrop}
                   onClick={handleApplyCrop}
-                  className="px-6 py-2 bg-[#D6B46A] hover:bg-[#BFA15A] text-black text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 shadow-lg active:scale-95 disabled:opacity-60 flex items-center gap-1.5 cursor-pointer"
+                  className="s3d-btn-primary px-6 py-2 text-xs font-semibold cursor-pointer"
                 >
-                  {isProcessingCrop ? (
-                    <>
-                      <span className="w-3 h-3 rounded-full border border-black/30 border-t-black animate-spin shrink-0" />
-                      Processing Image...
-                    </>
-                  ) : (
-                    'Confirm & Process Crop'
-                  )}
+                  {isProcessingCrop ? 'Processing...' : 'Confirm & Apply Crop'}
                 </button>
               </div>
             </motion.div>
           </div>
         )}
-
-
-
       </AnimatePresence>
-
     </div>
   );
 }

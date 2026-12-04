@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Shield,
@@ -21,9 +22,16 @@ import {
   MapPin,
   Mail,
   Phone,
+  Download,
 } from 'lucide-react';
 import { SITE_CONFIG, useLiveWebsiteSettings } from '../config/siteConfig';
 import { getAllCatalogTools } from '../data/toolsCatalog';
+import {
+  BrandNavbarConfig,
+  BRAND_NAVBAR_UPDATED_EVENT,
+  getBrandNavbarConfig,
+} from '../utils/brandNavbarConfig';
+import { usePwaInstall } from '../utils/usePwaInstall';
 
 interface FooterProps {
   setCurrentPage?: (page: string) => void;
@@ -31,7 +39,22 @@ interface FooterProps {
 
 export default function Footer({}: FooterProps) {
   const settings = useLiveWebsiteSettings();
+  const [brandConfig, setBrandConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
+  const { isInstallable, isInstalled, triggerInstall } = usePwaInstall();
   const totalToolsCount = getAllCatalogTools().length;
+
+  useEffect(() => {
+    const handleUpdate = (e: Event) => {
+      const custom = e as CustomEvent<BrandNavbarConfig>;
+      setBrandConfig(custom.detail || getBrandNavbarConfig());
+    };
+    window.addEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+    return () => {
+      window.removeEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
+  }, []);
 
   const whatsappInquiryLink = `https://wa.me/${settings.phoneWhatsappRaw}?text=${encodeURIComponent(
     'Hello SamaXon Team, I would like to request a 48-hour interactive prototype for a custom build.'
@@ -51,31 +74,32 @@ export default function Footer({}: FooterProps) {
                   className="inline-flex items-center gap-3 cursor-pointer group"
                   aria-label="SamaXon Digital Solutions Home"
                 >
-                  <div className="w-10 h-10 rounded-full soft-orb flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                    {settings.logoType === 'image' &&
-                    settings.logoUrl &&
-                    settings.logoUrl.length > 5 ? (
+                  <div className="w-10 h-10 rounded-[12px] soft-orb flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-105 shadow-[0_6px_14px_-3px_rgba(99,85,232,0.4)]">
+                    {brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? (
                       <img
-                        src={settings.logoUrl}
-                        alt={settings.brandName || 'SamaXon'}
-                        width={36}
-                        height={36}
+                        src={brandConfig.logoUrl}
+                        alt={brandConfig.brandName || 'SamaXon'}
+                        width={38}
+                        height={38}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-contain p-1"
+                        style={{
+                          transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
+                        }}
+                        className="w-full h-full object-contain"
                       />
                     ) : (
                       <span className="text-white font-display font-extrabold text-base">
-                        {settings.logoText || 'S'}
+                        {(brandConfig.brandName || 'SamaXon').charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
                   <div className="flex flex-col text-left">
                     <span className="font-display font-bold text-lg text-[#171A24] tracking-tight leading-none">
-                      SamaXon Digital Solutions
+                      {brandConfig.brandName || 'SamaXon'} {brandConfig.tagline || 'Digital Solutions'}
                     </span>
                     <span className="text-xs font-medium text-[#5B6475] mt-1">
-                      Custom Web, App & AI Automation Studio
+                      Custom Web, App &amp; AI Automation Studio
                     </span>
                   </div>
                 </Link>
@@ -299,6 +323,17 @@ export default function Footer({}: FooterProps) {
                   <span>Chat on WhatsApp</span>
                   <ArrowUpRight className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.85} />
                 </a>
+
+                {isInstallable && !isInstalled && (
+                  <button
+                    type="button"
+                    onClick={triggerInstall}
+                    className="w-full py-2.5 px-4 soft-pill text-[#6355E8] font-semibold text-xs rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.9} />
+                    <span>Install App (PWA)</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -311,6 +346,16 @@ export default function Footer({}: FooterProps) {
             </p>
 
             <div className="flex items-center gap-5 flex-wrap justify-center">
+              {isInstallable && !isInstalled && (
+                <button
+                  type="button"
+                  onClick={triggerInstall}
+                  className="hover:text-[#6355E8] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+                  <span>Install App</span>
+                </button>
+              )}
               <Link
                 to="/privacy"
                 className="hover:text-[#171A24] text-xs flex items-center gap-1.5 transition-colors"

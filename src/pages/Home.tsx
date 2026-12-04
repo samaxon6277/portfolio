@@ -84,7 +84,8 @@ const PRICING_TIERS = [
     name: 'Starter Business Website',
     tagline: 'Launch & Local Lead-Gen',
     badge: '',
-    priceRange: '₹15,000 – ₹30,000',
+    priceHeadline: 'From ₹15,000',
+    priceRange: 'Typical range: ₹15,000 – ₹30,000',
     deliveryTime: '7–10 Days',
     description:
       'High-speed custom website built for clinics, consultants, educators, and local businesses that need immediate credibility and WhatsApp leads.',
@@ -100,10 +101,11 @@ const PRICING_TIERS = [
   },
   {
     id: 'growth-platform',
-    name: 'Growth Web App & CMS',
+    name: 'Growth / Custom Web System',
     tagline: 'Most Popular for Scaling Brands',
     badge: 'Most Popular',
-    priceRange: '₹35,000 – ₹75,000',
+    priceHeadline: 'From ₹35,000',
+    priceRange: 'Typical range: ₹35,000 – ₹75,000',
     deliveryTime: '2–3 Weeks',
     description:
       'Full-stack React/Next.js platform with custom admin dashboard, dynamic CMS, payment gateway integration, and automated lead routing.',
@@ -119,10 +121,11 @@ const PRICING_TIERS = [
   },
   {
     id: 'custom-app-ai',
-    name: 'Custom Mobile App / AI SaaS',
+    name: 'Web App / Mobile App / AI Automation',
     tagline: 'End-to-End Product Engineering',
     badge: 'Full Product',
-    priceRange: '₹80,000 – ₹2,00,000+',
+    priceHeadline: 'From ₹80,000',
+    priceRange: 'Typical range: ₹80,000 – ₹2,00,000+',
     deliveryTime: '4–6 Weeks',
     description:
       'Cross-platform iOS/Android apps, multi-role SaaS portals, or custom AI automation systems engineered for high volume and scale.',
@@ -930,12 +933,12 @@ export default function Home() {
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wider text-[#6355E8]">
                       {tier.tagline}
                     </span>
                     {tier.badge && (
-                      <span className="soft-pill-indigo px-3 py-0.5 rounded-full text-[11px] font-semibold">
+                      <span className="soft-pill-indigo px-3 py-0.5 rounded-full text-[11px] font-semibold shrink-0">
                         {tier.badge}
                       </span>
                     )}
@@ -944,11 +947,14 @@ export default function Home() {
                   <div>
                     <h3 className="text-xl font-bold text-[#171A24]">{tier.name}</h3>
                     <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-[#171A24] tracking-tight">
-                        {tier.priceRange}
+                      <span className="text-[28px] sm:text-3xl font-bold text-[#171A24] tracking-tight">
+                        {tier.priceHeadline}
                       </span>
                     </div>
-                    <div className="text-xs font-medium text-[#8C96A8] mt-1 flex items-center gap-1.5">
+                    <div className="text-xs font-semibold text-[#5B6475] mt-1">
+                      {tier.priceRange}
+                    </div>
+                    <div className="text-xs font-medium text-[#8C96A8] mt-1.5 flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
                       <span>Typical delivery: {tier.deliveryTime}</span>
                     </div>

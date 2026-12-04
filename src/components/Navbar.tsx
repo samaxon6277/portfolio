@@ -15,11 +15,19 @@ import {
   BookOpen,
   Search,
   Sparkles,
+  Download,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLiveWebsiteSettings } from '../config/siteConfig';
 import { getAllCatalogTools } from '../data/toolsCatalog';
 import { useSlidingPill, SlidingPillIndicator } from './ui/SlidingPillTrack';
+import {
+  BrandNavbarConfig,
+  BRAND_NAVBAR_UPDATED_EVENT,
+  fetchBrandNavbarConfigFromSupabase,
+  getBrandNavbarConfig,
+} from '../utils/brandNavbarConfig';
+import { usePwaInstall } from '../utils/usePwaInstall';
 
 interface NavbarProps {
   currentPage?: string;
@@ -33,11 +41,34 @@ export default function Navbar({}: NavbarProps) {
   const location = useLocation();
   const [optimisticPath, setOptimisticPath] = useState(location.pathname);
   const settings = useLiveWebsiteSettings();
+  const [brandConfig, setBrandConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
+  const { isInstallable, isInstalled, triggerInstall } = usePwaInstall();
   const moreDropdownRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const lastScrollYRef = useRef(0);
   const moreOpenScrollYRef = useRef(0);
+
+  // Sync unified Brand & Navbar config from localStorage + Supabase + live studio event
+  useEffect(() => {
+    fetchBrandNavbarConfigFromSupabase().then((remote) => {
+      setBrandConfig(remote);
+    });
+    const handleBrandUpdate = (e: Event) => {
+      const custom = e as CustomEvent<BrandNavbarConfig>;
+      if (custom.detail) {
+        setBrandConfig(custom.detail);
+      } else {
+        setBrandConfig(getBrandNavbarConfig());
+      }
+    };
+    window.addEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleBrandUpdate);
+    window.addEventListener('storage', handleBrandUpdate);
+    return () => {
+      window.removeEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleBrandUpdate);
+      window.removeEventListener('storage', handleBrandUpdate);
+    };
+  }, []);
 
   // Sync optimisticPath whenever actual route finishes transitioning
   useEffect(() => {
@@ -315,9 +346,9 @@ export default function Navbar({}: NavbarProps) {
       >
         <nav
           aria-label="Primary Navigation"
-          className="bg-[#F6F7FA]/95 backdrop-blur-xl rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between border-[1.5px] border-white/95 shadow-[0_22px_48px_-12px_rgba(23,26,36,0.075),0_4px_14px_-2px_rgba(23,26,36,0.03),inset_0_2px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.055)]"
+          className="bg-[#F6F7FA]/98 rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between border-[1.5px] border-white/95 shadow-[0_22px_48px_-12px_rgba(23,26,36,0.075),0_4px_14px_-2px_rgba(23,26,36,0.03),inset_0_2px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.055)]"
         >
-          {/* Brand Logo */}
+          {/* Brand Logo — Bound Directly to Unified BrandNavbarConfig */}
           <Link
             to="/"
             id="brand-logo"
@@ -327,36 +358,58 @@ export default function Navbar({}: NavbarProps) {
             }}
             className="flex items-center gap-3 cursor-pointer group select-none"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center overflow-hidden shrink-0 relative soft-orb transition-transform duration-200 group-hover:scale-105">
-              {settings.logoType === 'image' && settings.logoUrl && settings.logoUrl.length > 5 ? (
+            <div
+              style={{
+                width: `${brandConfig.containerSizePx}px`,
+                height: `${brandConfig.containerSizePx}px`,
+              }}
+              className={`flex items-center justify-center overflow-hidden shrink-0 relative transition-transform duration-200 group-hover:scale-105 ${
+                brandConfig.borderRadiusStyle === 'circle'
+                  ? 'rounded-full'
+                  : brandConfig.borderRadiusStyle === 'squircle'
+                  ? 'rounded-[14px]'
+                  : 'rounded-[11px]'
+              } ${
+                brandConfig.showSoft3DBackground || !brandConfig.logoUrl
+                  ? 'soft-orb shadow-[0_6px_14px_-3px_rgba(99,85,232,0.42),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)]'
+                  : 'bg-white border border-slate-900/[0.08] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.08)]'
+              }`}
+            >
+              {brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? (
                 <img
-                  src={settings.logoUrl}
-                  alt={settings.brandName || 'SamaXon'}
-                  width={36}
-                  height={36}
+                  src={brandConfig.logoUrl}
+                  alt={brandConfig.brandName || 'SamaXon'}
+                  width={brandConfig.containerSizePx}
+                  height={brandConfig.containerSizePx}
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-full object-contain p-1"
+                  style={{
+                    transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
+                  }}
+                  className="w-full h-full object-contain transition-transform duration-150"
                 />
               ) : (
-                <span className="text-white font-display font-extrabold text-sm sm:text-base tracking-tight select-none drop-shadow-2xs">
-                  {settings.logoText || 'S'}
+                <span
+                  style={{
+                    transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
+                  }}
+                  className="text-white font-display font-extrabold text-[17px] tracking-tight select-none drop-shadow-[0_1px_2px_rgba(15,23,42,0.28)]"
+                >
+                  {(brandConfig.brandName || 'SamaXon').charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
 
-            {settings.headerBrandTextVisible !== false && (
-              <div className="flex flex-col text-left">
-                <span className="font-display font-bold tracking-tight text-base sm:text-lg text-[#171A24] leading-none">
-                  {settings.brandName ? settings.brandName.split(' ')[0] : 'SamaXon'}
+            <div className="flex flex-col text-left">
+              <span className="font-display font-extrabold tracking-[-0.02em] text-[17px] sm:text-[18.5px] text-[#171A24] leading-none">
+                {brandConfig.brandName || 'SamaXon'}
+              </span>
+              {brandConfig.tagline && (
+                <span className="text-[11px] font-semibold text-[#5B6475] leading-none mt-1">
+                  {brandConfig.tagline}
                 </span>
-                {settings.headerSubTextVisible !== false && (
-                  <span className="text-[11px] font-medium text-[#5B6475] leading-none mt-1">
-                    48h Build Studio
-                  </span>
-                )}
-              </div>
-            )}
+              )}
+            </div>
           </Link>
 
           {/* Desktop Center Navigation Pills (Zero-Glitch Horizontal Sliding Pill + Optimistic Click State) */}
@@ -541,7 +594,7 @@ export default function Navbar({}: NavbarProps) {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setIsOpen(false)}
               onTouchMove={() => setIsOpen(false)}
-              className="fixed inset-0 bg-slate-900/15 backdrop-blur-[2px] z-40 lg:hidden will-change-[opacity]"
+              className="fixed inset-0 bg-slate-900/15 z-40 lg:hidden will-change-[opacity]"
               id="mobile-menu-backdrop"
             />
 
@@ -559,15 +612,23 @@ export default function Navbar({}: NavbarProps) {
                 {/* Drawer Header */}
                 <div className="flex items-center justify-between pb-4 border-b border-slate-900/[0.06]">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full soft-orb flex items-center justify-center text-white font-display font-bold text-xs">
-                      S
+                    <div className="w-9 h-9 rounded-[11px] soft-orb flex items-center justify-center overflow-hidden text-white font-display font-extrabold text-sm shadow-[0_6px_14px_-3px_rgba(99,85,232,0.4)]">
+                      {brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? (
+                        <img
+                          src={brandConfig.logoUrl}
+                          alt={brandConfig.brandName || 'SamaXon'}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <span>{(brandConfig.brandName || 'SamaXon').charAt(0).toUpperCase()}</span>
+                      )}
                     </div>
                     <div>
                       <span className="font-display font-bold text-sm text-[#171A24] block leading-none">
-                        SamaXon Digital
+                        {brandConfig.brandName || 'SamaXon'}
                       </span>
                       <span className="text-[11px] text-[#5B6475] block mt-1">
-                        Delhi-NCR • 48h Prototype Studio
+                        {brandConfig.tagline || 'Digital Solutions'} • 48h Studio
                       </span>
                     </div>
                   </div>
@@ -656,8 +717,21 @@ export default function Navbar({}: NavbarProps) {
                 </div>
               </div>
 
-              {/* Drawer Footer Contact Card */}
-              <div className="p-6 border-t border-slate-900/[0.06] bg-white space-y-4">
+              {/* Drawer Footer Contact Card + PWA Install App Button */}
+              <div className="p-6 border-t border-slate-900/[0.06] bg-white space-y-3">
+                {isInstallable && !isInstalled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerInstall();
+                    }}
+                    className="w-full py-2.5 px-4 rounded-full soft-pill-indigo text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" strokeWidth={2} />
+                    <span>Install SamaXon App</span>
+                  </button>
+                )}
+
                 <div className="p-4 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-[18px] space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-[#6355E8] font-bold text-[11px]">

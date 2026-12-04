@@ -8,10 +8,11 @@ const PRICING_TIERS = [
   {
     id: 'starter',
     name: 'Starter Business Website',
-    price: 'Starting at ₹15,000',
+    price: 'From ₹15,000',
+    priceRange: 'Typical range: ₹15,000 – ₹30,000',
     subtitle: 'Ideal for clinics, consultants, studios, and local businesses needing a fast, high-trust online presence.',
     featured: false,
-    timeline: '48h live demo · 1 week launch',
+    timeline: '48h live demo · 7–10 days launch',
     features: [
       'Up to 5 custom-designed responsive pages',
       'Mobile-first UI built on React & Tailwind CSS',
@@ -25,7 +26,8 @@ const PRICING_TIERS = [
   {
     id: 'growth',
     name: 'Growth / Custom Web System',
-    price: 'Starting at ₹35,000',
+    price: 'From ₹35,000',
+    priceRange: 'Typical range: ₹35,000 – ₹75,000',
     subtitle: 'Designed for hospitality brands, multi-service companies, and teams needing interactive booking or lead systems.',
     featured: true,
     timeline: '48h live demo · 2–3 weeks launch',
@@ -42,10 +44,11 @@ const PRICING_TIERS = [
   {
     id: 'custom-app',
     name: 'Web App / Mobile App / AI Automation',
-    price: 'Starting at ₹80,000',
+    price: 'From ₹80,000',
+    priceRange: 'Typical range: ₹80,000 – ₹2,00,000+',
     subtitle: 'For founders building SaaS MVPs, customer dashboards, mobile apps, or custom AI workflow pipelines.',
     featured: false,
-    timeline: '48h clickable prototype · Scoped milestones',
+    timeline: '48h clickable prototype · 4–6 weeks',
     features: [
       'Custom React / TypeScript web or cross-platform mobile apps',
       'Database design, authentication & role-based dashboards',
@@ -91,7 +94,7 @@ export default function Pricing() {
     <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-12" id="pricing-page">
       <SEO
         title="Pricing | Transparent Website & App Tiers — SamaXon"
-        description="Transparent INR starting tiers for custom business websites (starting at ₹15,000), custom web systems (₹35,000), and web/mobile apps & AI automation (₹80,000+). Zero hidden fees."
+        description="Transparent INR starting tiers for custom business websites (From ₹15,000), custom web systems (From ₹35,000), and web/mobile apps & AI automation (From ₹80,000). Zero hidden fees."
         canonicalPath="/pricing"
       />
 
@@ -112,36 +115,33 @@ export default function Pricing() {
           {PRICING_TIERS.map((tier) => (
             <article
               key={tier.id}
-              className={`rounded-[24px] p-6 sm:p-7 flex flex-col justify-between gap-7 text-left transition-transform duration-200 hover:-translate-y-0.5 ${
+              className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left transition-transform duration-200 hover:-translate-y-0.5 ${
                 tier.featured
-                  ? 'bg-white border border-[#5B7CFA]/30 shadow-[0_18px_38px_-14px_rgba(91,124,250,0.22),0_2px_6px_rgba(15,23,42,0.04)]'
+                  ? 'bg-white border-2 border-[#6355E8]/30 shadow-[0_18px_38px_-14px_rgba(99,85,232,0.22),0_2px_6px_rgba(15,23,42,0.04)]'
                   : 'bento-surface'
               }`}
             >
               <div className="space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5A6475]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+                  <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5A6475] shrink-0">
                     {tier.timeline}
                   </span>
                   {tier.featured && (
-                    <span
-                      className="px-3 py-1 rounded-full text-[11.5px] font-semibold text-white"
-                      style={{
-                        background: 'var(--accent-indigo)',
-                        boxShadow: 'var(--shadow-accent-indigo)'
-                      }}
-                    >
+                    <span className="soft-pill-indigo px-3 py-1 rounded-full text-[11.5px] font-semibold text-white shrink-0">
                       Most Popular
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 pt-1">
                   <h2 className="text-[20px] font-bold text-[#161922] leading-snug">
                     {tier.name}
                   </h2>
-                  <div className="text-[26px] sm:text-[28px] font-bold text-[#161922] tracking-[-0.03em]">
+                  <div className="text-[28px] sm:text-[30px] font-bold text-[#161922] tracking-[-0.03em]">
                     {tier.price}
+                  </div>
+                  <div className="text-xs font-semibold text-[#6355E8]">
+                    {tier.priceRange}
                   </div>
                   <p className="text-[14.5px] text-[#5A6475] leading-relaxed">
                     {tier.subtitle}
@@ -234,9 +234,11 @@ export default function Pricing() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="soft-pill px-5 py-3 text-[14px] shrink-0 self-start sm:self-center"
+            className="soft-pill px-5 py-3 text-[14px] font-semibold text-[#161922] shrink-0 self-start sm:self-center inline-flex items-center gap-2.5"
           >
-            <MessageCircle className="w-4 h-4 text-[#27C393]" strokeWidth={1.75} />
+            <span className="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+              <MessageCircle className="w-4 h-4 text-emerald-600" strokeWidth={2} />
+            </span>
             <span>WhatsApp {SITE_CONFIG.phoneWhatsapp}</span>
           </a>
         </section>

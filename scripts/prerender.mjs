@@ -22,15 +22,15 @@ function wrapSoftShell(badge, title, subtitle, contentHtml = '') {
 const ROUTES = [
   {
     route: '/',
-    title: 'Custom Websites, Apps & AI Automations | SamaXon Digital Solutions',
+    title: 'SamaXon Digital Solutions — 48h Demo Web, App & AI Studio',
     description:
       'Founder-led custom web, app, and AI automation studio in Delhi-NCR, India. See your clickable live demo in 48 hours.',
     canonical: `${DOMAIN}/`,
     bodyHtml: wrapSoftShell(
       'Delhi-NCR Digital Engineering Studio',
-      'Custom websites &amp; apps built fast. See your live demo in 48 hours.',
+      'Custom websites, apps &amp; AI tools — see a live demo in 48 hours.',
       'We design and engineer fast, conversion-ready websites, web apps, and AI workflows for growing businesses — with a clickable staging demo before you commit.',
-      `<p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">29 Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
+      `<h2>Core Engineering Capabilities</h2><p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">29 Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
     )
   },
   {
@@ -226,7 +226,7 @@ function renderHtml(template, page) {
     );
   }
 
-  html = html.replace(/<div\s+id="root"><\/div>/i, `<div id="root">${page.bodyHtml.trim()}</div>`);
+  html = html.replace(/<div\s+id="root">[\s\S]*?<\/div>\s*(?=<script)/i, `<div id="root">${page.bodyHtml.trim()}</div>\n    `);
   return html;
 }
 

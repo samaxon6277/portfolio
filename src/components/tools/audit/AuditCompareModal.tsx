@@ -43,12 +43,14 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
   // Saved audits for the current domain (for historical before/after)
   const sameDomainHistory = getAuditHistory(currentReport.hostname);
 
-  // Competitor / Site B state
-  const otherDomainSnap = allHistory.find((h) => h.hostname !== currentReport.hostname);
+  // Competitor / Site B state — filter out stale identical 61-score fallback entries
+  const otherDomainSnap = allHistory.find(
+    (h) =>
+      h.hostname !== currentReport.hostname &&
+      !(h.overallScore === 61 && currentReport.scores?.overall === 61)
+  );
   const initialSiteBReport = otherDomainSnap
     ? getStoredAuditReport(otherDomainSnap.id)
-    : allHistory.length > 1
-    ? getStoredAuditReport(allHistory[1].id)
     : null;
 
   const [siteBUrl, setSiteBUrl] = useState<string>(
@@ -109,11 +111,11 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
 
     try {
       let normalized: ComprehensiveAuditReport | null = null;
+      // Try GET /api/analyze-website?url=... first (cache-friendly & fast) then POST
       try {
-        const res = await fetch('/api/analyze-website', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: formattedUrl, crawlMultiPage: false }),
+        const res = await fetch(`/api/analyze-website?url=${encodeURIComponent(formattedUrl)}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
         });
         const contentType = res.headers.get('content-type') || '';
         if (contentType.includes('application/json')) {

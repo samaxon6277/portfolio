@@ -36,12 +36,29 @@ const DEPARTMENTS: { value: 'all' | DepartmentType; label: string }[] = [
 
 export default function Careers() {
   const { showToast } = useCustomUi();
-  const [jobsList, setJobsList] = useState<JobListing[]>(() =>
-    DEFAULT_JOBS.map((j) => ({
+  const [jobsList, setJobsList] = useState<JobListing[]>(() => {
+    const sanitizedDefaults = DEFAULT_JOBS.map((j) => ({
       ...j,
-      salaryRange: j.salaryRange.replace('₹60,005', '₹60,000'),
-    }))
-  );
+      salaryRange: (j.salaryRange || '').replace('₹60,005', '₹60,000'),
+    }));
+    if (typeof window === 'undefined') return sanitizedDefaults;
+    try {
+      const storedJobs = localStorage.getItem('samaxon_job_postings');
+      if (storedJobs) {
+        const parsed: JobListing[] = JSON.parse(storedJobs);
+        if (Array.isArray(parsed) && parsed.some((j) => j && j.status === 'Open')) {
+          return parsed.map((j) => ({
+            ...j,
+            salaryRange: (j.salaryRange || '').replace('₹60,005', '₹60,000'),
+          }));
+        }
+      }
+      localStorage.setItem('samaxon_job_postings', JSON.stringify(sanitizedDefaults));
+    } catch {
+      // Fallback to sanitized defaults
+    }
+    return sanitizedDefaults;
+  });
   const [activeDept, setActiveDept] = useState<'all' | DepartmentType>('all');
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -66,32 +83,9 @@ export default function Careers() {
   });
 
   const [rawResumeFile, setRawResumeFile] = useState<File | null>(null);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
-
-  useEffect(() => {
-    try {
-      const storedJobs = localStorage.getItem('samaxon_job_postings');
-      if (storedJobs) {
-        const parsed: JobListing[] = JSON.parse(storedJobs);
-        const sanitized = parsed.map((j) => ({
-          ...j,
-          salaryRange: (j.salaryRange || '').replace('₹60,005', '₹60,000'),
-        }));
-        setJobsList(sanitized);
-      } else {
-        const sanitizedDefaults = DEFAULT_JOBS.map((j) => ({
-          ...j,
-          salaryRange: j.salaryRange.replace('₹60,005', '₹60,000'),
-        }));
-        localStorage.setItem('samaxon_job_postings', JSON.stringify(sanitizedDefaults));
-      }
-    } catch {
-      // Keep defaults
-    }
-  }, []);
 
   const openJobs = jobsList
     .filter((j) => j.status === 'Open')
@@ -690,16 +684,13 @@ export default function Careers() {
                 />
               </div>
 
-              {/* Tactile Soft-3D PDF Resume Dropzone */}
+              {/* Tactile Soft-3D PDF Resume Dropzone — Single Clean Header */}
               <div className="space-y-1.5">
-                <span className="text-[13px] font-semibold text-[#171A24] block">
-                  Resume / CV (PDF, Max 4MB — Optional if portfolio link provided)
-                </span>
                 <CustomDropzone
                   accept="application/pdf"
                   maxSizeMB={4}
-                  label="Drag & drop your PDF resume here, or click to browse"
-                  sublabel="PDF format up to 4MB"
+                  label="Resume / CV (PDF, Max 4MB — Optional if portfolio link provided)"
+                  sublabel="Drag & drop your PDF resume here, or click to browse"
                   selectedFile={rawResumeFile}
                   onFilesSelected={(files) => {
                     if (files[0]) processSelectedFile(files[0]);

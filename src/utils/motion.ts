@@ -233,156 +233,34 @@ function shouldPreventInertiaHijack(target: EventTarget | null, deltaY: number):
 }
 
 /**
- * Global 60fps Desktop Inertia Scrolling Engine (Lenis-grade rAF Lerp)
- * - Fluid deceleration (duration ~1.05s equivalent, zero jitter)
- * - Honors `data-lenis-prevent` and inner scrollable containers
- * - Preserves crisp native touch scrolling on mobile/tablet touchscreens
+ * Global 60fps Native Compositor Scroll Controller
+ * - Uses the browser's hardware-accelerated compositor thread for zero-stutter, zero-bounce wheel & trackpad scrolling
+ * - Keeps smoothScrollTo / resetScrollToTop / resizeSmoothScroll APIs 100% compatible across all pages
  */
 export function useSmoothInertiaScroll() {
-  const prefersReduced = usePrefersReducedMotion();
-
   useEffect(() => {
-    if (typeof window === 'undefined' || prefersReduced) {
-      globalInertiaController = null;
-      return;
-    }
-
-    // Only activate wheel inertia on desktop devices with a fine pointer (mouse/trackpad)
-    const isFinePointer = window.matchMedia?.('(pointer: fine)')?.matches ?? false;
-    if (!isFinePointer) {
-      globalInertiaController = null;
-      return;
-    }
-
-    let currentY = window.scrollY;
-    let targetY = window.scrollY;
-    let rafId: number | null = null;
-    let isAnimating = false;
-
-    const getMaxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-    const updateLoop = () => {
-      const diff = targetY - currentY;
-
-      if (Math.abs(diff) < 0.45) {
-        currentY = targetY;
-        window.scrollTo(0, Math.round(currentY));
-        isAnimating = false;
-        rafId = null;
-        return;
-      }
-
-      // Velvety lerp factor calibrated for ~1.05s fluid deceleration at 60fps
-      currentY += diff * 0.125;
-      window.scrollTo(0, currentY);
-      rafId = window.requestAnimationFrame(updateLoop);
-    };
-
-    const startLoop = () => {
-      if (!isAnimating) {
-        isAnimating = true;
-        rafId = window.requestAnimationFrame(updateLoop);
-      }
-    };
-
-    const handleWheel = (e: WheelEvent) => {
-      // Do not hijack pinch-zoom, horizontal wheel, or locked body scroll (open modal)
-      if (e.ctrlKey || e.metaKey || document.body.style.overflow === 'hidden') {
-        return;
-      }
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        return;
-      }
-      if (shouldPreventInertiaHijack(e.target, e.deltaY)) {
-        return;
-      }
-
-      e.preventDefault();
-
-      // Normalize wheel delta across mouse wheels (deltaMode 1) and high-precision trackpads
-      const multiplier = e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight : 1;
-      const delta = e.deltaY * multiplier * 0.96;
-
-      if (!isAnimating) {
-        currentY = window.scrollY;
-        targetY = window.scrollY;
-      }
-
-      const maxScroll = getMaxScroll();
-      targetY = Math.max(0, Math.min(maxScroll, targetY + delta));
-      startLoop();
-    };
-
-    const handleNativeScroll = () => {
-      if (!isAnimating) {
-        currentY = window.scrollY;
-        targetY = window.scrollY;
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)
-      ) {
-        // Sync inertia state when user navigates with keyboard
-        if (rafId !== null) {
-          window.cancelAnimationFrame(rafId);
-          rafId = null;
-          isAnimating = false;
-        }
-        setTimeout(() => {
-          currentY = window.scrollY;
-          targetY = window.scrollY;
-        }, 20);
-      }
-    };
+    if (typeof window === 'undefined') return;
 
     globalInertiaController = {
       scrollTo: (top: number, immediate = false) => {
-        const clamped = top <= 0 ? 0 : Math.max(0, Math.min(getMaxScroll(), top));
+        const clamped = Math.max(0, top);
         if (immediate) {
-          if (rafId !== null) {
-            window.cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-          isAnimating = false;
-          currentY = clamped;
-          targetY = clamped;
           window.scrollTo(0, clamped);
           document.documentElement.scrollTop = clamped;
           document.body.scrollTop = clamped;
         } else {
-          if (!isAnimating) {
-            currentY = window.scrollY;
-          }
-          targetY = clamped;
-          startLoop();
+          window.scrollTo({ top: clamped, left: 0, behavior: 'smooth' });
         }
       },
       resize: () => {
-        const maxScroll = getMaxScroll();
-        if (!isAnimating) {
-          currentY = Math.min(window.scrollY, maxScroll);
-          targetY = currentY;
-        } else {
-          targetY = Math.min(targetY, maxScroll);
-        }
+        // Native browser compositor handles layout height updates automatically
       },
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('scroll', handleNativeScroll, { passive: true });
-    window.addEventListener('keydown', handleKeyDown, { passive: true });
-
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('scroll', handleNativeScroll);
-      window.removeEventListener('keydown', handleKeyDown);
       globalInertiaController = null;
     };
-  }, [prefersReduced]);
+  }, []);
 }
 
 // Route & Tab View Transition Variants (240ms fade + 12px upward settle, GPU only)

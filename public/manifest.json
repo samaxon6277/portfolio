@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "SamaXon Digital Solutions",
+  "short_name": "SamaXon",
+  "description": "Founder-led custom web, mobile app, and AI automation studio in Delhi-NCR delivering interactive live demos in 48 hours.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EEF0F4",
+  "theme_color": "#EEF0F4",
+  "categories": ["business", "productivity", "developer tools"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
