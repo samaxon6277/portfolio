@@ -341,44 +341,59 @@ export default function Home() {
                   <div className="min-h-[214px] flex flex-col justify-between">
                     {activeHeroTab === 'overview' && (
                       <div className="space-y-2.5 animate-fade-in">
-                        <div className="soft-pill-indigo rounded-[16px] p-3 flex items-center justify-between gap-2">
+                        <div className="soft-pill-indigo rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[12.5px] font-bold text-white truncate">
-                              01. Interactive UI &amp; Layout Demo
+                            <div className="flex items-center justify-between gap-2 sm:block">
+                              <div className="text-[12.5px] font-bold text-white leading-snug">
+                                01. Interactive UI &amp; Layout Demo
+                              </div>
+                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
+                                • 48h Demo
+                              </span>
                             </div>
-                            <div className="text-[11px] text-white/85 truncate">
+                            <div className="text-[11px] text-white/85 leading-snug mt-0.5 sm:mt-0">
                               Day 1–2 · Clickable staging URL shared
                             </div>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
                             • 48h Demo
                           </span>
                         </div>
 
-                        <div className="soft-pill-sky rounded-[16px] p-3 flex items-center justify-between gap-2">
+                        <div className="soft-pill-sky rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[12.5px] font-bold text-[#171A24] truncate">
-                              02. Backend, Forms &amp; Automations
+                            <div className="flex items-center justify-between gap-2 sm:block">
+                              <div className="text-[12.5px] font-bold text-[#171A24] leading-snug">
+                                02. Backend, Forms &amp; Automations
+                              </div>
+                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
+                                • Approved
+                              </span>
                             </div>
-                            <div className="text-[11px] text-[#171A24]/75 truncate">
+                            <div className="text-[11px] text-[#171A24]/75 leading-snug mt-0.5 sm:mt-0">
                               Day 3–7 · WhatsApp, payments &amp; admin
                             </div>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
                             • Approved
                           </span>
                         </div>
 
-                        <div className="soft-pill-mint rounded-[16px] p-3 flex items-center justify-between gap-2">
+                        <div className="soft-pill-mint rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[12.5px] font-bold text-white truncate">
-                              03. Custom Domain &amp; Full Code Handover
+                            <div className="flex items-center justify-between gap-2 sm:block">
+                              <div className="text-[12.5px] font-bold text-white leading-snug">
+                                03. Custom Domain &amp; Code Handover
+                              </div>
+                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
+                                • Live
+                              </span>
                             </div>
-                            <div className="text-[11px] text-white/90 truncate">
+                            <div className="text-[11px] text-white/90 leading-snug mt-0.5 sm:mt-0">
                               100% repository &amp; admin credentials
                             </div>
                           </div>
-                          <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
+                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
                             • Live
                           </span>
                         </div>
@@ -419,19 +434,19 @@ export default function Home() {
                         ].map((step) => (
                           <div
                             key={step.hour}
-                            className="p-2.5 rounded-[14px] bg-[#F6F7FA] border border-slate-900/[0.05] flex items-center justify-between gap-2.5"
+                            className="p-2.5 rounded-[14px] bg-[#F6F7FA] border border-slate-900/[0.05] flex items-start sm:items-center justify-between gap-2.5"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
                               <span
                                 className={`px-2 py-1 rounded-lg font-mono text-[11px] font-bold shrink-0 ${step.accent}`}
                               >
                                 {step.hour}
                               </span>
                               <div className="min-w-0">
-                                <div className="text-[12px] font-bold text-[#171A24] truncate">
+                                <div className="text-[12px] font-bold text-[#171A24] leading-snug">
                                   {step.title}
                                 </div>
-                                <div className="text-[10.5px] text-[#5B6475] truncate">
+                                <div className="text-[10.5px] text-[#5B6475] leading-snug">
                                   {step.detail}
                                 </div>
                               </div>
@@ -1020,7 +1035,7 @@ export default function Home() {
                     <span className="text-[15.5px] font-semibold text-[#171A24]">{faq.q}</span>
                     <span className="soft-pill-inset w-8 h-8 flex items-center justify-center shrink-0">
                       <ChevronDown
-                        className={`w-4 h-4 text-[#5B6475] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`w-4 h-4 text-[#5B6475] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isOpen ? 'rotate-180 text-[#6355E8]' : ''
                         }`}
                         strokeWidth={1.9}
@@ -1028,9 +1043,14 @@ export default function Home() {
                     </span>
                   </button>
                   <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    className={`grid ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
                     }`}
+                    style={{
+                      transition: isOpen
+                        ? 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease 20ms'
+                        : 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease',
+                    }}
                   >
                     <div className="overflow-hidden">
                       <div className="px-5 pb-5 pt-1 text-[14.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">

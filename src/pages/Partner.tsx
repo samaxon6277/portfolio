@@ -704,15 +704,20 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       >
                         <span className="text-[14px] font-semibold text-[#171A24]">{faq.q}</span>
                         <ChevronDown
-                          className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isOpen ? 'rotate-180 text-[#6355E8]' : ''
                           }`}
                         />
                       </button>
                       <div
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        className={`grid ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
                         }`}
+                        style={{
+                          transition: isOpen
+                            ? 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease 20ms'
+                            : 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease',
+                        }}
                       >
                         <div className="overflow-hidden">
                           <div className="px-4 pb-4 pt-2 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">

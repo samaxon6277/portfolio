@@ -28,6 +28,7 @@ import {
   getBrandNavbarConfig,
 } from '../utils/brandNavbarConfig';
 import { usePwaInstall } from '../utils/usePwaInstall';
+import { useScrollLock } from '../utils/useScrollLock';
 import MorphIcon from './ui/MorphIcon';
 
 interface NavbarProps {
@@ -318,17 +319,8 @@ export default function Navbar({}: NavbarProps) {
     };
   }, [moreOpen, isOpen]);
 
-  // Disable body scroll when mobile drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  // Lock background page scroll cleanly on iOS, Android, and desktop when mobile drawer is open
+  useScrollLock(isOpen);
 
   return (
     <>
@@ -597,8 +589,7 @@ export default function Navbar({}: NavbarProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setIsOpen(false)}
-              onTouchMove={() => setIsOpen(false)}
-              className="fixed inset-0 bg-slate-900/15 z-40 lg:hidden will-change-[opacity]"
+              className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] z-40 lg:hidden touch-none will-change-[opacity]"
               id="mobile-menu-backdrop"
             />
 
@@ -609,7 +600,7 @@ export default function Navbar({}: NavbarProps) {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: '104%', opacity: 0.92 }}
               transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.26 }}
-              className="fixed right-0 top-0 bottom-0 w-[88%] max-w-sm bg-[#F6F7FA] border-l border-white/90 z-50 lg:hidden shadow-[0_24px_48px_-12px_rgba(23,26,36,0.18)] flex flex-col justify-between text-left overflow-y-auto will-change-[transform,opacity]"
+              className="fixed right-0 top-0 bottom-0 w-[88%] max-w-sm bg-[#F6F7FA] border-l border-white/90 z-50 lg:hidden shadow-[0_24px_48px_-12px_rgba(23,26,36,0.18)] flex flex-col justify-between text-left overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y will-change-[transform,opacity]"
               id="mobile-menu-drawer"
             >
               <div className="p-6 space-y-6">

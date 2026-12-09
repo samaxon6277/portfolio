@@ -129,14 +129,14 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onClick, featured = fa
         </div>
       </div>
 
-      {/* Bottom Section: 1-2 Subtle Feature Chips + Open Tool Hover Glide */}
-      <div className="pt-3.5 border-t border-slate-900/[0.05] flex items-center justify-between gap-2">
+      {/* Bottom Section: Subtle Feature Chips + Open Tool Hover Glide (Stacked cleanly on <640px so tags never clip mid-word) */}
+      <div className="pt-3.5 border-t border-slate-900/[0.05] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {tool.featurePills && tool.featurePills.length > 0 ? (
             tool.featurePills.slice(0, 2).map((pill, idx) => (
               <span
                 key={idx}
-                className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05] truncate max-w-[140px]"
+                className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05] whitespace-nowrap"
               >
                 {pill}
               </span>
@@ -148,7 +148,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onClick, featured = fa
           )}
         </div>
 
-        <span className="text-[12.5px] font-bold text-[#171A24] group-hover:text-[#6355E8] inline-flex items-center gap-1 shrink-0 transition-colors">
+        <span className="text-[12.5px] font-bold text-[#171A24] group-hover:text-[#6355E8] inline-flex items-center gap-1 shrink-0 transition-colors self-end sm:self-auto">
           <span>Open Tool</span>
           <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} />
         </span>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -10,6 +11,7 @@ import {
   CornerDownLeft,
 } from 'lucide-react';
 import { getAllCatalogTools, getAllCategories } from '../../../data/toolsCatalog';
+import { useScrollLock } from '../../../utils/useScrollLock';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -21,6 +23,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
+
+  useScrollLock(isOpen);
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -103,10 +107,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     }
   }, [selectedIndex]);
 
-  return (
+  const paletteNode = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-20 px-4 pb-6 overflow-y-auto">
+        <div
+          data-lenis-prevent
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9990,
+          }}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-3 sm:px-4 pb-6 overflow-hidden"
+        >
           {/* Frosted Glass Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -114,7 +126,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#171A24]/35 backdrop-blur-md"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(23, 26, 36, 0.45)',
+              backdropFilter: 'blur(6px)',
+              WebkitBackdropFilter: 'blur(6px)',
+            }}
+            className="fixed inset-0"
           />
 
           {/* Soft-3D Bento Dialog Container */}
@@ -122,14 +141,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             role="dialog"
             aria-modal="true"
             aria-label="Tool Command Palette"
+            data-modal-dialog
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 6 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="relative w-full max-w-2xl bg-[#F6F7FA] rounded-[28px] border border-white/90 shadow-[0_28px_70px_-12px_rgba(23,26,36,0.22),0_4px_16px_-2px_rgba(23,26,36,0.08)] overflow-hidden z-10 flex flex-col max-h-[80vh]"
+            style={{
+              maxWidth: 'calc(100vw - 24px)',
+              maxHeight: '82dvh',
+              backgroundColor: '#F6F7FA',
+              zIndex: 9991,
+            }}
+            className="relative w-full max-w-2xl bg-[#F6F7FA] rounded-3xl border border-white shadow-2xl overflow-hidden z-10 flex flex-col"
           >
             {/* Recessed Search Input Bar */}
-            <div className="p-4 border-b border-slate-900/[0.06] bg-white/80 flex items-center gap-3">
+            <div
+              style={{ backgroundColor: '#FFFFFF' }}
+              className="p-3.5 sm:p-4 border-b border-slate-900/[0.06] bg-white flex items-center gap-3 shrink-0"
+            >
               <div className="relative flex-1 flex items-center">
                 <Search className="w-4 h-4 text-[#6355E8] absolute left-3.5 pointer-events-none" />
                 <input
@@ -137,7 +166,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search all 51 tools by name, keyword, or task..."
+                  placeholder="Search tools by name or keyword..."
                   className="soft-input w-full pl-10 pr-9 py-2.5 text-sm font-medium"
                 />
                 {query && (
@@ -154,18 +183,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
               <button
                 type="button"
                 onClick={onClose}
-                className="px-2.5 py-1.5 text-[10px] font-mono font-bold bg-[#E9ECF1] text-[#5B6475] hover:text-[#171A24] rounded-xl cursor-pointer"
+                className="px-2.5 py-1.5 text-[10px] font-mono font-bold bg-[#E9ECF1] text-[#5B6475] hover:text-[#171A24] rounded-xl cursor-pointer shrink-0"
               >
                 ESC
               </button>
             </div>
 
             {/* Quick Category Filter Chips */}
-            <div className="px-4 py-2.5 bg-[#E9ECF1]/60 border-b border-slate-900/[0.05] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+            <div className="px-4 py-2.5 bg-[#E9ECF1] border-b border-slate-900/[0.05] flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
-                className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   selectedCategory === 'all'
                     ? 'bg-[#6355E8] text-white shadow-xs'
                     : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
@@ -178,7 +207,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     selectedCategory === cat.id
                       ? 'bg-[#6355E8] text-white shadow-xs'
                       : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
@@ -193,7 +222,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             <div
               ref={listRef}
               data-lenis-prevent
-              className="p-2.5 overflow-y-auto max-h-96 space-y-1 custom-scrollbar"
+              data-modal-scroll
+              style={{
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain',
+              }}
+              className="p-2.5 overflow-y-auto overflow-x-hidden overscroll-contain max-h-96 space-y-1 custom-scrollbar"
             >
               {filteredTools.length === 0 ? (
                 <div className="p-8 text-center space-y-2">
@@ -263,7 +297,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
             </div>
 
             {/* Footer Hints */}
-            <div className="px-4 py-3 bg-white/80 border-t border-slate-900/[0.06] flex items-center justify-between text-[11px] font-mono text-[#5B6475]">
+            <div
+              style={{ backgroundColor: '#FFFFFF' }}
+              className="px-4 py-3 bg-white border-t border-slate-900/[0.06] flex items-center justify-between text-[11px] font-mono text-[#5B6475] shrink-0"
+            >
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
                   <kbd className="px-1.5 py-0.5 rounded-md bg-[#E9ECF1] text-[#171A24] font-bold">
@@ -288,4 +325,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       )}
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(paletteNode, document.body);
+  }
+  return paletteNode;
 };

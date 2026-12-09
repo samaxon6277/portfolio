@@ -215,7 +215,7 @@ export function SlidingPillTrack<T extends string = string>({
             aria-label={item.ariaLabel}
             disabled={item.disabled}
             onClick={() => !item.disabled && onChange(item.id as T)}
-            className={`relative z-10 transition-colors duration-200 cursor-pointer select-none flex items-center gap-1.5 whitespace-nowrap ${buttonClassName} ${
+            className={`relative z-10 shrink-0 transition-colors duration-200 cursor-pointer select-none inline-flex items-center gap-2 whitespace-nowrap ${buttonClassName} ${
               item.disabled
                 ? 'text-[#8C96A8]/50 cursor-not-allowed'
                 : isActive
@@ -223,10 +223,10 @@ export function SlidingPillTrack<T extends string = string>({
                 : inactiveButtonClassName
             }`}
           >
-            {item.icon && <span className="shrink-0 flex items-center">{item.icon}</span>}
-            <span>{item.label}</span>
+            {item.icon && <span className="shrink-0 inline-flex items-center">{item.icon}</span>}
+            <span className="shrink-0 whitespace-nowrap">{item.label}</span>
             {item.badge !== undefined && item.badge !== null && (
-              <span className="shrink-0 flex items-center">{item.badge}</span>
+              <span className="shrink-0 inline-flex items-center">{item.badge}</span>
             )}
           </button>
         );

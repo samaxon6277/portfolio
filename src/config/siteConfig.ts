@@ -366,6 +366,8 @@ export function getLiveWebsiteSettings(): DynamicWebsiteSettings {
       adminSettings.contactEmail &&
       !adminSettings.contactEmail.includes('build@') &&
       !adminSettings.contactEmail.includes('@samaxon.site') &&
+      !adminSettings.contactEmail.toLowerCase().includes('sankhan') &&
+      !adminSettings.contactEmail.toLowerCase().includes('samkhan') &&
       adminSettings.contactEmail.includes('@')
         ? adminSettings.contactEmail
         : SITE_CONFIG.contactEmail,

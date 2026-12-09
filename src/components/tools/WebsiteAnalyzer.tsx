@@ -735,6 +735,19 @@ export default function WebsiteAnalyzer() {
     setHistory(getAuditHistory());
   }, [report]);
 
+  const uniqueDomainHistory = React.useMemo(() => {
+    const seen = new Set<string>();
+    const list: AuditHistoryEntry[] = [];
+    for (const entry of history) {
+      const key = (entry.hostname || '').toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        list.push(entry);
+      }
+    }
+    return list;
+  }, [history]);
+
   const scanSteps = [
     'Connecting to target host & inspecting TLS / HTTP security headers...',
     'Discovering robots.txt, sitemap.xml & multi-page internal architecture...',
@@ -962,7 +975,7 @@ export default function WebsiteAnalyzer() {
                   type="text"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
-                  placeholder="Enter website URL (e.g. samaxon.site or stripe.com)"
+                  placeholder="Enter URL (e.g. samaxon.site)"
                   className="soft-input w-full !pl-12 pr-4 py-4 text-sm sm:text-base font-medium"
                 />
               </div>
@@ -1030,14 +1043,14 @@ export default function WebsiteAnalyzer() {
             </div>
           </form>
 
-          {/* Recent Saved Audits */}
-          {history.length > 0 && !loading && (
+          {/* Recent Saved Audits (Deduplicated by Unique Domain in Quick Chips; Full History in Compare Modal) */}
+          {uniqueDomainHistory.length > 0 && !loading && (
             <div className="pt-3 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-semibold">
-                  Saved Snapshots ({history.length}):
+                  Saved Snapshots ({uniqueDomainHistory.length}):
                 </span>
-                {history.slice(0, 4).map((entry) => (
+                {uniqueDomainHistory.slice(0, 4).map((entry) => (
                   <button
                     key={entry.id}
                     type="button"
@@ -1059,16 +1072,6 @@ export default function WebsiteAnalyzer() {
                   </button>
                 ))}
               </div>
-              {report && (
-                <button
-                  type="button"
-                  onClick={() => setShowCompareModal(true)}
-                  className="text-xs font-bold text-[#6355E8] hover:underline flex items-center gap-1 cursor-pointer"
-                >
-                  <GitCompare className="w-3.5 h-3.5" />
-                  <span>Compare Websites (Site A vs Site B)</span>
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -1164,57 +1167,59 @@ export default function WebsiteAnalyzer() {
                 </div>
               </div>
 
-              {/* Right: Export, Compare & 48h Action Plan Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
+              {/* Right: Export, Compare & 48h Action Plan Buttons (Full-width primary CTA + balanced 2x2 grid on mobile) */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto justify-start lg:justify-end">
                 <button
                   type="button"
                   onClick={() => navigateToFixPage()}
-                  className="soft-pill-primary px-5 py-2.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="soft-pill-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Wrench className="w-3.5 h-3.5" />
                   <span>Request Fix &amp; 48h Action Plan</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setShowCompareModal(true)}
-                  className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <GitCompare className="w-3.5 h-3.5 text-[#6355E8]" />
-                  <span>Compare Websites</span>
-                </button>
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCompareModal(true)}
+                    className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <GitCompare className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <span>Compare</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleCopySummary}
-                  className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  {copiedSummary ? (
-                    <Check className="w-3.5 h-3.5 text-[#10B981]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#6355E8]" />
-                  )}
-                  <span>{copiedSummary ? 'Copied Markdown!' : 'Copy MD'}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    {copiedSummary ? (
+                      <Check className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    )}
+                    <span>{copiedSummary ? 'Copied MD!' : 'Copy MD'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadCsv}
-                  className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#6355E8]" />
-                  <span>CSV</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsv}
+                    className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <span>CSV</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => exportAuditAsJson(report)}
-                  className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#6355E8]" />
-                  <span>JSON</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => exportAuditAsJson(report)}
+                    className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <span>JSON</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

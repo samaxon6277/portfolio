@@ -1,5 +1,5 @@
-// SamaXon Digital Solutions — Production-Safe Service Worker (PWA Installability & Smart Caching)
-const CACHE_VERSION = 'samaxon-pwa-v3';
+// SamaXon Digital Solutions — Production-Safe Service Worker (PWA Installability & Network-First Code/CSS)
+const CACHE_VERSION = 'samaxon-pwa-v4';
 const SHELL_ASSETS = [
   '/',
   '/site.webmanifest',
@@ -46,19 +46,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Strictly bypass caching for API routes, Admin Panel, Supabase, and external APIs
+  // 2. Strictly bypass caching for API routes, Admin Panel, Vite dev modules (/src/, /@vite, /node_modules), Supabase, and external APIs
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/') ||
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('telegram.org') ||
-    url.protocol !== 'http:' && url.protocol !== 'https:'
+    (url.protocol !== 'http:' && url.protocol !== 'https:')
   ) {
     return;
   }
 
-  // 3. Network-First for HTML Document Navigations (always fresh deploys, offline shell fallback)
-  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
+  // 3. Network-First for HTML Document Navigations AND CSS/JS bundles (always fresh styles & code, offline fallback)
+  if (
+    request.mode === 'navigate' ||
+    (request.headers.get('accept') || '').includes('text/html') ||
+    /\.(css|js|mjs)$/i.test(url.pathname)
+  ) {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
@@ -69,20 +76,22 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(request);
-          if (cachedPage) return cachedPage;
-          const cachedRoot = await caches.match('/');
-          return cachedRoot || Response.error();
+          const cachedAsset = await caches.match(request);
+          if (cachedAsset) return cachedAsset;
+          if (request.mode === 'navigate') {
+            const cachedRoot = await caches.match('/');
+            if (cachedRoot) return cachedRoot;
+          }
+          return Response.error();
         })
     );
     return;
   }
 
-  // 4. Stale-While-Revalidate for Static Assets (/assets/*, icons, fonts)
+  // 4. Stale-While-Revalidate for Static Media & Fonts (icons, images, fonts)
   if (
     url.origin === self.location.origin &&
-    (url.pathname.startsWith('/assets/') ||
-      /\.(png|jpg|jpeg|svg|webp|ico|woff2?|css|js)$/i.test(url.pathname))
+    /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname)
   ) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {

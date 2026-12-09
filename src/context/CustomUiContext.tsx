@@ -10,6 +10,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { useScrollLock } from '../utils/useScrollLock';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -105,6 +106,8 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     value: string;
   } | null>(null);
   const promptResolverRef = useRef<((val: string | null) => void) | null>(null);
+
+  useScrollLock(Boolean(confirmState?.isOpen || alertState?.isOpen || promptState?.isOpen));
 
   const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));

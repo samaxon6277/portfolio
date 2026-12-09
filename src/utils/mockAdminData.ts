@@ -237,10 +237,10 @@ const defaultWebsiteSettings: WebsiteSettings = {
   logoType: 'monogram',
   logoText: 'S',
   faviconUrl: '/favicon.png',
-  contactEmail: 'samkhan4562@gmail.com',
-  supportEmail: 'samkhan4562@gmail.com',
-  founderEmail: 'samkhan4562@gmail.com',
-  careersEmail: 'samkhan4562@gmail.com',
+  contactEmail: 'samaxon.official@gmail.com',
+  supportEmail: 'samaxon.official@gmail.com',
+  founderEmail: 'samaxon.official@gmail.com',
+  careersEmail: 'samaxon.official@gmail.com',
   phoneWhatsapp: '+91 80768 74034',
   directPhone: '+91 80768 74034',
   cityRegion: 'Delhi-NCR, India · Global Remote Delivery',
@@ -360,9 +360,32 @@ export function initializeDatabase() {
       localStorage.setItem('samaxon_website_settings', JSON.stringify(defaultWebsiteSettings));
     } else {
       const parsed = JSON.parse(rawSettings);
+      let mutated = false;
       if (parsed.address && parsed.address.includes('Sector 62')) {
         parsed.address = defaultWebsiteSettings.address;
         parsed.contactEmail = defaultWebsiteSettings.contactEmail;
+        mutated = true;
+      }
+      const isLegacyEmail = (val: unknown) =>
+        typeof val === 'string' &&
+        (val.toLowerCase().includes('sankhan') || val.toLowerCase().includes('samkhan'));
+      if (isLegacyEmail(parsed.contactEmail)) {
+        parsed.contactEmail = 'samaxon.official@gmail.com';
+        mutated = true;
+      }
+      if (isLegacyEmail(parsed.supportEmail)) {
+        parsed.supportEmail = 'samaxon.official@gmail.com';
+        mutated = true;
+      }
+      if (isLegacyEmail(parsed.founderEmail)) {
+        parsed.founderEmail = 'samaxon.official@gmail.com';
+        mutated = true;
+      }
+      if (isLegacyEmail(parsed.careersEmail)) {
+        parsed.careersEmail = 'samaxon.official@gmail.com';
+        mutated = true;
+      }
+      if (mutated) {
         localStorage.setItem('samaxon_website_settings', JSON.stringify(parsed));
       }
     }

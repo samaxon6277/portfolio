@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { EASING } from '../../utils/motion';
+import { useScrollLock } from '../../utils/useScrollLock';
 
 export interface CustomModalProps {
   isOpen: boolean;
@@ -27,10 +29,11 @@ export default function CustomModal({
   const modalRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedElement = useRef<HTMLElement | null>(null);
 
+  useScrollLock(isOpen);
+
   useEffect(() => {
     if (isOpen) {
       previouslyFocusedElement.current = document.activeElement as HTMLElement;
-      document.body.style.overflow = 'hidden';
 
       setTimeout(() => {
         const focusable = modalRef.current?.querySelectorAll<HTMLElement>(
@@ -41,15 +44,10 @@ export default function CustomModal({
         }
       }, 50);
     } else {
-      document.body.style.overflow = '';
       if (previouslyFocusedElement.current) {
         previouslyFocusedElement.current.focus();
       }
     }
-
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -73,7 +71,7 @@ export default function CustomModal({
     '4xl': 'max-w-4xl',
   }[maxWidth];
 
-  return (
+  const modalNode = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -82,7 +80,15 @@ export default function CustomModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: EASING.outQuint }}
           data-lenis-prevent
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9990,
+            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-labelledby="custom-modal-title"
@@ -94,14 +100,24 @@ export default function CustomModal({
         >
           <motion.div
             ref={modalRef}
+            data-modal-dialog
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={EASING.springTactile}
-            className={`w-full ${maxWidthClass} bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/95 overflow-hidden flex flex-col max-h-[90vh]`}
+            style={{
+              maxWidth: 'calc(100vw - 20px)',
+              maxHeight: '88dvh',
+              backgroundColor: '#F6F7FA',
+              zIndex: 9991,
+            }}
+            className={`w-full ${maxWidthClass} bg-[#F6F7FA] rounded-3xl shadow-2xl border border-white overflow-hidden flex flex-col`}
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-900/[0.06] flex items-center justify-between gap-4 bg-white">
+            <div
+              style={{ backgroundColor: '#FFFFFF' }}
+              className="px-5 sm:px-6 py-4 border-b border-slate-900/[0.06] flex items-center justify-between gap-4 bg-white shrink-0"
+            >
               <div className="min-w-0 flex-1 text-left">
                 <h3 id="custom-modal-title" className="font-display text-base font-bold text-[#171A24] truncate">
                   {title}
@@ -127,14 +143,22 @@ export default function CustomModal({
             {/* Content Body */}
             <div
               data-lenis-prevent
-              className="p-6 overflow-y-auto flex-1 text-[#171A24] text-xs leading-relaxed space-y-4"
+              data-modal-scroll
+              style={{
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain',
+              }}
+              className="p-5 sm:p-6 overflow-y-auto overflow-x-hidden overscroll-contain flex-1 text-[#171A24] text-xs leading-relaxed space-y-4"
             >
               {children}
             </div>
 
             {/* Footer */}
             {footer && (
-              <div className="px-6 py-3.5 border-t border-slate-900/[0.06] bg-white flex items-center justify-end gap-3">
+              <div
+                style={{ backgroundColor: '#FFFFFF' }}
+                className="px-6 py-3.5 border-t border-slate-900/[0.06] bg-white flex items-center justify-end gap-3 shrink-0"
+              >
                 {footer}
               </div>
             )}
@@ -143,4 +167,9 @@ export default function CustomModal({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 }

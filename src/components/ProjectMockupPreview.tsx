@@ -1,6 +1,7 @@
 import { ArrowUpRight, Globe, Layers, CheckCircle2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ShowcaseProject } from '../data/projects';
+import { useScrollLock } from '../utils/useScrollLock';
 
 const ACCENT_MAP: Record<ShowcaseProject['accentTheme'], { gradient: string; softBg: string; text: string }> = {
   indigo: {
@@ -100,18 +101,22 @@ export function ProjectPreviewModal({
   project: ShowcaseProject | null;
   onClose: () => void;
 }) {
+  useScrollLock(Boolean(project));
+
   if (!project) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#161922]/35 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+      data-lenis-prevent
+      className="fixed inset-0 z-50 bg-[#161922]/35 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 touch-none max-w-[100vw] overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-preview-title"
       onClick={onClose}
     >
       <div
-        className="bento-surface max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto"
+        data-lenis-prevent
+        className="bento-surface max-w-2xl w-full max-w-[calc(100vw-24px)] p-5 sm:p-8 space-y-6 max-h-[90dvh] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

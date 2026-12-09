@@ -18,6 +18,7 @@ import CustomTooltip from '../components/ui/CustomTooltip';
 import { SkeletonAdminDashboard } from '../components/ui/CustomLoadingState';
 import SEO from '../components/SEO';
 import AdminHeader from './admin/AdminHeader';
+import { useScrollLock } from '../utils/useScrollLock';
 
 // Strict Route-Level & Tab-Level Lazy Code Splitting for Admin Sub-Modules
 const DashboardTab = lazy(() => import('./admin/DashboardTab'));
@@ -43,6 +44,7 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  useScrollLock(mobileDrawerOpen);
   const [navSearchQuery, setNavSearchQuery] = useState('');
   const [systemSubTab, setSystemSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile'>('media');
   const [loginEmail, setLoginEmail] = useState('');

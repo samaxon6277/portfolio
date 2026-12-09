@@ -25,7 +25,7 @@ export const DEFAULT_FOUNDER: FounderDetails = {
   socialLinks: {
     linkedin: 'https://linkedin.com/company/samaxon',
     twitter: 'https://twitter.com/samaxon',
-    email: 'samkhan4562@gmail.com'
+    email: 'samaxon.official@gmail.com'
   }
 };
 
@@ -40,7 +40,7 @@ export const DEFAULT_TEAM: DirectoryTeamMember[] = [
     skills: ['React', 'TypeScript', 'Supabase', 'Node.js', 'Systems Automation', 'API Design'],
     socialLinks: {
       linkedin: 'https://linkedin.com/company/samaxon',
-      email: 'samkhan4562@gmail.com'
+      email: 'samaxon.official@gmail.com'
     },
     status: 'Show',
     sortOrder: 1

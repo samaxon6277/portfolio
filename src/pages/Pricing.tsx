@@ -111,23 +111,23 @@ export default function Pricing() {
         </section>
 
         {/* 3 Pricing Tiers Grid */}
-        <section aria-label="Pricing tiers" className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <section aria-label="Pricing tiers" className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
           {PRICING_TIERS.map((tier) => (
             <article
               key={tier.id}
               className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left transition-transform duration-200 hover:-translate-y-0.5 ${
                 tier.featured
-                  ? 'bg-white border-2 border-[#6355E8]/30 shadow-[0_18px_38px_-14px_rgba(99,85,232,0.22),0_2px_6px_rgba(15,23,42,0.04)]'
+                  ? 'bg-white border-2 border-[#6355E8]/30 shadow-[0_18px_38px_-14px_rgba(99,85,232,0.22),0_2px_6px_rgba(15,23,42,0.04)] mt-1 sm:mt-0'
                   : 'bento-surface'
               }`}
             >
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 pb-0.5">
                   <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5A6475] shrink-0">
                     {tier.timeline}
                   </span>
                   {tier.featured && (
-                    <span className="soft-pill-indigo px-3 py-1 rounded-full text-[11.5px] font-semibold text-white shrink-0">
+                    <span className="soft-pill-indigo px-3 py-1 rounded-full text-[11.5px] font-semibold text-white shrink-0 shadow-xs">
                       Most Popular
                     </span>
                   )}
@@ -197,16 +197,21 @@ export default function Pricing() {
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`w-5 h-5 text-[#5A6475] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`w-5 h-5 text-[#5A6475] shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen ? 'rotate-180 text-[#5B7CFA]' : ''
                       }`}
                       strokeWidth={1.75}
                     />
                   </button>
                   <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    className={`grid ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
                     }`}
+                    style={{
+                      transition: isOpen
+                        ? 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease 20ms'
+                        : 'grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease',
+                    }}
                   >
                     <div className="overflow-hidden">
                       <div className="px-6 pb-5 pt-0 text-[14.5px] text-[#5A6475] leading-relaxed border-t border-slate-900/[0.04]">

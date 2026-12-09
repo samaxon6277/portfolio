@@ -200,17 +200,6 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 <span>Export JSON</span>
               </button>
 
-              {onOpenCompare && (
-                <button
-                  type="button"
-                  onClick={onOpenCompare}
-                  className="soft-pill-secondary px-3.5 py-2 rounded-xl text-xs font-medium text-[#1A202C] inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <GitCompare className="w-3.5 h-3.5 text-[#6355E8]" />
-                  <span>Compare Websites</span>
-                </button>
-              )}
-
               <button
                 type="button"
                 onClick={() => setShowScoringMath((prev) => !prev)}
@@ -384,13 +373,14 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
               <span>Fix This With SamaXon Engineering</span>
             </div>
             <h3 className="font-display font-bold text-xl sm:text-2xl text-[#1A202C] tracking-tight">
-              Want our senior engineering team to resolve these {actionableCount} findings for{' '}
-              {report.hostname}?
+              {actionableCount > 0
+                ? `Want our senior engineering team to resolve these ${actionableCount} findings for ${report.hostname}?`
+                : 'Your site passed all core automated checks — want us to review custom UX & conversion growth?'}
             </h3>
             <p className="text-xs sm:text-sm text-[#5A6475] leading-relaxed">
-              Get a prioritized 48-hour technical remediation sprint covering Core Web Vitals,
-              security headers, Schema/AEO markup, and high-converting UI optimization ({passedCount}{' '}
-              of {totalChecksCount} checks currently passing).
+              {actionableCount > 0
+                ? `Get a prioritized 48-hour technical remediation sprint covering Core Web Vitals, security headers, Schema/AEO markup, and high-converting UI optimization (${passedCount} of ${totalChecksCount} checks currently passing).`
+                : `All ${passedCount} of ${totalChecksCount} automated technical checks passed for ${report.hostname}. Request a 48-hour custom UX, conversion flow, or AI workflow prototype to unlock your next growth stage.`}
             </p>
           </div>
 
@@ -400,7 +390,9 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
               onClick={() => onNavigateTab('findings')}
               className="soft-pill-secondary px-5 py-3 rounded-2xl text-xs font-semibold text-[#1A202C] cursor-pointer"
             >
-              Inspect {actionableCount} Findings ({totalChecksCount} Checks)
+              {actionableCount > 0
+                ? `Inspect ${actionableCount} Findings (${totalChecksCount} Checks)`
+                : `Inspect All ${totalChecksCount} Passing Checks`}
             </button>
             <button
               type="button"

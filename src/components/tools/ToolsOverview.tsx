@@ -109,10 +109,10 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
         label: 'All Tools',
         badge: (
           <span
-            className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+            className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 inline-flex items-center justify-center leading-none ${
               selectedCategory === 'all'
                 ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
-                : 'bg-white/60 text-[#8C95A6]'
+                : 'bg-white/75 text-[#5B6475]'
             }`}
           >
             {allTools.length}
@@ -127,10 +127,10 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
           label: cat.name,
           badge: (
             <span
-              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+              className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 inline-flex items-center justify-center leading-none ${
                 isActive
                   ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
-                  : 'bg-white/60 text-[#8C95A6]'
+                  : 'bg-white/75 text-[#5B6475]'
               }`}
             >
               {count}
@@ -263,19 +263,25 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
               </div>
             </div>
 
-            {/* Zero-Glitch Horizontal Sliding Active Category Filter Bar */}
-            <SlidingPillTrack
-              items={categoryTabItems}
-              activeId={selectedCategory}
-              onChange={setSelectedCategory}
-              ariaLabel="Filter tools by category"
-              insetY={6}
-              trackClassName="p-1.5 rounded-[20px] bg-[#E9ECF1] shadow-[inset_0_2px_4px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] flex items-center gap-1.5 overflow-x-auto no-scrollbar"
-              pillClassName="rounded-2xl bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.1),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
-              buttonClassName="px-3.5 py-2 rounded-2xl text-xs font-bold"
-              activeButtonClassName="text-[#171A24]"
-              inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
-            />
+            {/* Zero-Glitch Horizontal Sliding Active Category Filter Bar with Right-Edge Scroll Fade Mask on Mobile */}
+            <div className="relative">
+              <SlidingPillTrack
+                items={categoryTabItems}
+                activeId={selectedCategory}
+                onChange={setSelectedCategory}
+                ariaLabel="Filter tools by category"
+                insetY={6}
+                trackClassName="p-1.5 pr-8 sm:pr-1.5 rounded-[20px] bg-[#E9ECF1] shadow-[inset_0_2px_4px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+                pillClassName="rounded-2xl bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.1),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
+                buttonClassName="px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0"
+                activeButtonClassName="text-[#171A24]"
+                inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none sm:hidden absolute top-1.5 bottom-1.5 right-1 w-7 rounded-r-[16px] bg-gradient-to-l from-[#E9ECF1] via-[#E9ECF1]/80 to-transparent"
+              />
+            </div>
           </div>
 
           {/* Active Category Banner if filtered */}

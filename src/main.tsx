@@ -38,7 +38,20 @@ if (typeof window !== 'undefined') {
     setTimeout(initializeDatabase, 100);
   }
 
-  // Register production-safe PWA Service Worker at root scope
+  // Purge legacy SW caches so fresh CSS/JS is always used and register v4 PWA Service Worker
+  if (typeof caches !== 'undefined') {
+    caches
+      .keys()
+      .then((keys) => {
+        keys.forEach((k) => {
+          if (k !== 'samaxon-pwa-v4') {
+            caches.delete(k).catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+  }
+
   if (
     'serviceWorker' in navigator &&
     (window.location.protocol === 'https:' ||
@@ -48,6 +61,9 @@ if (typeof window !== 'undefined') {
     window.addEventListener('load', () => {
       navigator.serviceWorker
         .register('/sw.js', { scope: '/' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
         .catch(() => {
           // Silently ignore SW registration restrictions in sandboxed preview iframes
         });
