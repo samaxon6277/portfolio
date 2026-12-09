@@ -12,6 +12,7 @@ import SEO from '../components/SEO';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { supabaseService } from '../utils/supabaseService';
 import { Lead } from '../types';
+import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 
 const PROJECT_TYPES = [
   'Custom Business Website',
@@ -170,53 +171,32 @@ export default function Contact() {
           {/* Left Column: Clean 4-Field Form */}
           <section className="lg:col-span-7 bento-surface p-6 sm:p-8 text-left">
             {submitted ? (
-              <div className="soft-card p-7 sm:p-9 text-center space-y-5">
-                <div
-                  className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-white"
-                  style={{
-                    background: 'var(--accent-mint)',
-                    boxShadow: 'var(--shadow-accent-mint)'
-                  }}
-                >
-                  <CheckCircle2 className="w-7 h-7" strokeWidth={2} />
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-[24px] font-bold text-[#161922]">
-                    Brief received — we are on it.
-                  </h2>
-                  <p className="text-[15px] text-[#5A6475] max-w-md mx-auto leading-relaxed">
-                    Thank you, {name}. We usually reply within 2 hours during IST business hours (10 AM – 8 PM). Want an even faster response? Send your brief directly to our WhatsApp below.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                  <a
-                    href={buildWhatsAppSummaryUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="soft-cta-indigo px-6 py-3 text-[14.5px]"
-                  >
-                    <WhatsAppIcon className="w-4 h-4" />
-                    <span>Open Pre-Filled WhatsApp</span>
-                    <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setName('');
-                      setBusinessOrWebsite('');
-                      setWhatsappOrContact('');
-                      setGoalDetails('');
-                    }}
-                    className="soft-pill px-5 py-3 text-[14px]"
-                  >
-                    Send Another Brief
-                  </button>
-                </div>
-              </div>
+              <SuccessRewardCard
+                badge="Brief Received • 48h Studio Queue"
+                title="Brief received — we are on it."
+                subtitle={`Thank you, ${name}. We usually reply within 2 hours during IST business hours (10 AM – 8 PM). Want an even faster response? Open your pre-filled brief directly on WhatsApp below.`}
+                metadataItems={[
+                  { label: 'Project Scope', value: projectType },
+                  { label: 'Budget Tier', value: budgetRange },
+                  { label: 'Target Turnaround', value: '48-Hour Live Demo' },
+                ]}
+                primaryAction={{
+                  label: 'Open Pre-Filled WhatsApp',
+                  onClick: () => {
+                    window.location.href = buildWhatsAppSummaryUrl();
+                  },
+                }}
+                secondaryAction={{
+                  label: 'Send Another Brief',
+                  onClick: () => {
+                    setSubmitted(false);
+                    setName('');
+                    setBusinessOrWebsite('');
+                    setWhatsappOrContact('');
+                    setGoalDetails('');
+                  },
+                }}
+              />
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                 {/* Field 1: Your Name */}
@@ -229,7 +209,10 @@ export default function Contact() {
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      if (errorMessage) setErrorMessage('');
+                      setName(e.target.value);
+                    }}
                     placeholder="e.g. Rohan Sharma"
                     className="soft-input"
                   />
@@ -315,7 +298,10 @@ export default function Contact() {
                       type="text"
                       required
                       value={whatsappOrContact}
-                      onChange={(e) => setWhatsappOrContact(e.target.value)}
+                      onChange={(e) => {
+                        if (errorMessage) setErrorMessage('');
+                        setWhatsappOrContact(e.target.value);
+                      }}
                       placeholder="e.g. +91 98XXX XXXXX or name@company.com"
                       className="soft-input"
                     />

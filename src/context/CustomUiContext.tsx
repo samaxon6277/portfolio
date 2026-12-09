@@ -13,12 +13,18 @@ import {
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
+export interface ToastUndoAction {
+  label?: string;
+  onUndo: () => void;
+}
+
 export interface ToastItem {
   id: string;
   title?: string;
   message: string;
   type: ToastType;
   duration?: number;
+  undoAction?: ToastUndoAction;
 }
 
 export interface ConfirmOptions {
@@ -53,7 +59,13 @@ export interface PromptOptions {
 }
 
 export interface CustomUiContextValue {
-  showToast: (message: string, type?: ToastType, title?: string, duration?: number) => void;
+  showToast: (
+    message: string,
+    type?: ToastType,
+    title?: string,
+    duration?: number,
+    undoAction?: ToastUndoAction
+  ) => void;
   confirmDialog: (options: ConfirmOptions) => Promise<boolean>;
   showConfirm: (options: ConfirmOptions) => Promise<boolean>;
   alertModal: (options: AlertOptions) => Promise<void>;
@@ -99,14 +111,24 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const showToast = useCallback(
-    (message: string, type: ToastType = 'info', title?: string, duration = 4200) => {
+    (
+      message: string,
+      type: ToastType = 'info',
+      title?: string,
+      duration = 4500,
+      undoAction?: ToastUndoAction
+    ) => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      setToasts((prev) => [...prev, { id, title, message, type, duration }]);
+      const resolvedDuration = undoAction && duration < 5000 ? 5000 : duration;
+      setToasts((prev) => [
+        ...prev,
+        { id, title, message, type, duration: resolvedDuration, undoAction },
+      ]);
 
-      if (duration > 0) {
+      if (resolvedDuration > 0) {
         setTimeout(() => {
           removeToast(id);
-        }, duration);
+        }, resolvedDuration);
       }
     },
     [removeToast]
@@ -197,7 +219,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     >
       {children}
 
-      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Tactile Soft-3D Light Cards) */}
+      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Tactile Soft-3D Light Cards + Optimistic Undo Action) */}
       <div
         aria-live="polite"
         className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
@@ -228,10 +250,10 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.96 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                 className="relative overflow-hidden pointer-events-auto flex items-start gap-3.5 p-4 rounded-[18px] bg-white border border-slate-900/[0.08] text-[#171A24] shadow-[0_18px_36px_-8px_rgba(23,26,36,0.12),0_4px_10px_-2px_rgba(23,26,36,0.05),inset_0_1px_0_0_rgba(255,255,255,1)]"
               >
                 <div className={`w-9 h-9 rounded-[12px] border flex items-center justify-center shrink-0 ${accentPillMap[toast.type]}`}>
@@ -246,6 +268,20 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   <p className="text-xs text-[#5B6475] leading-relaxed break-words">
                     {toast.message}
                   </p>
+                  {toast.undoAction && (
+                    <div className="mt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toast.undoAction?.onUndo();
+                          removeToast(toast.id);
+                        }}
+                        className="px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#3B2FD9] bg-[#6355E8]/10 hover:bg-[#6355E8]/16 border border-[#6355E8]/20 transition-all active:scale-[0.97] cursor-pointer"
+                      >
+                        {toast.undoAction.label || 'Undo'}
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -270,7 +306,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         </AnimatePresence>
       </div>
 
-      {/* 2. CUSTOM CONFIRMATION MODAL (Tactile Soft-3D Bento Dialog) */}
+      {/* 2. CUSTOM CONFIRMATION MODAL (Tactile Soft-3D Bento Dialog with Destructive Safety Separation) */}
       <AnimatePresence>
         {confirmState?.isOpen && (
           <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-slate-900/25 backdrop-blur-md">
@@ -278,7 +314,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="w-full max-w-md bg-[#F6F7FA] rounded-[24px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16),0_4px_12px_-2px_rgba(23,26,36,0.06),inset_0_1.5px_0_0_rgba(255,255,255,0.95)] border border-white/90 overflow-hidden text-left"
               role="alertdialog"
               aria-modal="true"
@@ -309,18 +345,18 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 </div>
               </div>
 
-              <div className="px-6 py-4 bg-[#F6F7FA] border-t border-slate-900/[0.06] flex items-center justify-end gap-2.5">
+              <div className="px-6 py-4 bg-[#F6F7FA] border-t border-slate-900/[0.06] flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => handleConfirmClose(false)}
-                  className="px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)] transition-colors cursor-pointer"
+                  className="mr-auto min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)] transition-all active:scale-[0.97] cursor-pointer"
                 >
                   {confirmState.options.cancelText || 'Cancel'}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleConfirmClose(true)}
-                  className={`px-5 py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
                     confirmState.options.variant === 'danger'
                       ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-[0_8px_18px_-4px_rgba(225,29,72,0.3)]'
                       : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]'

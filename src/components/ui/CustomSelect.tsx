@@ -170,7 +170,7 @@ export default function CustomSelect<T = string>({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        className={`w-full px-3.5 py-2.5 rounded-[14px] text-left text-xs font-semibold transition-all duration-200 flex items-center justify-between gap-2 cursor-pointer select-none ${
+        className={`w-full min-h-[42px] px-3.5 py-2.5 rounded-[14px] text-left text-xs font-semibold transition-all duration-150 active:scale-[0.99] flex items-center justify-between gap-2 cursor-pointer select-none ${
           disabled
             ? 'bg-[#E9ECF1]/60 text-[#8C96A8] border border-slate-900/5 cursor-not-allowed opacity-60'
             : error
@@ -186,7 +186,7 @@ export default function CustomSelect<T = string>({
               {selectedOption.icon && <span className="shrink-0 text-[#6355E8]">{selectedOption.icon}</span>}
               <span className="text-[#171A24] font-semibold truncate">{selectedOption.label}</span>
               {selectedOption.badge && (
-                <span className="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase rounded-full bg-[#6355E8]/10 text-[#6355E8]">
+                <span className="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase rounded-full badge-tint-indigo">
                   {selectedOption.badge}
                 </span>
               )}
@@ -212,7 +212,7 @@ export default function CustomSelect<T = string>({
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-[#5B6475] transition-transform duration-200 ${
+            className={`w-4 h-4 text-[#5B6475] transition-transform duration-150 ${
               isOpen ? 'rotate-180 text-[#6355E8]' : ''
             }`}
             strokeWidth={1.75}
@@ -220,15 +220,16 @@ export default function CustomSelect<T = string>({
         </div>
       </button>
 
-      {/* Floating Elevated Dropdown Menu */}
+      {/* Origin-Aware Floating Elevated Dropdown Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
+            initial={{ opacity: 0, y: -4, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-0 right-0 mt-2 rounded-[18px] bg-white border border-slate-900/[0.08] shadow-[0_18px_36px_-8px_rgba(23,26,36,0.12),0_4px_10px_-2px_rgba(23,26,36,0.05)] overflow-hidden z-[70]"
+            exit={{ opacity: 0, y: -4, scale: 0.95 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformOrigin: 'top center' }}
+            className="absolute left-0 right-0 mt-2 rounded-[18px] bg-white border border-slate-900/[0.08] shadow-[0_18px_36px_-8px_rgba(23,26,36,0.12),0_4px_10px_-2px_rgba(23,26,36,0.05)] overflow-hidden z-[70] will-change-[transform,opacity]"
             role="listbox"
           >
             {/* Optional Search Bar */}

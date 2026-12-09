@@ -24,6 +24,7 @@ import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import { useCustomUi } from '../context/CustomUiContext';
 import CustomSelect from '../components/CustomSelect';
 import CustomDropzone from '../components/ui/CustomDropzone';
+import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 
 const DEPARTMENTS: { value: 'all' | DepartmentType; label: string }[] = [
   { value: 'all', label: 'All Open Roles' },
@@ -484,21 +485,20 @@ export default function Careers() {
           </div>
 
           {applicationSubmitted ? (
-            <div className="soft-card p-8 text-center space-y-5">
-              <div className="w-14 h-14 rounded-full soft-pill-mint flex items-center justify-center mx-auto">
-                <Check className="w-7 h-7 text-white" strokeWidth={2.2} />
-              </div>
-              <div className="space-y-2 max-w-md mx-auto">
-                <h3 className="text-2xl font-bold text-[#171A24]">
-                  Application Received!
-                </h3>
-                <p className="text-[14.5px] text-[#5B6475] leading-relaxed">
-                  Thank you, <strong>{formData.fullName}</strong>. Your portfolio and resume have been logged for our team review. If your work aligns with our current sprint needs, we will reach out within 3–5 business days.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
+            <SuccessRewardCard
+              badge="Builder Profile Logged"
+              title="Application received!"
+              subtitle={`Thank you, ${formData.fullName}. Your portfolio and resume have been logged for our team review. If your work aligns with our current sprint needs, we will reach out within 3–5 business days.`}
+              metadataItems={[
+                {
+                  label: 'Role Applied',
+                  value: formData.positionApplied || selectedJob?.title || 'Builder Application',
+                },
+                { label: 'Experience Tier', value: formData.experienceYears },
+              ]}
+              secondaryAction={{
+                label: 'Submit Another Application',
+                onClick: () => {
                   setApplicationSubmitted(false);
                   setSendButtonState('idle');
                   setRawResumeFile(null);
@@ -519,12 +519,9 @@ export default function Careers() {
                     resumeFileName: '',
                     resumeBase64: '',
                   });
-                }}
-                className="soft-pill px-6 py-3 text-[13.5px] cursor-pointer"
-              >
-                Submit Another Application
-              </button>
-            </div>
+                },
+              }}
+            />
           ) : (
             <form onSubmit={handleSubmitApplication} noValidate className="space-y-5">
               {formError && (
@@ -543,7 +540,10 @@ export default function Careers() {
                     type="text"
                     required
                     value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    onChange={(e) => {
+                      if (formError) setFormError('');
+                      setFormData({ ...formData, fullName: e.target.value });
+                    }}
                     placeholder="e.g. Aayush Sharma"
                     className="soft-input"
                   />
@@ -558,7 +558,10 @@ export default function Careers() {
                     type="email"
                     required
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      if (formError) setFormError('');
+                      setFormData({ ...formData, email: e.target.value });
+                    }}
                     placeholder="you@example.com"
                     className="soft-input"
                   />
@@ -573,7 +576,10 @@ export default function Careers() {
                     type="tel"
                     required
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) => {
+                      if (formError) setFormError('');
+                      setFormData({ ...formData, phone: e.target.value });
+                    }}
                     placeholder="+91 98765 43210"
                     className="soft-input"
                   />

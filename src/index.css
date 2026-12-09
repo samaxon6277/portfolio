@@ -273,15 +273,18 @@
     border-radius: var(--radius-card);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--elev-card);
-    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease;
+    backface-visibility: hidden;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
   }
 
-  .soft-card-hover:hover,
-  .soft-card-elevated:hover,
-  .card-elevated:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--elev-card-hover);
-    border-color: rgba(99, 85, 232, 0.16);
+  @media (hover: hover) and (pointer: fine) {
+    .soft-card-hover:hover,
+    .soft-card-elevated:hover,
+    .card-elevated:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: var(--elev-card-hover);
+      border-color: rgba(99, 85, 232, 0.16);
+    }
   }
 
   /* Recessed / Debossed Track & Input Well (#E9ECF1) */
@@ -312,7 +315,7 @@
     border: 1px solid rgba(15, 23, 42, 0.055);
     box-shadow: var(--elev-inset);
     border-radius: var(--radius-control);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
   }
 
   .soft-input.pl-9 {
@@ -358,8 +361,7 @@
   .section-eyebrow {
     font-size: 0.78rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: var(--accent-indigo);
   }
 
@@ -419,15 +421,25 @@
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--elev-pill);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    backface-visibility: hidden;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
   }
 
-  .soft-pill:hover,
-  .soft-pill-secondary:hover,
-  .pill:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--elev-card-hover);
-    border-color: rgba(99, 85, 232, 0.18);
+  @media (hover: hover) and (pointer: fine) {
+    .soft-pill:hover,
+    .soft-pill-secondary:hover,
+    .pill:hover {
+      transform: translate3d(0, -1px, 0);
+      box-shadow: var(--elev-card-hover);
+      border-color: rgba(99, 85, 232, 0.18);
+    }
+  }
+
+  .soft-pill:active:not(:disabled),
+  .soft-pill-secondary:active:not(:disabled),
+  .pill:active:not(:disabled) {
+    transform: scale(0.97) !important;
+    transition-duration: 120ms !important;
   }
 
   /* Primary Pillowy CTA Buttons */
@@ -442,12 +454,20 @@
     border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: var(--shadow-dark-cta);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    backface-visibility: hidden;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
   }
 
-  .soft-cta-dark:hover {
-    transform: translateY(-1.5px);
-    filter: brightness(1.06);
+  @media (hover: hover) and (pointer: fine) {
+    .soft-cta-dark:hover {
+      transform: translate3d(0, -1.5px, 0);
+      filter: brightness(1.06);
+    }
+  }
+
+  .soft-cta-dark:active:not(:disabled) {
+    transform: scale(0.97) !important;
+    transition-duration: 120ms !important;
   }
 
   .soft-cta-indigo,
@@ -462,13 +482,22 @@
     border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: var(--elev-accent-indigo);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    backface-visibility: hidden;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
   }
 
-  .soft-cta-indigo:hover,
-  .soft-pill-primary:hover {
-    transform: translateY(-1.5px);
-    filter: brightness(1.05);
+  @media (hover: hover) and (pointer: fine) {
+    .soft-cta-indigo:hover,
+    .soft-pill-primary:hover {
+      transform: translate3d(0, -1.5px, 0);
+      filter: brightness(1.05);
+    }
+  }
+
+  .soft-cta-indigo:active:not(:disabled),
+  .soft-pill-primary:active:not(:disabled) {
+    transform: scale(0.97) !important;
+    transition-duration: 120ms !important;
   }
 
   /* Signature 3D Frosted Glass Sphere / Orb (Matches Reference Image Bottom-Right Welcome Orb) */
@@ -525,6 +554,59 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
 
+  /* Color-Matched Tinted Text on Soft Pastel Badges (Anti-AI-Slop Craft Standard) */
+  .badge-tint-indigo {
+    background-color: rgba(99, 85, 232, 0.09);
+    color: #3B2FD9;
+    border: 1px solid rgba(99, 85, 232, 0.18);
+  }
+
+  .badge-tint-mint {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #065F46;
+    border: 1px solid rgba(16, 185, 129, 0.22);
+  }
+
+  .badge-tint-amber {
+    background-color: rgba(245, 184, 46, 0.13);
+    color: #92400E;
+    border: 1px solid rgba(245, 184, 46, 0.26);
+  }
+
+  .badge-tint-sky {
+    background-color: rgba(82, 152, 250, 0.11);
+    color: #1E40AF;
+    border: 1px solid rgba(82, 152, 250, 0.22);
+  }
+
+  /* YouTube-Style GPU-Accelerated Soft-3D Skeleton Shimmer Bone */
+  .sx-shimmer-bone {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-recessed);
+    box-shadow:
+      inset 0 1px 2px rgba(15, 23, 42, 0.045),
+      0 1px 0 rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(15, 23, 42, 0.035);
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+
+  .sx-shimmer-bone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.78) 48%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    animation: sxSkeletonWave 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
   /* Legacy Glass Classes Upgraded to Tactile Soft-3D Surfaces (Opaque for 60fps scroll performance) */
   .glass-panel {
     background: var(--surface-card);
@@ -560,11 +642,22 @@
   }
 
   .subtle-lift {
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .subtle-lift:hover {
-    transform: translateY(-2px);
+  @media (hover: hover) and (pointer: fine) {
+    .subtle-lift:hover {
+      transform: translate3d(0, -2px, 0);
+    }
+  }
+}
+
+@keyframes sxSkeletonWave {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
   }
 }
 

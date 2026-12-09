@@ -6,10 +6,18 @@ import Footer from './components/Footer';
 import ConversionOptimiser from './components/ConversionOptimiser';
 import CookieConsent from './components/CookieConsent';
 import SEO from './components/SEO';
-import CustomLoadingState from './components/ui/CustomLoadingState';
+import {
+  SkeletonPageHero,
+  SkeletonToolsGrid,
+  SkeletonToolWorkspace,
+  SkeletonAdminDashboard,
+  SkeletonCareerCards,
+} from './components/ui/CustomLoadingState';
+import TopRouteProgress from './components/ui/TopRouteProgress';
 import { analytics } from './utils/analytics';
 import ErrorBoundary from './components/ErrorBoundary';
 import { useSmoothInertiaScroll, resetScrollToTop, resizeSmoothScroll } from './utils/motion';
+import { dismissBootSkeleton } from './main';
 
 // Eagerly import core agency routes for instant 0ms navigation (zero loading spinner flash)
 import Home from './pages/Home';
@@ -41,17 +49,32 @@ const Updates = lazy(() => import('./pages/Updates'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function PageLoadingFallback() {
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center bg-[#EEF0F4] px-4 pt-28 pb-16">
-      <div className="w-full max-w-lg">
-        <CustomLoadingState
-          variant="shimmer"
-          title="Preparing Workspace"
-          subtext="Loading interactive module..."
-        />
+  const { pathname } = useLocation();
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <div className="min-h-screen bg-[#EEF0F4] p-4 sm:p-6">
+        <SkeletonAdminDashboard />
       </div>
-    </div>
-  );
+    );
+  }
+  if (pathname === '/tools' || pathname.startsWith('/tools/category/')) {
+    return <SkeletonToolsGrid />;
+  }
+  if (pathname.startsWith('/tools/')) {
+    return (
+      <div className="min-h-screen bg-[#EEF0F4] pt-24 pb-16 px-4 sm:px-6 max-w-7xl mx-auto">
+        <SkeletonToolWorkspace />
+      </div>
+    );
+  }
+  if (pathname === '/careers') {
+    return (
+      <div className="min-h-screen bg-[#EEF0F4] pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <SkeletonCareerCards />
+      </div>
+    );
+  }
+  return <SkeletonPageHero />;
 }
 
 // Ensure browser automatic scroll restoration is disabled so transitions don't jump
@@ -443,8 +466,13 @@ function MainAppContent() {
 }
 
 export default function App() {
+  useLayoutEffect(() => {
+    dismissBootSkeleton();
+  }, []);
+
   return (
     <BrowserRouter>
+      <TopRouteProgress />
       <ScrollToTop />
       <HashUrlRedirector />
       <MainAppContent />

@@ -12,12 +12,17 @@ export interface StaggerContainerProps {
   id?: string;
 }
 
+/**
+ * Clean List Stagger Container (Track 3.6 — Apple / Linear Craft Standard)
+ * - 35ms stagger per item (capped at 45ms so multi-card grids never exceed 240ms total delay)
+ * - Subtle 8px upward slide + fade in 220ms cubic-bezier(0.22, 1, 0.36, 1)
+ */
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
-  staggerDelay = 0.07,
+  staggerDelay = 0.035,
   initialDelay = 0,
-  threshold = 0.12,
+  threshold = 0.1,
   once = true,
   id,
 }) => {
@@ -32,13 +37,15 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     );
   }
 
+  const cappedStagger = Math.min(0.045, staggerDelay);
+
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: isMobile ? Math.min(staggerDelay, 0.045) : staggerDelay,
-        delayChildren: initialDelay,
+        staggerChildren: isMobile ? Math.min(cappedStagger, 0.035) : cappedStagger,
+        delayChildren: Math.min(0.12, initialDelay),
       },
     },
   };
@@ -73,7 +80,7 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   className = '',
   direction = 'up',
-  distance = 20,
+  distance = 8,
   id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
@@ -86,17 +93,19 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     );
   }
 
+  const clampedDistance = Math.min(12, distance);
+
   const itemVariants: Variants = {
     hidden: {
       opacity: 0,
       y:
         direction === 'up' || direction === 'blur'
-          ? distance
+          ? clampedDistance
           : direction === 'down'
-          ? -distance
+          ? -clampedDistance
           : 0,
-      x: direction === 'left' ? -distance : direction === 'right' ? distance : 0,
-      scale: direction === 'scale' ? 0.95 : direction === 'blur' ? 0.98 : 1,
+      x: direction === 'left' ? -clampedDistance : direction === 'right' ? clampedDistance : 0,
+      scale: direction === 'scale' ? 0.96 : direction === 'blur' ? 0.98 : 1,
     },
     visible: {
       opacity: 1,
@@ -104,7 +113,7 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
       x: 0,
       scale: 1,
       transition: {
-        duration: 0.36,
+        duration: 0.22,
         ease: EASING.outQuint,
       },
     },

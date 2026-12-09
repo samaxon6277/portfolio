@@ -23,6 +23,7 @@ import {
 import { ComprehensiveAuditReport, AuditCategory } from '../../../utils/auditEngine/types';
 import { exportAuditAsJson } from '../../../utils/auditEngine/auditHistory';
 import { EASING } from '../../../utils/motion';
+import RollingNumber from '../../ui/RollingNumber';
 
 interface AuditOverviewTabProps {
   report: ComprehensiveAuditReport;
@@ -320,7 +321,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                   <span
                     className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${badgeClass}`}
                   >
-                    {cat.score}
+                    <RollingNumber value={cat.score} />
                   </span>
                 </div>
 

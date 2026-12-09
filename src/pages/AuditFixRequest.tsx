@@ -14,6 +14,7 @@ import { supabaseService } from '../utils/supabaseService';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { WebsiteAuditLead } from '../types';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
+import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import SEO from '../components/SEO';
 
 export default function AuditFixRequest() {
@@ -423,7 +424,10 @@ export default function AuditFixRequest() {
                     type="text"
                     required
                     value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
+                    onChange={(e) => {
+                      if (submitError) setSubmitError('');
+                      setClientName(e.target.value);
+                    }}
                     placeholder="e.g. Rahul Sharma"
                     className="soft-input"
                   />
@@ -450,7 +454,10 @@ export default function AuditFixRequest() {
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      if (submitError) setSubmitError('');
+                      setEmail(e.target.value);
+                    }}
                     placeholder="name@company.com"
                     className="soft-input"
                   />
@@ -464,7 +471,10 @@ export default function AuditFixRequest() {
                     type="tel"
                     required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      if (submitError) setSubmitError('');
+                      setPhone(e.target.value);
+                    }}
                     placeholder="+91 98765 43210"
                     className="soft-input"
                   />
@@ -478,7 +488,10 @@ export default function AuditFixRequest() {
                     type="text"
                     required
                     value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    onChange={(e) => {
+                      if (submitError) setSubmitError('');
+                      setWebsiteUrl(e.target.value);
+                    }}
                     placeholder="https://yourwebsite.com"
                     className="soft-input font-mono"
                   />
@@ -557,67 +570,28 @@ export default function AuditFixRequest() {
             </form>
           </div>
         ) : (
-          /* Confirmation View */
-          <div className="bento-surface p-8 sm:p-12 text-center space-y-6">
-            <div className="w-16 h-16 rounded-full soft-pill-mint flex items-center justify-center mx-auto">
-              <Check className="w-8 h-8 text-white" strokeWidth={2.2} />
-            </div>
-
-            <div className="space-y-2">
-              <span className="section-eyebrow block">Ticket Logged Successfully</span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
-                Your 48-Hour Remediation Ticket Is Active
-              </h2>
-              <p className="text-[14.5px] text-[#5B6475] max-w-md mx-auto leading-relaxed">
-                We have assigned ticket{' '}
-                <strong className="font-mono text-[#6355E8]">
-                  #{submittedTicket.ticketNumber}
-                </strong>{' '}
-                for <span className="font-mono text-[#171A24]">{submittedTicket.websiteUrl}</span>.
-              </p>
-            </div>
-
-            <div className="max-w-md mx-auto p-5 soft-card text-left space-y-2.5 text-[13px]">
-              <div className="flex justify-between">
-                <span className="text-[#5B6475]">Reference Ticket:</span>
-                <span className="font-mono font-bold text-[#171A24]">
-                  #{submittedTicket.ticketNumber}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#5B6475]">Website URL:</span>
-                <span className="font-mono font-bold text-[#171A24] truncate max-w-[210px]">
-                  {submittedTicket.websiteUrl}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#5B6475]">Priority SLA:</span>
-                <span className="font-bold text-[#10B981] uppercase">
-                  {priority.replace('_', ' ')}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="soft-cta-indigo px-6 py-3.5 text-[14px] w-full sm:w-auto"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Chat on WhatsApp ({SITE_CONFIG.phoneWhatsapp})</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => navigate('/tools/analyzer')}
-                className="soft-pill px-6 py-3.5 text-[14px] w-full sm:w-auto cursor-pointer"
-              >
-                <span>Run Another Website Audit</span>
-              </button>
-            </div>
-          </div>
+          /* Peak-End Rule Success Reward Card */
+          <SuccessRewardCard
+            badge="Remediation Ticket Active"
+            title="Your 48-hour remediation ticket is active."
+            subtitle={`We have assigned ticket #${submittedTicket.ticketNumber} for ${submittedTicket.websiteUrl}. Our engineering desk is reviewing your selected diagnostic findings.`}
+            referenceId={`#${submittedTicket.ticketNumber}`}
+            metadataItems={[
+              { label: 'Target Website', value: submittedTicket.websiteUrl },
+              { label: 'Priority SLA', value: priority.replace('_', ' ').toUpperCase() },
+              { label: 'Issues Selected', value: `${selectedIssues.length} Findings` },
+            ]}
+            primaryAction={{
+              label: `Chat on WhatsApp (${SITE_CONFIG.phoneWhatsapp})`,
+              onClick: () => {
+                window.location.href = waLink;
+              },
+            }}
+            secondaryAction={{
+              label: 'Run Another Website Audit',
+              onClick: () => navigate('/tools/analyzer'),
+            }}
+          />
         )}
       </div>
     </div>

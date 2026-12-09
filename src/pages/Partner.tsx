@@ -26,6 +26,8 @@ import { supabaseService } from '../utils/supabaseService';
 import { analytics } from '../utils/analytics';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import { CustomSlider } from '../components/ui/CustomSlider';
+import RollingNumber from '../components/ui/RollingNumber';
+import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import { Lead } from '../types';
 
 const PARTNER_FAQS = [
@@ -400,12 +402,12 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                     <span className="text-[12px] font-semibold text-[#8C96A8] block">
                       Commission Per Closed Deal
                     </span>
-                    <div className="text-2xl font-bold text-[#171A24] mt-0.5">
-                      {formatINR(payoutPerDeal)}
+                    <div className="text-2xl font-bold text-[#171A24] mt-0.5 tabular-nums">
+                      <RollingNumber value={payoutPerDeal} prefix="₹" />
                     </div>
                   </div>
                   <span className="soft-pill-inset px-3 py-1 text-[12px] font-semibold text-[#6355E8]">
-                    {Math.round(commissionRate * 100)}% Share
+                    <RollingNumber value={Math.round(commissionRate * 100)} suffix="% Share" />
                   </span>
                 </div>
 
@@ -414,12 +416,15 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                     <span className="text-[12px] font-semibold uppercase tracking-wider text-white/85">
                       Estimated Monthly Payout
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11px] font-bold">
-                      {referralsPerMonth} {referralsPerMonth === 1 ? 'Deal' : 'Deals'} / Mo
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11px] font-bold tabular-nums">
+                      <RollingNumber
+                        value={referralsPerMonth}
+                        suffix={referralsPerMonth === 1 ? ' Deal / Mo' : ' Deals / Mo'}
+                      />
                     </span>
                   </div>
-                  <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-                    {formatINR(monthlyEarnings)}
+                  <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight tabular-nums">
+                    <RollingNumber value={monthlyEarnings} prefix="₹" />
                   </div>
                   <p className="text-[12.5px] text-white/85">
                     Credited directly to your bank account or UPI ID
@@ -431,8 +436,8 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                     <span className="text-[11.5px] font-semibold uppercase tracking-wider text-white/90 block">
                       Projected Annual Partner Income
                     </span>
-                    <div className="text-2xl font-bold text-white mt-0.5">
-                      {formatINR(annualEarnings)} / yr
+                    <div className="text-2xl font-bold text-white mt-0.5 tabular-nums">
+                      <RollingNumber value={annualEarnings} prefix="₹" suffix=" / yr" />
                     </div>
                   </div>
                   <TrendingUp className="w-7 h-7 text-white/90" strokeWidth={2} />
@@ -511,65 +516,31 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
             </div>
 
             {partnerRegistered ? (
-              <div className="soft-card p-6 sm:p-8 space-y-5 text-left">
-                <div className="inline-flex items-center gap-2 soft-pill-mint px-3.5 py-1.5 rounded-full text-[12px] font-semibold">
-                  <Check className="w-4 h-4" strokeWidth={2.2} />
-                  <span>Partner Profile Activated</span>
-                </div>
-
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-bold text-[#171A24]">
-                    Welcome aboard, {partnerRegistered.name}!
-                  </h3>
-                  <p className="text-[14.5px] text-[#5B6475]">
-                    Your official SamaXon Referral Partner Code is ready. Include this code whenever you introduce a client via WhatsApp or email.
-                  </p>
-                </div>
-
-                <div className="soft-inset p-4 rounded-[16px] flex items-center justify-between gap-4">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C96A8] block">
-                      Your Unique Partner Code
-                    </span>
-                    <span className="font-mono text-lg sm:text-xl font-bold text-[#6355E8]">
-                      {partnerRegistered.partnerCode}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(partnerRegistered.partnerCode);
-                    }}
-                    className="soft-pill px-4 py-2 text-[12.5px] cursor-pointer"
-                  >
-                    Copy Code
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <a
-                    href={getWhatsAppInquiryUrl(
+              <SuccessRewardCard
+                badge="Partner Profile Activated"
+                title={`Welcome aboard, ${partnerRegistered.name}!`}
+                subtitle="Your official SamaXon Referral Partner Code is ready. Include this code whenever you introduce a client via WhatsApp or email."
+                referenceId={partnerRegistered.partnerCode}
+                metadataItems={[
+                  { label: 'Commission Tier', value: '15% – 20% Direct Payout' },
+                  { label: 'Settlement Window', value: 'Within 48h of Client Kickoff' },
+                ]}
+                primaryAction={{
+                  label: 'Activate on WhatsApp Desk',
+                  onClick: () => {
+                    const waUrl = getWhatsAppInquiryUrl(
                       `Hello SamaXon Team, I just registered as a Referral Partner (Code: ${partnerRegistered.partnerCode}). Let's connect!`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="soft-cta-indigo px-6 py-3 text-[14px]"
-                  >
-                    <MessageSquare className="w-4 h-4" strokeWidth={2} />
-                    <span>Activate on WhatsApp Desk</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPartnerRegistered(null);
-                      setSendState('idle');
-                    }}
-                    className="soft-pill px-5 py-3 text-[13.5px] cursor-pointer"
-                  >
-                    Register Another Partner
-                  </button>
-                </div>
-              </div>
+                    );
+                    window.location.href = waUrl;
+                  },
+                }}
+                secondaryAction={{
+                  label: 'Copy Partner Code',
+                  onClick: () => {
+                    navigator.clipboard?.writeText(partnerRegistered.partnerCode);
+                  },
+                }}
+              />
             ) : (
               <form onSubmit={handlePartnerSubmit} noValidate className="space-y-4">
                 {formError && (
@@ -588,7 +559,10 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       type="text"
                       required
                       value={partnerForm.fullName}
-                      onChange={(e) => setPartnerForm({ ...partnerForm, fullName: e.target.value })}
+                      onChange={(e) => {
+                        if (formError) setFormError('');
+                        setPartnerForm({ ...partnerForm, fullName: e.target.value });
+                      }}
                       placeholder="e.g. Rohan Verma"
                       className="soft-input"
                     />
@@ -603,7 +577,10 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       type="tel"
                       required
                       value={partnerForm.whatsapp}
-                      onChange={(e) => setPartnerForm({ ...partnerForm, whatsapp: e.target.value })}
+                      onChange={(e) => {
+                        if (formError) setFormError('');
+                        setPartnerForm({ ...partnerForm, whatsapp: e.target.value });
+                      }}
                       placeholder="+91 98765 43210"
                       className="soft-input"
                     />
@@ -618,7 +595,10 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       type="email"
                       required
                       value={partnerForm.email}
-                      onChange={(e) => setPartnerForm({ ...partnerForm, email: e.target.value })}
+                      onChange={(e) => {
+                        if (formError) setFormError('');
+                        setPartnerForm({ ...partnerForm, email: e.target.value });
+                      }}
                       placeholder="you@company.com"
                       className="soft-input"
                     />

@@ -15,6 +15,7 @@ import { useCustomUi } from '../context/CustomUiContext';
 import { logger } from '../utils/logger';
 import { SITE_CONFIG } from '../config/siteConfig';
 import CustomTooltip from '../components/ui/CustomTooltip';
+import { SkeletonAdminDashboard } from '../components/ui/CustomLoadingState';
 import SEO from '../components/SEO';
 import AdminHeader from './admin/AdminHeader';
 
@@ -31,17 +32,7 @@ const NavbarStudio = lazy(() => import('../components/admin/NavbarStudio'));
 const WebsiteAnalyzer = lazy(() => import('../components/tools/WebsiteAnalyzer'));
 
 function AdminTabSkeleton() {
-  return (
-    <div className="space-y-5 p-2 animate-pulse">
-      <div className="h-24 rounded-[24px] bg-white/80 border border-slate-900/[0.05]" />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="h-32 rounded-[22px] bg-white/80 border border-slate-900/[0.05]" />
-        <div className="h-32 rounded-[22px] bg-white/80 border border-slate-900/[0.05]" />
-        <div className="h-32 rounded-[22px] bg-white/80 border border-slate-900/[0.05]" />
-      </div>
-      <div className="h-80 rounded-[26px] bg-white/80 border border-slate-900/[0.05]" />
-    </div>
-  );
+  return <SkeletonAdminDashboard />;
 }
 
 export default function AdminPanel() {
@@ -297,60 +288,150 @@ export default function AdminPanel() {
   }, [isAuthenticated]);
 
   const handleUpdateLead = async (updatedLead: Lead) => {
+    const previousLead = leads.find((l) => l.id === updatedLead.id);
+    // Instant optimistic UI update
+    setLeads((prev) => prev.map((l) => (l.id === updatedLead.id ? updatedLead : l)));
+
+    showToast(
+      `Lead "${updatedLead.name}" updated to ${updatedLead.status}.`,
+      'success',
+      'Pipeline Updated',
+      5000,
+      previousLead
+        ? {
+            label: 'Undo change',
+            onUndo: async () => {
+              setLeads((prev) => prev.map((l) => (l.id === previousLead.id ? previousLead : l)));
+              await supabaseService.upsertLead(previousLead);
+              syncWithDatabase();
+            },
+          }
+        : undefined
+    );
+
     const success = await supabaseService.upsertLead(updatedLead);
     if (success) {
-      setLeads(prev => prev.map(l => l.id === updatedLead.id ? updatedLead : l));
       await supabaseService.trackSiteEvent('update_lead_status', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role,
         leadId: updatedLead.id,
-        nextStatus: updatedLead.status
+        nextStatus: updatedLead.status,
       });
       syncWithDatabase();
+    } else if (previousLead) {
+      setLeads((prev) => prev.map((l) => (l.id === previousLead.id ? previousLead : l)));
     }
   };
 
   const handleDeleteLead = async (leadId: string) => {
+    const removedLead = leads.find((l) => l.id === leadId);
+    // Instant optimistic removal
+    setLeads((prev) => prev.filter((l) => l.id !== leadId));
+
+    showToast(
+      `Lead record removed from pipeline.`,
+      'info',
+      'Record Removed',
+      5000,
+      removedLead
+        ? {
+            label: 'Undo delete',
+            onUndo: async () => {
+              setLeads((prev) => [removedLead, ...prev]);
+              await supabaseService.upsertLead(removedLead);
+              syncWithDatabase();
+            },
+          }
+        : undefined
+    );
+
     const success = await supabaseService.deleteLead(leadId);
     if (success) {
-      setLeads(prev => prev.filter(l => l.id !== leadId));
       await supabaseService.trackSiteEvent('delete_lead', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role,
-        leadId
+        leadId,
       });
       syncWithDatabase();
+    } else if (removedLead) {
+      setLeads((prev) => [removedLead, ...prev]);
     }
   };
 
   const handleUpdateJobApplication = async (updatedApp: JobApplication) => {
+    const previousApp = jobApplications.find((c) => c.id === updatedApp.id);
+    setJobApplications((prev) => prev.map((c) => (c.id === updatedApp.id ? updatedApp : c)));
+
+    showToast(
+      `Candidate "${updatedApp.full_name}" moved to ${updatedApp.status}.`,
+      'success',
+      'Application Updated',
+      5000,
+      previousApp
+        ? {
+            label: 'Undo change',
+            onUndo: async () => {
+              setJobApplications((prev) =>
+                prev.map((c) => (c.id === previousApp.id ? previousApp : c))
+              );
+              await supabaseService.upsertJobApplication(previousApp);
+              syncWithDatabase();
+            },
+          }
+        : undefined
+    );
+
     const success = await supabaseService.upsertJobApplication(updatedApp);
     if (success) {
-      setJobApplications(prev => prev.map(c => c.id === updatedApp.id ? updatedApp : c));
       await supabaseService.trackSiteEvent('update_job_status', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role,
         appId: updatedApp.id,
-        nextStatus: updatedApp.status
+        nextStatus: updatedApp.status,
       });
       syncWithDatabase();
+    } else if (previousApp) {
+      setJobApplications((prev) =>
+        prev.map((c) => (c.id === previousApp.id ? previousApp : c))
+      );
     }
   };
 
   const handleDeleteJobApplication = async (appId: string) => {
+    const removedApp = jobApplications.find((c) => c.id === appId);
+    setJobApplications((prev) => prev.filter((c) => c.id !== appId));
+
+    showToast(
+      `Candidate application archived.`,
+      'info',
+      'Application Removed',
+      5000,
+      removedApp
+        ? {
+            label: 'Undo delete',
+            onUndo: async () => {
+              setJobApplications((prev) => [removedApp, ...prev]);
+              await supabaseService.upsertJobApplication(removedApp);
+              syncWithDatabase();
+            },
+          }
+        : undefined
+    );
+
     const success = await supabaseService.deleteJobApplication(appId);
     if (success) {
-      setJobApplications(prev => prev.filter(c => c.id !== appId));
       await supabaseService.trackSiteEvent('delete_job_application', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role,
-        appId
+        appId,
       });
       syncWithDatabase();
+    } else if (removedApp) {
+      setJobApplications((prev) => [removedApp, ...prev]);
     }
   };
 
@@ -602,20 +683,17 @@ export default function AdminPanel() {
     setCurrentUser(null);
   };
 
-  // Loading state
+  // Loading state — YouTube-style Soft-3D Executive Dashboard Skeleton (Zero Spinner)
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#EEF0F4] flex flex-col items-center justify-center p-6 gap-3">
+      <div className="min-h-screen bg-[#EEF0F4] p-4 sm:p-6">
         <SEO 
           title="Administration Portal | SamaXon Digital Solutions" 
           description="Internal administrative control portal." 
           canonicalPath="/admin" 
           noindex={true} 
         />
-        <div className="w-14 h-14 rounded-[20px] bg-white shadow-[0_14px_30px_-8px_rgba(23,26,36,0.08)] flex items-center justify-center">
-          <RefreshCw className="w-6 h-6 text-[#6355E8] animate-spin" />
-        </div>
-        <h1 className="text-sm font-semibold text-[#171A24] mt-1">Verifying Executive Session</h1>
+        <SkeletonAdminDashboard />
       </div>
     );
   }

@@ -13,6 +13,7 @@ import CustomSlider from '../ui/CustomSlider';
 import FormField from '../ui/FormField';
 import CustomInput from '../ui/CustomInput';
 import CustomBadge from '../ui/CustomBadge';
+import RollingNumber from '../ui/RollingNumber';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 export type BusinessModel = 'ecommerce' | 'leadgen' | 'service' | 'booking' | 'subscription';
@@ -512,8 +513,8 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
                 <TrendingUp className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
-                <span className="text-3xl font-display font-black text-[#141720]">
-                  {activeRes.roiPercent.toFixed(0)}%
+                <span className="text-3xl font-display font-black text-[#141720] tabular-nums">
+                  <RollingNumber value={Math.round(activeRes.roiPercent)} suffix="%" />
                 </span>
                 <span className="text-[11px] text-[#5C6475] block mt-0.5">
                   Over {timeHorizonMonths} months
@@ -530,8 +531,8 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
                 <DollarSign className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
-                <span className={`text-2xl font-display font-black ${activeRes.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
-                  {formatMoney(activeRes.netProfit)}
+                <span className={`text-2xl font-display font-black tabular-nums ${activeRes.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  <RollingNumber value={Math.round(activeRes.netProfit)} prefix={symbol} />
                 </span>
                 <span className="text-[11px] text-[#8C94A6] block mt-0.5">
                   Gross Return - Total Cost
@@ -548,8 +549,12 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
                 <Clock className="w-4 h-4 text-[#6355E8]" />
               </div>
               <div>
-                <span className="text-2xl font-display font-black text-[#141720]">
-                  {activeRes.breakEvenMonths ? `${activeRes.breakEvenMonths} Mos` : 'N/A'}
+                <span className="text-2xl font-display font-black text-[#141720] tabular-nums">
+                  {activeRes.breakEvenMonths ? (
+                    <RollingNumber value={activeRes.breakEvenMonths} suffix=" Mos" decimals={1} />
+                  ) : (
+                    'N/A'
+                  )}
                 </span>
                 <span className="text-[11px] text-[#8C94A6] block mt-0.5">
                   To recover initial capital

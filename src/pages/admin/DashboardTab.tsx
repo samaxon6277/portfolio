@@ -39,6 +39,7 @@ import {
 } from 'recharts';
 import { Lead, JobApplication } from '../../types';
 import { getAuditHistory } from '../../utils/auditEngine/auditHistory';
+import RollingNumber from '../../components/ui/RollingNumber';
 
 interface DashboardTabProps {
   leads: Lead[];
@@ -59,28 +60,7 @@ function AnimatedCounter({
   prefix?: string;
   suffix?: string;
 }) {
-  const [display, setDisplay] = useState(0);
-  useEffect(() => {
-    let frame: number;
-    const duration = 520;
-    const start = performance.now();
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(value * eased));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-
-  return (
-    <span className="tabular-nums">
-      {prefix}
-      {display.toLocaleString('en-IN')}
-      {suffix}
-    </span>
-  );
+  return <RollingNumber value={value} prefix={prefix} suffix={suffix} />;
 }
 
 function MiniSparkline({ points, color }: { points: number[]; color: string }) {

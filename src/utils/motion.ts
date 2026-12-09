@@ -10,29 +10,31 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Transition, Variants } from 'motion/react';
 
-// Calibrated duration scale in seconds
+// Calibrated duration scale in seconds (Snappy Apple/Linear 150ms–280ms discipline)
 export const DURATION = {
-  instant: 0.08,    // 80ms - immediate press response
-  micro: 0.15,      // 150ms - button hover/press, tooltips, toggles
-  standard: 0.24,   // 240ms - route transitions, tab indicators, cards
-  emphasis: 0.38,   // 380ms - modal entrances, drawers, scroll reveals
-  cinematic: 0.55,  // 550ms - hero & SVG score ring reveals
+  instant: 0.08,    // 80ms  - immediate press response
+  micro: 0.16,      // 160ms - button hover/press, tooltips, toggles, icon morphs
+  standard: 0.22,   // 220ms - route transitions, tab indicators, popovers, cards
+  emphasis: 0.26,   // 260ms - modal entrances, drawers, odometer rolls, reveals
+  cinematic: 0.42,  // 420ms - hero & SVG score ring reveals
 } as const;
 
 // Precision mathematical bezier curves & tactile spring physics
 export const EASING = {
-  // Signature smooth settling curve specified in Phase 3
+  // Signature smooth settling curve for enter/exit transitions
   outQuint: [0.22, 1, 0.36, 1] as const,
   // High-energy deceleration curve
   outExpo: [0.16, 1, 0.3, 1] as const,
+  // Balanced on-screen morphing & sliding pill curve
+  inOutCubic: [0.4, 0, 0.2, 1] as const,
   // Balanced standard curve
   standard: [0.25, 0.1, 0.25, 1] as const,
-  // Signature Phase 3 Tactile Spring (stiffness: 380, damping: 28, mass: 0.8)
-  springTactile: { type: 'spring', stiffness: 380, damping: 28, mass: 0.8 } as const,
+  // Signature Tactile Spring (stiffness: 420, damping: 30, mass: 0.78)
+  springTactile: { type: 'spring', stiffness: 420, damping: 30, mass: 0.78 } as const,
   // Snappy spring for quick micro-states & sliding pills
-  springSnappy: { type: 'spring', stiffness: 460, damping: 32, mass: 0.75 } as const,
+  springSnappy: { type: 'spring', stiffness: 480, damping: 34, mass: 0.72 } as const,
   // Gentle spring for floating modals & drawers
-  springGentle: { type: 'spring', stiffness: 260, damping: 26, mass: 0.9 } as const,
+  springGentle: { type: 'spring', stiffness: 320, damping: 28, mass: 0.85 } as const,
 };
 
 // Reusable standard transitions
@@ -44,6 +46,10 @@ export const TRANSITIONS = {
   standard: {
     duration: DURATION.standard,
     ease: EASING.outQuint,
+  } as Transition,
+  morph: {
+    duration: DURATION.standard,
+    ease: EASING.inOutCubic,
   } as Transition,
   emphasis: {
     duration: DURATION.emphasis,
@@ -284,13 +290,13 @@ export const routeTransitionVariants: Variants = {
   },
 };
 
-// Staggered Container Variants
-export const staggerContainer = (staggerChildren = 0.07, delayChildren = 0): Variants => ({
+// Staggered Container Variants (35ms–40ms stagger capped so lists never feel sluggish)
+export const staggerContainer = (staggerChildren = 0.038, delayChildren = 0): Variants => ({
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren,
+      staggerChildren: Math.min(0.045, staggerChildren),
       delayChildren,
     },
   },

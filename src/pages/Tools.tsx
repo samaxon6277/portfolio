@@ -22,6 +22,7 @@ import {
   generateToolFaqSchema,
   generateToolHowToSchema,
 } from '../data/toolsSeoKeywords';
+import { SkeletonToolWorkspace } from '../components/ui/CustomLoadingState';
 
 // Code-split the 29 curated power tool engines so they only load on demand
 const WebsiteAnalyzer = React.lazy(() => import('../components/tools/WebsiteAnalyzer'));
@@ -58,15 +59,7 @@ const JsonFormatterValidator = React.lazy(() => import('../components/tools/Json
 const UtmCampaignUrlBuilder = React.lazy(() => import('../components/tools/UtmCampaignUrlBuilder'));
 
 function ToolLoadingSkeleton() {
-  return (
-    <div className="soft-bento-card p-8 sm:p-12 text-center space-y-4 max-w-xl mx-auto animate-pulse">
-      <div className="w-12 h-12 rounded-2xl bg-white border border-slate-900/[0.06] shadow-xs mx-auto flex items-center justify-center">
-        <Sparkles className="w-5 h-5 text-[#6355E8]" />
-      </div>
-      <div className="h-5 bg-[#E9ECF1] rounded-full w-48 mx-auto" />
-      <div className="h-3 bg-white rounded-full w-64 mx-auto" />
-    </div>
-  );
+  return <SkeletonToolWorkspace />;
 }
 
 export type ToolTab = 'overview' | CuratedToolId;

@@ -40,6 +40,8 @@ import {
 } from '../../utils/auditEngine/auditHistory';
 import { useAnimatedCounter } from '../../utils/motion';
 import SlidingPillTrack from '../ui/SlidingPillTrack';
+import { SkeletonAuditDashboard } from '../ui/CustomLoadingState';
+import RollingNumber from '../ui/RollingNumber';
 import { AuditOverviewTab } from './audit/AuditOverviewTab';
 import { AuditFindingsTab } from './audit/AuditFindingsTab';
 import { AuditPerformanceTab } from './audit/AuditPerformanceTab';
@@ -705,7 +707,7 @@ function AnalyzerScoreRing({ score, size = 132 }: { score: number; size?: number
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-display font-bold text-[#171A24] tabular-nums leading-none">
-          {animatedScore}
+          <RollingNumber value={score} />
         </span>
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] mt-1 font-semibold">
           / 100
@@ -1072,25 +1074,30 @@ export default function WebsiteAnalyzer() {
         </div>
       </div>
 
-      {/* Loading Progress Card */}
+      {/* YouTube-Style Layout-Matched Audit Dashboard Skeleton + Live Phase Progress Bar */}
       {loading && (
-        <div className="soft-bento-card p-8 sm:p-10 text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-white border border-slate-900/[0.06] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] flex items-center justify-center mx-auto">
-            <RefreshCw className="w-8 h-8 text-[#6355E8] animate-spin" />
+        <div className="space-y-5">
+          <div className="soft-bento-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-left">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#6355E8] animate-ping shrink-0" />
+              <div>
+                <h3 className="text-sm font-display font-bold text-[#171A24]">
+                  {scanSteps[scanStep]}
+                </h3>
+                <p className="text-xs text-[#5B6475]">
+                  Step {scanStep + 1} of {scanSteps.length} • Live HTTP headers, DOM tree &amp; asset graph diagnostic
+                </p>
+              </div>
+            </div>
+            <div className="w-full sm:w-56 h-2 bg-[#E9ECF1] rounded-full overflow-hidden p-0.5 shrink-0">
+              <div
+                className="h-full bg-gradient-to-r from-[#6355E8] to-[#5298FA] rounded-full transition-transform duration-300 origin-left"
+                style={{ transform: `scaleX(${((scanStep + 1) / scanSteps.length).toFixed(2)})` }}
+              />
+            </div>
           </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-display font-bold text-[#171A24]">{scanSteps[scanStep]}</h3>
-            <p className="text-xs text-[#5B6475]">
-              Executing multi-layer diagnostic across HTTP headers, DOM tree, assets, and crawl
-              graph...
-            </p>
-          </div>
-          <div className="max-w-md mx-auto h-2.5 bg-[#E9ECF1] rounded-full overflow-hidden p-0.5">
-            <div
-              className="h-full bg-gradient-to-r from-[#6355E8] to-[#38BDF8] rounded-full transition-transform duration-500 origin-left"
-              style={{ transform: `scaleX(${((scanStep + 1) / scanSteps.length).toFixed(2)})` }}
-            />
-          </div>
+
+          <SkeletonAuditDashboard />
         </div>
       )}
 

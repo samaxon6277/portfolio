@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 import { motion, HTMLMotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { usePrefersReducedMotion, DURATION, EASING } from '../../utils/motion';
+import MorphIcon from './MorphIcon';
 
 export type TactileButtonVariant =
   | 'primary'
@@ -70,42 +71,52 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
       'bg-[#EF5B5B] text-white hover:bg-[#E04848] border border-white/20 shadow-[0_8px_18px_-4px_rgba(239,91,91,0.32)]',
   };
 
+  // Optical asymmetric pill padding when a leading or trailing icon is present
   const sizeClasses: Record<TactileButtonSize, string> = {
-    sm: 'px-4 py-2 text-xs rounded-full gap-1.5',
-    md: 'px-5 py-2.5 text-xs sm:text-sm rounded-full gap-2',
-    lg: 'px-7 py-3.5 text-sm rounded-full gap-2.5',
+    sm: leftIcon && !rightIcon
+      ? 'pl-3.5 pr-4 py-2 text-xs rounded-full gap-1.5 min-h-[36px]'
+      : rightIcon && !leftIcon
+      ? 'pl-4 pr-3.5 py-2 text-xs rounded-full gap-1.5 min-h-[36px]'
+      : 'px-4 py-2 text-xs rounded-full gap-1.5 min-h-[36px]',
+    md: leftIcon && !rightIcon
+      ? 'pl-4 pr-5 py-2.5 text-xs sm:text-sm rounded-full gap-2 min-h-[42px]'
+      : rightIcon && !leftIcon
+      ? 'pl-5 pr-4 py-2.5 text-xs sm:text-sm rounded-full gap-2 min-h-[42px]'
+      : 'px-5 py-2.5 text-xs sm:text-sm rounded-full gap-2 min-h-[42px]',
+    lg: leftIcon && !rightIcon
+      ? 'pl-6 pr-7 py-3.5 text-sm rounded-full gap-2.5 min-h-[46px]'
+      : rightIcon && !leftIcon
+      ? 'pl-7 pr-6 py-3.5 text-sm rounded-full gap-2.5 min-h-[46px]'
+      : 'px-7 py-3.5 text-sm rounded-full gap-2.5 min-h-[46px]',
   };
 
   return (
     <motion.button
-      whileHover={!isDisabled && !prefersReduced ? { y: -2, scale: 1.01 } : undefined}
-      whileTap={!isDisabled && !prefersReduced ? { y: 1, scale: 0.97 } : undefined}
-      transition={{ duration: DURATION.micro, ease: EASING.outQuint }}
+      whileHover={!isDisabled && !prefersReduced ? { y: -1.5 } : undefined}
+      whileTap={!isDisabled && !prefersReduced ? { scale: 0.97 } : undefined}
+      transition={{ duration: 0.12, ease: EASING.outQuint }}
       disabled={isDisabled}
-      className={`group inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-200 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${
+      className={`group inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-150 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
       {...props}
     >
-      {isLoading ? (
-        <>
-          <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={2} />
-          <span>{loadingText || children}</span>
-        </>
-      ) : (
-        <>
-          {leftIcon && (
-            <span className="shrink-0 flex items-center transition-transform duration-200 group-hover:scale-105">
+      {(isLoading || leftIcon) && (
+        <MorphIcon stateKey={isLoading ? 'loading' : 'idle'}>
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={2} />
+          ) : (
+            <span className="shrink-0 flex items-center transition-transform duration-150 group-hover:scale-105">
               {leftIcon}
             </span>
           )}
-          <span>{children}</span>
-          {rightIcon && (
-            <span className="shrink-0 flex items-center transition-transform duration-200 group-hover:translate-x-0.5">
-              {rightIcon}
-            </span>
-          )}
-        </>
+        </MorphIcon>
+      )}
+      <span>{isLoading ? loadingText || children : children}</span>
+      {!isLoading && rightIcon && (
+        <span className="shrink-0 flex items-center transition-transform duration-150 group-hover:translate-x-0.5">
+          {rightIcon}
+        </span>
       )}
     </motion.button>
   );
