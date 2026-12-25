@@ -669,7 +669,12 @@ async function startServer() {
   app.disable('x-powered-by');
 
   // JSON Body Parser with strict payload size limit (prevents memory exhaustion DoS)
-  app.use(express.json({ limit: '100kb' }));
+  const defaultJsonParser = express.json({ limit: '100kb' });
+  const logoJsonParser = express.json({ limit: '4mb' });
+  app.use((req, res, next) => {
+    if (req.path === '/api/upload-logo') return logoJsonParser(req, res, next);
+    return defaultJsonParser(req, res, next);
+  });
 
   // API Rate Limiter: Guard backend endpoints, never block Vite dev modules or asset streams
   const apiLimiter = createRateLimiter({
@@ -1310,6 +1315,80 @@ async function startServer() {
       } catch {}
     }
     return res.status(200).json({ success: true, savedToServer: true, key, data: body });
+  });
+
+  // --- Brand Logo Upload to Supabase Storage (`samaxon-media` bucket) ---
+  app.post('/api/upload-logo', async (req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({
+        success: false,
+        error: 'Supabase environment variables are not configured on the server.',
+      });
+    }
+    const allowed: Record<string, string> = {
+      'image/png': 'png',
+      'image/jpeg': 'jpg',
+      'image/webp': 'webp',
+      'image/svg+xml': 'svg',
+      'image/gif': 'gif',
+    };
+    const contentType = String(req.body?.contentType || '').toLowerCase().trim();
+    const ext = allowed[contentType];
+    if (!ext) {
+      return res.status(400).json({
+        success: false,
+        error: 'Unsupported image format. Please upload PNG, WebP, JPG, SVG, or GIF.',
+      });
+    }
+    const rawBase64 = String(req.body?.base64Data || '').replace(/^data:[^;]+;base64,/, '').trim();
+    if (!rawBase64) {
+      return res.status(400).json({ success: false, error: 'Missing image data.' });
+    }
+    const buffer = Buffer.from(rawBase64, 'base64');
+    if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'Logo image must be under 2MB.' });
+    }
+    const authHeader = String(req.headers.authorization || '');
+    const token = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    const usingServiceRole = Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim());
+    if (usingServiceRole) {
+      if (!token) {
+        return res.status(401).json({ success: false, error: 'Authentication required to upload logo.' });
+      }
+      const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+      if (userErr || !userData?.user) {
+        return res.status(401).json({ success: false, error: 'Invalid or expired admin session.' });
+      }
+    }
+    const uploadClient =
+      usingServiceRole || !token
+        ? supabase
+        : createClient(supabaseUrl, supabaseKey, {
+            auth: { autoRefreshToken: false, persistSession: false },
+            global: { headers: { Authorization: `Bearer ${token}` } },
+          });
+    const filePath = `brand/samaxon-logo-${Date.now()}.${ext}`;
+    const { error: uploadError } = await uploadClient.storage
+      .from('samaxon-media')
+      .upload(filePath, buffer, {
+        cacheControl: '31536000',
+        contentType,
+        upsert: true,
+      });
+    if (uploadError) {
+      return res.status(403).json({
+        success: false,
+        error: `Storage upload to "samaxon-media" failed: ${uploadError.message}`,
+      });
+    }
+    const { data: pubData } = uploadClient.storage.from('samaxon-media').getPublicUrl(filePath);
+    if (!pubData?.publicUrl) {
+      return res.status(500).json({
+        success: false,
+        error: 'Uploaded to samaxon-media, but no public URL was returned.',
+      });
+    }
+    return res.status(200).json({ success: true, publicUrl: pubData.publicUrl, path: filePath });
   });
 
   // --- Prepared-Answer FAQ Chat Config Endpoints (Supabase-backed) ---

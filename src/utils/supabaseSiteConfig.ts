@@ -296,10 +296,6 @@ export async function uploadBrandLogoToStorage(file: File): Promise<{
   path?: string;
   errorMessage?: string;
 }> {
-  if (!isSupabaseConfigured) {
-    return { success: false, errorMessage: getMissingSupabaseEnvMessage() };
-  }
-
   const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif'];
   if (!allowedTypes.includes(file.type)) {
     return {
@@ -317,48 +313,90 @@ export async function uploadBrandLogoToStorage(file: File): Promise<{
   const rawExt = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
   const safeExt = ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'].includes(rawExt) ? rawExt : 'png';
   const filePath = `brand/samaxon-logo-${Date.now()}.${safeExt}`;
+  let directError: string | undefined;
 
+  // 1) Try direct client upload to Supabase Storage (`samaxon-media`) using VITE_SUPABASE_URL/KEY
+  //    (automatically includes the signed-in admin's Supabase Auth JWT when logged in)
+  if (isSupabaseConfigured) {
+    try {
+      const { error: uploadError } = await supabase.storage
+        .from('samaxon-media')
+        .upload(filePath, file, {
+          cacheControl: '31536000',
+          contentType: file.type,
+          upsert: true,
+        });
+
+      if (!uploadError) {
+        const { data: pubData } = supabase.storage.from('samaxon-media').getPublicUrl(filePath);
+        if (pubData?.publicUrl) {
+          return {
+            success: true,
+            publicUrl: pubData.publicUrl,
+            path: filePath,
+          };
+        }
+        directError =
+          'Uploaded to samaxon-media, but Supabase did not return a public URL. Confirm the bucket is marked Public.';
+      } else {
+        const msg = uploadError.message || 'Unknown storage upload error';
+        if (/bucket not found|nosuchbucket/i.test(msg)) {
+          directError =
+            'Supabase Storage bucket "samaxon-media" does not exist yet. Create a public bucket named "samaxon-media" in Supabase → Storage.';
+        } else if (/row-level security|unauthorized|accessdenied|permission denied/i.test(msg)) {
+          directError =
+            'Supabase Storage RLS policy on "samaxon-media" rejected the upload. Add an INSERT policy for authenticated admins (or set server-only SUPABASE_SERVICE_ROLE_KEY on Vercel).';
+        } else {
+          directError = formatSupabaseError(uploadError, 'uploading logo to samaxon-media');
+        }
+      }
+    } catch (err) {
+      directError = formatSupabaseError(err, 'uploading logo to samaxon-media');
+    }
+  } else {
+    directError = getMissingSupabaseEnvMessage();
+  }
+
+  // 2) Fallback: upload via server endpoint `/api/upload-logo` (uses SUPABASE_SERVICE_ROLE_KEY when set on Vercel/server)
   try {
-    const { error: uploadError } = await supabase.storage
-      .from('samaxon-media')
-      .upload(filePath, file, {
-        cacheControl: '31536000',
+    const base64Data = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read selected image file.'));
+      reader.readAsDataURL(file);
+    });
+    const headers = await getAdminAuthHeaders();
+    const res = await fetch('/api/upload-logo', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        fileName: file.name,
         contentType: file.type,
-        upsert: true,
-      });
-
-    if (uploadError) {
-      const msg = uploadError.message || 'Unknown storage upload error';
-      if (/bucket not found|nosuchbucket/i.test(msg)) {
+        base64Data,
+      }),
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const json = await res.json();
+      if (json?.success && json?.publicUrl) {
         return {
-          success: false,
-          errorMessage:
-            'Supabase Storage bucket "samaxon-media" does not exist yet. Create a public bucket named "samaxon-media" in Supabase → Storage and allow uploads.',
+          success: true,
+          publicUrl: json.publicUrl,
+          path: json.path,
         };
       }
-      return {
-        success: false,
-        errorMessage: formatSupabaseError(uploadError, 'uploading logo to samaxon-media'),
-      };
+    } else if (contentType.includes('application/json')) {
+      const errJson = await res.json().catch(() => null);
+      if (errJson?.error && !directError) {
+        directError = errJson.error;
+      }
     }
-
-    const { data: pubData } = supabase.storage.from('samaxon-media').getPublicUrl(filePath);
-    if (!pubData?.publicUrl) {
-      return {
-        success: false,
-        errorMessage: 'Logo uploaded, but Supabase did not return a public URL.',
-      };
-    }
-
-    return {
-      success: true,
-      publicUrl: pubData.publicUrl,
-      path: filePath,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      errorMessage: formatSupabaseError(err, 'uploading logo to samaxon-media'),
-    };
+  } catch {
+    // Keep original direct Supabase error message
   }
+
+  return {
+    success: false,
+    errorMessage: directError || 'Failed to upload logo to Supabase Storage (samaxon-media).',
+  };
 }
