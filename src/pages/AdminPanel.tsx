@@ -1,11 +1,12 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, LayoutDashboard, FileSpreadsheet, Briefcase, LogOut, Lock, Mail,
   Shield, Home, RefreshCw, Eye, EyeOff, ExternalLink, X, Sliders, Crown,
   FolderEdit, Sparkles, Award, FileText, Globe, ShieldCheck, Image as ImageIcon,
-  BarChart2, ShieldAlert, History, SearchCode, Bug, PanelLeftClose, PanelLeftOpen, Megaphone
+  BarChart2, ShieldAlert, History, SearchCode, Bug, PanelLeftClose, PanelLeftOpen, Megaphone,
+  MessageSquare
 } from 'lucide-react';
 
 import { Lead, CareerApplication, Service, PortfolioProject, Testimonial, BlogPost, MediaAsset, JobApplication } from '../types';
@@ -19,6 +20,16 @@ import { SkeletonAdminDashboard } from '../components/ui/CustomLoadingState';
 import SEO from '../components/SEO';
 import AdminHeader from './admin/AdminHeader';
 import { useScrollLock } from '../utils/useScrollLock';
+import { classifyLeads, playLeadAlertChime } from '../utils/leadClassification';
+import { getLocalLeadAlertConfig } from '../utils/leadAlertConfig';
+import { analytics } from '../utils/analytics';
+import {
+  BrandNavbarConfig,
+  BRAND_NAVBAR_UPDATED_EVENT,
+  DEFAULT_BRAND_LOGO_URL,
+  fetchBrandNavbarConfigFromSupabase,
+  getBrandNavbarConfig,
+} from '../utils/brandNavbarConfig';
 
 // Strict Route-Level & Tab-Level Lazy Code Splitting for Admin Sub-Modules
 const DashboardTab = lazy(() => import('./admin/DashboardTab'));
@@ -31,6 +42,7 @@ const UpdatesTab = lazy(() => import('./admin/UpdatesTab'));
 const AuditLeadsTab = lazy(() => import('../components/admin/AuditLeadsTab'));
 const NavbarStudio = lazy(() => import('../components/admin/NavbarStudio'));
 const WebsiteAnalyzer = lazy(() => import('../components/tools/WebsiteAnalyzer'));
+const ChatManagerTab = lazy(() => import('./admin/ChatManagerTab'));
 
 function AdminTabSkeleton() {
   return <SkeletonAdminDashboard />;
@@ -46,7 +58,24 @@ export default function AdminPanel() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   useScrollLock(mobileDrawerOpen);
   const [navSearchQuery, setNavSearchQuery] = useState('');
-  const [systemSubTab, setSystemSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile'>('media');
+  const [systemSubTab, setSystemSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>('media');
+  const [brandConfig, setBrandConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
+  const seenLeadIdsRef = useRef<Set<string> | null>(null);
+  const seenAuditIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    fetchBrandNavbarConfigFromSupabase().then((remote) => setBrandConfig(remote));
+    const handleBrandUpdate = (e: Event) => {
+      const custom = e as CustomEvent<BrandNavbarConfig>;
+      setBrandConfig(custom.detail || getBrandNavbarConfig());
+    };
+    window.addEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleBrandUpdate);
+    window.addEventListener('storage', handleBrandUpdate);
+    return () => {
+      window.removeEventListener(BRAND_NAVBAR_UPDATED_EVENT, handleBrandUpdate);
+      window.removeEventListener('storage', handleBrandUpdate);
+    };
+  }, []);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -145,10 +174,73 @@ export default function AdminPanel() {
       setTestimonials(dynamicTestimonials || []);
       setBlogs(dynamicBlogs || []);
 
+      const leadClassMap = classifyLeads(dynamicLeads || []);
+      const cleanLeadsCount = (dynamicLeads || []).filter(l => {
+        const c = leadClassMap.get(l.id);
+        return c && !c.isAuditTicket && !c.isTest && !c.isDuplicate && !c.isHidden;
+      }).length;
+
+      const alertCfg = getLocalLeadAlertConfig();
+      const currentLeadIds = new Set((dynamicLeads || []).map(l => l.id));
+      if (seenLeadIdsRef.current !== null && alertCfg.enabled) {
+        const newArrivals = (dynamicLeads || []).filter(l => {
+          const c = leadClassMap.get(l.id);
+          return !seenLeadIdsRef.current!.has(l.id) && c && !c.isAuditTicket && !c.isTest && !c.isDuplicate;
+        });
+        if (newArrivals.length > 0) {
+          const latest = newArrivals[0];
+          const isPartner = (latest.serviceNeeded || '').toLowerCase().includes('partner');
+          const shouldAlert = isPartner ? alertCfg.notifyOnPartner : alertCfg.notifyOnContact;
+          if (shouldAlert) {
+            if (alertCfg.inAdminToastEnabled) {
+              showToast(
+                `${latest.name} — ${latest.serviceNeeded || 'General Inquiry'}`,
+                'success',
+                'New Lead Received',
+                7000
+              );
+            }
+            if (alertCfg.soundEnabled) {
+              playLeadAlertChime();
+            }
+          }
+        }
+      }
+      seenLeadIdsRef.current = currentLeadIds;
+
       try {
         const auditLeads = await supabaseService.getWebsiteAuditLeads();
         const unreadCount = (auditLeads || []).filter(a => (a.status || 'new').toLowerCase() === 'new').length;
         setUnreadAuditLeadsCount(unreadCount);
+
+        const currentAuditIds = new Set((auditLeads || []).map(a => a.id));
+        if (seenAuditIdsRef.current !== null && alertCfg.enabled && alertCfg.notifyOnAudit) {
+          const newAudits = (auditLeads || []).filter(a => !seenAuditIdsRef.current!.has(a.id));
+          if (newAudits.length > 0) {
+            const latestAudit = newAudits[0];
+            if (alertCfg.inAdminToastEnabled) {
+              showToast(
+                `${latestAudit.clientName} — ${latestAudit.websiteUrl || 'Website Audit'}`,
+                'success',
+                'New Audit Ticket',
+                7000
+              );
+            }
+            if (alertCfg.soundEnabled) {
+              playLeadAlertChime();
+            }
+          }
+        }
+        seenAuditIdsRef.current = currentAuditIds;
+      } catch {}
+
+      try {
+        analytics.computeStatsFromDatabase(
+          rawEvents || [],
+          rawCrawlers || [],
+          cleanLeadsCount,
+          (dynamicJobApps || []).length
+        );
       } catch {}
 
       const mappedAdmins = (rawMembers || []).map(m => ({
@@ -253,11 +345,15 @@ export default function AdminPanel() {
                 role: dbRoleToUi(match.role)
               });
               setIsAuthenticated(true);
+              try {
+                localStorage.setItem('samaxon_is_admin_browser', 'true');
+              } catch {}
               
               await supabaseService.trackSiteEvent('admin_session_resume', {
                 email: match.email,
                 role: dbRoleToUi(match.role),
-                name: match.full_name
+                name: match.full_name,
+                is_admin: true
               });
             }
           } else {
@@ -284,9 +380,26 @@ export default function AdminPanel() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (!isAuthenticated) return;
+    try {
+      localStorage.setItem('samaxon_is_admin_browser', 'true');
+    } catch {}
+    syncWithDatabase();
+
+    const handleRealtimeRefresh = () => {
       syncWithDatabase();
-    }
+    };
+    window.addEventListener('samaxon_leads_updated', handleRealtimeRefresh);
+    window.addEventListener('samaxon_audit_leads_updated', handleRealtimeRefresh);
+    const interval = window.setInterval(() => {
+      syncWithDatabase();
+    }, 30000);
+
+    return () => {
+      window.removeEventListener('samaxon_leads_updated', handleRealtimeRefresh);
+      window.removeEventListener('samaxon_audit_leads_updated', handleRealtimeRefresh);
+      window.clearInterval(interval);
+    };
   }, [isAuthenticated]);
 
   const handleUpdateLead = async (updatedLead: Lead) => {
@@ -657,11 +770,15 @@ export default function AdminPanel() {
         role: dbRoleToUi(match.role)
       });
       setIsAuthenticated(true);
+      try {
+        localStorage.setItem('samaxon_is_admin_browser', 'true');
+      } catch {}
 
       await supabaseService.trackSiteEvent('admin_completed_secure_login', {
         email: match.email,
         role: dbRoleToUi(match.role),
-        name: match.full_name
+        name: match.full_name,
+        is_admin: true
       });
     } catch (err: any) {
       setLoginError(err.message || 'Authentication failed. Please try again.');
@@ -720,15 +837,17 @@ export default function AdminPanel() {
           <div className="bg-white rounded-[26px] p-7 sm:p-9 border border-slate-900/[0.06] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05),inset_0_1px_0_0_rgba(255,255,255,1)]">
             {/* Translucent 3D Glass Orb Accent (matching reference UI card right panel) */}
             <div className="flex flex-col items-center text-center mb-7">
-              <div
-                className="w-20 h-20 rounded-full mb-4 flex items-center justify-center relative"
-                style={{
-                  background: 'radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BAE6FD 34%, #6355E8 78%, #4F46E5 100%)',
-                  boxShadow: '0 18px 34px -8px rgba(99, 85, 232, 0.38), inset 0 3px 8px rgba(255, 255, 255, 0.85), inset 0 -6px 14px rgba(56, 189, 248, 0.45)'
-                }}
-              >
-                <div className="w-7 h-3.5 rounded-full bg-white/70 blur-[1px] absolute top-3 left-4 -rotate-12" />
-                <span className="font-display font-bold text-xl text-white drop-shadow-xs">S</span>
+              <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center relative overflow-hidden">
+                <img
+                  src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                  alt={brandConfig.brandName || 'SamaXon'}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                      e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                    }
+                  }}
+                  className="w-full h-full object-contain"
+                />
               </div>
 
               <span className="text-xs font-semibold text-[#6355E8] tracking-tight">
@@ -828,7 +947,12 @@ export default function AdminPanel() {
     );
   }
 
-  const unreadLeadsCount = leads.filter(l => (l.status || 'new').toLowerCase() === 'new').length;
+  const leadClassifications = classifyLeads(leads);
+  const unreadLeadsCount = leads.filter(l => {
+    const cls = leadClassifications.get(l.id);
+    if (!cls || cls.isAuditTicket || cls.isTest || cls.isDuplicate || cls.isHidden) return false;
+    return (l.status || 'new').toLowerCase() === 'new';
+  }).length;
   const unreadApplicantsCount = jobApplications.filter(j => (j.status || 'new').toLowerCase() === 'new').length;
 
   interface MenuItem {
@@ -858,6 +982,7 @@ export default function AdminPanel() {
       items: [
         { id: 'navbar-studio', label: 'Brand & Navbar Studio', icon: Crown },
         { id: 'content', label: 'Website Content', icon: FolderEdit },
+        { id: 'chat-faq', label: 'Chat & FAQs', icon: MessageSquare },
         { id: 'tools-updates', label: 'Tools & Updates', icon: Sliders },
         { id: 'system', label: 'System & Security', icon: ShieldCheck },
       ]
@@ -895,7 +1020,7 @@ export default function AdminPanel() {
       setMobileDrawerOpen(false);
       return;
     }
-    if (['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'bot-logs', 'activity-logs'].includes(tabId)) {
+    if (['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'bot-logs', 'activity-logs', 'alerts'].includes(tabId)) {
       const normalized =
         tabId === 'bot-logs' ? 'botlogs' : tabId === 'activity-logs' ? 'audit' : tabId;
       setSystemSubTab(normalized as any);
@@ -935,13 +1060,25 @@ export default function AdminPanel() {
               className="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer"
               title="Open Brand & Navbar Studio"
             >
-              <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#3B82F6] text-white font-display font-extrabold text-base flex items-center justify-center shrink-0 shadow-[0_8px_18px_-4px_rgba(79,70,229,0.45),inset_0_1.5px_1px_rgba(255,255,255,0.45)] border border-indigo-400/30">
-                S
+              <div className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                  alt={brandConfig.brandName || 'SamaXon'}
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                      e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                    }
+                  }}
+                  style={{
+                    transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
+                  }}
+                  className="w-full h-full object-contain"
+                />
               </div>
               {!railCollapsed && (
                 <div className="min-w-0 text-left">
                   <span className="font-display font-bold text-sm text-[#171A24] tracking-tight block truncate group-hover:text-[#6355E8] transition-colors">
-                    SamaXon
+                    {brandConfig.brandName || 'SamaXon'}
                   </span>
                   <span className="text-[11px] text-[#5B6475] block truncate">
                     Executive Studio
@@ -1091,11 +1228,20 @@ export default function AdminPanel() {
                 <div>
                   <div className="p-4 border-b border-slate-900/[0.06] flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#3B82F6] text-white font-display font-extrabold text-sm flex items-center justify-center shadow-[0_6px_14px_-4px_rgba(79,70,229,0.45)]">
-                        S
+                      <div className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 overflow-hidden">
+                        <img
+                          src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                          alt={brandConfig.brandName || 'SamaXon'}
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                              e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                            }
+                          }}
+                          className="w-full h-full object-contain"
+                        />
                       </div>
                       <div>
-                        <span className="font-display font-bold text-sm text-[#171A24] block">SamaXon</span>
+                        <span className="font-display font-bold text-sm text-[#171A24] block">{brandConfig.brandName || 'SamaXon'}</span>
                         <span className="text-[10px] text-[#5B6475] block">Executive Studio</span>
                       </div>
                     </div>
@@ -1205,6 +1351,7 @@ export default function AdminPanel() {
             leads={leads}
             jobApplications={jobApplications}
             botVisits={botVisits}
+            unreadAuditLeadsCount={unreadAuditLeadsCount}
             maintenanceMode={websiteSettings?.maintenanceMode || false}
             onRefreshDatabase={handleRefreshDatabase}
             onLogout={handleLogout}
@@ -1286,6 +1433,8 @@ export default function AdminPanel() {
                     />
                   )}
 
+                  {activeTab === 'chat-faq' && <ChatManagerTab />}
+
                   {['tools-updates', 'tools', 'updates'].includes(activeTab) && (
                     <div className="space-y-8">
                       <ToolsControlTab />
@@ -1293,7 +1442,7 @@ export default function AdminPanel() {
                     </div>
                   )}
 
-                  {['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'system'].includes(activeTab) && (
+                  {['brand', 'media', 'analytics', 'botlogs', 'team', 'audit', 'alerts', 'system'].includes(activeTab) && (
                     <SystemSettingsTab
                       initialSubTab={activeTab === 'system' ? systemSubTab : (activeTab as any)}
                       onSubTabChange={(st: any) => setSystemSubTab(st)}

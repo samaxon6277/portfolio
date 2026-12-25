@@ -18,11 +18,170 @@ import {
   getTotalKeywordsAcrossAllTools 
 } from './src/data/toolsSeoKeywords';
 import { executeWebsiteAudit } from './src/utils/auditEngine/auditCore';
+import { DEFAULT_CHAT_CONFIG } from './src/utils/chatFaqData';
+import { DEFAULT_LEAD_ALERT_CONFIG } from './src/utils/leadAlertConfig';
 
 // Initialize Supabase Client
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 'https://mgvnebqnzxpxjefxndpi.supabase.co';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_KXdb80l02Z1UKuVwlh-Ubg_63NoP7UW';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Persistent local JSON config files (zero hardcoded secrets)
+const CONFIG_DATA_DIR = path.join(process.cwd(), 'data');
+const CHAT_CONFIG_FILE = path.join(CONFIG_DATA_DIR, 'chat-config.json');
+const LEAD_ALERT_CONFIG_FILE = path.join(CONFIG_DATA_DIR, 'lead-alert-config.json');
+const AUDIT_TICKETS_BACKUP_FILE = path.join(CONFIG_DATA_DIR, 'audit-tickets.json');
+
+function ensureConfigDir() {
+  try {
+    if (!fs.existsSync(CONFIG_DATA_DIR)) {
+      fs.mkdirSync(CONFIG_DATA_DIR, { recursive: true });
+    }
+  } catch {}
+}
+
+function readJsonFile<T>(filePath: string, fallback: T): T {
+  try {
+    if (fs.existsSync(filePath)) {
+      const raw = fs.readFileSync(filePath, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (parsed !== null && typeof parsed === 'object') return parsed as T;
+    }
+  } catch {}
+  return fallback;
+}
+
+function writeJsonFile(filePath: string, data: unknown): boolean {
+  try {
+    ensureConfigDir();
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+    return true;
+  } catch (err) {
+    console.warn('Failed writing config file:', filePath, err);
+    return false;
+  }
+}
+
+function getLeadAlertChannelStatus() {
+  return {
+    inAdminRealtime: true,
+    whatsAppOneTap: true,
+    emailResendConfigured: Boolean(process.env.RESEND_API_KEY),
+    telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+    webhookConfigured: Boolean(process.env.LEAD_ALERT_WEBHOOK_URL),
+  };
+}
+
+function buildWhatsAppAlertUrl(destPhone: string, summaryLines: string[]) {
+  const cleanPhone = (destPhone || '918076874034').replace(/[^0-9]/g, '') || '918076874034';
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(summaryLines.filter(Boolean).join('\n'))}`;
+}
+
+async function dispatchLeadAlerts(payload: {
+  type: 'Contact' | 'Demo' | 'Audit' | 'Service' | 'Partner' | 'Test';
+  name: string;
+  contact: string;
+  email?: string;
+  business?: string;
+  subject: string;
+  website?: string;
+  ticketNumber?: string;
+  budget?: string;
+  notes?: string;
+}) {
+  const cfg = { ...DEFAULT_LEAD_ALERT_CONFIG, ...readJsonFile(LEAD_ALERT_CONFIG_FILE, DEFAULT_LEAD_ALERT_CONFIG) };
+  const summaryLines = [
+    `New SamaXon ${payload.type} Lead`,
+    payload.ticketNumber ? `Ticket: #${payload.ticketNumber}` : '',
+    `Name: ${payload.name}${payload.business ? ` (${payload.business})` : ''}`,
+    `Contact: ${payload.contact}`,
+    payload.email ? `Email: ${payload.email}` : '',
+    `Topic: ${payload.subject}`,
+    payload.website ? `Website: ${payload.website}` : '',
+    payload.budget ? `Budget: ${payload.budget}` : '',
+    payload.notes ? `Notes: ${payload.notes.slice(0, 300)}` : '',
+    `Time: ${new Date().toLocaleString('en-IN')}`,
+  ].filter(Boolean);
+
+  const whatsappAlertUrl = buildWhatsAppAlertUrl(cfg.destinationWhatsApp || '+91 80768 74034', summaryLines);
+  const results = {
+    enabled: Boolean(cfg.enabled),
+    whatsappAlertUrl,
+    emailSent: false,
+    telegramSent: false,
+    webhookSent: false,
+    channels: getLeadAlertChannelStatus(),
+  };
+
+  if (!cfg.enabled) return results;
+  if (payload.type === 'Audit' && !cfg.notifyOnAudit) return results;
+  if ((payload.type === 'Contact' || payload.type === 'Demo') && !cfg.notifyOnContact) return results;
+  if (payload.type === 'Service' && !cfg.notifyOnService) return results;
+  if (payload.type === 'Partner' && !cfg.notifyOnPartner) return results;
+
+  const textBody = summaryLines.join('\n');
+
+  // 1. Optional Email Alert via Resend (server-side env key only)
+  const resendKey = process.env.RESEND_API_KEY;
+  const emailTo = cfg.destinationEmail || 'samaxonofficial@gmail.com';
+  if (resendKey && emailTo) {
+    try {
+      const fromAddr = process.env.RESEND_FROM_EMAIL || 'SamaXon Alerts <onboarding@resend.dev>';
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: [emailTo],
+          subject: `[SamaXon Lead] ${payload.type}: ${payload.name}${payload.ticketNumber ? ` (#${payload.ticketNumber})` : ''}`,
+          text: textBody,
+        }),
+      });
+      results.emailSent = r.ok;
+    } catch (err) {
+      console.warn('Resend email lead alert failed:', err);
+    }
+  }
+
+  // 2. Optional Telegram Alert (server-side env keys only)
+  const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
+  const telegramChatId = process.env.TELEGRAM_CHAT_ID;
+  if (telegramToken && telegramChatId) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: telegramChatId,
+          text: textBody,
+        }),
+      });
+      results.telegramSent = r.ok;
+    } catch (err) {
+      console.warn('Telegram lead alert failed:', err);
+    }
+  }
+
+  // 3. Optional Generic Webhook (Make / Zapier / n8n / Slack)
+  const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL;
+  if (webhookUrl) {
+    try {
+      const r = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, message: textBody, timestamp: new Date().toISOString() }),
+      });
+      results.webhookSent = r.ok;
+    } catch (err) {
+      console.warn('Webhook lead alert failed:', err);
+    }
+  }
+
+  return results;
+}
 
 function getBotName(ua: string): string | null {
   const normUA = ua.toLowerCase();
@@ -655,8 +814,10 @@ async function startServer() {
       }
 
       const {
+        id: clientLeadId,
         name,
         businessName,
+        business,
         phone,
         email,
         city,
@@ -664,11 +825,13 @@ async function startServer() {
         service,
         currentProblem,
         problem,
+        details,
         desiredTimeline,
         timeline,
         budgetRange,
         budget,
         message,
+        source,
         complexity,
         selected_addons,
         estimated_min_price,
@@ -678,35 +841,41 @@ async function startServer() {
 
       // Data sanitization and validation
       const cleanName = sanitizeServerInput(name, 100);
-      const cleanBusiness = sanitizeServerInput(businessName, 120);
-      const cleanPhone = sanitizeServerInput(phone, 25);
+      const cleanBusiness = sanitizeServerInput(businessName || business, 120);
+      const cleanPhone = sanitizeServerInput(phone, 40);
       const cleanEmail = sanitizeServerInput(email, 120);
       const cleanCity = sanitizeServerInput(city, 80);
-      const cleanService = sanitizeServerInput(serviceNeeded || service, 100) || 'Web Development';
-      const cleanProblem = sanitizeServerInput(currentProblem || problem || message, 1500);
-      const cleanTimeline = sanitizeServerInput(desiredTimeline || timeline, 50) || 'Under 48 Hours';
+      const cleanService = sanitizeServerInput(serviceNeeded || service, 120) || 'Web Development';
+      const cleanProblem = sanitizeServerInput(currentProblem || problem || details || message, 1500) || 'Requested a 48-hour live demo.';
+      const cleanTimeline = sanitizeServerInput(desiredTimeline || timeline, 60) || 'Under 48 Hours';
       const cleanBudget = sanitizeServerInput(budgetRange || budget, 150);
-      const cleanMessage = sanitizeServerInput(message, 3000);
+      const cleanMessage = sanitizeServerInput(message || details || currentProblem, 3000) || cleanProblem;
+      const cleanSource = sanitizeServerInput(source, 60);
 
-      // Validation check
-      if (!cleanName || !cleanEmail || !cleanPhone || !cleanProblem) {
+      // Validation check: require name + at least one contact method (phone or email)
+      if (!cleanName || (!cleanPhone && !cleanEmail)) {
         return res.status(400).json({
           success: false,
-          error: 'Required inquiry fields missing or invalid.'
+          error: 'Please provide your name and phone/WhatsApp number or email.'
         });
       }
 
-      // Basic email regex format validation
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(cleanEmail)) {
-        return res.status(400).json({ success: false, error: 'Invalid email address.' });
+      if (cleanEmail) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(cleanEmail)) {
+          return res.status(400).json({ success: false, error: 'Invalid email address.' });
+        }
       }
 
-      const leadId = `lead-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      
+      const safeClientId = typeof clientLeadId === 'string' && /^[a-zA-Z0-9_-]{6,80}$/.test(clientLeadId)
+        ? clientLeadId
+        : null;
+      const leadId = safeClientId || `lead-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+
       const metaPayload = {
         budgetRange: cleanBudget,
         desiredTimeline: cleanTimeline,
+        source: cleanSource || 'website_form',
         complexity: sanitizeServerInput(complexity, 50) || 'Standard',
         selected_addons: Array.isArray(selected_addons) ? selected_addons.slice(0, 10).map(a => sanitizeServerInput(a, 60)) : [],
         estimated_min_price: typeof estimated_min_price === 'number' ? estimated_min_price : 0,
@@ -723,55 +892,48 @@ async function startServer() {
         email: cleanEmail,
         city: cleanCity,
         service_required: cleanService,
-        message: cleanMessage || cleanProblem,
+        message: cleanMessage,
         status: 'new',
         priority: cleanTimeline.includes('48') ? 'high' : 'medium',
         notes: `[Budget: ${cleanBudget || 'Custom'} | Timeline: ${cleanTimeline || 'Flexible'}]\n__META__:${JSON.stringify(metaPayload)}`,
         created_at: new Date().toISOString()
       };
 
-      // Parameterized Supabase Database Insert (guaranteed compatible with baseline & extended schemas)
+      // Upsert so client-side mirror with the same ID NEVER creates a duplicate row
       const { error: dbError } = await supabase
         .from('client_inquiries')
-        .insert(baselineLeadRecord);
+        .upsert(baselineLeadRecord);
 
       if (dbError) {
-        console.error('Supabase /api/inquire insert error:', dbError.message);
+        console.error('Supabase /api/inquire upsert error:', dbError.message);
       }
 
-      // Automated Telegram Alert Integration (Server-side proxy, hides BOT_TOKEN from client)
-      const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
-      const telegramChatId = process.env.TELEGRAM_CHAT_ID;
-      if (telegramToken && telegramChatId) {
-        try {
-          const alertText = `🚨 *NEW CLIENT PROPOSAL INGESTED*\n\n` +
-            `👤 *Client:* ${cleanName} (${cleanBusiness || 'Direct'})\n` +
-            `📱 *Phone:* ${cleanPhone}\n` +
-            `📧 *Email:* ${cleanEmail}\n` +
-            `📍 *City:* ${cleanCity}\n` +
-            `⚡ *Service:* ${cleanService}\n` +
-            `⏳ *Timeline:* ${cleanTimeline}\n` +
-            `💰 *Budget:* ${cleanBudget}\n` +
-            `📝 *Brief:* ${cleanProblem.slice(0, 300)}`;
+      const leadType: 'Partner' | 'Service' | 'Demo' | 'Contact' =
+        cleanService.toLowerCase().includes('partner')
+          ? 'Partner'
+          : cleanSource.includes('service')
+          ? 'Service'
+          : cleanTimeline.includes('48')
+          ? 'Demo'
+          : 'Contact';
 
-          await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: telegramChatId,
-              text: alertText,
-              parse_mode: 'Markdown'
-            })
-          });
-        } catch (tgErr) {
-          console.warn('Automated Telegram notification dispatch failed:', tgErr);
-        }
-      }
+      const alerts = await dispatchLeadAlerts({
+        type: leadType,
+        name: cleanName,
+        business: cleanBusiness,
+        contact: cleanPhone || cleanEmail,
+        email: cleanEmail,
+        subject: cleanService,
+        budget: cleanBudget,
+        notes: cleanProblem,
+      });
 
       return res.status(200).json({
         success: true,
         leadId,
-        message: 'Your custom project inquiry has been queued securely. Our lead architect will review within 2 hours.'
+        dbPersisted: !dbError,
+        alerts,
+        message: 'Your project inquiry has been saved securely. Our team will respond shortly.'
       });
 
     } catch (err: any) {
@@ -967,23 +1129,191 @@ async function startServer() {
   app.all('/api/audit', analyzerRateLimiter, handleWebsiteAuditRequest);
 
   // --- In-Memory Audit Leads Storage (with Supabase fallback) ---
-  const inMemoryAuditLeads: any[] = [];
+  const inMemoryAuditLeads: any[] = readJsonFile<any[]>(AUDIT_TICKETS_BACKUP_FILE, []);
+  const deletedAuditLeadIds = new Set<string>();
+
+  function persistAuditTicketsBackup() {
+    writeJsonFile(AUDIT_TICKETS_BACKUP_FILE, inMemoryAuditLeads.slice(0, 200));
+  }
+
+  function mapInquiryRowToAuditTicket(row: any) {
+    if (!row) return null;
+    const notesStr = String(row.notes || '');
+    let meta: any = {};
+    let cleanNotes = notesStr;
+    if (notesStr.includes('__AUDIT_META__:')) {
+      try {
+        const parts = notesStr.split('__AUDIT_META__:');
+        cleanNotes = parts[0].trim();
+        meta = JSON.parse(parts[1].trim());
+      } catch {}
+    }
+    return {
+      id: row.id,
+      ticket_number: meta.ticketNumber || `AUDIT-${String(row.id).slice(-6)}`,
+      client_name: row.full_name || meta.clientName || 'Prospect',
+      business_name: row.business_name || meta.businessName || '',
+      email: row.email || '',
+      phone: row.phone || row.whatsapp || '',
+      website_url: meta.websiteUrl || row.city || '',
+      audit_type: meta.auditType || 'Website Audit (SEO, Speed & Security)',
+      overall_score: Number(meta.overallScore) || 0,
+      security_score: Number(meta.securityScore) || 0,
+      seo_score: Number(meta.seoScore) || 0,
+      code_score: Number(meta.codeScore) || 0,
+      performance_score: Number(meta.performanceScore) || 0,
+      critical_issues_count: Number(meta.criticalIssuesCount) || 0,
+      warning_issues_count: Number(meta.warningIssuesCount) || 0,
+      top_issues: Array.isArray(meta.topIssues) ? meta.topIssues : [],
+      missing_keywords: Array.isArray(meta.missingKeywords) ? meta.missingKeywords : [],
+      animation_issues: Array.isArray(meta.animationIssues) ? meta.animationIssues : [],
+      internal_pages: Array.isArray(meta.internalPages) ? meta.internalPages : [],
+      client_notes: row.message || cleanNotes || '',
+      priority: meta.priority || row.priority || 'standard',
+      status: meta.status || row.status || 'new',
+      created_at: row.created_at || new Date().toISOString(),
+    };
+  }
+
+  // --- Unified Site Config (Brand Logo, Announcement Bar, Pricing Tiers) ---
+  const SITE_CONFIG_FILE = path.join(CONFIG_DATA_DIR, 'site-config.json');
+  const ALLOWED_SITE_CONFIG_KEYS = new Set(['brand', 'announcement', 'pricing']);
+
+  app.get('/api/site-config/:key', (req, res) => {
+    const key = String(req.params.key || '').trim();
+    if (!ALLOWED_SITE_CONFIG_KEYS.has(key)) {
+      return res.status(404).json({ success: false, error: 'Unknown config key' });
+    }
+    const store = readJsonFile<Record<string, any>>(SITE_CONFIG_FILE, {});
+    return res.status(200).json({ success: true, key, data: store[key] ?? null });
+  });
+
+  app.post('/api/site-config/:key', (req, res) => {
+    const key = String(req.params.key || '').trim();
+    if (!ALLOWED_SITE_CONFIG_KEYS.has(key)) {
+      return res.status(404).json({ success: false, error: 'Unknown config key' });
+    }
+    const body = req.body;
+    if (body === undefined || body === null || (key === 'pricing' && !Array.isArray(body))) {
+      return res.status(400).json({ success: false, error: 'Invalid config payload' });
+    }
+    const store = readJsonFile<Record<string, any>>(SITE_CONFIG_FILE, {});
+    store[key] = body;
+    writeJsonFile(SITE_CONFIG_FILE, store);
+    return res.status(200).json({ success: true, key, data: store[key] });
+  });
+
+  // --- Prepared-Answer FAQ Chat Config Endpoints ---
+  app.get('/api/chat-config', (_req, res) => {
+    const stored = readJsonFile(CHAT_CONFIG_FILE, DEFAULT_CHAT_CONFIG);
+    const merged = {
+      ...DEFAULT_CHAT_CONFIG,
+      ...stored,
+      faqs: Array.isArray((stored as any).faqs) ? (stored as any).faqs : DEFAULT_CHAT_CONFIG.faqs,
+    };
+    return res.status(200).json({ success: true, config: merged });
+  });
+
+  app.post('/api/chat-config', (req, res) => {
+    const body = req.body || {};
+    if (typeof body.enabled !== 'boolean' || !Array.isArray(body.faqs)) {
+      return res.status(400).json({ success: false, error: 'Invalid chat configuration payload.' });
+    }
+    const sanitizedFaqs = body.faqs.slice(0, 100).map((f: any, idx: number) => ({
+      id: sanitizeServerInput(f.id, 60) || `faq-${Date.now()}-${idx}`,
+      category: sanitizeServerInput(f.category, 40) || 'General',
+      question: sanitizeServerInput(f.question, 220),
+      keywords: Array.isArray(f.keywords)
+        ? f.keywords.slice(0, 30).map((k: any) => sanitizeServerInput(k, 60)).filter(Boolean)
+        : [],
+      answerEn: sanitizeServerInput(f.answerEn, 1200),
+      answerHinglish: sanitizeServerInput(f.answerHinglish, 1200),
+      answerHi: sanitizeServerInput(f.answerHi, 1200),
+      enabled: Boolean(f.enabled),
+      showAsQuickChip: Boolean(f.showAsQuickChip),
+      quickChipLabel: sanitizeServerInput(f.quickChipLabel, 40) || undefined,
+      ctaLabel: sanitizeServerInput(f.ctaLabel, 60) || undefined,
+      ctaPath: sanitizeServerInput(f.ctaPath, 120) || undefined,
+      priority: typeof f.priority === 'number' ? f.priority : 5,
+    })).filter((f: any) => f.question && f.answerEn);
+
+    const nextConfig = {
+      enabled: body.enabled,
+      widgetTitle: sanitizeServerInput(body.widgetTitle, 60) || DEFAULT_CHAT_CONFIG.widgetTitle,
+      widgetSubtitle: sanitizeServerInput(body.widgetSubtitle, 100) || DEFAULT_CHAT_CONFIG.widgetSubtitle,
+      welcomeEn: sanitizeServerInput(body.welcomeEn, 500) || DEFAULT_CHAT_CONFIG.welcomeEn,
+      welcomeHinglish: sanitizeServerInput(body.welcomeHinglish, 500) || DEFAULT_CHAT_CONFIG.welcomeHinglish,
+      welcomeHi: sanitizeServerInput(body.welcomeHi, 500) || DEFAULT_CHAT_CONFIG.welcomeHi,
+      fallbackEn: sanitizeServerInput(body.fallbackEn, 500) || DEFAULT_CHAT_CONFIG.fallbackEn,
+      fallbackHinglish: sanitizeServerInput(body.fallbackHinglish, 500) || DEFAULT_CHAT_CONFIG.fallbackHinglish,
+      fallbackHi: sanitizeServerInput(body.fallbackHi, 500) || DEFAULT_CHAT_CONFIG.fallbackHi,
+      faqs: sanitizedFaqs,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const ok = writeJsonFile(CHAT_CONFIG_FILE, nextConfig);
+    return res.status(ok ? 200 : 500).json({ success: ok, config: nextConfig });
+  });
+
+  // --- Lead Alert Configuration & Test Dispatch Endpoints ---
+  app.get('/api/lead-alerts/config', (_req, res) => {
+    const config = { ...DEFAULT_LEAD_ALERT_CONFIG, ...readJsonFile(LEAD_ALERT_CONFIG_FILE, DEFAULT_LEAD_ALERT_CONFIG) };
+    return res.status(200).json({ success: true, config, channels: getLeadAlertChannelStatus() });
+  });
+
+  app.post('/api/lead-alerts/config', (req, res) => {
+    const body = req.body || {};
+    const nextConfig = {
+      enabled: body.enabled !== false,
+      destinationEmail: sanitizeServerInput(body.destinationEmail, 120) || 'samaxonofficial@gmail.com',
+      destinationWhatsApp: sanitizeServerInput(body.destinationWhatsApp, 30) || '+91 80768 74034',
+      soundEnabled: body.soundEnabled !== false,
+      inAdminToastEnabled: body.inAdminToastEnabled !== false,
+      notifyOnContact: body.notifyOnContact !== false,
+      notifyOnAudit: body.notifyOnAudit !== false,
+      notifyOnService: body.notifyOnService !== false,
+      notifyOnPartner: body.notifyOnPartner !== false,
+      updatedAt: new Date().toISOString(),
+    };
+    const ok = writeJsonFile(LEAD_ALERT_CONFIG_FILE, nextConfig);
+    return res.status(ok ? 200 : 500).json({ success: ok, config: nextConfig, channels: getLeadAlertChannelStatus() });
+  });
+
+  app.post('/api/lead-alerts/test', async (req, res) => {
+    try {
+      const label = sanitizeServerInput(req.body?.label, 120) || 'TEST ALERT — Admin Verification';
+      const result = await dispatchLeadAlerts({
+        type: 'Test',
+        name: 'TEST LEAD (Alert Check)',
+        contact: '+91 80768 74034',
+        email: 'samaxonofficial@gmail.com',
+        subject: label,
+        notes: 'Triggered from Admin Panel to verify new-lead notifications.',
+      });
+      return res.status(200).json({ success: true, result });
+    } catch {
+      return res.status(500).json({ success: false, error: 'Failed dispatching test alert.' });
+    }
+  });
 
   // --- Endpoint: Submit Audit Lead / Request 48h Bug Fix (/api/submit-audit-lead) ---
   const auditLeadRateLimiter = createRateLimiter({
     windowMs: 10 * 60 * 1000,
-    max: 10,
+    max: 15,
     message: 'Too many audit fix submissions from this IP. Please wait a few moments.'
   });
 
   app.post('/api/submit-audit-lead', auditLeadRateLimiter, async (req, res) => {
     try {
       const {
+        id: clientAuditId,
+        ticketNumber: clientTicketNumber,
         clientName,
         businessName,
         email,
         phone,
         websiteUrl,
+        auditType,
         overallScore,
         securityScore,
         seoScore,
@@ -1001,11 +1331,12 @@ async function startServer() {
 
       const cleanName = sanitizeServerInput(clientName, 100);
       const cleanBusiness = sanitizeServerInput(businessName, 120);
-      const cleanPhone = sanitizeServerInput(phone, 25);
+      const cleanPhone = sanitizeServerInput(phone, 40);
       const cleanEmail = sanitizeServerInput(email, 120);
       const cleanUrl = sanitizeServerInput(websiteUrl, 255);
+      const cleanAuditType = sanitizeServerInput(auditType, 80) || 'Website Audit (SEO, Speed & Security)';
       const cleanNotes = sanitizeServerInput(clientNotes, 2000);
-      const cleanPriority = sanitizeServerInput(priority, 30) || 'standard';
+      const cleanPriority = sanitizeServerInput(priority, 30) || 'urgent_48h';
 
       if (!cleanName || !cleanEmail || !cleanPhone || !cleanUrl) {
         return res.status(400).json({
@@ -1016,20 +1347,28 @@ async function startServer() {
 
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(cleanEmail)) {
-        return res.status(400).json({ success: false, error: 'Invalid email address.' });
+        return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
       }
 
-      const ticketNumber = `AUDIT-${Math.floor(100000 + Math.random() * 900000)}`;
-      const leadId = `audit-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+      const safeTicketNumber =
+        typeof clientTicketNumber === 'string' && /^AUDIT-[A-Za-z0-9-]+$/.test(clientTicketNumber)
+          ? clientTicketNumber
+          : `AUDIT-${Math.floor(100000 + Math.random() * 900000)}`;
+      const safeId =
+        typeof clientAuditId === 'string' && /^audit-[a-zA-Z0-9_-]{4,60}$/.test(clientAuditId)
+          ? clientAuditId
+          : `audit-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
+      const createdAt = new Date().toISOString();
       const leadRecord = {
-        id: leadId,
-        ticket_number: ticketNumber,
+        id: safeId,
+        ticket_number: safeTicketNumber,
         client_name: cleanName,
         business_name: cleanBusiness,
         email: cleanEmail,
         phone: cleanPhone,
         website_url: cleanUrl,
+        audit_type: cleanAuditType,
         overall_score: Number(overallScore) || 0,
         security_score: Number(securityScore) || 0,
         seo_score: Number(seoScore) || 0,
@@ -1044,53 +1383,82 @@ async function startServer() {
         client_notes: cleanNotes,
         priority: cleanPriority,
         status: 'new',
-        created_at: new Date().toISOString()
+        created_at: createdAt
       };
 
-      inMemoryAuditLeads.unshift(leadRecord);
+      deletedAuditLeadIds.delete(safeId);
+      const existingIdx = inMemoryAuditLeads.findIndex(l => l.id === safeId);
+      if (existingIdx >= 0) {
+        inMemoryAuditLeads[existingIdx] = leadRecord;
+      } else {
+        inMemoryAuditLeads.unshift(leadRecord);
+      }
+      persistAuditTicketsBackup();
 
-      // Attempt Supabase insert if credentials exist
+      // Persist reliably in Supabase's existing `client_inquiries` table (since `audit_leads` table is not provisioned)
+      let dbPersisted = false;
       try {
-        await supabase.from('audit_leads').insert(leadRecord);
+        const auditMeta = {
+          ticketNumber: safeTicketNumber,
+          clientName: cleanName,
+          businessName: cleanBusiness,
+          websiteUrl: cleanUrl,
+          auditType: cleanAuditType,
+          overallScore: leadRecord.overall_score,
+          securityScore: leadRecord.security_score,
+          seoScore: leadRecord.seo_score,
+          codeScore: leadRecord.code_score,
+          performanceScore: leadRecord.performance_score,
+          criticalIssuesCount: leadRecord.critical_issues_count,
+          warningIssuesCount: leadRecord.warning_issues_count,
+          topIssues: leadRecord.top_issues,
+          missingKeywords: leadRecord.missing_keywords,
+          animationIssues: leadRecord.animation_issues,
+          internalPages: leadRecord.internal_pages,
+          priority: cleanPriority,
+          status: 'new',
+        };
+        const { error: ciErr } = await supabase.from('client_inquiries').upsert({
+          id: safeId,
+          full_name: cleanName,
+          business_name: cleanBusiness,
+          phone: cleanPhone,
+          whatsapp: cleanPhone,
+          email: cleanEmail,
+          city: cleanUrl,
+          service_required: `Website Audit Fix Request (${safeTicketNumber})`,
+          message: cleanNotes || `Audit fix request for ${cleanUrl}`,
+          status: 'new',
+          priority: cleanPriority === 'urgent_48h' ? 'urgent' : cleanPriority === 'high' ? 'high' : 'medium',
+          notes: `Audit Ticket #${safeTicketNumber}\n__AUDIT_META__:${JSON.stringify(auditMeta)}`,
+          created_at: createdAt,
+        });
+        dbPersisted = !ciErr;
+        if (ciErr) console.warn('Supabase client_inquiries audit upsert error:', ciErr.message);
       } catch (dbErr) {
-        console.warn('Supabase audit_leads write skipped/fallback:', dbErr);
+        console.warn('Supabase audit persistence fallback active:', dbErr);
       }
 
-      // Automated Telegram Alert
-      const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
-      const telegramChatId = process.env.TELEGRAM_CHAT_ID;
-      if (telegramToken && telegramChatId) {
-        try {
-          const alertText = `🚨 *NEW 48H WEBSITE AUDIT & BUG FIX REQUEST*\n\n` +
-            `🎫 *Ticket:* \`${ticketNumber}\`\n` +
-            `👤 *Client:* ${cleanName} (${cleanBusiness || 'Direct'})\n` +
-            `📱 *Phone/WhatsApp:* ${cleanPhone}\n` +
-            `📧 *Email:* ${cleanEmail}\n` +
-            `🌐 *Target Site:* ${cleanUrl}\n` +
-            `📊 *Health Score:* ${overallScore || 'N/A'}/100\n` +
-            `⚠️ *Critical Bugs:* ${criticalIssuesCount || 0} | *Warnings:* ${warningIssuesCount || 0}\n` +
-            `⚡ *Priority:* ${cleanPriority.toUpperCase()}\n` +
-            `📝 *Notes:* ${cleanNotes ? cleanNotes.slice(0, 300) : 'Full website code & security overhaul requested.'}`;
-
-          await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: telegramChatId,
-              text: alertText,
-              parse_mode: 'Markdown'
-            })
-          });
-        } catch (tgErr) {
-          console.warn('Telegram audit lead notification failed:', tgErr);
-        }
-      }
+      const alerts = await dispatchLeadAlerts({
+        type: 'Audit',
+        name: cleanName,
+        business: cleanBusiness,
+        contact: cleanPhone,
+        email: cleanEmail,
+        subject: cleanAuditType,
+        website: cleanUrl,
+        ticketNumber: safeTicketNumber,
+        notes: cleanNotes || `Priority: ${cleanPriority} | Score: ${leadRecord.overall_score}/100`,
+      });
 
       return res.status(200).json({
         success: true,
-        ticketNumber,
-        leadId,
-        message: 'Your website bug fix request has been received. Our senior engineer will inspect your code.'
+        ticketNumber: safeTicketNumber,
+        leadId: safeId,
+        dbPersisted,
+        alerts,
+        lead: leadRecord,
+        message: 'Your website audit fix request has been received and queued as an active ticket.'
       });
     } catch (err: any) {
       console.error('Unhandled /api/submit-audit-lead exception:', err);
@@ -1099,21 +1467,33 @@ async function startServer() {
   });
 
   // --- Admin API: Get all audit leads (/api/admin/audit-leads) ---
-  app.get('/api/admin/audit-leads', async (req, res) => {
+  app.get('/api/admin/audit-leads', async (_req, res) => {
     try {
-      let leads = [...inMemoryAuditLeads];
+      const map = new Map<string, any>();
+      inMemoryAuditLeads.forEach(l => {
+        if (l && l.id && !deletedAuditLeadIds.has(l.id)) map.set(l.id, l);
+      });
       try {
         const { data, error } = await supabase
-          .from('audit_leads')
+          .from('client_inquiries')
           .select('*')
+          .like('id', 'audit-%')
           .order('created_at', { ascending: false });
-        if (!error && data && data.length > 0) {
-          const map = new Map();
-          leads.forEach(l => map.set(l.id, l));
-          data.forEach(d => map.set(d.id, d));
-          leads = Array.from(map.values());
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            if (deletedAuditLeadIds.has(row.id)) return;
+            const mapped = mapInquiryRowToAuditTicket(row);
+            if (mapped) {
+              // Preserve latest in-memory status edits when Supabase anon PATCH is blocked by RLS
+              const localOverride = map.get(mapped.id);
+              map.set(mapped.id, localOverride ? { ...mapped, ...localOverride } : mapped);
+            }
+          });
         }
       } catch {}
+      const leads = Array.from(map.values()).sort(
+        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+      );
       return res.status(200).json({ success: true, leads });
     } catch (err: any) {
       return res.status(500).json({ success: false, error: 'Failed fetching audit leads.' });
@@ -1129,15 +1509,15 @@ async function startServer() {
       if (found) {
         if (status) found.status = sanitizeServerInput(status, 30);
         if (priority) found.priority = sanitizeServerInput(priority, 30);
-        if (clientNotes) found.client_notes = sanitizeServerInput(clientNotes, 2000);
+        if (clientNotes !== undefined) found.client_notes = sanitizeServerInput(clientNotes, 2000);
+        persistAuditTicketsBackup();
       }
 
       try {
         const updates: any = {};
         if (status) updates.status = sanitizeServerInput(status, 30);
         if (priority) updates.priority = sanitizeServerInput(priority, 30);
-        if (clientNotes) updates.client_notes = sanitizeServerInput(clientNotes, 2000);
-        await supabase.from('audit_leads').update(updates).eq('id', id);
+        await supabase.from('client_inquiries').update(updates).eq('id', id);
       } catch {}
 
       return res.status(200).json({ success: true });
@@ -1150,12 +1530,14 @@ async function startServer() {
   app.delete('/api/admin/audit-leads/:id', async (req, res) => {
     try {
       const { id } = req.params;
+      deletedAuditLeadIds.add(id);
       const idx = inMemoryAuditLeads.findIndex(l => l.id === id);
       if (idx >= 0) {
         inMemoryAuditLeads.splice(idx, 1);
+        persistAuditTicketsBackup();
       }
       try {
-        await supabase.from('audit_leads').delete().eq('id', id);
+        await supabase.from('client_inquiries').delete().eq('id', id);
       } catch {}
 
       return res.status(200).json({ success: true });

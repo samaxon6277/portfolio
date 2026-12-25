@@ -730,8 +730,7 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>
-                  Synced with Public Navbar, Mobile Drawer, Footer &amp; Supabase{' '}
-                  <code className="font-mono text-[11px] text-slate-700">site_settings</code>
+                  Synced live with Public Navbar, Mobile Drawer, Footer, Admin Sidebar &amp; Favicon
                 </span>
               </div>
 

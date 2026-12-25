@@ -117,79 +117,20 @@ export interface WebsiteSettings {
 }
 
 const defaultServices: Service[] = [
-  {
-    id: 'srv-1',
-    title: 'Custom Websites',
-    headline: 'High-Speed Conversion Websites & Storefronts',
-    category: 'websites',
-    painPoint: 'Slow page-builder templates, weak mobile conversion, and generic layouts.',
-    solutionCopy: 'Custom-engineered React & TypeScript websites with Tactile Soft-3D UI, sub-second mobile load times, and built-in SEO/AEO/GEO architecture.',
-    deliverables: ['48-Hour Live Prototype', 'Lighthouse 95+ Core Web Vitals', 'Tactile Soft-3D Responsive UI', '100% Source Code Ownership'],
-    ctaText: 'Request 48h Demo (From ₹15,000)',
-    benefitPoints: ['Zero page-builder bloat', 'Pre-rendered SEO & JSON-LD Schema', 'Direct WhatsApp & CRM lead capture']
-  },
-  {
-    id: 'srv-2',
-    title: 'Web & Mobile Apps',
-    headline: 'Full-Stack Web Apps, Portals & Installable PWAs',
-    category: 'apps',
-    painPoint: 'Disconnected spreadsheets, clunky legacy portals, and slow mobile workflows.',
-    solutionCopy: 'Custom full-stack web applications, booking engines, client portals, and standalone installable PWAs powered by React, TypeScript, and Supabase.',
-    deliverables: ['Custom Supabase Database & Auth', 'Standalone Installable PWA', 'Executive Admin Dashboard', 'Role-Based Access Control'],
-    ctaText: 'Scope Custom App (From ₹80,000)',
-    benefitPoints: ['Real-time database sync', '60fps native-grade interactions', 'Complete repository & DB ownership']
-  },
-  {
-    id: 'srv-3',
-    title: 'AI & Workflow Automations',
-    headline: 'Instant Lead Routing, Bots & CRM Pipelines',
-    category: 'automations',
-    painPoint: 'Manual data entry, delayed sales follow-ups, and leads cold in CSV exports.',
-    solutionCopy: 'Automated webhook pipelines, WhatsApp & Telegram lead dispatch bots, and AI triage workflows that connect your website directly to your sales team.',
-    deliverables: ['Instant WhatsApp & Telegram Alerts', 'CRM & Google Sheets Bi-Sync', 'Automated Lead Qualification', 'Webhook Delivery Monitoring'],
-    ctaText: 'Automate Pipeline (From ₹35,000)',
-    benefitPoints: ['Sub-3-second lead notifications', 'Zero per-task SaaS markup', 'Server-side credential security']
-  }
+  { id: 'custom-websites', title: 'Custom Websites', headline: 'Fast, mobile-first business websites engineered to turn visitors into inquiries.', category: 'Build', painPoint: 'Slow templates and weak mobile conversion.', solutionCopy: 'Hand-crafted React & TypeScript websites tailored to your brand positioning, speed, local SEO structure, and direct WhatsApp or form conversions.', deliverables: ['48-Hour Live Staging Demo', 'Mobile-First Responsive UI', 'Technical SEO & Schema Markup', '100% Source Code Ownership'], ctaText: 'Request Demo (From ₹15,000)', benefitPoints: ['From ₹15,000', 'Typical range: ₹15,000 – ₹30,000', '48h live demo · 7–10 days to launch'] },
+  { id: 'web-mobile-apps', title: 'Web & Mobile Apps', headline: 'Custom dashboards, client portals, SaaS MVPs, and installable mobile apps.', category: 'Build', painPoint: 'Manual spreadsheets and disconnected legacy tools.', solutionCopy: 'Full-stack React, TypeScript, Node.js, and mobile-ready applications with real authentication, role-based access, payments, and scalable architecture.', deliverables: ['48-Hour Interactive Prototype', 'Admin Dashboard & Database', 'Razorpay/UPI/Stripe Integrations', 'Role-Based Security & PWA'], ctaText: 'Request Demo (From ₹80,000)', benefitPoints: ['From ₹80,000', 'Custom web systems from ₹35,000', '48h prototype · 3–6 weeks'] },
+  { id: 'ai-automation', title: 'AI & Workflow Automation', headline: 'Connect forms, CRM, Sheets, and AI agents to cut manual repetitive busywork.', category: 'Automate', painPoint: 'Leads lost to slow manual follow-ups and repetitive data entry.', solutionCopy: 'Reliable automated pipelines and custom AI assistants that qualify inquiries, sync records across Google Sheets & CRMs, and trigger instant follow-ups 24/7.', deliverables: ['CRM, Email & Sheets Sync', 'AI Inquiry Qualifiers', 'Automated Quote & Follow-Up Flows', 'Webhook Monitoring'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', '48h workflow proof · 1–2 weeks to live'] },
+  { id: 'bots-chatbots', title: 'WhatsApp, Chatbots & Telegram Bots', headline: 'Instant 24/7 replies, lead alerts, FAQ bots, and order updates where customers chat.', category: 'Automate', painPoint: 'Missed inquiries outside business hours.', solutionCopy: 'Custom-built WhatsApp bots, website FAQ chatbots, and Telegram alert bots that answer questions, capture leads, and route urgent inquiries straight to your phone.', deliverables: ['WhatsApp Inquiry & Follow-Up Flows', 'Website FAQ Chatbots', 'Telegram Lead & Error Alert Bots', 'Human Handover Anytime'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', '48h flow preview · 5–12 days to launch'] },
+  { id: 'seo', title: 'SEO & Search Visibility', headline: 'Rank higher on Google with clean technical, on-page, and local SEO foundations.', category: 'Grow & Audit', painPoint: 'Low organic visibility despite a live website.', solutionCopy: 'Structured keyword architecture, technical SEO fixes, schema markup, fast page performance, and local search optimization.', deliverables: ['Technical SEO & Sitemap Fixes', 'Local SEO & JSON-LD Schema', 'On-Page Content Hierarchy', 'Clear Visibility Roadmap'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', 'Audit in 3–5 days'] },
+  { id: 'booking-systems', title: 'Booking & Scheduling Systems', headline: 'Let customers pick slots, pay deposits, and receive instant confirmations online.', category: 'Build', painPoint: 'Manual phone & WhatsApp slot juggling.', solutionCopy: 'Custom appointment, reservation, and inquiry calendars with automated reminders and admin management.', deliverables: ['Real-Time Slot Availability', 'WhatsApp & Email Reminders', 'Optional UPI/Razorpay Deposits', 'Admin Scheduling Dashboard'], ctaText: 'Request Demo', benefitPoints: ['Custom quote', '48h interactive demo · 1–3 weeks'] },
+  { id: 'gbp-setup', title: 'Google Business Profile Setup', headline: 'Get found on Google Maps with a fully optimized, verified business listing.', category: 'Grow & Audit', painPoint: 'Missing or incomplete Google Maps presence.', solutionCopy: 'End-to-end Google Business Profile creation and optimization including categories, service areas, hours, descriptions, and review-capture setup.', deliverables: ['Profile Creation & Categories', 'Keyword-Aligned Description', 'Verification Guidance', 'Review QR & Link Setup'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', '3–7 days setup'] },
+  { id: 'gbp-audit', title: 'Google Business Profile Audit', headline: 'Find exactly why competitors outrank you on Google Maps and fix the gaps.', category: 'Grow & Audit', painPoint: 'Local competitors capturing Maps calls.', solutionCopy: 'Deep competitor comparison reviewing categories, keywords, reviews, photos, and ranking blockers with a clear prioritized checklist.', deliverables: ['Competitor Benchmarking', 'Category & Attribute Review', 'Review & Keyword Gap Report', 'Prioritized Action Checklist'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', 'Action checklist in 2–3 business days'] },
+  { id: 'website-audit', title: 'Website Audit (SEO, Speed & Security)', headline: 'Uncover Core Web Vitals bottlenecks, SEO gaps, and security header issues.', category: 'Grow & Audit', painPoint: 'Slow loading, poor rankings, or missing security headers.', solutionCopy: 'Technical diagnostic audit covering performance, SEO, security headers, mobile UX, and schema — with optional 48-hour engineering remediation.', deliverables: ['SEO, Speed & Security Diagnostics', 'Core Web Vitals Breakdown', 'Actionable Fix Roadmap', 'Optional 48h Remediation'], ctaText: 'Run Free Audit', benefitPoints: ['Free browser analyzer', 'Custom fix quote'] },
+  { id: 'graphic-design', title: 'Graphic Designing', headline: 'Clean logos, social creatives, posters, banners, flyers, and visiting cards.', category: 'Design', painPoint: 'Inconsistent visuals hurting brand credibility.', solutionCopy: 'Brand-aligned logos, posters, banners, flyers, visiting cards, and social media post templates crafted for crisp digital and print output.', deliverables: ['Custom Logo & Brand Marks', 'Posters, Banners & Flyers', 'Visiting Cards & Print Ready Files', 'Social Media Post Templates'], ctaText: 'Get This Service', benefitPoints: ['Custom quote', 'First concepts in 48–72 hours'] },
+  { id: 'digital-solutions', title: 'Complete End-to-End Digital Solutions', headline: 'Branding, website/app, booking, bots, SEO & GBP under one founder-led team.', category: 'End-to-End', painPoint: 'Managing multiple disconnected freelancers and agencies.', solutionCopy: 'Complete digital stack covering design, custom web/app build, booking, WhatsApp/AI automation, SEO, and Google Business Profile under one team.', deliverables: ['Branding & Graphic Design', 'Custom Website / App Build', 'Booking & Bot Automations', 'SEO & GBP Setup'], ctaText: 'Get This Service', benefitPoints: ['Custom phased quote', '48h initial preview'] },
 ];
 
-const defaultProjects: PortfolioProject[] = [
-  {
-    id: 'proj-1',
-    title: 'Event Venue & Banquet Booking Platform',
-    type: 'Interactive Menu Estimator & Slot Inquiry Engine',
-    category: 'websites',
-    problem: 'Event planners relied on static PDF brochures with no instant per-plate package estimator or date availability flow.',
-    solution: 'Built an interactive venue showcase with live per-plate menu configuration, guest capacity filtering, and instant WhatsApp booking dispatch.',
-    result: 'Streamlined event budget estimation on mobile with direct inquiry routing and 100% code ownership.',
-    visualTag: 'websites',
-    accentColor: '#6355E8',
-    thumbnailUrl: '/assets/portfolio/jewellery-showcase.svg'
-  },
-  {
-    id: 'proj-2',
-    title: 'Boutique Resort Direct Booking Showcase',
-    type: 'Mobile-First Room Comparison & Tariff Calculator',
-    category: 'websites',
-    problem: 'Uncompressed gallery pages and third-party OTA commissions reduced direct reservation inquiries.',
-    solution: 'Engineered a fast React resort web app with room category comparisons, seasonal tariff estimation, and direct WhatsApp concierge booking.',
-    result: 'Sub-second mobile gallery browsing and commission-free direct guest reservation capture.',
-    visualTag: 'websites',
-    accentColor: '#10B981',
-    thumbnailUrl: '/assets/portfolio/realty-portal.svg'
-  },
-  {
-    id: 'proj-3',
-    title: 'Clinic & Fitness Studio Slot Scheduler',
-    type: 'Multi-Tier Membership & Appointment Booking App',
-    category: 'apps',
-    problem: 'Trial pass registrations and consultation bookings were coordinated manually across phone calls and scattered chats.',
-    solution: 'Created a structured booking web application with 3-tap slot selection, membership tier comparison, and automated team alerts.',
-    result: 'Automated appointment intake with real-time admin dashboard visibility.',
-    visualTag: 'apps',
-    accentColor: '#38BDF8',
-    thumbnailUrl: '/assets/portfolio/diagnostics-app.svg'
-  }
-];
+const defaultProjects: PortfolioProject[] = [];
 
 const defaultTestimonials: Testimonial[] = [];
 

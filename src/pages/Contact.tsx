@@ -116,23 +116,28 @@ export default function Contact() {
     };
 
     try {
-      // Submit to live backend endpoint if available
+      // Submit to live backend endpoint with the SAME id (upsert prevents duplicates)
       await fetch('/api/inquire', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: leadPayload.id,
           name: leadPayload.name,
+          businessName: leadPayload.businessName,
           business: leadPayload.businessName,
           phone: leadPayload.phone,
           email: leadPayload.email,
-          service: leadPayload.serviceNeeded,
-          budget: leadPayload.budgetRange,
-          details: leadPayload.currentProblem,
-          source: 'contact_soft3d_form'
+          serviceNeeded: leadPayload.serviceNeeded,
+          budgetRange: leadPayload.budgetRange,
+          currentProblem: leadPayload.currentProblem,
+          message: leadPayload.message,
+          desiredTimeline: leadPayload.desiredTimeline,
+          city: leadPayload.city,
+          source: 'contact_form'
         })
       }).catch(() => null);
 
-      // Persist in Supabase / local fallback service
+      // Persist in Supabase / local fallback service using identical id
       await supabaseService.upsertLead(leadPayload).catch(() => false);
 
       setSubmitted(true);

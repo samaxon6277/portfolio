@@ -149,25 +149,21 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          id: leadPayload.id,
           name: leadPayload.name,
           businessName: leadPayload.businessName,
           phone: leadPayload.phone,
           email: leadPayload.email,
+          city: leadPayload.city,
           serviceNeeded: leadPayload.serviceNeeded,
           budgetRange: leadPayload.budgetRange,
           message: leadPayload.message,
+          source: 'partner_program',
         }),
       });
       await response.json().catch(() => null);
     } catch {
-      // Safe offline fallback
-    }
-
-    try {
-      const existing = JSON.parse(localStorage.getItem('samaxon_leads') || '[]');
-      localStorage.setItem('samaxon_leads', JSON.stringify([leadPayload, ...existing]));
-    } catch {
-      // Ignore storage quota errors
+      // Safe offline fallback (upsertLead already persisted locally)
     }
 
     setSendState('success');

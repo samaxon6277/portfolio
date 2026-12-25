@@ -844,7 +844,7 @@
 }
 
 html.sx-home-snap {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: none;
 }
 
 .sx-hero-line {

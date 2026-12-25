@@ -6,6 +6,7 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
+import { useLivePricingPlans } from '../utils/useLiveSiteData';
 
 const PRICING_TIERS = [
   {
@@ -89,6 +90,7 @@ const PRICING_FAQS = [
 
 export default function Pricing() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const livePricingPlans = useLivePricingPlans();
   const whatsappUrl = getWhatsAppInquiryUrl(
     'Hello SamaXon, I reviewed your pricing tiers and would like an itemized quote for my project.'
   );
@@ -119,60 +121,73 @@ export default function Pricing() {
         {/* 3 Pricing Tiers Grid (2 cols on tablet, 3 cols on desktop) */}
         <section aria-label="Pricing tiers">
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
-            {PRICING_TIERS.map((tier) => (
-              <StaggerItem key={tier.id} className="h-full">
-                <article
-                  className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left h-full soft-card-hover ${
-                    tier.featured
-                      ? 'bg-white border-2 border-[#5146D6]/30 shadow-[0_18px_38px_-14px_rgba(81,70,214,0.2),0_2px_6px_rgba(15,23,42,0.04)]'
-                      : 'bento-surface'
-                  }`}
-                >
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                      <span className="font-semibold text-[#4B5565]">{tier.timeline}</span>
-                      {tier.featured && (
-                        <span className="font-semibold text-[#5146D6]">Most Popular</span>
-                      )}
-                    </div>
-
-                    <div className="space-y-2 pt-1">
-                      <h2 className="text-[20px] font-bold text-[#171A24] leading-snug">
-                        {tier.name}
-                      </h2>
-                      <div className="text-[28px] sm:text-[30px] font-bold text-[#171A24] tracking-tight tabular-nums">
-                        {tier.price}
-                      </div>
-                      <div className="text-[12.5px] font-semibold text-[#5146D6]">
-                        {tier.priceRange}
-                      </div>
-                      <p className="text-[14.5px] text-[#4B5565] leading-relaxed">
-                        {tier.subtitle}
-                      </p>
-                    </div>
-
-                    <ul className="space-y-2.5 pt-4 border-t border-slate-900/[0.07]">
-                      {tier.features.map((feature) => (
-                        <li key={feature} className="flex items-start gap-2.5 text-[14px] text-[#171A24]">
-                          <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <Link
-                    to={`/contact?service=${encodeURIComponent(tier.name)}&budget=${encodeURIComponent(tier.budgetParam)}`}
-                    className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14.5px] whitespace-nowrap ${
-                      tier.featured ? 'soft-cta-indigo' : 'soft-cta-dark'
+            {livePricingPlans.map((plan) => {
+              const staticMatch = PRICING_TIERS.find((t) =>
+                t.name.toLowerCase().includes((plan.name || '').toLowerCase().split(' ')[0])
+              );
+              const priceRange =
+                staticMatch && plan.price === staticMatch.price
+                  ? staticMatch.priceRange
+                  : plan.deliveryTime;
+              const budgetParam =
+                staticMatch?.budgetParam || plan.price;
+              const ctaLabel =
+                staticMatch?.ctaLabel || (plan.popular ? 'Request Growth Demo' : 'Request Demo');
+              return (
+                <StaggerItem key={plan.id} className="h-full">
+                  <article
+                    className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left h-full soft-card-hover ${
+                      plan.popular
+                        ? 'bg-white border-2 border-[#5146D6]/30 shadow-[0_18px_38px_-14px_rgba(81,70,214,0.2),0_2px_6px_rgba(15,23,42,0.04)]'
+                        : 'bento-surface'
                     }`}
                   >
-                    <span>{tier.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  </Link>
-                </article>
-              </StaggerItem>
-            ))}
+                    <div className="space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                        <span className="font-semibold text-[#4B5565]">{plan.deliveryTime}</span>
+                        {plan.popular && (
+                          <span className="font-semibold text-[#5146D6]">Most Popular</span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 pt-1">
+                        <h2 className="text-[20px] font-bold text-[#171A24] leading-snug">
+                          {plan.name}
+                        </h2>
+                        <div className="text-[28px] sm:text-[30px] font-bold text-[#171A24] tracking-tight tabular-nums">
+                          {plan.price}
+                        </div>
+                        <div className="text-[12.5px] font-semibold text-[#5146D6]">
+                          {priceRange}
+                        </div>
+                        <p className="text-[14.5px] text-[#4B5565] leading-relaxed">
+                          {plan.subtitle}
+                        </p>
+                      </div>
+
+                      <ul className="space-y-2.5 pt-4 border-t border-slate-900/[0.07]">
+                        {(plan.features || []).map((feature) => (
+                          <li key={feature} className="flex items-start gap-2.5 text-[14px] text-[#171A24]">
+                            <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      to={`/contact?service=${encodeURIComponent(plan.name)}&budget=${encodeURIComponent(budgetParam)}`}
+                      className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14.5px] whitespace-nowrap ${
+                        plan.popular ? 'soft-cta-indigo' : 'soft-cta-dark'
+                      }`}
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    </Link>
+                  </article>
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </section>
 

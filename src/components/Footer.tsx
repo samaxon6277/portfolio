@@ -89,6 +89,11 @@ export default function Footer({}: FooterProps) {
                       height={44}
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                        }
+                      }}
                       style={{
                         transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
                       }}

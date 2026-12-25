@@ -2,12 +2,19 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Search, FileSpreadsheet, Eye, Trash2, Check,
-  User, MessageSquare, Mail, Code2, X
+  User, MessageSquare, Mail, Code2, X, EyeOff, Bell
 } from 'lucide-react';
 import { Lead } from '../../types';
 import CustomSelect from '../../components/ui/CustomSelect';
 import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
 import { useCustomUi } from '../../context/CustomUiContext';
+import {
+  classifyLeads,
+  formatLeadAlertWhatsAppUrl,
+  isAuditTicketRecord,
+  setHiddenLeadId,
+} from '../../utils/leadClassification';
+import { getLocalLeadAlertConfig } from '../../utils/leadAlertConfig';
 
 interface LeadsTabProps {
   leads: Lead[];
@@ -22,16 +29,39 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [selectedPriority, setSelectedPriority] = useState('All');
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
-  
+  const [cleanViewOnly, setCleanViewOnly] = useState(true);
+  const [hiddenVersion, setHiddenVersion] = useState(0);
+
   const getLeadPriority = (lead: any) => lead.priority || 'medium';
   const getLeadNotes = (lead: any) => lead.internalNotes || '';
 
-  const totalCount = leads.length;
-  const newCount = leads.filter(l => l.status === 'new').length;
-  const contactedCount = leads.filter(l => l.status === 'contacted').length;
-  const negotiatingCount = leads.filter(l => l.status === 'negotiating').length;
-  const wonCount = leads.filter(l => l.status === 'won').length;
-  const lostCount = leads.filter(l => l.status === 'lost').length;
+  // Audit tickets live in Admin → Audit Leads, never mixed with regular inquiries
+  const nonAuditLeads = leads.filter(l => !isAuditTicketRecord(l));
+  const classifications = React.useMemo(
+    () => classifyLeads(nonAuditLeads),
+    [leads, hiddenVersion]
+  );
+
+  const testOrDupCount = nonAuditLeads.filter(l => {
+    const c = classifications.get(l.id);
+    return c && (c.isTest || c.isDuplicate || c.isHidden);
+  }).length;
+
+  const visiblePool = cleanViewOnly
+    ? nonAuditLeads.filter(l => {
+        const c = classifications.get(l.id);
+        return !c || (!c.isTest && !c.isDuplicate && !c.isHidden);
+      })
+    : nonAuditLeads;
+
+  const totalCount = visiblePool.length;
+  const newCount = visiblePool.filter(l => l.status === 'new').length;
+  const contactedCount = visiblePool.filter(l => l.status === 'contacted').length;
+  const negotiatingCount = visiblePool.filter(l => l.status === 'negotiating').length;
+  const wonCount = visiblePool.filter(l => l.status === 'won').length;
+  const lostCount = visiblePool.filter(l => l.status === 'lost').length;
+
+  const alertDestination = getLocalLeadAlertConfig().destinationWhatsApp || '+91 80768 74034';
 
   const getWhatsAppLink = (phone: string, clientName: string) => {
     const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
@@ -67,7 +97,7 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
   ];
   const prioritiesList = ['All', 'low', 'medium', 'high', 'urgent'];
 
-  const filteredLeads = leads.filter(lead => {
+  const filteredLeads = visiblePool.filter(lead => {
     const matchesSearch = 
       (lead.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (lead.businessName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -185,6 +215,22 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-tight mt-0.5">Client Inquiries & Briefs</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setCleanViewOnly(prev => !prev)}
+            className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
+              cleanViewOnly
+                ? 'bg-[#EEF2FF] text-[#4F46E5] border-indigo-200'
+                : 'bg-amber-50 text-amber-800 border-amber-200'
+            }`}
+          >
+            {cleanViewOnly ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+            <span>
+              {cleanViewOnly
+                ? `Clean View (${testOrDupCount} Test/Dup Hidden)`
+                : `Showing All (incl. ${testOrDupCount} Test/Dup)`}
+            </span>
+          </button>
           <button
             type="button"
             onClick={handleExportCSV}
@@ -311,11 +357,29 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
           ) : (
             filteredLeads.map((lead) => {
               const priority = getLeadPriority(lead);
+              const cls = classifications.get(lead.id);
               return (
                 <div key={lead.id} className="bg-[#F6F7FA] border border-slate-900/[0.06] rounded-[20px] p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="font-bold text-[#171A24] text-sm">{lead.name}</h4>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h4 className="font-bold text-[#171A24] text-sm">{lead.name}</h4>
+                        {cls?.isTest && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-mono font-bold uppercase">
+                            TEST
+                          </span>
+                        )}
+                        {cls?.isDuplicate && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-mono font-bold uppercase">
+                            DUPLICATE
+                          </span>
+                        )}
+                        {cls?.isHidden && (
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-mono font-bold uppercase">
+                            HIDDEN
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-[#5B6475] mt-0.5">{lead.businessName}</p>
                     </div>
                     <span className={`px-2.5 py-0.5 text-[10px] font-mono uppercase rounded-full shrink-0 ${getPriorityBadge(priority)}`}>
@@ -359,6 +423,22 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                           <Mail className="w-4 h-4" />
                         </a>
                       )}
+                      <a
+                        href={formatLeadAlertWhatsAppUrl(alertDestination, {
+                          type: (lead.serviceNeeded || '').toLowerCase().includes('partner') ? 'Partner' : 'Contact',
+                          name: lead.name,
+                          contact: lead.phone,
+                          email: lead.email,
+                          subject: lead.serviceNeeded,
+                          notes: lead.message || lead.currentProblem,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Send 1-Tap WhatsApp Alert to Owner"
+                        className="w-9 h-9 bg-indigo-500/10 hover:bg-indigo-500/20 text-[#6355E8] rounded-full flex items-center justify-center transition-colors"
+                      >
+                        <Bell className="w-4 h-4" />
+                      </a>
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -369,6 +449,19 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                       >
                         <Eye className="w-3.5 h-3.5 text-[#6355E8]" />
                         <span>Inspect</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Hide or restore lead"
+                        onClick={() => {
+                          const nextHidden = !cls?.isHidden;
+                          setHiddenLeadId(lead.id, nextHidden);
+                          setHiddenVersion(v => v + 1);
+                          showToast(nextHidden ? 'Lead hidden from clean view.' : 'Lead restored to clean view.', 'info');
+                        }}
+                        className="w-9 h-9 bg-white hover:bg-amber-50 border border-slate-900/[0.06] text-[#5B6475] hover:text-amber-700 rounded-full flex items-center justify-center cursor-pointer"
+                      >
+                        {cls?.isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                       </button>
                       <button
                         type="button"
@@ -419,11 +512,29 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
               ) : (
                 filteredLeads.map((lead) => {
                   const priority = getLeadPriority(lead);
+                  const cls = classifications.get(lead.id);
                   return (
                     <tr key={lead.id} className="hover:bg-[#F6F7FA]/70 transition-colors">
                       <td className="py-3.5 px-5">
                         <div className="flex flex-col">
-                          <span className="font-bold text-[#171A24] text-sm">{lead.name}</span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-[#171A24] text-sm">{lead.name}</span>
+                            {cls?.isTest && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-mono font-bold uppercase">
+                                TEST
+                              </span>
+                            )}
+                            {cls?.isDuplicate && (
+                              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-mono font-bold uppercase">
+                                DUPLICATE
+                              </span>
+                            )}
+                            {cls?.isHidden && (
+                              <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-mono font-bold uppercase">
+                                HIDDEN
+                              </span>
+                            )}
+                          </div>
                           <span className="text-xs text-[#5B6475] mt-0.5">{lead.businessName}</span>
                         </div>
                       </td>
@@ -476,6 +587,39 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                           >
                             <Eye className="w-3.5 h-3.5 text-[#6355E8]" />
                             <span>Inspect</span>
+                          </button>
+
+                          <a
+                            href={formatLeadAlertWhatsAppUrl(alertDestination, {
+                              type: (lead.serviceNeeded || '').toLowerCase().includes('partner') ? 'Partner' : 'Contact',
+                              name: lead.name,
+                              contact: lead.phone,
+                              email: lead.email,
+                              subject: lead.serviceNeeded,
+                              notes: lead.message || lead.currentProblem,
+                            })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Send 1-Tap WhatsApp Alert to Owner"
+                            title="1-Tap WhatsApp Alert"
+                            className="w-8 h-8 bg-indigo-500/10 hover:bg-indigo-500/20 text-[#6355E8] rounded-full flex items-center justify-center transition-colors"
+                          >
+                            <Bell className="w-3.5 h-3.5" />
+                          </a>
+
+                          <button
+                            type="button"
+                            aria-label="Hide or restore lead"
+                            title={classifications.get(lead.id)?.isHidden ? 'Restore lead' : 'Soft-hide from clean view'}
+                            onClick={() => {
+                              const nextHidden = !classifications.get(lead.id)?.isHidden;
+                              setHiddenLeadId(lead.id, nextHidden);
+                              setHiddenVersion(v => v + 1);
+                              showToast(nextHidden ? 'Lead hidden from clean view.' : 'Lead restored to clean view.', 'info');
+                            }}
+                            className="w-8 h-8 bg-[#F6F7FA] hover:bg-amber-50 text-[#5B6475] hover:text-amber-700 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            {classifications.get(lead.id)?.isHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                           </button>
 
                           <button

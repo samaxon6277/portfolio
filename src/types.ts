@@ -79,6 +79,7 @@ export interface WebsiteAuditLead {
   clientNotes?: string;
   priority: 'standard' | 'high' | 'urgent_48h';
   status: 'new' | 'contacted' | 'in_progress' | 'resolved' | 'fixed' | 'archived';
+  auditType?: string;
   createdAt: string;
 }
 

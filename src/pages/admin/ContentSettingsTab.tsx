@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Service, PortfolioProject, Testimonial, BlogPost, PricingPlan } from '../../types';
 import { DEFAULT_PRICING } from '../../utils/defaultData';
+import { getStoredPricingPlans, savePricingPlansEverywhere } from '../../utils/useLiveSiteData';
 import { PageSectionContent, WebsiteSettings } from '../../utils/mockAdminData';
 import { compressImage, cropAndCompressImage } from '../../utils/imageCompressor';
 import CustomSelect from '../../components/CustomSelect';
@@ -85,27 +86,12 @@ export default function ContentSettingsTab({
   const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>([]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('samaxon_pricing_plans');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length <= 5 && !parsed.some((p: any) => p.price === '₹28,000')) {
-          setPricingPlans(parsed);
-        } else {
-          setPricingPlans(DEFAULT_PRICING);
-          localStorage.setItem('samaxon_pricing_plans', JSON.stringify(DEFAULT_PRICING));
-        }
-      } else {
-        setPricingPlans(DEFAULT_PRICING);
-      }
-    } catch {
-      setPricingPlans(DEFAULT_PRICING);
-    }
+    setPricingPlans(getStoredPricingPlans());
   }, []);
 
   const handleSavePricingPlans = (updatedPlans: PricingPlan[]) => {
     setPricingPlans(updatedPlans);
-    localStorage.setItem('samaxon_pricing_plans', JSON.stringify(updatedPlans));
+    void savePricingPlansEverywhere(updatedPlans);
   };
 
   // States for thumbnail uploading & category tracking

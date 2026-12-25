@@ -18,6 +18,8 @@ import { analytics } from './utils/analytics';
 import ErrorBoundary from './components/ErrorBoundary';
 import { useSmoothInertiaScroll, resetScrollToTop, resizeSmoothScroll } from './utils/motion';
 import { dismissBootSkeleton } from './main';
+import AnnouncementBar from './components/ui/AnnouncementBar';
+import { fetchBrandNavbarConfigFromSupabase } from './utils/brandNavbarConfig';
 
 // Eagerly import core agency routes for instant 0ms navigation (zero loading spinner flash)
 import Home from './pages/Home';
@@ -168,6 +170,10 @@ function MainAppContent() {
     };
   }, [location.pathname]);
 
+  useEffect(() => {
+    void fetchBrandNavbarConfigFromSupabase();
+  }, []);
+
   // Isolate Admin Control Panel view with strict Suspense & noindex SEO directive
   const isAdmin = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
@@ -247,6 +253,9 @@ function MainAppContent() {
       className="flex flex-col min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] selection:bg-[#6355E8]/15 selection:text-[#171A24] relative overflow-x-clip"
       id="app-viewport"
     >
+      {/* Live Admin-Controlled Announcement Bar (renders null when OFF) */}
+      <AnnouncementBar />
+
       {/* Floating Soft-3D Pill Navbar */}
       <Navbar />
 

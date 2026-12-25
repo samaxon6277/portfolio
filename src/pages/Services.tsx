@@ -10,11 +10,12 @@ import {
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import ServiceImage from '../components/ui/ServiceImage';
-import { ALL_SERVICES } from '../data/services';
+import { useLiveServices } from '../utils/useLiveSiteData';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 export default function Services() {
   const { hash } = useLocation();
+  const liveServices = useLiveServices();
 
   // Smoothly scroll to the targeted service card when arriving via /services#<id>
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function Services() {
       <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="space-y-6">
         <div className="space-y-4">
           <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
-            Everything Digital · 11 Services
+            {`Everything Digital · ${liveServices.length} Services`}
           </span>
           <h1 className="text-[30px] sm:text-[42px] lg:text-[46px] font-bold text-white leading-[1.12] max-w-4xl">
             Complete digital engineering, automation, growth &amp; design — under one roof.
@@ -53,7 +54,7 @@ export default function Services() {
 
         {/* Clean High-Contrast Jump Links */}
         <div className="pt-2 flex flex-wrap gap-2">
-          {ALL_SERVICES.map((service) => (
+          {liveServices.map((service) => (
             <a
               key={service.id}
               href={`#${service.id}`}
@@ -69,7 +70,7 @@ export default function Services() {
 
         {/* All 11 Service Bento Cards with Matched Deep-Blue Agency Visuals */}
         <section aria-label="All digital services" className="space-y-6">
-          {ALL_SERVICES.map((service, idx) => {
+          {liveServices.map((service, idx) => {
             const Icon = service.icon;
             return (
               <ScrollReveal key={service.id} delay={Math.min(idx * 0.03, 0.12)}>

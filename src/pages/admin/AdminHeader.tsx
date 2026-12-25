@@ -25,6 +25,7 @@ interface AdminHeaderProps {
   leads: Lead[];
   jobApplications: JobApplication[];
   botVisits: any[];
+  unreadAuditLeadsCount?: number;
   maintenanceMode: boolean;
   onRefreshDatabase: () => Promise<void>;
   onLogout: () => void;
@@ -108,6 +109,14 @@ const SECTION_META: Record<string, { title: string; subtitle: string }> = {
     title: 'System & Security · Activity Log',
     subtitle: 'Chronological security & administrative event trail',
   },
+  'chat-faq': {
+    title: 'Chat & FAQs',
+    subtitle: 'Enable/disable public chat widget & manage English/Hinglish/Hindi Q&As',
+  },
+  alerts: {
+    title: 'System & Security · Lead Alerts',
+    subtitle: 'Instant new-lead notifications, sound chime & channel status',
+  },
 };
 
 export default function AdminHeader({
@@ -115,6 +124,7 @@ export default function AdminHeader({
   leads = [],
   jobApplications = [],
   botVisits = [],
+  unreadAuditLeadsCount = 0,
   maintenanceMode = false,
   onRefreshDatabase,
   onLogout,
@@ -202,6 +212,17 @@ export default function AdminHeader({
       description: 'Public visitors currently see the maintenance notice.',
       timestamp: new Date().toISOString(),
       tabTarget: 'system',
+    });
+  }
+
+  if (unreadAuditLeadsCount > 0) {
+    notifications.unshift({
+      id: `notif-audit-pending-${unreadAuditLeadsCount}`,
+      type: 'lead',
+      title: `${unreadAuditLeadsCount} New Audit Ticket${unreadAuditLeadsCount > 1 ? 's' : ''}`,
+      description: 'Website audit remediation request awaiting triage.',
+      timestamp: new Date().toISOString(),
+      tabTarget: 'audit-leads',
     });
   }
 

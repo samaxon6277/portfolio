@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Settings, Image, BarChart2, ShieldAlert, Users, Radio, History, ClipboardList, Lock, Check, Copy, Upload, Trash2, ShieldCheck, RefreshCw, Eye, EyeOff, BookOpen, AlertCircle,
-  Crown, Sparkles, Palette, RotateCcw, Monitor, Smartphone, Globe
+  Crown, Sparkles, Palette, RotateCcw, Monitor, Smartphone, Globe, Bell
 } from 'lucide-react';
 import { MediaAsset } from '../../types';
 import { BotVisit, AutomationLog, ActivityLog, AdminUser, WebsiteSettings } from '../../utils/mockAdminData';
@@ -10,10 +10,17 @@ import { analytics } from '../../utils/analytics';
 import CustomSelect from '../../components/CustomSelect';
 import { useCustomUi } from '../../context/CustomUiContext';
 import InteractiveLogoEditor from '../../components/admin/InteractiveLogoEditor';
+import LeadAlertsSection from './LeadAlertsSection';
+import {
+  AnnouncementBarConfig,
+  fetchAnnouncementConfig,
+  getAnnouncementConfig,
+  saveAnnouncementConfig,
+} from '../../utils/announcementConfig';
 
 interface SystemSettingsTabProps {
-  initialSubTab?: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile';
-  onSubTabChange?: (tab: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile') => void;
+  initialSubTab?: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts';
+  onSubTabChange?: (tab: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts') => void;
   mediaAssets: MediaAsset[];
   botVisits: BotVisit[];
   automationLogs: any[];
@@ -31,7 +38,7 @@ export default function SystemSettingsTab({
   onUpdateMedia, onUpdateWebsiteSettings, onUpdateAdminUsers
 }: SystemSettingsTabProps) {
   const { showConfirm, showToast, showAlert } = useCustomUi();
-  const [subTab, setSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile'>('media');
+  const [subTab, setSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>('brand');
   const [localSettings, setLocalSettings] = useState<WebsiteSettings>(websiteSettings);
 
   useEffect(() => {
@@ -40,13 +47,21 @@ export default function SystemSettingsTab({
     }
   }, [websiteSettings]);
 
+  const [announcement, setAnnouncement] = useState<AnnouncementBarConfig>(() =>
+    getAnnouncementConfig()
+  );
+
+  useEffect(() => {
+    fetchAnnouncementConfig().then((remote) => setAnnouncement(remote));
+  }, []);
+
   useEffect(() => {
     if (initialSubTab) {
       setSubTab(initialSubTab);
     }
   }, [initialSubTab]);
 
-  const changeSubTab = (tab: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile') => {
+  const changeSubTab = (tab: 'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts') => {
     setSubTab(tab);
     if (onSubTabChange) {
       onSubTabChange(tab);
@@ -263,6 +278,8 @@ export default function SystemSettingsTab({
           <div className="flex flex-nowrap items-center bg-[#E9ECF1] shadow-[var(--shadow-recessed)] p-1.5 rounded-2xl text-xs font-semibold gap-1 whitespace-nowrap" id="system-sub-navigator">
             {[
               { id: 'brand', label: 'Brand Contact & SEO', icon: Globe },
+              { id: 'alerts', label: 'Lead Alerts', icon: Bell },
+              { id: 'analytics', label: 'Real Analytics', icon: BarChart2 },
               { id: 'team', label: 'Team & Roles', icon: Users },
               { id: 'botlogs', label: 'Webhooks & Crawlers', icon: ShieldAlert },
               { id: 'audit', label: 'Activity Audit Log', icon: History },
@@ -359,29 +376,51 @@ export default function SystemSettingsTab({
         </div>
       )}
 
+      {/* --- LEAD ALERTS SUBTAB --- */}
+      {subTab === 'alerts' && <LeadAlertsSection />}
+
       {/* --- ANALYTICS MODULE SUB --- */}
       {subTab === 'analytics' && (
         <div className="space-y-6 text-left" id="subtab-analytics-view">
           <div className="s3d-card p-6 space-y-6">
             <div>
-              <h4 className="font-display font-bold text-base text-[#14171F]">Interaction Telemetry Summary</h4>
-              <p className="text-xs text-[#5B6475] mt-0.5">Direct client interaction signals recorded across public routes</p>
+              <h4 className="font-display font-bold text-base text-[#14171F]">Clean Production Analytics (De-Duplicated)</h4>
+              <p className="text-xs text-[#5B6475] mt-0.5">
+                Counts ONLY real visitors on <span className="font-mono font-semibold">samaxon.site</span> — excludes <span className="font-mono">/admin</span>, localhost, preview URLs, and duplicate hits within 30 minutes.
+              </p>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'Page Views', count: analyticsData.pageViews, rate: 'Direct site loads' },
-                { label: 'Form Starts', count: analyticsData.formStarts, rate: 'Form focus actions' },
-                { label: 'Form Submits', count: analyticsData.formSubmits, rate: 'Database records' },
+                { label: 'Real Page Views', count: analyticsData.pageViews, rate: 'Production & de-duped' },
+                { label: 'Unique Sessions', count: analyticsData.breakdown?.uniqueSessions ?? 0, rate: 'Distinct visitors' },
+                { label: 'Form Submits', count: analyticsData.formSubmits, rate: 'Leads + applications' },
                 { label: 'WhatsApp Clicks', count: analyticsData.whatsappClickouts, rate: 'Direct WhatsApp chat' }
               ].map(event => (
                 <div key={event.label} className="bg-[#F6F7FA] border border-white rounded-2xl p-4">
                   <span className="text-xs font-semibold text-[#5B6475] block">{event.label}</span>
-                  <span className="text-2xl font-bold font-display text-[#14171F] block mt-1">{event.count}</span>
+                  <span className="text-2xl font-bold font-display text-[#14171F] block mt-1 tabular-nums">{event.count}</span>
                   <span className="text-[11px] text-emerald-600 font-semibold block mt-0.5">● {event.rate}</span>
                 </div>
               ))}
             </div>
+
+            {analyticsData.breakdown && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E2E6EE] text-xs">
+                <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/70">
+                  <span className="text-amber-800 font-semibold block">Preview / Localhost Filtered Out</span>
+                  <span className="text-lg font-bold font-mono text-amber-900 tabular-nums">{analyticsData.breakdown.previewOrLocalCount}</span>
+                </div>
+                <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200/70">
+                  <span className="text-indigo-800 font-semibold block">Admin Activity Filtered Out</span>
+                  <span className="text-lg font-bold font-mono text-indigo-900 tabular-nums">{analyticsData.breakdown.adminEventCount}</span>
+                </div>
+                <div className="p-3 bg-rose-50/70 rounded-xl border border-rose-200/70">
+                  <span className="text-rose-800 font-semibold block">Duplicate Page Views Removed</span>
+                  <span className="text-lg font-bold font-mono text-rose-900 tabular-nums">{analyticsData.breakdown.duplicatePageViewsRemoved}</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -834,6 +873,147 @@ export default function SystemSettingsTab({
                   Save Brand &amp; SEO Settings
                 </button>
               </div>
+            </div>
+          </div>
+
+          {/* Live Announcement Bar Control */}
+          <div className="s3d-card p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E6EE] pb-3">
+              <div>
+                <h3 className="font-display font-bold text-base text-[#14171F]">Live Announcement Bar</h3>
+                <p className="text-xs text-[#5B6475]">
+                  Display a slim top banner across the public site for offers, 48h demo slots, or updates.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  const next = { ...announcement, enabled: !announcement.enabled };
+                  setAnnouncement(next);
+                  await saveAnnouncementConfig(next);
+                  showToast(
+                    next.enabled ? 'Announcement bar turned ON live!' : 'Announcement bar hidden from live site.',
+                    'success'
+                  );
+                }}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                  announcement.enabled
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-[#F6F7FA] text-[#4A5264] border-slate-300'
+                }`}
+              >
+                {announcement.enabled ? 'ON — Live on Site' : 'OFF — Hidden'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="md:col-span-2">
+                <label className="text-xs font-semibold text-[#4A5264] block mb-1">Announcement Text</label>
+                <input
+                  type="text"
+                  value={announcement.text}
+                  onChange={(e) => setAnnouncement({ ...announcement, text: e.target.value })}
+                  placeholder="Book a free 48-hour live demo for your website, app, or AI automation."
+                  className="s3d-input w-full px-3.5 py-2.5 font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[#4A5264] block mb-1">Button / Link Label (optional)</label>
+                <input
+                  type="text"
+                  value={announcement.linkLabel}
+                  onChange={(e) => setAnnouncement({ ...announcement, linkLabel: e.target.value })}
+                  placeholder="Request Demo"
+                  className="s3d-input w-full px-3.5 py-2.5 font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[#4A5264] block mb-1">Link URL (e.g. /contact or https://...)</label>
+                <input
+                  type="text"
+                  value={announcement.linkUrl}
+                  onChange={(e) => setAnnouncement({ ...announcement, linkUrl: e.target.value })}
+                  placeholder="/contact"
+                  className="s3d-input w-full px-3.5 py-2.5 font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[#4A5264] block mb-1">Background Colour</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={announcement.bgColor}
+                    onChange={(e) => setAnnouncement({ ...announcement, bgColor: e.target.value })}
+                    className="w-10 h-10 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5"
+                  />
+                  <input
+                    type="text"
+                    value={announcement.bgColor}
+                    onChange={(e) => setAnnouncement({ ...announcement, bgColor: e.target.value })}
+                    className="s3d-input flex-1 px-3 py-2 font-mono font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-[#4A5264] block mb-1">Text Colour</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={announcement.textColor}
+                    onChange={(e) => setAnnouncement({ ...announcement, textColor: e.target.value })}
+                    className="w-10 h-10 rounded-lg border border-slate-200 cursor-pointer bg-white p-0.5"
+                  />
+                  <input
+                    type="text"
+                    value={announcement.textColor}
+                    onChange={(e) => setAnnouncement({ ...announcement, textColor: e.target.value })}
+                    className="s3d-input flex-1 px-3 py-2 font-mono font-semibold"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-semibold text-[#5B6475] block">Live Preview</span>
+              <div
+                style={{
+                  backgroundColor: announcement.bgColor || '#0C2560',
+                  color: announcement.textColor || '#FFFFFF',
+                }}
+                className="rounded-xl px-4 py-2.5 text-center text-xs font-semibold flex flex-wrap items-center justify-center gap-2"
+              >
+                <span>{announcement.text || 'Announcement preview text'}</span>
+                {announcement.linkLabel && (
+                  <span className="underline underline-offset-2 font-bold">{announcement.linkLabel} →</span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E6EE]">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#4A5264] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={announcement.dismissible}
+                  onChange={(e) => setAnnouncement({ ...announcement, dismissible: e.target.checked })}
+                  className="rounded border-slate-300"
+                />
+                <span>Allow visitors to dismiss</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await saveAnnouncementConfig(announcement);
+                  showToast('Announcement bar saved and synced live!', 'success');
+                }}
+                className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
+              >
+                Save Announcement Bar
+              </button>
             </div>
           </div>
         </form>

@@ -441,15 +441,16 @@ export default function Navbar({}: NavbarProps) {
       {/* Floating Soft-3D Bento Pill Bar — Unified Desktop & Mobile Auto-Hide */}
       <header
         style={{
+          top: 'calc(0.875rem + var(--sx-announcement-h, 0px))',
           transform: navHidden
             ? 'translate3d(-50%, -125%, 0)'
             : 'translate3d(-50%, 0, 0)',
           opacity: navHidden ? 0 : 1,
           pointerEvents: navHidden ? 'none' : 'auto',
           transition:
-            'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+            'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, top 200ms ease',
         }}
-        className="fixed top-3.5 left-1/2 w-[94%] max-w-7xl z-50 will-change-[transform,opacity]"
+        className="fixed left-1/2 w-[94%] max-w-7xl z-50 will-change-[transform,opacity]"
       >
         <nav
           aria-label="Primary Navigation"
@@ -495,6 +496,11 @@ export default function Navbar({}: NavbarProps) {
                 height={brandConfig.containerSizePx}
                 fetchPriority="high"
                 decoding="async"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                    e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                  }
+                }}
                 style={{
                   transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
                 }}
@@ -781,6 +787,11 @@ export default function Navbar({}: NavbarProps) {
                       alt={brandConfig.brandName || 'SamaXon'}
                       width={36}
                       height={36}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                        }
+                      }}
                       className="w-full h-full object-contain"
                     />
                   </div>

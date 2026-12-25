@@ -1,15 +1,35 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, Calendar, ArrowRight, X } from 'lucide-react';
+import { MessageSquare, Send, Phone, ArrowRight, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { getWhatsAppInquiryUrl } from '../config/siteConfig';
-import { CustomTooltip } from './ui/CustomTooltip';
+import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { COOKIE_BANNER_EVENT } from './CookieConsent';
+import {
+  CHAT_CONFIG_STORAGE_KEY,
+  CHAT_CONFIG_UPDATED_EVENT,
+  ChatConfig,
+  DEFAULT_CHAT_CONFIG,
+  fetchChatConfig,
+  getLocalChatConfig,
+  matchFaqAnswer,
+} from '../utils/chatFaqData';
+
+interface ChatMessage {
+  id: string;
+  sender: 'bot' | 'user';
+  text: string;
+  ctaLabel?: string;
+  ctaPath?: string;
+  showHandoff?: boolean;
+}
 
 export default function ConversionOptimiser() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [chatConfig, setChatConfig] = useState<ChatConfig>(() => getLocalChatConfig());
   const [isOpen, setIsOpen] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [cookieBarVisible, setCookieBarVisible] = useState<boolean>(() =>
     typeof window !== 'undefined' ? Boolean((window as any).__samaxonCookieBannerVisible) : false
   );
@@ -18,6 +38,49 @@ export default function ConversionOptimiser() {
   );
   const [hideOnFooter, setHideOnFooter] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Sync prepared-answer config from server & Admin live updates
+  useEffect(() => {
+    let mounted = true;
+    fetchChatConfig().then((cfg) => {
+      if (mounted) setChatConfig(cfg);
+    });
+
+    const handleConfigUpdate = () => {
+      setChatConfig(getLocalChatConfig());
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === CHAT_CONFIG_STORAGE_KEY) {
+        setChatConfig(getLocalChatConfig());
+      }
+    };
+
+    window.addEventListener(CHAT_CONFIG_UPDATED_EVENT, handleConfigUpdate);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      mounted = false;
+      window.removeEventListener(CHAT_CONFIG_UPDATED_EVENT, handleConfigUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  // Initialize welcome message when opened
+  useEffect(() => {
+    if (isOpen && messages.length === 0) {
+      setMessages([
+        {
+          id: 'welcome',
+          sender: 'bot',
+          text: chatConfig.welcomeEn || DEFAULT_CHAT_CONFIG.welcomeEn,
+        },
+      ]);
+    }
+  }, [isOpen, messages.length, chatConfig.welcomeEn]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isOpen]);
 
   useEffect(() => {
     const handleCookieChange = (e: Event) => {
@@ -28,7 +91,7 @@ export default function ConversionOptimiser() {
     return () => window.removeEventListener(COOKIE_BANNER_EVENT, handleCookieChange);
   }, []);
 
-  // Avoid covering the right-most hero stat label ("Code & domain") on mobile & small tablet viewports
+  // Avoid covering hero stat labels on mobile viewports
   useEffect(() => {
     if (location.pathname !== '/') {
       setHideOnMobileHero(false);
@@ -48,7 +111,6 @@ export default function ConversionOptimiser() {
         return;
       }
       const rect = heroEl.getBoundingClientRect();
-      // Keep hidden while the hero bottom stats area still occupies the lower viewport
       const shouldHide = rect.bottom > window.innerHeight * 0.78 && rect.top < window.innerHeight;
       setHideOnMobileHero((prev) => (prev === shouldHide ? prev : shouldHide));
     };
@@ -68,7 +130,7 @@ export default function ConversionOptimiser() {
     };
   }, [location.pathname]);
 
-  // Never overlap footer content, CTAs, or legal links on mobile or desktop
+  // Never cover footer content, CTAs, or legal links on mobile or desktop
   useEffect(() => {
     let observer: IntersectionObserver | null = null;
     let rafId = 0;
@@ -81,7 +143,7 @@ export default function ConversionOptimiser() {
         return;
       }
       const rect = footerEl.getBoundingClientRect();
-      const shouldHide = rect.top < window.innerHeight - 16 && rect.bottom > 0;
+      const shouldHide = rect.top < window.innerHeight - 12 && rect.bottom > 0;
       setHideOnFooter((prev) => (prev === shouldHide ? prev : shouldHide));
     };
 
@@ -90,21 +152,15 @@ export default function ConversionOptimiser() {
       rafId = window.requestAnimationFrame(checkFooterOverlap);
     };
 
-    const bindObserver = () => {
-      const footerEl = document.querySelector('footer');
-      if (!footerEl || typeof IntersectionObserver === 'undefined') return;
-      observer = new IntersectionObserver(
-        () => scheduleCheck(),
-        { threshold: [0, 0.01, 0.1] }
-      );
+    const footerEl = document.querySelector('footer');
+    if (footerEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(() => scheduleCheck(), { threshold: [0, 0.01, 0.1] });
       observer.observe(footerEl);
-    };
+    }
 
-    bindObserver();
     checkFooterOverlap();
     window.addEventListener('scroll', scheduleCheck, { passive: true });
     window.addEventListener('resize', scheduleCheck, { passive: true });
-
     return () => {
       if (observer) observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -115,17 +171,14 @@ export default function ConversionOptimiser() {
 
   useEffect(() => {
     if (!isOpen) return;
-
-    function handleClickOutside(event: MouseEvent | TouchEvent) {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
-    }
-
-    function handleEscape(event: KeyboardEvent) {
+    };
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false);
-    }
-
+    };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside);
     document.addEventListener('keydown', handleEscape);
@@ -136,27 +189,50 @@ export default function ConversionOptimiser() {
     };
   }, [isOpen]);
 
-  const handleWhatsAppClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const url = getWhatsAppInquiryUrl(
-      'Hello SamaXon team, I would like to discuss a 48-hour interactive prototype for my project.'
-    );
-    window.open(url, '_blank', 'noopener,noreferrer');
-    setIsOpen(false);
-  };
-
-  const handleBookConsultation = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigate('/contact', { state: { source: 'floating-cta-consult' } });
-    setIsOpen(false);
-  };
-
-  // Hide on Admin Panel or Contact page so it never overlaps form submit buttons
-  if (location.pathname.startsWith('/admin') || location.pathname === '/contact') {
+  // Admin ON/OFF kill switch + hide on Admin Panel & Contact form page
+  if (!chatConfig.enabled || location.pathname.startsWith('/admin') || location.pathname === '/contact') {
     return null;
   }
 
+  const quickChips = (chatConfig.faqs || []).filter((f) => f.enabled && f.showAsQuickChip).slice(0, 5);
+
+  const sendQuery = (rawQuery: string) => {
+    const text = rawQuery.trim();
+    if (!text) return;
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      text,
+    };
+
+    const result = matchFaqAnswer(text, chatConfig);
+    const botMsg: ChatMessage = {
+      id: `b-${Date.now() + 1}`,
+      sender: 'bot',
+      text: result.reply,
+      ctaLabel: result.matched ? result.faq?.ctaLabel : undefined,
+      ctaPath: result.matched ? result.faq?.ctaPath : undefined,
+      showHandoff: !result.matched,
+    };
+
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInputValue('');
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendQuery(inputValue);
+  };
+
+  const handleRouteClick = (path: string) => {
+    setIsOpen(false);
+    navigate(path);
+  };
+
   const isHidden = !isOpen && (hideOnMobileHero || hideOnFooter);
+  const waUrl = getWhatsAppInquiryUrl('Hello SamaXon, I have a question from the website chat.');
+  const phoneHref = `tel:${SITE_CONFIG.phoneWhatsapp.replace(/[^+\d]/g, '')}`;
 
   return (
     <div id="conversion-optimiser-global-hooks">
@@ -171,67 +247,163 @@ export default function ConversionOptimiser() {
         <AnimatePresence>
           {isOpen && (
             <motion.div
-              initial={{ opacity: 0, y: 12, scale: 0.94 }}
+              initial={{ opacity: 0, y: 14, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.94 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col items-end gap-2 mb-2.5 p-2 rounded-[20px] bg-white/96 backdrop-blur-xl border border-slate-900/[0.08] shadow-[0_20px_44px_-12px_rgba(23,26,36,0.16)]"
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              data-lenis-prevent
+              className="mb-3 w-[calc(100vw-24px)] max-w-[360px] h-[min(70vh,500px)] rounded-[24px] overflow-hidden bg-white border border-slate-900/[0.10] shadow-[0_24px_60px_-14px_rgba(5,14,36,0.34)] flex flex-col text-left"
+              role="dialog"
+              aria-label="SamaXon Ready-Answer Chat"
             >
-              <button
-                type="button"
-                onClick={handleBookConsultation}
-                className="w-full min-h-[44px] sm:min-h-[40px] flex items-center justify-between gap-3 px-4 py-2 bg-[#F6F7FA] hover:bg-[#EEF0F4] text-[#171A24] rounded-full font-semibold text-[13px] whitespace-nowrap border border-slate-900/[0.06] cursor-pointer transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#5146D6]" strokeWidth={1.85} />
-                  <span>Request 48h Demo</span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#596273]" strokeWidth={1.85} />
-              </button>
+              {/* Deep-Blue Premium Header */}
+              <div className="bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-white/[0.12] border border-white/[0.18] flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4 text-[#9EC1FF]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold leading-tight truncate">
+                      {chatConfig.widgetTitle || DEFAULT_CHAT_CONFIG.widgetTitle}
+                    </div>
+                    <div className="text-[11px] text-[#C7D7FF] truncate">
+                      {chatConfig.widgetSubtitle || DEFAULT_CHAT_CONFIG.widgetSubtitle}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close chat"
+                  className="w-8 h-8 rounded-full bg-white/[0.12] hover:bg-white/[0.22] text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={handleWhatsAppClick}
-                className="w-full min-h-[44px] sm:min-h-[40px] flex items-center justify-between gap-3 px-4 py-2 bg-[linear-gradient(135deg,#10B981_0%,#0B8F65_100%)] hover:brightness-105 text-white rounded-full shadow-[0_8px_18px_-4px_rgba(13,138,101,0.32)] font-semibold text-[13px] whitespace-nowrap cursor-pointer transition-all"
+              {/* Message Thread */}
+              <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F4F6FA]">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
+                  >
+                    <div
+                      className={`max-w-[88%] rounded-[18px] px-3.5 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-line ${
+                        msg.sender === 'user'
+                          ? 'bg-[linear-gradient(135deg,#0A1F4D_0%,#133275_100%)] text-white rounded-br-md'
+                          : 'bg-white text-[#171A24] border border-slate-900/[0.06] shadow-xs rounded-bl-md'
+                      }`}
+                    >
+                      {msg.text}
+                    </div>
+
+                    {msg.ctaLabel && msg.ctaPath && (
+                      <button
+                        type="button"
+                        onClick={() => handleRouteClick(msg.ctaPath!)}
+                        className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A1F4D] hover:bg-[#133275] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                      >
+                        <span>{msg.ctaLabel}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+
+                    {msg.showHandoff && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition-colors"
+                        >
+                          <MessageSquare className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                        <a
+                          href={phoneHref}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-900/[0.10] text-[#0A1F4D] text-[11px] font-semibold transition-colors"
+                        >
+                          <Phone className="w-3 h-3" />
+                          <span>Call</span>
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleRouteClick('/contact')}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0A1F4D] hover:bg-[#133275] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                        >
+                          <span>Request 48h Demo</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Quick-Reply Chips */}
+              {quickChips.length > 0 && (
+                <div className="px-3 py-2 bg-white border-t border-slate-900/[0.06] flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+                  {quickChips.map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => sendQuery(chip.quickChipLabel || chip.question)}
+                      className="px-3 py-1.5 rounded-full bg-[#EEF2FA] hover:bg-[#DCE5F7] text-[#0A1F4D] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                    >
+                      {chip.quickChipLabel || chip.question}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Input Row */}
+              <form
+                onSubmit={handleSubmit}
+                className="p-2.5 bg-white border-t border-slate-900/[0.06] flex items-center gap-2 shrink-0"
               >
-                <span className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-white" strokeWidth={1.85} />
-                  <span>WhatsApp Studio Desk</span>
-                </span>
-              </button>
+                <input
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder="Ask in English, Hinglish or हिंदी..."
+                  aria-label="Type your question"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#F1F4F9] focus:bg-white border border-slate-900/[0.07] focus:border-[#0A1F4D] text-[12.5px] text-[#171A24] placeholder:text-[#7A8499] outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Send message"
+                  className="w-10 h-10 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition-all"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Compact Circular Soft-3D Quick Action Trigger (44px tap target, shifts cleanly above cookie bar) */}
-        {isOpen ? (
-          <motion.button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.95 }}
-            className="relative w-11 h-11 rounded-full bg-white/95 backdrop-blur-md text-[#171A24] flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(23,26,36,0.16),0_2px_6px_-1px_rgba(23,26,36,0.06)] border border-slate-900/[0.10] hover:border-[#5146D6]/40 cursor-pointer focus-visible:outline-none transition-colors"
-            aria-label="Close Quick Studio Contact"
-            aria-expanded={true}
-          >
-            <X className="w-4 h-4 text-[#4B5565]" strokeWidth={2} />
-          </motion.button>
-        ) : (
-          <CustomTooltip content="Quick Studio Chat" position="left">
-            <motion.button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="relative w-11 h-11 rounded-full bg-white/95 backdrop-blur-md text-[#171A24] flex items-center justify-center shadow-[0_10px_24px_-6px_rgba(23,26,36,0.16),0_2px_6px_-1px_rgba(23,26,36,0.06)] border border-slate-900/[0.10] hover:border-[#5146D6]/40 cursor-pointer focus-visible:outline-none transition-colors"
-              aria-label="Quick Studio Contact"
-              aria-expanded={false}
-              tabIndex={isHidden ? -1 : 0}
-            >
-              <MessageSquare className="w-4 h-4 text-[#5146D6]" strokeWidth={2} />
-            </motion.button>
-          </CustomTooltip>
-        )}
+        {/* Compact Deep-Blue Chat Launcher Button */}
+        <motion.button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.95 }}
+          className="relative h-12 px-4 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center gap-2 shadow-[0_14px_30px_-8px_rgba(5,14,36,0.45)] border border-white/[0.16] cursor-pointer focus-visible:outline-none"
+          aria-label={isOpen ? 'Close SamaXon chat' : 'Open SamaXon quick answers chat'}
+          aria-expanded={isOpen}
+          tabIndex={isHidden ? -1 : 0}
+        >
+          {isOpen ? (
+            <X className="w-4 h-4 text-white" strokeWidth={2.2} />
+          ) : (
+            <>
+              <MessageSquare className="w-4 h-4 text-[#9EC1FF]" strokeWidth={2.1} />
+              <span className="text-[12.5px] font-semibold tracking-tight whitespace-nowrap">
+                Ask Desk
+              </span>
+            </>
+          )}
+        </motion.button>
       </div>
     </div>
   );

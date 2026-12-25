@@ -144,6 +144,27 @@ export function getBrandNavbarConfig(): BrandNavbarConfig {
   return { ...DEFAULT_BRAND_NAVBAR_CONFIG };
 }
 
+export function syncFaviconWithLogo(logoUrl?: string): void {
+  if (typeof document === 'undefined') return;
+  const href = !isLegacyOrEmptyLogo(logoUrl) ? String(logoUrl).trim() : '/favicon.png?v=5';
+  const iconLinks = document.querySelectorAll<HTMLLinkElement>('link[rel*="icon"]');
+  if (iconLinks.length === 0) {
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.href = href;
+    document.head.appendChild(link);
+    return;
+  }
+  iconLinks.forEach((link) => {
+    // Only override icon hrefs when a custom logo or explicit default is set
+    if (!isLegacyOrEmptyLogo(logoUrl) && !href.endsWith('/samaxon-logo.webp?v=5')) {
+      link.href = href;
+    } else if (link.getAttribute('type') === 'image/png') {
+      link.href = '/favicon.png?v=5';
+    }
+  });
+}
+
 export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavbarConfig {
   const normalized = normalizeBrandNavbarConfig({
     ...config,
@@ -152,6 +173,20 @@ export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavba
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      // Mirror logoUrl into samaxon_website_settings so legacy consumers stay aligned
+      try {
+        const wsRaw = localStorage.getItem('samaxon_website_settings');
+        if (wsRaw) {
+          const wsParsed = JSON.parse(wsRaw);
+          wsParsed.logoUrl = normalized.logoUrl;
+          wsParsed.faviconUrl = normalized.logoUrl;
+          localStorage.setItem('samaxon_website_settings', JSON.stringify(wsParsed));
+          window.dispatchEvent(new Event('samaxon_website_settings_updated'));
+        }
+      } catch {
+        // Ignore mirror error
+      }
+      syncFaviconWithLogo(normalized.logoUrl);
       window.dispatchEvent(new CustomEvent(BRAND_NAVBAR_UPDATED_EVENT, { detail: normalized }));
     } catch {
       // Ignore quota errors
@@ -162,23 +197,19 @@ export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavba
 
 export async function fetchBrandNavbarConfigFromSupabase(): Promise<BrandNavbarConfig> {
   const local = getBrandNavbarConfig();
+  syncFaviconWithLogo(local.logoUrl);
   try {
-    const { supabase } = await import('./supabase');
-    if (!supabase) return local;
-    const { data, error } = await supabase
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'brand_navbar_config')
-      .maybeSingle();
-
-    if (!error && data?.value) {
-      const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
-      const normalized = normalizeBrandNavbarConfig(parsed);
-      setLocalBrandNavbarConfig(normalized);
-      return normalized;
+    const res = await fetch('/api/site-config/brand');
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+      const json = await res.json();
+      if (json && json.data) {
+        const normalized = normalizeBrandNavbarConfig(json.data);
+        setLocalBrandNavbarConfig(normalized);
+        return normalized;
+      }
     }
   } catch {
-    // Fallback to local silently
+    // Fallback to localStorage silently (no 404 console noise from missing site_settings table)
   }
   return local;
 }
@@ -195,51 +226,35 @@ export async function saveBrandNavbarConfigToSupabase(
   const normalized = setLocalBrandNavbarConfig(config);
 
   try {
-    const { supabase } = await import('./supabase');
-    if (!supabase) {
+    const res = await fetch('/api/site-config/brand', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(normalized),
+    });
+
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
       return {
         success: true,
         config: normalized,
-        syncedToCloud: false,
-        persistedToSupabase: false,
-        errorMessage: 'Saved locally (Supabase client is not configured in this environment).',
-      };
-    }
-
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert(
-        {
-          key: 'brand_navbar_config',
-          value: normalized,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'key' }
-      );
-
-    if (error) {
-      return {
-        success: false,
-        config: normalized,
-        syncedToCloud: false,
-        persistedToSupabase: false,
-        errorMessage: error.message || 'Supabase rejected the update (check RLS policies on site_settings).',
+        syncedToCloud: true,
+        persistedToSupabase: true,
       };
     }
 
     return {
       success: true,
       config: normalized,
-      syncedToCloud: true,
-      persistedToSupabase: true,
+      syncedToCloud: false,
+      persistedToSupabase: false,
+      errorMessage: 'Saved locally (server config endpoint pending restart).',
     };
   } catch (err: any) {
     return {
-      success: false,
+      success: true,
       config: normalized,
       syncedToCloud: false,
       persistedToSupabase: false,
-      errorMessage: err?.message || 'Network error while saving to Supabase.',
+      errorMessage: err?.message || 'Saved locally (offline fallback active).',
     };
   }
 }

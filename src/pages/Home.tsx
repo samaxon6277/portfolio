@@ -25,6 +25,7 @@ import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMo
 import RollingNumber from '../components/ui/RollingNumber';
 import ServiceImage from '../components/ui/ServiceImage';
 import { usePrefersReducedMotion } from '../utils/motion';
+import { useLiveServices, useLivePricingPlans } from '../utils/useLiveSiteData';
 
 const PRICING_TIERS = [
   {
@@ -143,6 +144,8 @@ export default function Home() {
   const prefersReduced = usePrefersReducedMotion();
 
   const totalToolsCount = getAllCatalogTools().length;
+  const liveServices = useLiveServices();
+  const livePricingPlans = useLivePricingPlans();
 
   // Detect coarse-pointer touch devices (real phones/tablets) so native compositor scrolling stays silky-smooth
   const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
@@ -169,231 +172,11 @@ export default function Home() {
   const heroContentOpacity = useTransform(scrollYProgress, [0, 0.9, 1], [1, disableParallax ? 1 : 0.88, disableParallax ? 1 : 0.72]);
   const wordmarkParallaxY = useTransform(scrollYProgress, [0, 1], [0, disableParallax ? 0 : 20]);
 
-  // Smooth full-screen hero transition (NO half-stops; native compositor snap on phones, eased rAF on desktop wheel/keys)
+  // Pure native compositor scrolling across desktop, tablet & mobile — zero snap jolt, zero wheel hijacking
   useEffect(() => {
-    if (prefersReduced || typeof window === 'undefined') return;
-
-    const rootEl = document.documentElement;
-    rootEl.classList.add('sx-home-snap');
-
-    let rafId = 0;
-    let settleTimer = 0;
-    let isAnimating = false;
-    let isTouching = false;
-    let lockUntil = 0;
-    let lastScrollY = window.scrollY || 0;
-    let lastDirection: 'down' | 'up' = 'down';
-    let cachedHeroH = 0;
-
-    const measureHeroHeight = () => {
-      const el = heroWrapRef.current;
-      cachedHeroH = el ? Math.round(el.getBoundingClientRect().height) : window.innerHeight || 0;
-      return cachedHeroH;
-    };
-
-    measureHeroHeight();
-
-    const hasOpenDialog = () => Boolean(document.querySelector('[role="dialog"]'));
-
-    const cancelAnim = () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      isAnimating = false;
-    };
-
-    const animateTo = (targetY: number, durationMs = 520) => {
-      cancelAnim();
-      const startY = window.scrollY || document.documentElement.scrollTop || 0;
-      const clampedTarget = Math.max(0, Math.round(targetY));
-      const delta = clampedTarget - startY;
-      if (Math.abs(delta) < 2) {
-        window.scrollTo(0, clampedTarget);
-        return;
-      }
-
-      isAnimating = true;
-      lockUntil = performance.now() + durationMs + 140;
-      const startTime = performance.now();
-
-      const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
-
-      const step = (now: number) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / durationMs);
-        const eased = easeOutQuint(progress);
-        window.scrollTo(0, Math.round(startY + delta * eased));
-        if (progress < 1) {
-          rafId = window.requestAnimationFrame(step);
-        } else {
-          window.scrollTo(0, clampedTarget);
-          rafId = 0;
-          isAnimating = false;
-          lastScrollY = clampedTarget;
-        }
-      };
-
-      rafId = window.requestAnimationFrame(step);
-    };
-
-    const settleIfHalfway = () => {
-      if (isAnimating || isTouching || hasOpenDialog()) return;
-      const heroH = cachedHeroH || measureHeroHeight();
-      if (heroH <= 0) return;
-      const curY = window.scrollY || document.documentElement.scrollTop || 0;
-      if (curY > 6 && curY < heroH - 2) {
-        const ratio = curY / heroH;
-        const target =
-          lastDirection === 'down'
-            ? ratio >= 0.14
-              ? heroH
-              : 0
-            : ratio <= 0.86
-            ? 0
-            : heroH;
-        // On touch devices use native browser smooth scroll so we never fight GPU compositor momentum
-        if (isTouchDevice) {
-          window.scrollTo({ top: target, behavior: 'smooth' });
-        } else {
-          animateTo(target, 380);
-        }
-      }
-    };
-
-    // Desktop mouse wheel / trackpad — crisp single-shot eased transition with zero half-stops
-    const handleWheel = (e: WheelEvent) => {
-      if (isTouchDevice || hasOpenDialog() || e.ctrlKey) return;
-      const heroH = cachedHeroH || measureHeroHeight();
-      if (heroH <= 0) return;
-
-      const now = performance.now();
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      const dy = e.deltaY;
-
-      if (isAnimating || now < lockUntil) {
-        if (y <= heroH + 64) {
-          e.preventDefault();
-        }
-        return;
-      }
-
-      if (y <= 44 && dy > 10) {
-        e.preventDefault();
-        lastDirection = 'down';
-        animateTo(heroH, 520);
-        return;
-      }
-
-      if (y > 44 && y <= heroH + 56 && dy < -10) {
-        e.preventDefault();
-        lastDirection = 'up';
-        animateTo(0, 500);
-        return;
-      }
-
-      if (y > 10 && y < heroH - 10 && Math.abs(dy) > 4) {
-        e.preventDefault();
-        if (dy > 0) {
-          lastDirection = 'down';
-          animateTo(heroH, 440);
-        } else {
-          lastDirection = 'up';
-          animateTo(0, 440);
-        }
-      }
-    };
-
-    // Keyboard navigation support
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (hasOpenDialog()) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
-        return;
-      }
-      const heroH = cachedHeroH || measureHeroHeight();
-      if (heroH <= 0) return;
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-
-      if (
-        (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) &&
-        y <= 24
-      ) {
-        e.preventDefault();
-        lastDirection = 'down';
-        animateTo(heroH, 500);
-      } else if (
-        (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) &&
-        y > 0 &&
-        y <= heroH + 56
-      ) {
-        e.preventDefault();
-        lastDirection = 'up';
-        animateTo(0, 480);
-      }
-    };
-
-    // Passive touch flags — ZERO e.preventDefault() and ZERO rAF scrollTo fighting native phone momentum
-    const handleTouchStart = () => {
-      isTouching = true;
-      cancelAnim();
-      window.clearTimeout(settleTimer);
-    };
-
-    const handleTouchEnd = () => {
-      isTouching = false;
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settleIfHalfway, 300);
-    };
-
-    const handleScroll = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (y > lastScrollY + 1) lastDirection = 'down';
-      else if (y < lastScrollY - 1) lastDirection = 'up';
-      lastScrollY = y;
-
-      if (isAnimating || isTouching || hasOpenDialog()) return;
-
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settleIfHalfway, isTouchDevice ? 260 : 150);
-    };
-
-    const handleScrollEnd = () => {
-      window.clearTimeout(settleTimer);
-      settleIfHalfway();
-    };
-
-    const handleOrientationOrResize = () => {
-      measureHeroHeight();
-    };
-
-    if (!isTouchDevice) {
-      window.addEventListener('wheel', handleWheel, { passive: false });
-    }
-    window.addEventListener('keydown', handleKeyDown, { passive: false });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('scrollend', handleScrollEnd as EventListener, { passive: true });
-    window.addEventListener('orientationchange', handleOrientationOrResize, { passive: true });
-    window.addEventListener('resize', handleOrientationOrResize, { passive: true });
-
-    return () => {
-      rootEl.classList.remove('sx-home-snap');
-      cancelAnim();
-      window.clearTimeout(settleTimer);
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('touchcancel', handleTouchEnd);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('scrollend', handleScrollEnd as EventListener);
-      window.removeEventListener('orientationchange', handleOrientationOrResize);
-      window.removeEventListener('resize', handleOrientationOrResize);
-    };
-  }, [prefersReduced, isTouchDevice]);
+    if (typeof window === 'undefined') return;
+    document.documentElement.classList.remove('sx-home-snap');
+  }, []);
 
   const capabilityItems = [
     'Hospitality & Resorts',
@@ -419,7 +202,7 @@ export default function Home() {
          ===================================================================== */}
       <div
         ref={heroWrapRef}
-        className="w-full max-w-full min-w-0 p-0 m-0 overflow-hidden bg-[#06132E] snap-start"
+        className="w-full max-w-full min-w-0 p-0 m-0 overflow-hidden bg-[#06132E]"
       >
         <section
           ref={heroRef}
@@ -577,7 +360,7 @@ export default function Home() {
       {/* =====================================================================
           1B. HONEST SECTOR & CAPABILITY STRIP (NO FAKE LOGOS OR RATINGS)
          ===================================================================== */}
-      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 !mt-0 pt-20 sm:pt-24 snap-start scroll-mt-0">
+      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 !mt-0 pt-20 sm:pt-24">
         <div className="sx-marquee-mask py-3 border-y border-slate-900/[0.07]">
           <div className="sx-marquee-track items-center">
             {[0, 1].map((dup) => (
@@ -630,7 +413,7 @@ export default function Home() {
           </div>
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-            {ALL_SERVICES.map((service) => {
+            {liveServices.map((service) => {
               const IconComponent = service.icon;
               const isWide = Boolean(service.featuredWide);
               return (
@@ -1037,73 +820,85 @@ export default function Home() {
           </ScrollReveal>
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {PRICING_TIERS.map((tier) => (
-              <StaggerItem key={tier.id} className="h-full">
-                <div
-                  className={`p-6 sm:p-8 flex flex-col justify-between text-left gap-6 h-full soft-card-hover ${
-                    tier.highlighted
-                      ? 'bento-surface ring-2 ring-[#5146D6]/25'
-                      : 'soft-card'
-                  }`}
-                >
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                      <span className="font-semibold text-[#5146D6]">{tier.tagline}</span>
-                      {tier.badge && (
-                        <span className="font-semibold text-[#171A24]">{tier.badge}</span>
-                      )}
-                    </div>
-
-                    <div>
-                      <h3 className="text-xl font-bold text-[#171A24] leading-snug">
-                        {tier.name}
-                      </h3>
-                      <div className="mt-2 flex items-baseline gap-2 tabular-nums">
-                        <span className="text-[28px] sm:text-3xl font-bold text-[#171A24] tracking-tight">
-                          {tier.priceHeadline}
-                        </span>
-                      </div>
-                      <div className="text-[12.5px] font-semibold text-[#4B5565] mt-1">
-                        {tier.priceRange}
-                      </div>
-                      <div className="text-[12.5px] font-medium text-[#596273] mt-1.5 flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
-                        <span>{`Typical delivery: ${tier.deliveryTime}`}</span>
-                      </div>
-                    </div>
-
-                    <p className="text-[14px] text-[#4B5565] leading-relaxed">
-                      {tier.description}
-                    </p>
-
-                    <ul className="space-y-2.5 pt-3 border-t border-slate-900/[0.07]">
-                      {tier.features.map((feat) => (
-                        <li
-                          key={feat}
-                          className="flex items-start gap-2.5 text-[13.5px] text-[#171A24] leading-snug"
-                        >
-                          <CheckCircle2
-                            className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5"
-                            strokeWidth={1.9}
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <Link
-                    to={`/contact?package=${encodeURIComponent(tier.name)}`}
-                    className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14px] whitespace-nowrap ${
-                      tier.highlighted ? 'soft-cta-indigo' : 'soft-cta-dark'
+            {livePricingPlans.map((plan) => {
+              const staticMatch = PRICING_TIERS.find((t) =>
+                t.name.toLowerCase().includes((plan.name || '').toLowerCase().split(' ')[0])
+              );
+              const priceRange =
+                staticMatch && plan.price === staticMatch.priceHeadline
+                  ? staticMatch.priceRange
+                  : plan.deliveryTime;
+              const badgeLabel = plan.popular ? 'Most Popular' : '';
+              const tagline = plan.category === 'app' ? 'Full-Stack & AI' : plan.popular ? 'Most Requested' : 'Launch & Lead-Gen';
+              const ctaLabel = plan.popular ? 'Request Growth Demo' : plan.category === 'app' ? 'Discuss Custom Scope' : 'Request Starter Demo';
+              return (
+                <StaggerItem key={plan.id} className="h-full">
+                  <div
+                    className={`p-6 sm:p-8 flex flex-col justify-between text-left gap-6 h-full soft-card-hover ${
+                      plan.popular
+                        ? 'bento-surface ring-2 ring-[#5146D6]/25'
+                        : 'soft-card'
                     }`}
                   >
-                    <span>{tier.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  </Link>
-                </div>
-              </StaggerItem>
-            ))}
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                        <span className="font-semibold text-[#5146D6]">{tagline}</span>
+                        {badgeLabel && (
+                          <span className="font-semibold text-[#171A24]">{badgeLabel}</span>
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="text-xl font-bold text-[#171A24] leading-snug">
+                          {plan.name}
+                        </h3>
+                        <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                          <span className="text-[28px] sm:text-3xl font-bold text-[#171A24] tracking-tight">
+                            {plan.price}
+                          </span>
+                        </div>
+                        <div className="text-[12.5px] font-semibold text-[#4B5565] mt-1">
+                          {priceRange}
+                        </div>
+                        <div className="text-[12.5px] font-medium text-[#596273] mt-1.5 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
+                          <span>{`Typical delivery: ${plan.deliveryTime}`}</span>
+                        </div>
+                      </div>
+
+                      <p className="text-[14px] text-[#4B5565] leading-relaxed">
+                        {plan.subtitle}
+                      </p>
+
+                      <ul className="space-y-2.5 pt-3 border-t border-slate-900/[0.07]">
+                        {(plan.features || []).map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-start gap-2.5 text-[13.5px] text-[#171A24] leading-snug"
+                          >
+                            <CheckCircle2
+                              className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5"
+                              strokeWidth={1.9}
+                            />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      to={`/contact?package=${encodeURIComponent(plan.name)}`}
+                      className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14px] whitespace-nowrap ${
+                        plan.popular ? 'soft-cta-indigo' : 'soft-cta-dark'
+                      }`}
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    </Link>
+                  </div>
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>

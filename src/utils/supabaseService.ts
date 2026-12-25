@@ -318,57 +318,82 @@ export const supabaseService = {
     return success;
   },
 
+  // Helper to decode an audit ticket stored in client_inquiries (__AUDIT_META__:...)
+  mapInquiryToAuditLead(inq: any): WebsiteAuditLead | null {
+    const id = String(inq?.id || '');
+    const notes = String(inq?.notes || '');
+    const service = String(inq?.service_required || '');
+    if (
+      !id.startsWith('audit-') &&
+      !notes.includes('__AUDIT_META__:') &&
+      !service.toLowerCase().includes('audit fix request') &&
+      !service.toLowerCase().includes('audit remediation ticket')
+    ) {
+      return null;
+    }
+    let meta: any = {};
+    if (notes.includes('__AUDIT_META__:')) {
+      try {
+        meta = JSON.parse(notes.split('__AUDIT_META__:')[1].trim());
+      } catch {}
+    }
+    const rawStatus = String(meta.status || inq.status || 'new').toLowerCase();
+    const validStatus = (['new', 'contacted', 'in_progress', 'resolved', 'fixed', 'archived'].includes(rawStatus)
+      ? rawStatus
+      : 'new') as WebsiteAuditLead['status'];
+    const rawPriority = String(meta.priority || inq.priority || 'standard').toLowerCase();
+    const validPriority = (['standard', 'high', 'urgent_48h'].includes(rawPriority)
+      ? rawPriority
+      : 'standard') as WebsiteAuditLead['priority'];
+
+    return {
+      id: inq.id,
+      ticketNumber: meta.ticketNumber || `AUDIT-${String(inq.id).slice(-6).toUpperCase()}`,
+      clientName: inq.full_name || meta.clientName || 'Prospect',
+      businessName: inq.business_name || meta.businessName || undefined,
+      email: inq.email || meta.email || '',
+      phone: inq.phone || inq.whatsapp || meta.phone || '',
+      websiteUrl: meta.websiteUrl || '',
+      auditType: meta.auditType || 'Full SEO, Speed & Security Audit',
+      overallScore: Number(meta.overallScore ?? 0),
+      securityScore: Number(meta.securityScore ?? 0),
+      seoScore: Number(meta.seoScore ?? 0),
+      codeScore: Number(meta.codeScore ?? 0),
+      performanceScore: Number(meta.performanceScore ?? 0),
+      criticalIssuesCount: Number(meta.criticalIssuesCount ?? 0),
+      warningIssuesCount: Number(meta.warningIssuesCount ?? 0),
+      topIssues: Array.isArray(meta.topIssues) ? meta.topIssues : [],
+      missingKeywords: Array.isArray(meta.missingKeywords) ? meta.missingKeywords : [],
+      animationIssues: Array.isArray(meta.animationIssues) ? meta.animationIssues : [],
+      internalPages: Array.isArray(meta.internalPages) ? meta.internalPages : [],
+      clientNotes: meta.clientNotes || inq.message || '',
+      priority: validPriority,
+      status: validStatus,
+      createdAt: inq.created_at || meta.createdAt || new Date().toISOString(),
+    };
+  },
+
   // 1.1 WEBSITE AUDIT LEADS & BUG REMEDIATION REQUESTS
+  // Stored reliably inside existing Supabase `client_inquiries` table (`id: audit-*`, `__AUDIT_META__:{...}`)
+  // so no non-existent `audit_leads` table 404 ever occurs.
   async getWebsiteAuditLeads(): Promise<WebsiteAuditLead[]> {
     let supabaseAuditLeads: WebsiteAuditLead[] = [];
-    
-    // Check if table was already detected as unprovisioned in Supabase to avoid 404 network spam
-    const isTableDisabled = typeof window !== 'undefined' && sessionStorage.getItem('samaxon_audit_leads_table_disabled') === 'true';
 
-    if (checkHasKeys() && !isTableDisabled) {
+    if (checkHasKeys()) {
       try {
-        const { data, error, status } = await supabase
-          .from('audit_leads')
+        const { data, error } = await supabase
+          .from('client_inquiries')
           .select('*')
+          .ilike('id', 'audit-%')
           .order('created_at', { ascending: false });
 
-        if (status === 404 || (error && (error.code === '42P01' || error.message?.toLowerCase().includes('not found') || error.message?.toLowerCase().includes('does not exist')))) {
-          // Mark as unavailable to prevent further 404 console errors
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('samaxon_audit_leads_table_disabled', 'true');
-          }
-        } else if (error) {
-          logger.warn('Supabase fetch audit_leads non-fatal:', error.message);
-        } else if (data) {
-          supabaseAuditLeads = data.map((d: any) => ({
-            id: d.id,
-            ticketNumber: d.ticket_number || `AUDIT-${d.id.slice(0, 6)}`,
-            clientName: d.client_name,
-            businessName: d.business_name,
-            email: d.email,
-            phone: d.phone,
-            websiteUrl: d.website_url,
-            overallScore: d.overall_score || 0,
-            securityScore: d.security_score || 0,
-            seoScore: d.seo_score || 0,
-            codeScore: d.code_score || 0,
-            performanceScore: d.performance_score || 0,
-            criticalIssuesCount: d.critical_issues_count || 0,
-            warningIssuesCount: d.warning_issues_count || 0,
-            topIssues: d.top_issues || [],
-            missingKeywords: d.missing_keywords || [],
-            animationIssues: d.animation_issues || [],
-            internalPages: d.internal_pages || [],
-            clientNotes: d.client_notes || '',
-            priority: d.priority || 'standard',
-            status: d.status || 'new',
-            createdAt: d.created_at
-          }));
+        if (!error && Array.isArray(data)) {
+          supabaseAuditLeads = data
+            .map((row: any) => this.mapInquiryToAuditLead(row))
+            .filter((x: WebsiteAuditLead | null): x is WebsiteAuditLead => Boolean(x));
         }
       } catch (err) {
-        if (typeof window !== 'undefined') {
-          sessionStorage.setItem('samaxon_audit_leads_table_disabled', 'true');
-        }
+        logger.warn('Supabase fetch audit tickets from client_inquiries failed:', err);
       }
     }
 
@@ -382,9 +407,19 @@ export const supabaseService = {
       console.warn('Failed reading local audit leads:', e);
     }
 
+    let deletedIds = new Set<string>();
+    try {
+      const rawDel = localStorage.getItem('samaxon_deleted_audit_ids_v1');
+      if (rawDel) deletedIds = new Set(JSON.parse(rawDel));
+    } catch {}
+
     const auditMap = new Map<string, WebsiteAuditLead>();
-    localAuditLeads.forEach(item => auditMap.set(item.id, item));
-    supabaseAuditLeads.forEach(item => auditMap.set(item.id, item));
+    localAuditLeads.forEach(item => {
+      if (item && item.id && !deletedIds.has(item.id)) auditMap.set(item.id, item);
+    });
+    supabaseAuditLeads.forEach(item => {
+      if (item && item.id && !deletedIds.has(item.id)) auditMap.set(item.id, item);
+    });
 
     return Array.from(auditMap.values()).sort((a, b) => {
       return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
@@ -393,47 +428,57 @@ export const supabaseService = {
 
   async upsertWebsiteAuditLead(lead: WebsiteAuditLead): Promise<boolean> {
     let success = true;
-    const isTableDisabled = typeof window !== 'undefined' && sessionStorage.getItem('samaxon_audit_leads_table_disabled') === 'true';
 
-    if (checkHasKeys() && !isTableDisabled) {
+    if (checkHasKeys()) {
       try {
-        const payload = {
-          id: lead.id,
-          ticket_number: lead.ticketNumber,
-          client_name: lead.clientName,
-          business_name: lead.businessName || '',
+        const auditMeta = {
+          ticketNumber: lead.ticketNumber,
+          clientName: lead.clientName,
+          businessName: lead.businessName || '',
           email: lead.email,
           phone: lead.phone,
-          website_url: lead.websiteUrl,
-          overall_score: lead.overallScore,
-          security_score: lead.securityScore,
-          seo_score: lead.seoScore,
-          code_score: lead.codeScore,
-          performance_score: lead.performanceScore,
-          critical_issues_count: lead.criticalIssuesCount,
-          warning_issues_count: lead.warningIssuesCount,
-          top_issues: lead.topIssues || [],
-          missing_keywords: lead.missingKeywords || [],
-          animation_issues: lead.animationIssues || [],
-          internal_pages: lead.internalPages || [],
-          client_notes: lead.clientNotes || '',
+          websiteUrl: lead.websiteUrl,
+          auditType: lead.auditType || 'Full SEO, Speed & Security Audit',
+          overallScore: lead.overallScore,
+          securityScore: lead.securityScore,
+          seoScore: lead.seoScore,
+          codeScore: lead.codeScore,
+          performanceScore: lead.performanceScore,
+          criticalIssuesCount: lead.criticalIssuesCount,
+          warningIssuesCount: lead.warningIssuesCount,
+          topIssues: lead.topIssues || [],
+          missingKeywords: lead.missingKeywords || [],
+          animationIssues: lead.animationIssues || [],
+          internalPages: lead.internalPages || [],
+          clientNotes: lead.clientNotes || '',
           priority: lead.priority || 'standard',
           status: lead.status || 'new',
-          created_at: lead.createdAt || new Date().toISOString()
+          createdAt: lead.createdAt || new Date().toISOString(),
         };
 
-        const { error, status } = await supabase
-          .from('audit_leads')
-          .upsert(payload);
-        if (status === 404 || (error && (error.code === '42P01' || error.message?.toLowerCase().includes('not found') || error.message?.toLowerCase().includes('does not exist')))) {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('samaxon_audit_leads_table_disabled', 'true');
-          }
-        } else if (error) {
-          throw error;
+        const row = {
+          id: lead.id,
+          full_name: lead.clientName,
+          business_name: lead.businessName || lead.websiteUrl || 'Audit Request',
+          phone: lead.phone,
+          whatsapp: lead.phone,
+          email: lead.email,
+          service_required: `Website Audit Fix Request (${lead.auditType || 'Full Audit'})`,
+          city: 'Audit Desk',
+          message: lead.clientNotes || `Audit fix ticket #${lead.ticketNumber} for ${lead.websiteUrl}`,
+          status: lead.status || 'new',
+          priority: lead.priority === 'urgent_48h' ? 'urgent' : lead.priority === 'high' ? 'high' : 'medium',
+          notes: `Audit Ticket #${lead.ticketNumber}\n__AUDIT_META__:${JSON.stringify(auditMeta)}`,
+          assigned_to: '',
+          created_at: lead.createdAt || new Date().toISOString(),
+        };
+
+        const { error } = await supabase.from('client_inquiries').upsert(row);
+        if (error) {
+          logger.warn('Supabase upsert audit ticket failed:', error.message);
+          success = false;
         }
-      } catch (err) {
-        console.warn('Supabase write audit_leads skipped/local fallback active');
+      } catch {
         success = false;
       }
     }
@@ -458,26 +503,21 @@ export const supabaseService = {
 
   async deleteWebsiteAuditLead(id: string): Promise<boolean> {
     let success = true;
-    const isTableDisabled = typeof window !== 'undefined' && sessionStorage.getItem('samaxon_audit_leads_table_disabled') === 'true';
-
-    if (checkHasKeys() && !isTableDisabled) {
+    if (checkHasKeys()) {
       try {
-        const { error, status } = await supabase
-          .from('audit_leads')
-          .delete()
-          .eq('id', id);
-        if (status === 404 || (error && (error.code === '42P01' || error.message?.toLowerCase().includes('not found')))) {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem('samaxon_audit_leads_table_disabled', 'true');
-          }
-        } else if (error) {
-          throw error;
-        }
-      } catch (err) {
-        console.warn('Supabase delete audit_leads skipped/local delete used');
+        const { error } = await supabase.from('client_inquiries').delete().eq('id', id);
+        if (error) success = false;
+      } catch {
         success = false;
       }
     }
+
+    try {
+      const rawDel = localStorage.getItem('samaxon_deleted_audit_ids_v1');
+      const delSet = new Set<string>(rawDel ? JSON.parse(rawDel) : []);
+      delSet.add(id);
+      localStorage.setItem('samaxon_deleted_audit_ids_v1', JSON.stringify(Array.from(delSet)));
+    } catch {}
 
     try {
       const stored = localStorage.getItem('samaxon_audit_leads');
@@ -854,47 +894,54 @@ export const supabaseService = {
     return success;
   },
 
-  // 5. SERVICES
+  // 5. SERVICES (Supabase is single source of truth — never resurrect stale deleted localStorage rows)
   async getServices(): Promise<Service[]> {
-    let supabaseServices: Service[] = [];
     if (checkHasKeys()) {
       try {
         const { data, error } = await supabase
           .from('samaxon_services')
           .select('*');
-        if (error) throw error;
-        supabaseServices = (data || []) as Service[];
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const cleanRows = data as Service[];
+          try {
+            localStorage.setItem('samaxon_services', JSON.stringify(cleanRows));
+          } catch {}
+          return cleanRows;
+        }
       } catch (err) {
         console.warn('Supabase fetch services failed:', err);
       }
     }
 
-    // Local
-    let localServices: Service[] = [];
+    // Fallback to local cache only when Supabase is unreachable or empty
     try {
       const stored = localStorage.getItem('samaxon_services');
       if (stored) {
-        localServices = JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch (errLocal) {
       console.warn('Failed to parse local services:', errLocal);
     }
 
-    const serviceMap = new Map<string, Service>();
-    localServices.forEach(s => {
-      if (s && s.id) serviceMap.set(s.id, s);
-    });
-    supabaseServices.forEach(s => {
-      if (s && s.id) serviceMap.set(s.id, s);
-    });
-
-    return Array.from(serviceMap.values());
+    return [];
   },
 
   async upsertServices(services: Service[]): Promise<boolean> {
     let success = true;
+    const keepIds = new Set(services.map((s) => s.id).filter(Boolean));
     if (checkHasKeys()) {
       try {
+        // Delete any rows removed in Admin so DB & live site stay strictly synchronized
+        const { data: existing } = await supabase
+          .from('samaxon_services')
+          .select('id');
+        const removedIds = (existing || [])
+          .map((row: any) => row.id)
+          .filter((id: string) => id && !keepIds.has(id));
+        for (const remId of removedIds) {
+          await supabase.from('samaxon_services').delete().eq('id', remId);
+        }
         for (const srv of services) {
           await supabase
             .from('samaxon_services')
@@ -906,9 +953,12 @@ export const supabaseService = {
       }
     }
 
-    // Mirror to local storage
+    // Overwrite local mirror & broadcast live update event to Home / Services pages
     try {
       localStorage.setItem('samaxon_services', JSON.stringify(services));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('samaxon_services_updated'));
+      }
     } catch (errLocal) {
       console.warn('Backup sync services failed:', errLocal);
     }
@@ -1086,12 +1136,57 @@ export const supabaseService = {
 
   // 9. EVENT TRACKING & CRAWLERS LOGS
   async trackSiteEvent(eventType: string, metadata: any = {}) {
-    const ua = navigator.userAgent || '';
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+    const hostname = typeof window !== 'undefined' ? (window.location.hostname || '').toLowerCase() : '';
+    const pathname = typeof window !== 'undefined' ? (window.location.pathname || '').toLowerCase() : '';
+
+    const env =
+      !hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.local')
+        ? 'localhost'
+        : hostname === 'samaxon.site' || hostname === 'www.samaxon.site' || hostname.endsWith('.samaxon.site')
+        ? 'production'
+        : 'preview';
+
+    const isAdminEvent =
+      metadata?.is_admin === true ||
+      pathname.startsWith('/admin') ||
+      eventType.startsWith('admin_') ||
+      eventType.startsWith('update_') ||
+      eventType.startsWith('delete_');
+
+    // Never pollute production visitor analytics with localhost, preview, or admin browsing
+    const isPublicAnalyticsEvent = !isAdminEvent && (
+      eventType === 'page_view' ||
+      eventType === 'tool_usage' ||
+      eventType === 'portfolio_click' ||
+      eventType === 'service_page_view' ||
+      eventType === 'contact_form_start' ||
+      eventType === 'career_form_start' ||
+      eventType === 'whatsapp_click' ||
+      eventType === 'call_button_click'
+    );
+
+    if (isPublicAnalyticsEvent) {
+      let isAdminBrowser = false;
+      try {
+        isAdminBrowser = localStorage.getItem('samaxon_is_admin_browser') === 'true';
+      } catch {}
+      if (env !== 'production' || isAdminBrowser || pathname.startsWith('/admin')) {
+        return;
+      }
+    }
+
+    const enrichedMeta = {
+      ...metadata,
+      env,
+      is_admin: isAdminEvent,
+    };
+
     const isBot = /Googlebot|Bingbot|AhrefsBot|SemrushBot|FacebookExternalHit|Twitterbot|WhatsApp|GPTBot|ChatGPT-User|ClaudeBot|Claude-Web|Google-Extended|PerplexityBot/i.test(ua);
 
     if (checkHasKeys()) {
       try {
-        if (isBot) {
+        if (isBot && env === 'production') {
           const botName = ua.match(/(Googlebot|Bingbot|AhrefsBot|SemrushBot|FacebookExternalHit|Twitterbot|WhatsApp|GPTBot|ChatGPT-User|ClaudeBot|Claude-Web|Google-Extended|PerplexityBot)/i)?.[0] || 'Unknown Bot';
           await supabase
             .from('crawler_logs')
@@ -1106,52 +1201,55 @@ export const supabaseService = {
           return;
         }
 
-        let browser = 'Other';
-        if (ua.includes('Chrome')) browser = 'Chrome';
-        else if (ua.includes('Safari')) browser = 'Safari';
-        else if (ua.includes('Firefox')) browser = 'Firefox';
-        else if (ua.includes('Edge')) browser = 'Edge';
+        // Only write admin audit actions to localStorage (or Supabase if explicitly an admin action), keep site_events clean
+        if (!isBot && !(env !== 'production' && eventType === 'page_view')) {
+          let browser = 'Other';
+          if (ua.includes('Chrome')) browser = 'Chrome';
+          else if (ua.includes('Safari')) browser = 'Safari';
+          else if (ua.includes('Firefox')) browser = 'Firefox';
+          else if (ua.includes('Edge')) browser = 'Edge';
 
-        let deviceType = 'Desktop';
-        if (/Tablet|iPad/i.test(ua)) deviceType = 'Tablet';
-        else if (/Mobi|Android|iPhone/i.test(ua)) deviceType = 'Mobile';
+          let deviceType = 'Desktop';
+          if (/Tablet|iPad/i.test(ua)) deviceType = 'Tablet';
+          else if (/Mobi|Android|iPhone/i.test(ua)) deviceType = 'Mobile';
 
-        await supabase
-          .from('site_events')
-          .insert({
-            id: `eve-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-            event_type: eventType,
-            page_url: window.location.href,
-            referrer: document.referrer || 'Direct',
-            user_agent: ua,
-            device_type: deviceType,
-            browser: browser,
-            country: 'India',
-            city: 'Mumbai',
-            metadata: metadata,
-            created_at: new Date().toISOString()
-          });
+          await supabase
+            .from('site_events')
+            .insert({
+              id: `eve-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+              event_type: eventType,
+              page_url: window.location.href,
+              referrer: document.referrer || 'Direct',
+              user_agent: ua,
+              device_type: deviceType,
+              browser: browser,
+              country: 'India',
+              city: '',
+              metadata: enrichedMeta,
+              created_at: new Date().toISOString()
+            });
+        }
       } catch (err) {
         console.warn('Telemetry event database insertion failed:', err);
       }
     }
 
-    // Local mirror of activity log / site event
+    // Local mirror of activity log
     try {
       const storedStr = localStorage.getItem('samaxon_activity_logs');
       const logs = storedStr ? JSON.parse(storedStr) : [];
       const newLog = {
         id: `act-${Date.now()}`,
-        adminUserName: metadata?.name || metadata?.email || 'Visitor Address',
-        adminUserRole: metadata?.role || 'Guest',
+        adminUserName: enrichedMeta?.name || enrichedMeta?.email || 'Visitor Session',
+        adminUserRole: enrichedMeta?.role || (isAdminEvent ? 'Admin' : 'Guest'),
         actionType: eventType.toUpperCase(),
-        entityType: metadata?.page || 'Site Routing',
+        entityType: enrichedMeta?.page || 'Site Routing',
         entityId: `eve-${Date.now()}`,
-        description: `Triggered event: "${eventType}" from browser. Path: ${window.location.hash || window.location.pathname}`,
+        description: `Triggered event: "${eventType}" (${env}). Path: ${window.location.hash || window.location.pathname}`,
         createdAt: new Date().toISOString()
       };
       logs.unshift(newLog);
-      localStorage.setItem('samaxon_activity_logs', JSON.stringify(logs));
+      localStorage.setItem('samaxon_activity_logs', JSON.stringify(logs.slice(0, 200)));
     } catch (errLocal) {
       console.warn('Backup local storage activity log failed:', errLocal);
     }

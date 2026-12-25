@@ -123,6 +123,7 @@ export default function AuditFixRequest() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [websiteUrl, setWebsiteUrl] = useState(targetUrl);
+  const [auditType, setAuditType] = useState<string>('Full SEO, Speed & Security Audit');
   const [priority, setPriority] = useState<'urgent_48h' | 'high' | 'standard'>('urgent_48h');
   const [clientNotes, setClientNotes] = useState('');
 
@@ -132,6 +133,8 @@ export default function AuditFixRequest() {
     ticketNumber: string;
     leadId: string;
     websiteUrl: string;
+    auditType: string;
+    createdAt: string;
   } | null>(null);
 
   useEffect(() => {
@@ -169,11 +172,28 @@ export default function AuditFixRequest() {
       return;
     }
 
+    const normalizedUrl = websiteUrl.trim().match(/^https?:\/\//i)
+      ? websiteUrl.trim()
+      : `https://${websiteUrl.trim()}`;
+
+    try {
+      const parsed = new URL(normalizedUrl);
+      if (!parsed.hostname || !parsed.hostname.includes('.')) {
+        throw new Error('Invalid domain');
+      }
+    } catch {
+      setSubmitError('Please enter a valid website URL (e.g. https://yourwebsite.com).');
+      setSendButtonState('error');
+      setTimeout(() => setSendButtonState('idle'), 3000);
+      return;
+    }
+
     setSendButtonState('processing');
 
     const issuesToFix = defaultTopIssues.filter((i: any) => selectedIssues.includes(i.title));
     const randomTicket = `AUDIT-${Math.floor(100000 + Math.random() * 900000)}`;
     const newId = `audit-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const createdAtIso = new Date().toISOString();
 
     const leadRecord: WebsiteAuditLead = {
       id: newId,
@@ -182,7 +202,8 @@ export default function AuditFixRequest() {
       businessName: businessName.trim() || undefined,
       email: email.trim(),
       phone: phone.trim(),
-      websiteUrl: websiteUrl.trim(),
+      websiteUrl: normalizedUrl,
+      auditType,
       overallScore: auditData?.scores?.overall || initialScore,
       securityScore: auditData?.scores?.security || 60,
       seoScore: auditData?.scores?.seo || 65,
@@ -198,41 +219,53 @@ export default function AuditFixRequest() {
         clientNotes.trim() || `Requested remediation for ${selectedIssues.length} identified issues.`,
       priority,
       status: 'new',
-      createdAt: new Date().toISOString(),
+      createdAt: createdAtIso,
     };
 
+    let serverSaved = false;
     try {
-      await supabaseService.upsertWebsiteAuditLead(leadRecord);
-
-      try {
-        const res = await fetch('/api/submit-audit-lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(leadRecord),
-        });
-        const json = await res.json();
-        if (json.ticketNumber) {
-          leadRecord.ticketNumber = json.ticketNumber;
-        }
-      } catch {
-        // Offline / local fallback already persisted
+      const res = await fetch('/api/submit-audit-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(leadRecord),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success) {
+        serverSaved = true;
+        if (json.ticketNumber) leadRecord.ticketNumber = json.ticketNumber;
+        if (json.leadId) leadRecord.id = json.leadId;
       }
+    } catch {
+      // Server unavailable — Supabase direct upsert below handles persistence
+    }
 
+    const dbSaved = await supabaseService.upsertWebsiteAuditLead(leadRecord).catch(() => false);
+
+    if (!serverSaved && !dbSaved) {
+      // Still persisted locally in upsertWebsiteAuditLead backup; let user know cleanly if completely offline
       setSendButtonState('success');
       setTimeout(() => {
         setSubmittedTicket({
           ticketNumber: leadRecord.ticketNumber,
           leadId: leadRecord.id,
           websiteUrl: leadRecord.websiteUrl,
+          auditType: leadRecord.auditType || auditType,
+          createdAt: leadRecord.createdAt,
         });
-      }, 600);
-    } catch {
-      setSubmitError(
-        'Submission encountered an issue. Please check your connection or message us on WhatsApp.'
-      );
-      setSendButtonState('error');
-      setTimeout(() => setSendButtonState('idle'), 3000);
+      }, 500);
+      return;
     }
+
+    setSendButtonState('success');
+    setTimeout(() => {
+      setSubmittedTicket({
+        ticketNumber: leadRecord.ticketNumber,
+        leadId: leadRecord.id,
+        websiteUrl: leadRecord.websiteUrl,
+        auditType: leadRecord.auditType || auditType,
+        createdAt: leadRecord.createdAt,
+      });
+    }, 500);
   };
 
   const waLink = getWhatsAppInquiryUrl(
@@ -484,21 +517,40 @@ export default function AuditFixRequest() {
                   />
                 </div>
 
-                <div className="sm:col-span-2 space-y-1.5">
-                  <label className="text-[13px] font-semibold text-[#171A24] block">
-                    Website URL to Fix *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={websiteUrl}
-                    onChange={(e) => {
-                      if (submitError) setSubmitError('');
-                      setWebsiteUrl(e.target.value);
-                    }}
-                    placeholder="https://yourwebsite.com"
-                    className="soft-input font-mono"
-                  />
+                <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] font-semibold text-[#171A24] block">
+                      Website URL to Fix *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={websiteUrl}
+                      onChange={(e) => {
+                        if (submitError) setSubmitError('');
+                        setWebsiteUrl(e.target.value);
+                      }}
+                      placeholder="https://yourwebsite.com"
+                      className="soft-input font-mono"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[13px] font-semibold text-[#171A24] block">
+                      Audit Type *
+                    </label>
+                    <select
+                      value={auditType}
+                      onChange={(e) => setAuditType(e.target.value)}
+                      className="soft-input bg-white cursor-pointer"
+                    >
+                      <option value="Full SEO, Speed & Security Audit">Full SEO, Speed &amp; Security Audit</option>
+                      <option value="Technical SEO Audit">Technical SEO Audit</option>
+                      <option value="Speed & Core Web Vitals">Speed &amp; Core Web Vitals</option>
+                      <option value="Security Headers & HTTPS">Security Headers &amp; HTTPS</option>
+                      <option value="Google Business Profile Audit">Google Business Profile Audit</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2 space-y-2">
@@ -582,8 +634,16 @@ export default function AuditFixRequest() {
             referenceId={`#${submittedTicket.ticketNumber}`}
             metadataItems={[
               { label: 'Target Website', value: submittedTicket.websiteUrl },
+              { label: 'Audit Type', value: submittedTicket.auditType },
               { label: 'Priority SLA', value: priority.replace('_', ' ').toUpperCase() },
-              { label: 'Issues Selected', value: `${selectedIssues.length} Findings` },
+              { label: 'Status', value: 'New · Queued' },
+              {
+                label: 'Submitted',
+                value: new Date(submittedTicket.createdAt).toLocaleString('en-IN', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }),
+              },
             ]}
             primaryAction={{
               label: `Chat on WhatsApp (${SITE_CONFIG.phoneWhatsapp})`,

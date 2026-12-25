@@ -39,6 +39,7 @@ import {
 } from 'recharts';
 import { Lead, JobApplication } from '../../types';
 import { getAuditHistory } from '../../utils/auditEngine/auditHistory';
+import { classifyLeads } from '../../utils/leadClassification';
 import RollingNumber from '../../components/ui/RollingNumber';
 
 interface DashboardTabProps {
@@ -98,15 +99,23 @@ export default function DashboardTab({
   onNavigateTo,
 }: DashboardTabProps) {
   const [timeframe, setTimeframe] = useState<TimeframeKey>('30d');
-  const hasRealRecords = leads.length > 0 || careers.length > 0 || activityLogs.length > 0;
+  const realLeads = useMemo(() => {
+    const classMap = classifyLeads(leads);
+    return leads.filter((l) => {
+      const c = classMap.get(l.id);
+      return c && !c.isAuditTicket && !c.isTest && !c.isDuplicate && !c.isHidden;
+    });
+  }, [leads]);
+
+  const hasRealRecords = realLeads.length > 0 || careers.length > 0 || activityLogs.length > 0;
   const [showPreviewData, setShowPreviewData] = useState<boolean>(!hasRealRecords);
 
   // Sync preview toggle if real records arrive
   useEffect(() => {
-    if (leads.length > 0 || careers.length > 0) {
+    if (realLeads.length > 0 || careers.length > 0) {
       setShowPreviewData(false);
     }
-  }, [leads.length, careers.length]);
+  }, [realLeads.length, careers.length]);
 
   const auditHistory = useMemo(() => getAuditHistory(), []);
 
@@ -120,12 +129,12 @@ export default function DashboardTab({
   }, [timeframe]);
 
   const filteredLeads = useMemo(() => {
-    if (!cutoffMs) return leads;
-    return leads.filter((l) => {
+    if (!cutoffMs) return realLeads;
+    return realLeads.filter((l) => {
       const ts = l.createdAt ? new Date(l.createdAt).getTime() : Date.now();
       return ts >= cutoffMs;
     });
-  }, [leads, cutoffMs]);
+  }, [realLeads, cutoffMs]);
 
   const filteredCareers = useMemo(() => {
     if (!cutoffMs) return careers;

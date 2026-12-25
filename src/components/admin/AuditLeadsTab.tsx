@@ -44,6 +44,7 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
               email: l.email,
               phone: l.phone,
               websiteUrl: l.website_url || l.websiteUrl,
+              auditType: l.audit_type || l.auditType || 'Full SEO, Speed & Security Audit',
               overallScore: l.overall_score || l.overallScore || 50,
               securityScore: l.security_score || l.securityScore || 50,
               seoScore: l.seo_score || l.seoScore || 50,
@@ -337,10 +338,10 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
                         </span>
                       </div>
 
-                      <span className="text-[11px] font-mono text-[#8C96A8] tabular-nums">
-                        {new Date(lead.createdAt).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric'
+                      <span className="text-[11px] font-mono text-[#8C96A8] tabular-nums shrink-0">
+                        {new Date(lead.createdAt).toLocaleString('en-IN', {
+                          dateStyle: 'short',
+                          timeStyle: 'short'
                         })}
                       </span>
                     </div>
@@ -355,6 +356,10 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
                             ({lead.businessName})
                           </span>
                         )}
+                      </div>
+
+                      <div className="text-[11px] font-semibold text-[#5B6475]">
+                        {lead.auditType || 'Full SEO, Speed & Security Audit'}
                       </div>
 
                       <div className="flex items-center gap-1.5 text-xs text-[#6355E8] font-mono break-all font-semibold">
@@ -494,8 +499,11 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
                       <span>{selectedLead.websiteUrl}</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </a>
+                    <div className="text-xs font-semibold text-[#171A24]">
+                      Audit Type: <span className="text-[#6355E8]">{selectedLead.auditType || 'Full SEO, Speed & Security Audit'}</span>
+                    </div>
                     <div className="text-[11px] font-mono text-[#5B6475] tabular-nums">
-                      Submitted: {new Date(selectedLead.createdAt).toLocaleString('en-US', {
+                      Submitted: {new Date(selectedLead.createdAt).toLocaleString('en-IN', {
                         dateStyle: 'medium',
                         timeStyle: 'short'
                       })}
