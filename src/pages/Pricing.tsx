@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowRight, ChevronDown, MessageCircle } from 'lucide-react';
 import SEO from '../components/SEO';
+import ScrollReveal from '../components/ui/ScrollReveal';
+import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 
 const PRICING_TIERS = [
@@ -110,67 +112,64 @@ export default function Pricing() {
           </p>
         </section>
 
-        {/* 3 Pricing Tiers Grid */}
-        <section aria-label="Pricing tiers" className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
-          {PRICING_TIERS.map((tier) => (
-            <article
-              key={tier.id}
-              className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left transition-transform duration-200 hover:-translate-y-0.5 ${
-                tier.featured
-                  ? 'bg-white border-2 border-[#6355E8]/30 shadow-[0_18px_38px_-14px_rgba(99,85,232,0.22),0_2px_6px_rgba(15,23,42,0.04)] mt-1 sm:mt-0'
-                  : 'bento-surface'
-              }`}
-            >
-              <div className="space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 pb-0.5">
-                  <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5A6475] shrink-0">
-                    {tier.timeline}
-                  </span>
-                  {tier.featured && (
-                    <span className="soft-pill-indigo px-3 py-1 rounded-full text-[11.5px] font-semibold text-white shrink-0 shadow-xs">
-                      Most Popular
-                    </span>
-                  )}
-                </div>
+        {/* 3 Pricing Tiers Grid (2 cols on tablet, 3 cols on desktop) */}
+        <section aria-label="Pricing tiers">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
+            {PRICING_TIERS.map((tier) => (
+              <StaggerItem key={tier.id} className="h-full">
+                <article
+                  className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left h-full soft-card-hover ${
+                    tier.featured
+                      ? 'bg-white border-2 border-[#5146D6]/30 shadow-[0_18px_38px_-14px_rgba(81,70,214,0.2),0_2px_6px_rgba(15,23,42,0.04)]'
+                      : 'bento-surface'
+                  }`}
+                >
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                      <span className="font-semibold text-[#4B5565]">{tier.timeline}</span>
+                      {tier.featured && (
+                        <span className="font-semibold text-[#5146D6]">Most Popular</span>
+                      )}
+                    </div>
 
-                <div className="space-y-2 pt-1">
-                  <h2 className="text-[20px] font-bold text-[#161922] leading-snug">
-                    {tier.name}
-                  </h2>
-                  <div className="text-[28px] sm:text-[30px] font-bold text-[#161922] tracking-[-0.03em]">
-                    {tier.price}
+                    <div className="space-y-2 pt-1">
+                      <h2 className="text-[20px] font-bold text-[#171A24] leading-snug">
+                        {tier.name}
+                      </h2>
+                      <div className="text-[28px] sm:text-[30px] font-bold text-[#171A24] tracking-tight tabular-nums">
+                        {tier.price}
+                      </div>
+                      <div className="text-[12.5px] font-semibold text-[#5146D6]">
+                        {tier.priceRange}
+                      </div>
+                      <p className="text-[14.5px] text-[#4B5565] leading-relaxed">
+                        {tier.subtitle}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2.5 pt-4 border-t border-slate-900/[0.07]">
+                      {tier.features.map((feature) => (
+                        <li key={feature} className="flex items-start gap-2.5 text-[14px] text-[#171A24]">
+                          <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="text-xs font-semibold text-[#6355E8]">
-                    {tier.priceRange}
-                  </div>
-                  <p className="text-[14.5px] text-[#5A6475] leading-relaxed">
-                    {tier.subtitle}
-                  </p>
-                </div>
 
-                <ul className="space-y-2.5 pt-4 border-t border-slate-900/[0.06]">
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[14px] text-[#161922]">
-                      <CheckCircle2 className="w-4 h-4 text-[#27C393] shrink-0 mt-0.5" strokeWidth={1.75} />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link
-                to={`/contact?service=${encodeURIComponent(tier.name)}&budget=${encodeURIComponent(tier.budgetParam)}`}
-                className={
-                  tier.featured
-                    ? 'soft-cta-indigo w-full py-3.5 px-5 text-[14.5px]'
-                    : 'soft-cta-dark w-full py-3.5 px-5 text-[14.5px]'
-                }
-              >
-                <span>{tier.ctaLabel}</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={2} />
-              </Link>
-            </article>
-          ))}
+                  <Link
+                    to={`/contact?service=${encodeURIComponent(tier.name)}&budget=${encodeURIComponent(tier.budgetParam)}`}
+                    className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14.5px] whitespace-nowrap ${
+                      tier.featured ? 'soft-cta-indigo' : 'soft-cta-dark'
+                    }`}
+                  >
+                    <span>{tier.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  </Link>
+                </article>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </section>
 
         {/* Clean FAQ Accordion in Soft-3D White Cards */}
@@ -226,27 +225,29 @@ export default function Pricing() {
         </section>
 
         {/* Direct WhatsApp Clarification Strip */}
-        <section className="soft-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-left">
-          <div className="space-y-1">
-            <h3 className="text-[19px] font-semibold text-[#161922]">
-              Unsure which tier fits your requirement?
-            </h3>
-            <p className="text-[14.5px] text-[#5A6475]">
-              Send us a quick voice note or message on WhatsApp and we will reply with an honest scope estimate.
-            </p>
-          </div>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="soft-pill px-5 py-3 text-[14px] font-semibold text-[#161922] shrink-0 self-start sm:self-center inline-flex items-center gap-2.5"
-          >
-            <span className="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
-              <MessageCircle className="w-4 h-4 text-emerald-600" strokeWidth={2} />
-            </span>
-            <span>WhatsApp {SITE_CONFIG.phoneWhatsapp}</span>
-          </a>
-        </section>
+        <ScrollReveal>
+          <section className="soft-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-left">
+            <div className="space-y-1">
+              <h3 className="text-[19px] font-semibold text-[#171A24]">
+                Unsure which tier fits your requirement?
+              </h3>
+              <p className="text-[14.5px] text-[#4B5565]">
+                Send us a quick voice note or message on WhatsApp and we will reply with an honest scope estimate.
+              </p>
+            </div>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="soft-pill min-h-[44px] px-5 py-2.5 text-[14px] font-semibold text-[#171A24] shrink-0 self-start sm:self-center inline-flex items-center gap-2.5 whitespace-nowrap"
+            >
+              <span className="w-7 h-7 rounded-full bg-emerald-500/15 text-[#0D8A65] flex items-center justify-center shrink-0">
+                <MessageCircle className="w-4 h-4 text-[#0D8A65]" strokeWidth={2} />
+              </span>
+              <span>{`WhatsApp ${SITE_CONFIG.phoneWhatsapp}`}</span>
+            </a>
+          </section>
+        </ScrollReveal>
       </div>
     </div>
   );

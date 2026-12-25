@@ -1,6 +1,13 @@
 // SamaXon Premium Real-Time Analytics Tracker
 // Captures authentic visitor telemetry and click states. Tied directly to Database states.
-import { supabaseService } from './supabaseService';
+async function safeTrackEvent(eventType: string, payload?: Record<string, any>) {
+  try {
+    const { supabaseService } = await import('./supabaseService');
+    await supabaseService.trackSiteEvent(eventType, payload);
+  } catch {
+    // Non-blocking telemetry — ignore network/preview errors cleanly
+  }
+}
 
 export interface AnalyticsData {
   pageViews: number;
@@ -41,7 +48,7 @@ export const analytics = {
 
   // Record a real-time page view
   async trackPageView(pageName: string) {
-    await supabaseService.trackSiteEvent('page_view', { page: pageName });
+    await safeTrackEvent('page_view', { page: pageName });
     const stats = this.getStats();
     stats.pageViews += 1;
     stats.chartData[6] = (stats.chartData[6] || 0) + 1;
@@ -51,7 +58,7 @@ export const analytics = {
 
   // Record a form interaction start
   async trackFormStart() {
-    await supabaseService.trackSiteEvent('contact_form_start');
+    await safeTrackEvent('contact_form_start');
     const stats = this.getStats();
     stats.formStarts += 1;
     this.saveStats(stats);
@@ -60,7 +67,7 @@ export const analytics = {
 
   // Record career form interaction start
   async trackCareerFormStart() {
-    await supabaseService.trackSiteEvent('career_form_start');
+    await safeTrackEvent('career_form_start');
     const stats = this.getStats();
     stats.formStarts += 1;
     this.saveStats(stats);
@@ -69,7 +76,7 @@ export const analytics = {
 
   // Record successful submission
   async trackFormSubmit() {
-    await supabaseService.trackSiteEvent('contact_form_submit');
+    await safeTrackEvent('contact_form_submit');
     const stats = this.getStats();
     stats.formSubmits += 1;
     this.saveStats(stats);
@@ -78,7 +85,7 @@ export const analytics = {
 
   // Same for careers
   async trackCareerFormSubmit() {
-    await supabaseService.trackSiteEvent('career_form_submit');
+    await safeTrackEvent('career_form_submit');
     const stats = this.getStats();
     stats.formSubmits += 1;
     this.saveStats(stats);
@@ -87,7 +94,7 @@ export const analytics = {
 
   // Record WhatsApp bypass click
   async trackWhatsAppClick() {
-    await supabaseService.trackSiteEvent('whatsapp_click');
+    await safeTrackEvent('whatsapp_click');
     const stats = this.getStats();
     stats.whatsappClickouts += 1;
     this.saveStats(stats);
@@ -96,7 +103,7 @@ export const analytics = {
 
   // Record Call click
   async trackCallClick() {
-    await supabaseService.trackSiteEvent('call_button_click');
+    await safeTrackEvent('call_button_click');
     const stats = this.getStats();
     stats.callClicks = (stats.callClicks || 0) + 1;
     this.saveStats(stats);
@@ -105,21 +112,21 @@ export const analytics = {
 
   // Portfolio click
   async trackPortfolioClick(projectId: string) {
-    await supabaseService.trackSiteEvent('portfolio_click', { projectId });
+    await safeTrackEvent('portfolio_click', { projectId });
   },
 
   // Service page view
   async trackServicePageView(serviceId: string) {
-    await supabaseService.trackSiteEvent('service_page_view', { serviceId });
+    await safeTrackEvent('service_page_view', { serviceId });
   },
 
   // Admin logs
   async trackAdminLogin(email: string) {
-    await supabaseService.trackSiteEvent('admin_login', { email });
+    await safeTrackEvent('admin_login', { email });
   },
 
   async trackAdminLogout() {
-    await supabaseService.trackSiteEvent('admin_logout');
+    await safeTrackEvent('admin_logout');
   },
 
   // Dynamically compile active database analytics.
@@ -192,10 +199,6 @@ export const analytics = {
 };
 
 export function trackToolUsage(toolId: string) {
-  try {
-    supabaseService.trackSiteEvent('tool_usage', { toolId });
-  } catch {
-    // non-blocking telemetry
-  }
+  void safeTrackEvent('tool_usage', { toolId });
 }
 

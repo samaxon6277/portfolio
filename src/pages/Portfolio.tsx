@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, CheckCircle2 } from 'lucide-react';
 import SEO from '../components/SEO';
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
+import ScrollReveal from '../components/ui/ScrollReveal';
+import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { SHOWCASE_PROJECTS, ShowcaseCategory, ShowcaseProject } from '../data/projects';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 
@@ -61,82 +63,83 @@ export default function Portfolio() {
         </section>
 
         {/* Showcase Cards Grid */}
-        <section aria-label="Project showcase grid" className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {visibleProjects.map((project) => (
-            <article
-              key={project.id}
-              className="bento-surface p-5 sm:p-6 flex flex-col justify-between gap-6 text-left transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <div className="space-y-5">
-                <ProjectMockupFrame project={project} />
+        <section aria-label="Project showcase grid">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {visibleProjects.map((project) => (
+              <StaggerItem key={project.id} className="h-full">
+                <article className="bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between gap-6 text-left h-full">
+                  <div className="space-y-5">
+                    <ProjectMockupFrame project={project} />
 
-                <div className="space-y-2.5 px-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#161922]">
-                      {project.statusLabel}
-                    </span>
-                    <span className="text-[12.5px] font-medium text-[#8E98A8]">{project.sector}</span>
+                    <div className="space-y-2.5 px-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#596273]">
+                        <span className="font-semibold text-[#171A24]">
+                          {project.statusLabel}
+                        </span>
+                        <span className="font-medium">{project.sector}</span>
+                      </div>
+
+                      <h2 className="text-[21px] font-semibold text-[#171A24] leading-snug">
+                        {project.title}
+                      </h2>
+
+                      <p className="text-[14.5px] text-[#4B5565] leading-relaxed">
+                        {project.summary}
+                      </p>
+
+                      <ul className="space-y-1.5 pt-1">
+                        {project.highlights.slice(0, 2).map((point) => (
+                          <li key={point} className="flex items-start gap-2 text-[13.5px] text-[#171A24]">
+                            <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
 
-                  <h2 className="text-[21px] font-semibold text-[#161922] leading-snug">
-                    {project.title}
-                  </h2>
+                  <div className="mt-auto px-1 pt-4 border-t border-slate-900/[0.07] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#596273]">
+                      {project.techStack.map((tech, idx) => (
+                        <span key={tech} className="inline-flex items-center gap-2.5">
+                          <span>{tech}</span>
+                          {idx < project.techStack.length - 1 && <span aria-hidden="true">·</span>}
+                        </span>
+                      ))}
+                    </div>
 
-                  <p className="text-[14.5px] text-[#5A6475] leading-relaxed">
-                    {project.summary}
-                  </p>
-
-                  <ul className="space-y-1.5 pt-1">
-                    {project.highlights.slice(0, 2).map((point) => (
-                      <li key={point} className="flex items-start gap-2 text-[13.5px] text-[#161922]">
-                        <CheckCircle2 className="w-4 h-4 text-[#27C393] shrink-0 mt-0.5" strokeWidth={1.75} />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="px-1 pt-4 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {project.techStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="soft-pill-inset px-2.5 py-1 text-[11.5px] text-[#5A6475]"
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="soft-pill min-h-[42px] px-4 py-2 text-[13.5px] text-[#171A24] cursor-pointer whitespace-nowrap"
                     >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  className="soft-pill px-4 py-2 text-[13.5px] text-[#161922]"
-                >
-                  <span>View Live Demo</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#5B7CFA]" strokeWidth={2} />
-                </button>
-              </div>
-            </article>
-          ))}
+                      <span>View Live Demo</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={2} />
+                    </button>
+                  </div>
+                </article>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
         </section>
 
         {/* Bottom Custom Demo CTA */}
-        <section className="soft-card p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 text-left">
-          <div className="space-y-1.5 max-w-xl">
-            <h2 className="text-[22px] sm:text-[26px] font-bold text-[#161922]">
-              Want to see a custom demo tailored to your own business?
-            </h2>
-            <p className="text-[15px] text-[#5A6475]">
-              Share a quick brief and we will send you a private, clickable preview built around your brand within 48 hours.
-            </p>
-          </div>
-          <Link to="/contact" className="soft-cta-dark px-6 py-3.5 text-[14.5px] shrink-0 self-start md:self-center">
-            <span>Request Free 48h Demo</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={2} />
-          </Link>
-        </section>
+        <ScrollReveal>
+          <section className="soft-card p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6 text-left">
+            <div className="space-y-1.5 max-w-xl">
+              <h2 className="text-[22px] sm:text-[26px] font-bold text-[#171A24]">
+                Want to see a custom demo tailored to your own business?
+              </h2>
+              <p className="text-[15px] text-[#4B5565]">
+                Share a quick brief and we will send you a private, clickable preview built around your brand within 48 hours.
+              </p>
+            </div>
+            <Link to="/contact" className="soft-cta-dark min-h-[48px] px-6 py-3 text-[14.5px] shrink-0 self-start md:self-center whitespace-nowrap">
+              <span>Request Free 48h Demo</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+            </Link>
+          </section>
+        </ScrollReveal>
       </div>
 
       <ProjectPreviewModal project={selectedProject} onClose={() => setSelectedProject(null)} />

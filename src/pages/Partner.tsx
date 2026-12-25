@@ -28,6 +28,8 @@ import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import { CustomSlider } from '../components/ui/CustomSlider';
 import RollingNumber from '../components/ui/RollingNumber';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
+import SlidingPillTrack from '../components/ui/SlidingPillTrack';
+import ScrollReveal from '../components/ui/ScrollReveal';
 import { Lead } from '../types';
 
 const PARTNER_FAQS = [
@@ -206,10 +208,10 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
 
               <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12]">
                 Turn your business network into{' '}
-                <span className="text-[#6355E8]">high-trust referral revenue.</span>
+                <span className="text-[#5146D6]">high-trust referral revenue.</span>
               </h1>
 
-              <p className="text-[16px] text-[#5B6475] leading-relaxed max-w-2xl">
+              <p className="text-[16px] text-[#4B5565] leading-relaxed max-w-2xl">
                 Know a founder, clinic, hospitality group, or growing brand looking for a custom website, mobile app, or AI workflow? Introduce them to SamaXon. We build a clickable 48-hour demo to close the deal, and you earn up to 20% commission.
               </p>
 
@@ -272,7 +274,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       <div className="text-[13.5px] font-bold text-[#171A24]">
                         48-Hour Demo Closes Deals Fast
                       </div>
-                      <div className="text-[12px] text-[#5B6475]">
+                      <div className="text-[12px] text-[#4B5565]">
                         Your referrals see live software before paying
                       </div>
                     </div>
@@ -289,7 +291,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 scroll-mt-24" id="commission-calculator">
         <div id="commission" className="scroll-mt-24" />
-        <div className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
+        <ScrollReveal className="bento-surface p-4 sm:p-10 lg:p-12 space-y-6 sm:space-y-8 overflow-x-clip">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <span className="section-eyebrow block">Interactive Earnings Estimator</span>
@@ -298,59 +300,77 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
               </h2>
             </div>
 
-            {/* Category Toggle Track */}
-            <div className="soft-inset p-1.5 rounded-full inline-flex items-center gap-1.5 self-start">
-              <button
-                type="button"
-                onClick={() => setCommissionCategory('web_app')}
-                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
-                  commissionCategory === 'web_app'
-                    ? 'soft-inset-active text-[#171A24]'
-                    : 'soft-pill text-[#5B6475]'
-                }`}
-              >
-                Web &amp; Mobile Apps (15%)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCommissionCategory('ai_automation')}
-                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
-                  commissionCategory === 'ai_automation'
-                    ? 'soft-inset-active text-[#171A24]'
-                    : 'soft-pill text-[#5B6475]'
-                }`}
-              >
-                AI &amp; Custom SaaS (20%)
-              </button>
-            </div>
+            {/* Zero-Glitch Sliding Category Toggle Track */}
+            <SlidingPillTrack
+              items={[
+                {
+                  id: 'web_app',
+                  ariaLabel: 'Web and Mobile Apps (15% commission)',
+                  label: (
+                    <>
+                      <span className="sm:hidden">Web &amp; Apps (15%)</span>
+                      <span className="hidden sm:inline">Web &amp; Mobile Apps (15%)</span>
+                    </>
+                  ),
+                },
+                {
+                  id: 'ai_automation',
+                  ariaLabel: 'AI and Custom SaaS (20% commission)',
+                  label: (
+                    <>
+                      <span className="sm:hidden">AI &amp; SaaS (20%)</span>
+                      <span className="hidden sm:inline">AI &amp; Custom SaaS (20%)</span>
+                    </>
+                  ),
+                },
+              ]}
+              activeId={commissionCategory}
+              onChange={(id) => setCommissionCategory(id as 'web_app' | 'ai_automation')}
+              ariaLabel="Commission tier category"
+              insetY={4}
+              trackClassName="soft-inset p-1 rounded-full grid grid-cols-2 sm:inline-flex items-center gap-1 w-full sm:w-auto sm:self-start max-w-full"
+              pillClassName="rounded-full bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.12),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
+              buttonClassName="min-h-[44px] justify-center px-2.5 sm:px-4 py-2 rounded-full text-[12px] sm:text-[12.5px] font-semibold"
+              activeButtonClassName="text-[#171A24] font-bold"
+              inactiveButtonClassName="text-[#4B5565] hover:text-[#171A24]"
+            />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
             {/* Left Controls */}
-            <div className="lg:col-span-7 soft-card p-6 sm:p-8 space-y-7 flex flex-col justify-between">
-              <div className="space-y-6">
+            <div className="lg:col-span-7 soft-card p-4 sm:p-8 space-y-6 sm:space-y-7 flex flex-col justify-between min-w-0">
+              <div className="space-y-6 sm:space-y-7">
                 {/* Slider 1: Referrals per month */}
-                <div className="space-y-2">
+                <div className="space-y-1">
                   <CustomSlider
+                    id="partner-referrals-slider"
                     label="Closed Referrals Per Month"
                     min={1}
                     max={15}
                     step={1}
                     value={referralsPerMonth}
                     onChange={setReferralsPerMonth}
-                    valueSuffix=" deals / mo"
+                    formatValue={(val) => `${val} ${val === 1 ? 'deal' : 'deals'} / mo`}
+                    showTicks={false}
                   />
-                  <div className="flex justify-between text-[11.5px] text-[#8C96A8]">
-                    <span>1 referral/mo</span>
-                    <span>5 referrals/mo</span>
-                    <span>10 referrals/mo</span>
-                    <span>15 referrals/mo</span>
+                  <div className="flex justify-between text-[11.5px] text-[#596273] px-2.5 tabular-nums">
+                    <span>
+                      <span className="sm:hidden">1/mo</span>
+                      <span className="hidden sm:inline">1 referral/mo</span>
+                    </span>
+                    <span className="hidden sm:inline">5 referrals/mo</span>
+                    <span className="hidden sm:inline">10 referrals/mo</span>
+                    <span>
+                      <span className="sm:hidden">15/mo</span>
+                      <span className="hidden sm:inline">15 referrals/mo</span>
+                    </span>
                   </div>
                 </div>
 
                 {/* Slider 2: Average Project Value */}
                 <div className="space-y-3">
                   <CustomSlider
+                    id="partner-deal-value-slider"
                     label="Average Client Project Value (INR)"
                     min={15000}
                     max={500000}
@@ -358,6 +378,9 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                     value={avgProjectValue}
                     onChange={setAvgProjectValue}
                     formatValue={(val) => formatINR(val)}
+                    minLabel="₹15,000"
+                    maxLabel="₹5,00,000"
+                    showTicks={false}
                   />
 
                   {/* Preset Quick Pills */}
@@ -369,10 +392,10 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                           key={preset.label}
                           type="button"
                           onClick={() => setAvgProjectValue(preset.value)}
-                          className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all cursor-pointer ${
+                          className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-full text-[12px] font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer ${
                             active
-                              ? 'soft-inset-active text-[#6355E8]'
-                              : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
+                              ? 'soft-inset-active text-[#5146D6] font-bold'
+                              : 'soft-pill text-[#4B5565] hover:text-[#171A24]'
                           }`}
                         >
                           {preset.label}
@@ -383,77 +406,79 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                 </div>
               </div>
 
-              <div className="pt-5 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#5B6475]">
+              <div className="pt-5 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#4B5565]">
                 <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
+                  <ShieldCheck className="w-4 h-4 text-[#0D8A65] shrink-0" strokeWidth={2} />
                   <span>Direct UPI / Bank transfer within 48 hours of client invoice</span>
                 </span>
-                <span className="font-mono font-semibold text-[#171A24]">
-                  Rate: {Math.round(commissionRate * 100)}%
+                <span className="font-mono font-semibold text-[#171A24] tabular-nums">
+                  {`Rate: ${Math.round(commissionRate * 100)}%`}
                 </span>
               </div>
             </div>
 
             {/* Right Payout Output Bento */}
-            <div className="lg:col-span-5 rounded-[24px] bg-[#EEF0F4] p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)] flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-5 rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)] flex flex-col justify-between space-y-4 min-w-0">
               <div className="space-y-3">
-                <div className="soft-card p-5 flex items-center justify-between">
-                  <div>
-                    <span className="text-[12px] font-semibold text-[#8C96A8] block">
+                <div className="soft-card p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden">
+                  <div className="min-w-0">
+                    <span className="text-[12px] font-semibold text-[#596273] block">
                       Commission Per Closed Deal
                     </span>
-                    <div className="text-2xl font-bold text-[#171A24] mt-0.5 tabular-nums">
-                      <RollingNumber value={payoutPerDeal} prefix="₹" />
+                    <div className="text-[22px] sm:text-2xl font-bold text-[#171A24] mt-0.5 tabular-nums min-w-[7ch] whitespace-nowrap">
+                      <RollingNumber value={payoutPerDeal} prefix="₹" durationMs={660} staggerMs={36} />
                     </div>
                   </div>
-                  <span className="soft-pill-inset px-3 py-1 text-[12px] font-semibold text-[#6355E8]">
-                    <RollingNumber value={Math.round(commissionRate * 100)} suffix="% Share" />
+                  <span className="soft-pill-inset px-3 py-1 text-[12px] font-sans font-semibold tracking-[-0.01em] text-[#5146D6] whitespace-nowrap shrink-0">
+                    <RollingNumber value={Math.round(commissionRate * 100)} suffix="% Share" durationMs={520} staggerMs={32} />
                   </span>
                 </div>
 
-                <div className="soft-pill-indigo rounded-[20px] p-6 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-semibold uppercase tracking-wider text-white/85">
+                <div className="soft-pill-indigo rounded-[20px] p-5 sm:p-6 space-y-1.5 overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold uppercase tracking-wider text-white/85">
                       Estimated Monthly Payout
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11px] font-bold tabular-nums">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11.5px] font-sans font-bold tracking-[-0.01em] tabular-nums whitespace-nowrap shrink-0">
                       <RollingNumber
                         value={referralsPerMonth}
                         suffix={referralsPerMonth === 1 ? ' Deal / Mo' : ' Deals / Mo'}
+                        durationMs={480}
+                        staggerMs={30}
                       />
                     </span>
                   </div>
-                  <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight tabular-nums">
-                    <RollingNumber value={monthlyEarnings} prefix="₹" />
+                  <div className="text-[28px] sm:text-4xl lg:text-[32px] xl:text-4xl font-bold text-white tracking-tight tabular-nums min-w-[8ch] whitespace-nowrap">
+                    <RollingNumber value={monthlyEarnings} prefix="₹" durationMs={680} staggerMs={40} />
                   </div>
                   <p className="text-[12.5px] text-white/85">
                     Credited directly to your bank account or UPI ID
                   </p>
                 </div>
 
-                <div className="soft-pill-mint rounded-[20px] p-5 flex items-center justify-between">
-                  <div>
+                <div className="soft-pill-mint rounded-[20px] p-4 sm:p-5 flex items-center justify-between gap-3 overflow-hidden">
+                  <div className="min-w-0">
                     <span className="text-[11.5px] font-semibold uppercase tracking-wider text-white/90 block">
                       Projected Annual Partner Income
                     </span>
-                    <div className="text-2xl font-bold text-white mt-0.5 tabular-nums">
-                      <RollingNumber value={annualEarnings} prefix="₹" suffix=" / yr" />
+                    <div className="text-[19px] sm:text-2xl lg:text-[21px] xl:text-2xl font-bold text-white mt-0.5 tabular-nums min-w-[9ch] whitespace-nowrap">
+                      <RollingNumber value={annualEarnings} prefix="₹" suffix=" / yr" durationMs={720} staggerMs={38} />
                     </div>
                   </div>
-                  <TrendingUp className="w-7 h-7 text-white/90" strokeWidth={2} />
+                  <TrendingUp className="w-6 h-6 sm:w-7 sm:h-7 text-white/90 shrink-0" strokeWidth={2} />
                 </div>
               </div>
 
               <a
                 href="#partner-registration-form"
-                className="soft-cta-dark w-full py-3.5 text-[14px]"
+                className="soft-cta-dark min-h-[48px] w-full py-3.5 text-[14px]"
               >
                 <span>Lock In Your Partner Code</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={2} />
               </a>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================

@@ -162,9 +162,9 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
                 <span className="w-5 h-5 rounded-full soft-orb inline-flex items-center justify-center shrink-0">
                   <Sparkles className="w-3 h-3 text-white" strokeWidth={2.2} />
                 </span>
-                <span>{allTools.length} Free Browser Tools</span>
+                <span>{`${allTools.length} Free Browser Tools`}</span>
               </span>
-              <span className="text-[#5B6475] text-xs hidden sm:inline font-medium">
+              <span className="text-[#4B5565] text-xs hidden sm:inline font-medium">
                 100% Client-Side Privacy · Zero Sign-Up Required
               </span>
             </div>
@@ -173,10 +173,8 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
               Free Web, SEO &amp; Developer Tools
             </h1>
 
-            <p className="text-sm sm:text-base text-[#5B6475] leading-relaxed">
-              Practical browser utilities for founders, designers, and engineers — image optimizers,
-              PDF suites, technical SEO/GEO/AEO auditors, and developer sandboxes running directly
-              in your browser.
+            <p className="text-sm sm:text-base text-[#4B5565] leading-relaxed">
+              {'Practical browser utilities for founders, designers, and engineers — image optimizers, PDF suites, technical SEO/GEO/AEO auditors, and developer sandboxes running directly in your browser.'}
             </p>
           </div>
 
@@ -244,9 +242,8 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
 
               {/* Results count & reset */}
               <div className="flex items-center justify-between md:justify-end gap-3 text-xs">
-                <span className="text-[#5B6475]">
-                  Showing <strong className="text-[#171A24]">{filteredTools.length}</strong> of{' '}
-                  {allTools.length} tools
+                <span className="text-[#4B5565] whitespace-nowrap">
+                  <span>{`Showing ${filteredTools.length} of ${allTools.length} tools`}</span>
                 </span>
                 {(selectedCategory !== 'all' || searchQuery) && (
                   <button
@@ -405,9 +402,8 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
               <h3 className="text-sm font-bold font-display text-[#171A24]">
                 No Logins or Paywalls
               </h3>
-              <p className="text-xs text-[#5B6475] leading-relaxed">
-                Open, unrestricted access to all {allTools.length} digital instruments with zero watermarks or
-                account walls.
+              <p className="text-xs text-[#4B5565] leading-relaxed">
+                {`Open, unrestricted access to all ${allTools.length} digital instruments — 100% client-side with zero watermarks, no uploads, no tracking, and no accounts required.`}
               </p>
             </div>
           </div>

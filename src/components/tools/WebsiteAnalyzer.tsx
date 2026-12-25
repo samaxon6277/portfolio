@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -707,7 +707,7 @@ function AnalyzerScoreRing({ score, size = 132 }: { score: number; size?: number
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-display font-bold text-[#171A24] tabular-nums leading-none">
-          <RollingNumber value={score} />
+          <RollingNumber value={score} animateOnMount durationMs={720} staggerMs={45} />
         </span>
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] mt-1 font-semibold">
           / 100
@@ -724,6 +724,9 @@ export default function WebsiteAnalyzer() {
   const [loading, setLoading] = useState(false);
   const [scanStep, setScanStep] = useState(0);
   const [error, setError] = useState('');
+  const [urlError, setUrlError] = useState('');
+  const [scanShakeKey, setScanShakeKey] = useState(0);
+  const urlInputRef = useRef<HTMLInputElement>(null);
   const [report, setReport] = useState<ComprehensiveAuditReport | null>(null);
   const [activeTab, setActiveTab] = useState<AuditTabId>('overview');
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -758,14 +761,59 @@ export default function WebsiteAnalyzer() {
     'Computing weighted severity scores, impact ratings & executive action plan...',
   ];
 
+  const validateAndNormalizeUrl = (raw: string): { normalized: string | null; error?: string } => {
+    const cleaned = raw.trim();
+    if (!cleaned) {
+      return {
+        normalized: null,
+        error: 'Please enter a website URL to run the audit (for example, samaxon.site).',
+      };
+    }
+    if (/\s/.test(cleaned)) {
+      return {
+        normalized: null,
+        error: 'URLs cannot contain spaces. Try a domain like samaxon.site or https://stripe.com.',
+      };
+    }
+    const candidate = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+    try {
+      const parsed = new URL(candidate);
+      const hostname = parsed.hostname || '';
+      if (!hostname.includes('.') || hostname.startsWith('.') || hostname.endsWith('.')) {
+        return {
+          normalized: null,
+          error: 'Please enter a valid domain name (for example, samaxon.site or example.com).',
+        };
+      }
+      return { normalized: parsed.toString() };
+    } catch {
+      return {
+        normalized: null,
+        error: 'Please enter a valid website URL (for example, https://samaxon.site).',
+      };
+    }
+  };
+
   const handleAnalyze = async (e: React.FormEvent, overrideUrl?: string) => {
     if (e) e.preventDefault();
-    const targetToScan = (overrideUrl ?? url).trim();
-    if (!targetToScan) return;
+    const rawTarget = (overrideUrl ?? url).trim();
+    const validation = validateAndNormalizeUrl(rawTarget);
 
+    if (!validation.normalized) {
+      setError('');
+      setUrlError(validation.error || 'Please enter a valid website URL.');
+      setScanShakeKey((prev) => prev + 1);
+      window.setTimeout(() => {
+        urlInputRef.current?.focus();
+      }, 10);
+      return;
+    }
+
+    const targetToScan = validation.normalized;
     if (overrideUrl) setUrl(overrideUrl);
 
     setLoading(true);
+    setUrlError('');
     setError('');
     setReport(null);
     setScanStep(0);
@@ -960,81 +1008,114 @@ export default function WebsiteAnalyzer() {
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#171A24] tracking-tight">
               Deep Technical, Performance, SEO &amp; Security Audit
             </h2>
-            <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              Inspect real HTTP headers, multi-page crawl paths, JavaScript bundles, visual asset
-              optimization (IMG/Picture/SVG), Core Web Vitals, and prioritized engineering
-              remediation plans.
+            <p className="text-[#4B5565] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+              {'Inspect real HTTP headers, multi-page crawl paths, JavaScript bundles, visual asset optimization (IMG/Picture/SVG), Core Web Vitals, and prioritized engineering remediation plans.'}
             </p>
           </div>
 
           <form onSubmit={(e) => handleAnalyze(e)} noValidate className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-grow">
-                <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="Enter URL (e.g. samaxon.site)"
-                  className="soft-input w-full !pl-12 pr-4 py-4 text-sm sm:text-base font-medium"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="soft-pill-primary px-8 py-4 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer shrink-0"
+            <div className="space-y-2">
+              <div
+                key={scanShakeKey}
+                className={`flex flex-col sm:flex-row gap-3 ${
+                  urlError && scanShakeKey > 0 ? 'animate-sx-shake' : ''
+                }`}
               >
-                {loading ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Running Deep Scan...</span>
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-4 h-4" />
-                    <span>Run Full Audit</span>
-                  </>
-                )}
-              </button>
+                <div className="relative flex-grow">
+                  <Globe className="w-5 h-5 text-[#5146D6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    ref={urlInputRef}
+                    id="analyzer-url-input"
+                    type="url"
+                    inputMode="url"
+                    value={url}
+                    aria-invalid={Boolean(urlError)}
+                    aria-describedby={urlError ? 'analyzer-url-error' : undefined}
+                    onChange={(e) => {
+                      setUrl(e.target.value);
+                      if (urlError) setUrlError('');
+                      if (error) setError('');
+                    }}
+                    placeholder="Enter URL (e.g. samaxon.site)"
+                    className={`soft-input w-full !pl-12 pr-4 py-4 text-sm sm:text-base font-medium ${
+                      urlError
+                        ? '!border-rose-400 !bg-rose-50/60 focus:!border-rose-500 focus:!shadow-[0_0_0_3.5px_rgba(225,29,72,0.14)]'
+                        : ''
+                    }`}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="soft-pill-primary min-h-[52px] px-8 py-4 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 disabled:opacity-60 cursor-pointer shrink-0"
+                >
+                  {loading ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Running Deep Scan...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="w-4 h-4" />
+                      <span>Run Full Audit</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {urlError && (
+                <div
+                  id="analyzer-url-error"
+                  role="alert"
+                  className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-[13px] font-medium text-left animate-fade-in"
+                >
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" strokeWidth={2} />
+                  <span>{urlError}</span>
+                </div>
+              )}
             </div>
 
             {/* Crawl Configuration & Recent History Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-              {/* Custom Tactile Toggle Switch for Multi-Page Crawl */}
+              {/* Custom Tactile GPU-Animated Toggle Switch for Multi-Page Crawl */}
               <button
                 type="button"
                 role="switch"
                 aria-checked={crawlMultiPage}
                 onClick={() => setCrawlMultiPage(!crawlMultiPage)}
-                className="inline-flex items-center gap-3 text-xs text-[#5B6475] cursor-pointer select-none group"
+                className="min-h-[40px] inline-flex items-center gap-3 text-xs text-[#4B5565] cursor-pointer select-none group"
               >
                 <span
-                  className={`w-10 h-5.5 rounded-full p-0.5 transition-colors duration-200 flex items-center ${
+                  className={`relative w-10 h-6 rounded-full p-1 transition-colors duration-200 ease-out inline-flex items-center shrink-0 ${
                     crawlMultiPage
-                      ? 'bg-[#6355E8] justify-end'
-                      : 'bg-[#E9ECF1] border border-slate-900/[0.08] justify-start'
+                      ? 'bg-[#5146D6]'
+                      : 'bg-[#DFE4EC] border border-slate-900/[0.08]'
                   }`}
                 >
-                  <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
+                  <span
+                    className={`w-4 h-4 rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.22)] block transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      crawlMultiPage ? 'translate-x-4' : 'translate-x-0'
+                    }`}
+                  />
                 </span>
-                <span className="font-semibold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+                <span className="font-semibold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
                   Multi-Page Discovery Crawl
                 </span>
-                <span className="text-[11px] text-[#8C95A6] hidden sm:inline">
+                <span className="text-[11px] text-[#596273] hidden sm:inline">
                   (Scans homepage + key internal routes &amp; sitemap.xml)
                 </span>
               </button>
 
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#8C95A6]">
-                <span className="font-mono uppercase tracking-wider text-[10px] font-semibold">
-                  Quick Scan:
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#596273]">
+                <span className="font-mono uppercase tracking-[0.06em] text-[11px] font-semibold mr-0.5">
+                  {'Quick Scan:'}
                 </span>
                 {['samaxon.site', 'stripe.com', 'linear.app', 'vercel.com'].map((sample) => (
                   <button
                     key={sample}
                     type="button"
                     onClick={() => handleAnalyze(null as any, sample)}
-                    className="px-3 py-1 rounded-full bg-white hover:text-[#6355E8] text-[#171A24] font-semibold border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] transition-all cursor-pointer"
+                    className="min-h-[36px] px-3 py-1 rounded-full bg-white hover:text-[#5146D6] text-[#171A24] font-semibold border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] active:scale-[0.97] transition-all cursor-pointer"
                   >
                     {sample}
                   </button>

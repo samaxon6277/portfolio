@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useScrollLock } from '../utils/useScrollLock';
+import { COOKIE_BANNER_EVENT } from '../components/CookieConsent';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -87,6 +88,18 @@ export const useCustomUi = (): CustomUiContextValue => {
 
 export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [cookieBarVisible, setCookieBarVisible] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? Boolean((window as any).__samaxonCookieBannerVisible) : false
+  );
+
+  useEffect(() => {
+    const handleCookieChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ visible?: boolean }>).detail;
+      setCookieBarVisible(Boolean(detail?.visible));
+    };
+    window.addEventListener(COOKIE_BANNER_EVENT, handleCookieChange);
+    return () => window.removeEventListener(COOKIE_BANNER_EVENT, handleCookieChange);
+  }, []);
 
   const [confirmState, setConfirmState] = useState<{
     isOpen: boolean;
@@ -222,10 +235,13 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     >
       {children}
 
-      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Tactile Soft-3D Light Cards + Optimistic Undo Action) */}
+      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Bottom-right unobtrusive placement above floating controls & cookie bar) */}
       <div
         aria-live="polite"
-        className="fixed bottom-5 right-5 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"
+        style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className={`fixed inset-x-4 sm:inset-x-auto sm:right-5 sm:w-full sm:max-w-sm z-[9999] flex flex-col gap-2.5 pointer-events-none transition-[bottom] duration-250 ease-out ${
+          cookieBarVisible ? 'bottom-[158px] sm:bottom-[118px]' : 'bottom-[74px] sm:bottom-[76px]'
+        }`}
       >
         <AnimatePresence>
           {toasts.map((toast) => {

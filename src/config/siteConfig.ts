@@ -69,9 +69,9 @@ export const SITE_CONFIG: SiteConfig = {
     countryCode: 'IN',
   },
   social: {
-    linkedin: 'https://linkedin.com/company/samaxon',
+    linkedin: 'https://www.linkedin.com/in/mohd-samar-97782a458/',
     twitter: 'https://twitter.com/samaxon_studio',
-    instagram: 'https://instagram.com/samaxon_studio',
+    instagram: 'https://www.instagram.com/samaxon.digital/',
     telegram: 'https://t.me/samaxon_studio',
     github: 'https://github.com/samaxon-studio',
   },
@@ -127,7 +127,7 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
       '@id': `${SITE_CONFIG.baseUrl}/#organization`,
       name: SITE_CONFIG.name,
       url: SITE_CONFIG.baseUrl,
-      logo: `${SITE_CONFIG.baseUrl}/favicon.svg`,
+      logo: `${SITE_CONFIG.baseUrl}/assets/brand/samaxon-logo.png?v=5`,
       image: `${SITE_CONFIG.baseUrl}/og-image.jpg`,
       email: SITE_CONFIG.contactEmail,
       telephone: SITE_CONFIG.phoneWhatsapp,
@@ -337,31 +337,31 @@ export function getLiveWebsiteSettings(): DynamicWebsiteSettings {
 
   return {
     brandName: adminSettings.brandName || SITE_CONFIG.name,
-    logoUrl: adminSettings.logoUrl || 'S',
-    logoType:
-      adminSettings.logoType ||
-      (adminSettings.logoUrl && adminSettings.logoUrl.length > 5 ? 'image' : 'monogram'),
-    logoText: adminSettings.logoText || 'S',
+    logoUrl:
+      adminSettings.logoUrl &&
+      adminSettings.logoUrl.trim() !== '' &&
+      adminSettings.logoUrl.trim() !== 'S' &&
+      adminSettings.logoUrl.trim() !== '/assets/brand/samaxon-logo.webp'
+        ? adminSettings.logoUrl
+        : '/assets/brand/samaxon-logo.webp?v=5',
+    logoType: 'image',
+    logoText: adminSettings.logoText || 'SamaXon',
     logoScale: adminSettings.logoScale !== undefined ? adminSettings.logoScale : 1.0,
     logoOffsetX: adminSettings.logoOffsetX !== undefined ? adminSettings.logoOffsetX : 0,
     logoOffsetY: adminSettings.logoOffsetY !== undefined ? adminSettings.logoOffsetY : 0,
     logoRotation: adminSettings.logoRotation !== undefined ? adminSettings.logoRotation : 0,
     logoBorderRadius:
       adminSettings.logoBorderRadius !== undefined ? adminSettings.logoBorderRadius : 12,
-    logoPadding: adminSettings.logoPadding !== undefined ? adminSettings.logoPadding : 4,
+    logoPadding: adminSettings.logoPadding !== undefined ? adminSettings.logoPadding : 0,
     logoBrightness:
       adminSettings.logoBrightness !== undefined ? adminSettings.logoBrightness : 100,
     logoContrast: adminSettings.logoContrast !== undefined ? adminSettings.logoContrast : 100,
     logoBgEnabled:
-      adminSettings.logoBgEnabled !== undefined
-        ? adminSettings.logoBgEnabled
-        : adminSettings.logoType === 'image'
-        ? false
-        : true,
-    logoBgColor: adminSettings.logoBgColor || '#171A24',
+      adminSettings.logoBgEnabled !== undefined ? adminSettings.logoBgEnabled : false,
+    logoBgColor: adminSettings.logoBgColor || '#08183A',
     logoBorderEnabled:
-      adminSettings.logoBorderEnabled !== undefined ? adminSettings.logoBorderEnabled : true,
-    faviconUrl: adminSettings.faviconUrl || '/favicon.svg',
+      adminSettings.logoBorderEnabled !== undefined ? adminSettings.logoBorderEnabled : false,
+    faviconUrl: adminSettings.faviconUrl || '/favicon.svg?v=5',
     contactEmail:
       adminSettings.contactEmail &&
       !adminSettings.contactEmail.includes('build@') &&
@@ -380,8 +380,16 @@ export function getLiveWebsiteSettings(): DynamicWebsiteSettings {
     cityRegion: adminSettings.cityRegion || 'Delhi-NCR, India',
     address: adminSettings.address || 'Delhi-NCR, India',
     telegramLink: adminSettings.telegramLink || SITE_CONFIG.social.telegram,
-    linkedinLink: adminSettings.linkedinLink || SITE_CONFIG.social.linkedin,
-    instagramLink: adminSettings.instagramLink || SITE_CONFIG.social.instagram,
+    linkedinLink:
+      adminSettings.linkedinLink &&
+      !adminSettings.linkedinLink.includes('linkedin.com/company/samaxon')
+        ? adminSettings.linkedinLink
+        : SITE_CONFIG.social.linkedin,
+    instagramLink:
+      adminSettings.instagramLink &&
+      !adminSettings.instagramLink.includes('instagram.com/samaxon_studio')
+        ? adminSettings.instagramLink
+        : SITE_CONFIG.social.instagram,
     maintenanceMode: Boolean(adminSettings.maintenanceMode),
     globalCtaText: adminSettings.globalCtaText || 'Get 48h Demo',
     footerText:

@@ -25,12 +25,12 @@ import Services from './pages/Services';
 import Portfolio from './pages/Portfolio';
 import Pricing from './pages/Pricing';
 import About from './pages/About';
-import Contact from './pages/Contact';
-import Partner from './pages/Partner';
-import Careers from './pages/Careers';
-import AuditFixRequest from './pages/AuditFixRequest';
 
-// Lazy-load secondary, content, tools, and isolated admin routes
+// Lazy-load form-backed, secondary, content, tools, and isolated admin routes
+const Contact = lazy(() => import('./pages/Contact'));
+const Partner = lazy(() => import('./pages/Partner'));
+const Careers = lazy(() => import('./pages/Careers'));
+const AuditFixRequest = lazy(() => import('./pages/AuditFixRequest'));
 const SamaXonEdge = lazy(() => import('./pages/SamaXonEdge'));
 const ClientControl = lazy(() => import('./pages/ClientControl'));
 const LegalPages = lazy(() => import('./pages/LegalPages'));
@@ -244,7 +244,7 @@ function MainAppContent() {
 
   return (
     <div
-      className="flex flex-col min-h-screen bg-[#EEF0F4] text-[#171A24] selection:bg-[#6355E8]/15 selection:text-[#171A24] relative overflow-x-hidden"
+      className="flex flex-col min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] selection:bg-[#6355E8]/15 selection:text-[#171A24] relative overflow-x-clip"
       id="app-viewport"
     >
       {/* Floating Soft-3D Pill Navbar */}
@@ -256,10 +256,11 @@ function MainAppContent() {
       {/* Non-Overlapping Soft-3D Cookie Consent */}
       <CookieConsent />
 
-      {/* Main Viewport — Direct rendering without AnimatePresence opacity exit delay */}
+      {/* Main Viewport — Crisp GPU fade+rise entrance on route change with guaranteed scroll-to-top */}
       <main className="flex-grow">
-        <Suspense fallback={<PageLoadingFallback />}>
-          <Routes location={location}>
+        <div key={location.pathname} className="animate-route-enter">
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
@@ -457,6 +458,7 @@ function MainAppContent() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </div>
       </main>
 
       {/* Soft-3D Bento Global Footer */}

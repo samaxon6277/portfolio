@@ -1,6 +1,14 @@
-import React, { ReactNode } from 'react';
-import { motion, Variants } from 'motion/react';
-import { usePrefersReducedMotion, useIsMobile, EASING } from '../../utils/motion';
+import React, { ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion, useIsMobile } from '../../utils/motion';
+
+interface StaggerContextValue {
+  visible: boolean;
+  staggerMs: number;
+  initialDelayMs: number;
+  registerIndex: () => number;
+}
+
+const StaggerContext = createContext<StaggerContextValue | null>(null);
 
 export interface StaggerContainerProps {
   children: ReactNode;
@@ -13,21 +21,88 @@ export interface StaggerContainerProps {
 }
 
 /**
- * Clean List Stagger Container (Track 3.6 — Apple / Linear Craft Standard)
- * - 35ms stagger per item (capped at 45ms so multi-card grids never exceed 240ms total delay)
- * - Subtle 8px upward slide + fade in 220ms cubic-bezier(0.22, 1, 0.36, 1)
+ * Reliable GPU-composited Stagger Container for grids and card lists.
+ * Uses IntersectionObserver + immediate viewport check + safety fallback so
+ * items never stay stuck hidden in sandboxed preview iframes.
  */
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
-  staggerDelay = 0.035,
+  staggerDelay = 0.065,
   initialDelay = 0,
-  threshold = 0.1,
+  threshold = 0.01,
   once = true,
   id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const ref = useRef<HTMLDivElement>(null);
+  const indexCounterRef = useRef(0);
+  const [isVisible, setIsVisible] = useState<boolean>(() => prefersReduced);
+
+  // Reset counter on render so child indices remain deterministic
+  indexCounterRef.current = 0;
+
+  useEffect(() => {
+    if (prefersReduced) {
+      setIsVisible(true);
+      return;
+    }
+
+    const el = ref.current;
+    if (!el) return;
+
+    const reveal = () => setIsVisible(true);
+
+    const checkInView = () => {
+      const rect = el.getBoundingClientRect();
+      const viewH = window.innerHeight || document.documentElement.clientHeight || 900;
+      if (rect.top < viewH + 80 && rect.bottom > -80) {
+        reveal();
+        return true;
+      }
+      return false;
+    };
+
+    if (checkInView()) return;
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 900)) {
+              reveal();
+              if (once && observer) observer.disconnect();
+            } else if (!once) {
+              setIsVisible(false);
+            }
+          }
+        },
+        {
+          root: null,
+          rootMargin: '0px 0px 80px 0px',
+          threshold: Math.min(0.15, Math.max(0.01, threshold)),
+        }
+      );
+      observer.observe(el);
+    }
+
+    const onScroll = () => {
+      if (checkInView() && once && observer) {
+        observer.disconnect();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const safetyTimer = window.setTimeout(reveal, 1600);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(safetyTimer);
+    };
+  }, [prefersReduced, threshold, once]);
 
   if (prefersReduced) {
     return (
@@ -37,34 +112,22 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     );
   }
 
-  const cappedStagger = Math.min(0.045, staggerDelay);
-
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: isMobile ? Math.min(cappedStagger, 0.035) : cappedStagger,
-        delayChildren: Math.min(0.12, initialDelay),
-      },
-    },
-  };
+  const staggerMs = Math.round(Math.min(0.09, Math.max(0.03, isMobile ? Math.min(staggerDelay, 0.05) : staggerDelay)) * 1000);
+  const initialDelayMs = Math.round(Math.max(0, initialDelay) * 1000);
 
   return (
-    <motion.div
-      id={id}
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{
-        once,
-        amount: isMobile ? 0.04 : threshold,
-        margin: '0px 0px -16px 0px',
+    <StaggerContext.Provider
+      value={{
+        visible: isVisible,
+        staggerMs,
+        initialDelayMs,
+        registerIndex: () => indexCounterRef.current++,
       }}
-      variants={containerVariants}
     >
-      {children}
-    </motion.div>
+      <div ref={ref} id={id} className={className}>
+        {children}
+      </div>
+    </StaggerContext.Provider>
   );
 };
 
@@ -73,6 +136,7 @@ export interface StaggerItemProps {
   className?: string;
   direction?: 'up' | 'down' | 'left' | 'right' | 'scale' | 'blur';
   distance?: number;
+  index?: number;
   id?: string;
 }
 
@@ -80,12 +144,19 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   className = '',
   direction = 'up',
-  distance = 8,
+  distance = 18,
+  index,
   id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
+  const ctx = useContext(StaggerContext);
+  const indexRef = useRef<number | null>(null);
 
-  if (prefersReduced) {
+  if (indexRef.current === null) {
+    indexRef.current = index !== undefined ? index : ctx ? ctx.registerIndex() : 0;
+  }
+
+  if (prefersReduced || !ctx) {
     return (
       <div id={id} className={className}>
         {children}
@@ -93,36 +164,41 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     );
   }
 
-  const clampedDistance = Math.min(12, distance);
+  const itemIndex = Math.min(indexRef.current, 6);
+  const delayMs = ctx.initialDelayMs + Math.min(360, itemIndex * ctx.staggerMs);
+  const dist = Math.min(24, distance);
 
-  const itemVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      y:
-        direction === 'up' || direction === 'blur'
-          ? clampedDistance
-          : direction === 'down'
-          ? -clampedDistance
-          : 0,
-      x: direction === 'left' ? -clampedDistance : direction === 'right' ? clampedDistance : 0,
-      scale: direction === 'scale' ? 0.96 : direction === 'blur' ? 0.98 : 1,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      x: 0,
-      scale: 1,
-      transition: {
-        duration: 0.22,
-        ease: EASING.outQuint,
-      },
-    },
+  const getHiddenTransform = () => {
+    switch (direction) {
+      case 'down':
+        return `translate3d(0, -${dist}px, 0)`;
+      case 'left':
+        return `translate3d(-${dist}px, 0, 0)`;
+      case 'right':
+        return `translate3d(${dist}px, 0, 0)`;
+      case 'scale':
+        return 'translate3d(0, 12px, 0) scale(0.96)';
+      case 'blur':
+        return `translate3d(0, ${dist * 0.75}px, 0) scale(0.98)`;
+      case 'up':
+      default:
+        return `translate3d(0, ${dist}px, 0)`;
+    }
   };
 
   return (
-    <motion.div id={id} className={className} variants={itemVariants}>
+    <div
+      id={id}
+      className={className}
+      style={{
+        opacity: ctx.visible ? 1 : 0,
+        transform: ctx.visible ? 'translate3d(0, 0, 0) scale(1)' : getHiddenTransform(),
+        transition: `opacity 460ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 460ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        willChange: ctx.visible ? 'auto' : 'transform, opacity',
+      }}
+    >
       {children}
-    </motion.div>
+    </div>
   );
 };
 

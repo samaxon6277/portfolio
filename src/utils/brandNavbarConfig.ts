@@ -1,5 +1,3 @@
-import { supabase } from './supabase';
-
 export interface BrandNavbarConfig {
   logoUrl: string;
   brandName: string;
@@ -18,25 +16,39 @@ export interface BrandNavbarConfig {
   updatedAt?: string;
 }
 
+export const DEFAULT_BRAND_LOGO_URL = '/assets/brand/samaxon-logo.webp?v=5';
+
 export const DEFAULT_BRAND_NAVBAR_CONFIG: BrandNavbarConfig = {
-  logoUrl: '',
+  logoUrl: DEFAULT_BRAND_LOGO_URL,
   brandName: 'SamaXon',
   tagline: 'Digital Solutions',
   showTagline: true,
-  containerSizePx: 38,
-  containerSize: 38,
+  containerSizePx: 40,
+  containerSize: 40,
   logoScale: 1,
   logoZoom: 1,
   offsetX: 0,
   offsetY: 0,
   borderRadiusStyle: 'rounded',
   shape: 'rounded',
-  showSoft3DBackground: true,
-  useSoft3DOrb: true,
+  showSoft3DBackground: false,
+  useSoft3DOrb: false,
 };
 
 const STORAGE_KEY = 'samaxon_brand_navbar_config';
 export const BRAND_NAVBAR_UPDATED_EVENT = 'samaxon_brand_navbar_updated';
+
+function isLegacyOrEmptyLogo(url?: unknown): boolean {
+  if (typeof url !== 'string') return true;
+  const trimmed = url.trim();
+  return (
+    !trimmed ||
+    trimmed === 'S' ||
+    trimmed === '/logo.png' ||
+    trimmed === '/assets/brand/samaxon-logo.webp' ||
+    trimmed.length <= 4
+  );
+}
 
 export function normalizeBrandNavbarConfig(raw?: Partial<BrandNavbarConfig> | null): BrandNavbarConfig {
   if (!raw || typeof raw !== 'object') {
@@ -65,15 +77,19 @@ export function normalizeBrandNavbarConfig(raw?: Partial<BrandNavbarConfig> | nu
       ? rawShape
       : DEFAULT_BRAND_NAVBAR_CONFIG.borderRadiusStyle;
 
-  const rawOrb =
-    typeof raw.useSoft3DOrb === 'boolean'
-      ? raw.useSoft3DOrb
-      : typeof raw.showSoft3DBackground === 'boolean'
-      ? raw.showSoft3DBackground
-      : DEFAULT_BRAND_NAVBAR_CONFIG.showSoft3DBackground;
+  const useDefaultLogo = isLegacyOrEmptyLogo(raw.logoUrl);
+  const resolvedLogoUrl = useDefaultLogo ? DEFAULT_BRAND_LOGO_URL : String(raw.logoUrl).trim();
+
+  const rawOrb = useDefaultLogo
+    ? false
+    : typeof raw.useSoft3DOrb === 'boolean'
+    ? raw.useSoft3DOrb
+    : typeof raw.showSoft3DBackground === 'boolean'
+    ? raw.showSoft3DBackground
+    : DEFAULT_BRAND_NAVBAR_CONFIG.showSoft3DBackground;
 
   return {
-    logoUrl: typeof raw.logoUrl === 'string' ? raw.logoUrl : DEFAULT_BRAND_NAVBAR_CONFIG.logoUrl,
+    logoUrl: resolvedLogoUrl,
     brandName:
       typeof raw.brandName === 'string' && raw.brandName.trim()
         ? raw.brandName.trim()
@@ -146,8 +162,9 @@ export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavba
 
 export async function fetchBrandNavbarConfigFromSupabase(): Promise<BrandNavbarConfig> {
   const local = getBrandNavbarConfig();
-  if (!supabase) return local;
   try {
+    const { supabase } = await import('./supabase');
+    if (!supabase) return local;
     const { data, error } = await supabase
       .from('site_settings')
       .select('value')
@@ -161,7 +178,7 @@ export async function fetchBrandNavbarConfigFromSupabase(): Promise<BrandNavbarC
       return normalized;
     }
   } catch {
-    // Fallback to local
+    // Fallback to local silently
   }
   return local;
 }
@@ -177,17 +194,18 @@ export async function saveBrandNavbarConfigToSupabase(
 }> {
   const normalized = setLocalBrandNavbarConfig(config);
 
-  if (!supabase) {
-    return {
-      success: true,
-      config: normalized,
-      syncedToCloud: false,
-      persistedToSupabase: false,
-      errorMessage: 'Saved locally (Supabase client is not configured in this environment).',
-    };
-  }
-
   try {
+    const { supabase } = await import('./supabase');
+    if (!supabase) {
+      return {
+        success: true,
+        config: normalized,
+        syncedToCloud: false,
+        persistedToSupabase: false,
+        errorMessage: 'Saved locally (Supabase client is not configured in this environment).',
+      };
+    }
+
     const { error } = await supabase
       .from('site_settings')
       .upsert(

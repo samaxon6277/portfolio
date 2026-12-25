@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Users, Mail, Linkedin, Award, ChevronRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import { DEFAULT_TEAM } from '../utils/defaultData';
+import { SITE_CONFIG } from '../config/siteConfig';
 import { DirectoryTeamMember, DepartmentType } from '../types';
 import { useNavigate } from 'react-router-dom';
 
@@ -145,21 +146,25 @@ export default function Team() {
                     {member.socialLinks?.email && (
                       <a
                         href={`mailto:${member.socialLinks.email}`}
-                        className="soft-pill w-8 h-8 p-0 text-[#5B6475] hover:text-[#6355E8]"
+                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#6355E8] inline-flex items-center justify-center"
                         aria-label={`Email ${member.name}`}
                       >
-                        <Mail className="w-3.5 h-3.5" />
+                        <Mail className="w-4 h-4" />
                       </a>
                     )}
                     {member.socialLinks?.linkedin && (
                       <a
-                        href={member.socialLinks.linkedin}
+                        href={
+                          member.socialLinks.linkedin.includes('linkedin.com/company/samaxon')
+                            ? SITE_CONFIG.social.linkedin
+                            : member.socialLinks.linkedin
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="soft-pill w-8 h-8 p-0 text-[#5B6475] hover:text-[#6355E8]"
-                        aria-label={`${member.name} LinkedIn Profile`}
+                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#6355E8] inline-flex items-center justify-center"
+                        aria-label={`${member.name} on LinkedIn`}
                       >
-                        <Linkedin className="w-3.5 h-3.5" />
+                        <Linkedin className="w-4 h-4" />
                       </a>
                     )}
                   </div>

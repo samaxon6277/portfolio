@@ -7,6 +7,13 @@ import {
   Smartphone,
   Cpu,
   Bot,
+  Calendar,
+  MapPin,
+  Radar,
+  ShieldCheck,
+  Palette,
+  TrendingUp,
+  Layers,
   Send,
   Linkedin,
   Instagram,
@@ -19,7 +26,6 @@ import {
   Briefcase,
   Sliders,
   BookOpen,
-  MapPin,
   Mail,
   Phone,
   Download,
@@ -29,6 +35,7 @@ import { getAllCatalogTools } from '../data/toolsCatalog';
 import {
   BrandNavbarConfig,
   BRAND_NAVBAR_UPDATED_EVENT,
+  DEFAULT_BRAND_LOGO_URL,
   getBrandNavbarConfig,
 } from '../utils/brandNavbarConfig';
 import { usePwaInstall } from '../utils/usePwaInstall';
@@ -61,7 +68,7 @@ export default function Footer({}: FooterProps) {
   )}`;
 
   return (
-    <footer className="bg-[#EEF0F4] text-[#171A24] pt-12 pb-12 px-4 sm:px-6 overflow-hidden">
+    <footer className="bg-[#EEF0F4] text-[#171A24] pt-12 pb-24 sm:pb-20 px-4 sm:px-6 overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Primary Soft-3D Bento Footer Shell */}
         <div className="soft-bento p-8 sm:p-10 lg:p-12">
@@ -74,37 +81,31 @@ export default function Footer({}: FooterProps) {
                   className="inline-flex items-center gap-3 cursor-pointer group"
                   aria-label="SamaXon Digital Solutions Home"
                 >
-                  <div className="w-10 h-10 rounded-[12px] soft-orb flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-105 shadow-[0_6px_14px_-3px_rgba(99,85,232,0.4)]">
-                    {brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? (
-                      <img
-                        src={brandConfig.logoUrl}
-                        alt={brandConfig.brandName || 'SamaXon'}
-                        width={38}
-                        height={38}
-                        loading="lazy"
-                        decoding="async"
-                        style={{
-                          transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
-                        }}
-                        className="w-full h-full object-contain"
-                      />
-                    ) : (
-                      <span className="text-white font-display font-extrabold text-base">
-                        {(brandConfig.brandName || 'SamaXon').charAt(0).toUpperCase()}
-                      </span>
-                    )}
+                  <div className="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-105">
+                    <img
+                      src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                      alt={brandConfig.brandName || 'SamaXon'}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
+                      }}
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <div className="flex flex-col text-left">
-                    <span className="font-display font-bold text-lg text-[#171A24] tracking-tight leading-none">
-                      {brandConfig.brandName || 'SamaXon'} {brandConfig.tagline || 'Digital Solutions'}
+                    <span className="font-display font-bold text-lg text-[#171A24] tracking-tight leading-tight">
+                      {`${brandConfig.brandName || 'SamaXon'} ${brandConfig.tagline || 'Digital Solutions'}`}
                     </span>
-                    <span className="text-xs font-medium text-[#5B6475] mt-1">
+                    <span className="text-[12.5px] font-medium text-[#4B5565] mt-1">
                       Custom Web, App &amp; AI Automation Studio
                     </span>
                   </div>
                 </Link>
 
-                <p className="text-xs sm:text-sm text-[#5B6475] leading-relaxed max-w-sm">
+                <p className="text-[13.5px] sm:text-sm text-[#4B5565] leading-relaxed max-w-sm">
                   Founder-led engineering studio in Delhi-NCR, India. We deliver working,
                   interactive prototypes in 48 hours before you commit to full-scale development.
                 </p>
@@ -133,13 +134,13 @@ export default function Footer({}: FooterProps) {
               </div>
 
               {/* Social Links */}
-              <div className="flex items-center gap-2.5" id="footer-social-panel">
+              <div className="flex items-center gap-2.5 flex-wrap" id="footer-social-panel">
                 <a
                   href={settings.linkedinLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5"
-                  aria-label="LinkedIn"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  aria-label="Samar on LinkedIn"
                 >
                   <Linkedin className="w-4 h-4" strokeWidth={1.75} />
                 </a>
@@ -147,8 +148,8 @@ export default function Footer({}: FooterProps) {
                   href={settings.instagramLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5"
-                  aria-label="Instagram"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  aria-label="SamaXon on Instagram"
                 >
                   <Instagram className="w-4 h-4" strokeWidth={1.75} />
                 </a>
@@ -156,7 +157,7 @@ export default function Footer({}: FooterProps) {
                   href={settings.telegramLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="Telegram"
                 >
                   <Send className="w-4 h-4" strokeWidth={1.75} />
@@ -165,7 +166,7 @@ export default function Footer({}: FooterProps) {
                   href={whatsappInquiryLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-full bg-white border border-slate-900/[0.07] hover:border-emerald-500/40 text-[#5B6475] hover:text-emerald-600 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-emerald-500/40 text-[#5B6475] hover:text-emerald-600 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="WhatsApp"
                 >
                   <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
@@ -178,40 +179,89 @@ export default function Footer({}: FooterProps) {
               <span className="text-xs font-bold uppercase tracking-wider text-[#171A24]">
                 Services & Builds
               </span>
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2">
                 <Link
-                  to="/services"
+                  to="/services#custom-websites"
                   className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
                 >
-                  <Monitor className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                  <span>Custom Web Platforms</span>
+                  <Monitor className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Custom Websites</span>
                 </Link>
                 <Link
-                  to="/services"
+                  to="/services#web-mobile-apps"
                   className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
                 >
-                  <Smartphone className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                  <span>Full-Stack Mobile Apps</span>
+                  <Smartphone className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Web &amp; Mobile Apps</span>
                 </Link>
                 <Link
-                  to="/services"
+                  to="/services#ai-automation"
                   className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
                 >
-                  <Cpu className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                  <span>Business Workflow Automation</span>
+                  <Cpu className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>AI &amp; Workflow Automation</span>
                 </Link>
                 <Link
-                  to="/services"
+                  to="/services#bots-chatbots"
                   className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
                 >
-                  <Bot className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                  <span>Custom AI & Telegram Bots</span>
+                  <Bot className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>WhatsApp, Chatbots &amp; Telegram</span>
+                </Link>
+                <Link
+                  to="/services#seo"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <TrendingUp className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>SEO &amp; Search Visibility</span>
+                </Link>
+                <Link
+                  to="/services#booking-systems"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Booking Systems</span>
+                </Link>
+                <Link
+                  to="/services#gbp-setup"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <MapPin className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Google Business Profile Setup</span>
+                </Link>
+                <Link
+                  to="/services#gbp-audit"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <Radar className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Google Business Profile Audit</span>
+                </Link>
+                <Link
+                  to="/services#website-audit"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Website Audit</span>
+                </Link>
+                <Link
+                  to="/services#graphic-design"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <Palette className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Graphic Designing</span>
+                </Link>
+                <Link
+                  to="/services#digital-solutions"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                >
+                  <Layers className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <span>Complete Digital Solutions</span>
                 </Link>
                 <Link
                   to="/projects"
                   className="text-xs font-semibold text-[#171A24] hover:text-[#6355E8] transition-colors pt-1"
                 >
-                  Selected Work & Case Studies →
+                  Selected Work &amp; Case Studies →
                 </Link>
                 <Link
                   to="/pricing"
@@ -230,15 +280,13 @@ export default function Footer({}: FooterProps) {
               <div className="flex flex-col gap-2.5">
                 <Link
                   to="/tools"
-                  className="text-xs font-semibold text-[#171A24] hover:text-[#6355E8] transition-colors flex items-center justify-between"
+                  className="text-[13px] font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors flex items-center justify-between gap-2 min-h-[36px]"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Wrench className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                    <span>All {totalToolsCount} Tools</span>
+                    <Wrench className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
+                    <span>{`All ${totalToolsCount} Tools`}</span>
                   </span>
-                  <span className="px-2 py-0.5 bg-[#6355E8]/10 text-[#6355E8] text-[10px] font-mono rounded-full">
-                    Free
-                  </span>
+                  <span className="text-[11.5px] font-semibold text-[#5146D6]">Free</span>
                 </Link>
                 <Link
                   to="/tools/analyzer"
@@ -339,10 +387,9 @@ export default function Footer({}: FooterProps) {
           </div>
 
           {/* Bottom Legal & Copyright Bar */}
-          <div className="mt-10 pt-6 border-t border-slate-900/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5B6475]">
-            <p className="text-xs text-center sm:text-left font-medium">
-              © {new Date().getFullYear()} {SITE_CONFIG.name} • Delhi-NCR, India. All rights
-              reserved.
+          <div className="mt-10 pt-6 border-t border-slate-900/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#4B5565]">
+            <p className="text-[13px] text-center sm:text-left font-medium text-[#4B5565]">
+              {`© ${new Date().getFullYear()} ${SITE_CONFIG.name} • Delhi-NCR, India. All rights reserved.`}
             </p>
 
             <div className="flex items-center gap-5 flex-wrap justify-center">

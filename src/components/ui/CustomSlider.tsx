@@ -1,5 +1,4 @@
-import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import RollingNumber from './RollingNumber';
 
 export interface CustomSliderProps {
@@ -22,13 +21,15 @@ export interface CustomSliderProps {
   className?: string;
 }
 
+const THUMB_HALF_PX = 10; // Matches w-5 h-5 (20px) constant thumb radius
+
 /**
- * Tactile Tick-Marked Snapping Ruler Slider (Track 3.5 — Apple / Linear Craft Standard)
- * - Recessed #E9ECF1 track well with graduated major & minor vertical tick marks
- *   (8px major ticks, 4px minor ticks) that highlight in #6355E8 as the thumb passes them.
- * - Floating elevated white 3D thumb (#FFFFFF with top specular edge + soft shadow)
- *   that scales to scale(1.08) when grabbed/active.
- * - Origin-aware floating value pill tooltip above the thumb on drag/hover using <RollingNumber />.
+ * Tactile Precision Slider (Apple / Linear Craft Standard)
+ * - Clean top row: label left, top-right tabular value pill right (zero floating tooltip overlap).
+ * - Full 44px touch/click hit area with pointer capture for instant click-to-jump and smooth
+ *   zero-lag dragging even from exact minimum/maximum edges.
+ * - Track rail is inset by half the thumb width (10px) so the 20px thumb is never clipped,
+ *   never shrinks, and stays mathematically centered on the track line and fill edge at all values.
  */
 export function CustomSlider({
   id,
@@ -44,29 +45,86 @@ export function CustomSlider({
   formatValue,
   minLabel,
   maxLabel,
-  tickCount = 21,
-  showTicks = true,
+  tickCount = 5,
+  showTicks = false,
   disabled = false,
   className = '',
 }: CustomSliderProps) {
   const [isGrabbing, setIsGrabbing] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const railRef = useRef<HTMLDivElement>(null);
 
-  const percentage = Math.min(100, Math.max(0, ((value - min) / Math.max(0.0001, max - min)) * 100));
+  const safeSpan = Math.max(0.0001, max - min);
+  const clampedValue = Math.min(max, Math.max(min, value));
+  const percentage = Math.min(100, Math.max(0, ((clampedValue - min) / safeSpan) * 100));
   const suffix = unit || valueSuffix;
-  const formattedText = formatValue ? formatValue(value) : null;
+  const formattedText = formatValue ? formatValue(clampedValue) : null;
 
-  // Build graduated ruler ticks (major every 5th tick, minor in between)
+  const snapValue = useCallback(
+    (raw: number) => {
+      const clamped = Math.min(max, Math.max(min, raw));
+      if (step <= 0) return clamped;
+      const steps = Math.round((clamped - min) / step);
+      const snapped = min + steps * step;
+      // Guard floating-point drift (e.g. 0.30000000000000004)
+      const precision = (String(step).split('.')[1] || '').length;
+      const rounded = precision > 0 ? Number(snapped.toFixed(precision)) : Math.round(snapped);
+      return Math.min(max, Math.max(min, rounded));
+    },
+    [min, max, step]
+  );
+
+  const updateFromClientX = useCallback(
+    (clientX: number) => {
+      const rail = railRef.current;
+      if (!rail || disabled) return;
+      const rect = rail.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      const next = snapValue(min + ratio * safeSpan);
+      onChange(next);
+    },
+    [disabled, min, safeSpan, snapValue, onChange]
+  );
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore environments without pointer capture support
+    }
+    setIsGrabbing(true);
+    updateFromClientX(e.clientX);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isGrabbing || disabled) return;
+    updateFromClientX(e.clientX);
+  };
+
+  const endGrab = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isGrabbing) return;
+    setIsGrabbing(false);
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+  };
+
   const ticks = useMemo(() => {
-    const count = Math.max(5, Math.min(31, tickCount));
+    const count = Math.max(2, Math.min(21, tickCount));
     return Array.from({ length: count }, (_, idx) => {
       const pct = (idx / (count - 1)) * 100;
-      const isMajor = idx === 0 || idx === count - 1 || idx % 5 === 0;
-      return { idx, pct, isMajor };
+      return { idx, pct };
     });
   }, [tickCount]);
-
-  const showFloatingTooltip = (isGrabbing || isHovered) && !disabled;
 
   return (
     <div
@@ -75,18 +133,21 @@ export function CustomSlider({
       } ${className}`}
     >
       {(label || suffix || formatValue || valuePrefix) && (
-        <div className="flex items-center justify-between text-xs gap-2">
+        <div className="flex items-center justify-between gap-3">
           {label && (
-            <label htmlFor={id} className="font-semibold text-[#171A24] tracking-tight">
+            <label
+              htmlFor={id}
+              className="text-[13px] font-semibold text-[#171A24] tracking-tight leading-snug"
+            >
               {label}
             </label>
           )}
-          <span className="font-mono font-semibold text-[#3B2FD9] bg-white border border-slate-900/[0.06] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05),inset_0_1px_0_rgba(255,255,255,1)] px-2.5 py-0.5 rounded-full text-[11px] tabular-nums inline-flex items-center">
+          <span className="font-sans font-semibold text-[#3B2FD9] bg-white border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.06),inset_0_1px_0_rgba(255,255,255,1)] px-3 py-1 rounded-full text-[12.5px] tracking-[-0.01em] tabular-nums inline-flex items-center whitespace-nowrap shrink-0 leading-none">
             {formattedText !== null ? (
               formattedText
             ) : (
               <RollingNumber
-                value={value}
+                value={clampedValue}
                 prefix={valuePrefix}
                 suffix={suffix}
                 decimals={step < 1 ? 1 : 0}
@@ -96,126 +157,114 @@ export function CustomSlider({
         </div>
       )}
 
-      {/* Interactive Ruler Track Container */}
+      {/* 44px Hit Area Track Container — Click-to-jump + Pointer Capture Drag */}
       <div
-        className="relative pt-2 pb-3 flex flex-col justify-center"
+        className="relative w-full h-11 flex items-center cursor-pointer touch-none"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endGrab}
+        onPointerCancel={endGrab}
       >
-        {/* Origin-Aware Floating Value Pill Tooltip Above Thumb */}
-        <div className="relative w-full h-0 pointer-events-none">
-          <AnimatePresence>
-            {showFloatingTooltip && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                style={{
-                  left: `${percentage}%`,
-                  transformOrigin: 'bottom center',
-                }}
-                className="absolute -top-8 -translate-x-1/2 z-30 px-2.5 py-0.5 rounded-full bg-[#171A24] text-white font-mono font-semibold text-[11px] shadow-[0_8px_18px_-4px_rgba(23,26,36,0.28)] whitespace-nowrap tabular-nums"
-              >
-                {formattedText !== null ? (
-                  formattedText
-                ) : (
-                  <RollingNumber
-                    value={value}
-                    prefix={valuePrefix}
-                    suffix={suffix}
-                    decimals={step < 1 ? 1 : 0}
-                  />
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Recessed Track Well + Active Fill + Floating 3D Thumb */}
-        <div className="relative h-6 flex items-center">
-          {/* Debossed Track Well */}
-          <div className="w-full h-2.5 rounded-full bg-[#E9ECF1] border border-slate-900/[0.05] shadow-[inset_0_1.5px_3px_rgba(15,23,42,0.08),0_1px_0_rgba(255,255,255,0.9)] overflow-hidden">
-            {/* Active Soft-3D Indigo Fill */}
+        {/* Inner Rail Inset by exact half-thumb width (10px) so thumb center maps 0%..100% with zero clipping */}
+        <div
+          ref={railRef}
+          className="relative w-full h-2 flex items-center"
+          style={{
+            marginLeft: `${THUMB_HALF_PX}px`,
+            marginRight: `${THUMB_HALF_PX}px`,
+          }}
+        >
+          {/* Debossed Track Well — Full width behind fill, matching exact thumb center bounds */}
+          <div className="relative w-full h-2 rounded-full bg-[#E3E7EE] shadow-[inset_0_1px_2.5px_rgba(15,23,42,0.10),0_1px_0_rgba(255,255,255,0.92)]">
+            {/* Active Soft-3D Indigo Fill — Always terminates strictly at thumb center (zero drag lag) */}
             <div
-              className="h-full rounded-full transition-[width] duration-75 ease-out"
+              className="absolute inset-y-0 left-0 rounded-full pointer-events-none"
               style={{
                 width: `${percentage}%`,
-                background: 'linear-gradient(90deg, #6355E8 0%, #8B7CFF 100%)',
+                background: 'linear-gradient(90deg, #5146D6 0%, #7C70F2 100%)',
+                transition: isGrabbing ? 'none' : 'width 120ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             />
           </div>
 
-          {/* Floating Elevated Pure-White 3D Thumb */}
+          {/* Constant-Size Elevated White Thumb — Strictly centered vertically & horizontally on rail point */}
           <div
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 transition-transform duration-150 ease-out"
+            className="pointer-events-none absolute top-1/2 z-20 will-change-transform"
             style={{
               left: `${percentage}%`,
-              transform: `translate(-50%, -50%) scale(${isGrabbing ? 1.08 : 1})`,
+              width: `${THUMB_HALF_PX * 2}px`,
+              height: `${THUMB_HALF_PX * 2}px`,
+              transform: `translate(-50%, -50%) scale(${isGrabbing ? 1.12 : 1})`,
+              transition: isGrabbing
+                ? 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'left 120ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             <div
-              className={`w-5 h-5 rounded-full bg-white border flex items-center justify-center transition-shadow duration-150 ${
-                isGrabbing
-                  ? 'border-[#6355E8] shadow-[0_0_0_4px_rgba(99,85,232,0.16),0_6px_14px_-2px_rgba(23,26,36,0.18),inset_0_1.5px_0_rgba(255,255,255,1)]'
-                  : 'border-slate-900/[0.12] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.16),0_1px_3px_rgba(23,26,36,0.08),inset_0_1.5px_0_rgba(255,255,255,1)]'
+              className={`w-5 h-5 rounded-full bg-white border-2 flex items-center justify-center transition-[border-color,box-shadow] duration-150 ${
+                isGrabbing || isFocused
+                  ? 'border-[#5146D6] shadow-[0_0_0_4px_rgba(81,70,214,0.18),0_2px_6px_rgba(23,26,36,0.14)]'
+                  : isHovered
+                  ? 'border-[#5146D6]/85 shadow-[0_0_0_3px_rgba(81,70,214,0.10),0_2px_5px_rgba(23,26,36,0.12)]'
+                  : 'border-[#5146D6] shadow-[0_2px_5px_rgba(23,26,36,0.12)]'
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full transition-colors duration-150 ${
-                  isGrabbing || isHovered ? 'bg-[#6355E8]' : 'bg-[#8C96A8]/60'
+                  isGrabbing || isHovered || isFocused ? 'bg-[#5146D6]' : 'bg-[#5146D6]/75'
                 }`}
               />
             </div>
           </div>
-
-          {/* Native Range Input Overlay for Full Keyboard, Touch & Pointer Accessibility */}
-          <input
-            id={id}
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={value}
-            disabled={disabled}
-            onPointerDown={() => setIsGrabbing(true)}
-            onPointerUp={() => setIsGrabbing(false)}
-            onPointerCancel={() => setIsGrabbing(false)}
-            onBlur={() => setIsGrabbing(false)}
-            onChange={(e) => onChange(Number(e.target.value))}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-30 m-0"
-          />
         </div>
 
-        {/* Graduated Major & Minor Ruler Ticks */}
-        {showTicks && (
-          <div className="relative w-full flex items-start justify-between px-1 mt-1 pointer-events-none" aria-hidden="true">
-            {ticks.map((tick) => {
-              const isPassed = tick.pct <= percentage + 0.5;
-              return (
-                <span
-                  key={tick.idx}
-                  className="inline-block rounded-full transition-colors duration-150"
-                  style={{
-                    width: tick.isMajor ? '1.5px' : '1px',
-                    height: tick.isMajor ? '8px' : '4px',
-                    backgroundColor: isPassed
-                      ? tick.isMajor
-                        ? '#6355E8'
-                        : 'rgba(99, 85, 232, 0.55)'
-                      : tick.isMajor
-                      ? 'rgba(15, 23, 42, 0.2)'
-                      : 'rgba(15, 23, 42, 0.1)',
-                  }}
-                />
-              );
-            })}
-          </div>
-        )}
+        {/* Accessible Visually-Hidden Native Range Input for Keyboard Arrow Navigation & Screen Readers */}
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={clampedValue}
+          disabled={disabled}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onChange={(e) => onChange(snapValue(Number(e.target.value)))}
+          aria-valuetext={formattedText ?? `${valuePrefix}${clampedValue}${suffix}`}
+          className="sr-only"
+        />
       </div>
 
+      {/* Optional Rail-Aligned Subtle Tick Marks */}
+      {showTicks && (
+        <div
+          className="relative h-1.5 pointer-events-none"
+          style={{
+            marginLeft: `${THUMB_HALF_PX}px`,
+            marginRight: `${THUMB_HALF_PX}px`,
+          }}
+          aria-hidden="true"
+        >
+          {ticks.map((tick) => {
+            const isPassed = tick.pct <= percentage + 0.5;
+            return (
+              <span
+                key={tick.idx}
+                className="absolute top-0 -translate-x-1/2 w-[3px] h-[3px] rounded-full transition-colors duration-150"
+                style={{
+                  left: `${tick.pct}%`,
+                  backgroundColor: isPassed ? '#5146D6' : 'rgba(15, 23, 42, 0.16)',
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+
       {(minLabel || maxLabel) && (
-        <div className="flex items-center justify-between text-[11px] font-mono text-[#8C96A8] tabular-nums">
+        <div className="flex items-center justify-between text-[11.5px] font-mono text-[#596273] tabular-nums">
           <span>{minLabel || `${valuePrefix}${min}${suffix}`}</span>
           <span>{maxLabel || `${valuePrefix}${max}${suffix}`}</span>
         </div>

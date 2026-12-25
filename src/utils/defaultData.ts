@@ -23,7 +23,7 @@ export const DEFAULT_FOUNDER: FounderDetails = {
     '100% source code, repository, and domain ownership handoff on every client project'
   ],
   socialLinks: {
-    linkedin: 'https://linkedin.com/company/samaxon',
+    linkedin: 'https://www.linkedin.com/in/mohd-samar-97782a458/',
     twitter: 'https://twitter.com/samaxon',
     email: 'samaxon.official@gmail.com'
   }
@@ -39,7 +39,7 @@ export const DEFAULT_TEAM: DirectoryTeamMember[] = [
     experience: 'Founder-Led',
     skills: ['React', 'TypeScript', 'Supabase', 'Node.js', 'Systems Automation', 'API Design'],
     socialLinks: {
-      linkedin: 'https://linkedin.com/company/samaxon',
+      linkedin: 'https://www.linkedin.com/in/mohd-samar-97782a458/',
       email: 'samaxon.official@gmail.com'
     },
     status: 'Show',

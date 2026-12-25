@@ -87,10 +87,10 @@ export default function AdminPanel() {
     }
     return {
       brandName: SITE_CONFIG.name,
-      logoUrl: 'S',
-      logoType: 'monogram',
-      logoText: 'S',
-      faviconUrl: '/favicon.ico',
+      logoUrl: '/assets/brand/samaxon-logo.webp?v=5',
+      logoType: 'image',
+      logoText: 'SamaXon',
+      faviconUrl: '/favicon.ico?v=5',
       contactEmail: SITE_CONFIG.contactEmail,
       phoneWhatsapp: SITE_CONFIG.phoneWhatsapp,
       directPhone: SITE_CONFIG.phoneWhatsapp,

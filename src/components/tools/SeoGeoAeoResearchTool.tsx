@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { trackToolUsage } from '../../utils/analytics';
 import { useAnimatedCounter } from '../../utils/motion';
+import RollingNumber from '../ui/RollingNumber';
 import SlidingPillTrack from '../ui/SlidingPillTrack';
 
 interface DiagnosticFinding {
@@ -157,7 +158,7 @@ function PillarScoreCard({
       </div>
       <div className="flex items-baseline gap-2">
         <span className="text-3xl sm:text-4xl font-display font-bold text-[#171A24] tabular-nums">
-          {animated}
+          <RollingNumber value={score} animateOnMount durationMs={720} staggerMs={45} />
         </span>
         <span className="text-xs text-[#8C95A6] font-mono">/ 100</span>
       </div>

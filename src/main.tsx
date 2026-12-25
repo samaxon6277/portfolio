@@ -3,7 +3,6 @@ import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-import { initializeDatabase } from './utils/mockAdminData.ts';
 import { CustomUiProvider } from './context/CustomUiContext.tsx';
 
 // Disable native browser scroll restoration so route changes always sync with our scroll engine
@@ -32,10 +31,15 @@ export function dismissBootSkeleton() {
 
 // Warm up local database triggers during browser idle time to keep main thread fast for FCP & LCP
 if (typeof window !== 'undefined') {
+  const warmAdminDb = () => {
+    import('./utils/mockAdminData.ts')
+      .then((mod) => mod.initializeDatabase?.())
+      .catch(() => {});
+  };
   if ('requestIdleCallback' in window) {
-    (window as any).requestIdleCallback(() => initializeDatabase());
+    (window as any).requestIdleCallback(warmAdminDb);
   } else {
-    setTimeout(initializeDatabase, 100);
+    setTimeout(warmAdminDb, 400);
   }
 
   // Purge legacy SW caches so fresh CSS/JS is always used and register v4 PWA Service Worker

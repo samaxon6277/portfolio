@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,75 +8,22 @@ import {
   Clock,
   Eye,
   Gauge,
-  Globe,
   Handshake,
   MessageSquare,
   Search,
-  Smartphone,
-  Sparkles,
   Wrench,
-  Zap,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
-import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import { SHOWCASE_PROJECTS, ShowcaseProject } from '../data/projects';
+import { ALL_SERVICES } from '../data/services';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { getAllCatalogTools } from '../data/toolsCatalog';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
-
-const CORE_DISCIPLINES = [
-  {
-    id: 'custom-websites',
-    title: 'Custom Websites',
-    badge: '48h Demo Ready',
-    pillStyle: 'soft-pill-indigo',
-    icon: Globe,
-    summary:
-      'High-converting business websites, landing pages, and booking portals engineered in React & TypeScript — built for speed, mobile clarity, and local SEO authority.',
-    deliverables: [
-      '48-Hour clickable live staging demo before commitment',
-      'Sub-second mobile load times & JSON-LD SEO schema',
-      'Direct WhatsApp, call & instant lead capture flows',
-      '100% source code & custom domain ownership handover',
-    ],
-    footerTag: 'Ideal for clinics, venues, brands & B2B firms',
-  },
-  {
-    id: 'web-mobile-apps',
-    title: 'Web & Mobile Apps',
-    badge: 'Full-Stack Product',
-    pillStyle: 'soft-pill-sky',
-    icon: Smartphone,
-    summary:
-      'Custom client portals, multi-role SaaS dashboards, booking engines, and installable iOS/Android & PWA applications with real-time database architecture.',
-    deliverables: [
-      'Custom React + Node.js / Supabase full-stack architecture',
-      'Role-based admin dashboards & client portals',
-      'Razorpay, UPI & Stripe checkout and subscription flows',
-      'Installable mobile app builds & offline-ready PWAs',
-    ],
-    footerTag: 'Engineered for scale with zero per-seat fees',
-  },
-  {
-    id: 'ai-automations',
-    title: 'AI & Workflow Automations',
-    badge: 'Zero Manual Busywork',
-    pillStyle: 'soft-pill-mint',
-    icon: Zap,
-    summary:
-      'Intelligent background pipelines and custom AI agents that connect your website inquiries directly to WhatsApp, Telegram, Google Sheets, and your CRM in real time.',
-    deliverables: [
-      'Instant WhatsApp & Telegram lead alert bots',
-      'Automated CRM, Google Sheets & email pipelines',
-      'Custom AI chat & appointment triage assistants',
-      'Automated PDF quote, invoice & follow-up dispatch',
-    ],
-    footerTag: 'Respond to every new lead in seconds',
-  },
-];
+import RollingNumber from '../components/ui/RollingNumber';
+import { usePrefersReducedMotion } from '../utils/motion';
 
 const PRICING_TIERS = [
   {
@@ -144,7 +91,7 @@ const PRICING_TIERS = [
 const FAQS_DATA = [
   {
     q: 'How does the 48-hour live demo work?',
-    a: 'You share a short 2-minute brief about your business and goals. Within 48 hours, we send you a live, clickable staging link showing your actual homepage layout, brand styling, and core user flow—so you can evaluate our craft before making an upfront commitment.',
+    a: 'You share a short 2-minute brief about your business and goals. Within 48 hours, we send you a live, clickable staging link showing your actual homepage layout, brand styling, and core user flow — so you can evaluate our craft before making an upfront commitment.',
   },
   {
     q: 'Do I own 100% of the source code and domain?',
@@ -152,7 +99,7 @@ const FAQS_DATA = [
   },
   {
     q: 'What technology stack do you build with?',
-    a: 'We build primarily with React 19, TypeScript, Next.js, Tailwind CSS, Node.js, and PostgreSQL/Supabase—ensuring sub-second page loads, strong security headers, and effortless future extensibility.',
+    a: 'We build primarily with React 19, TypeScript, Next.js, Tailwind CSS, Node.js, and PostgreSQL/Supabase — ensuring sub-second page loads, strong security headers, and effortless future extensibility.',
   },
   {
     q: 'Can you upgrade or fix our existing slow website?',
@@ -166,47 +113,275 @@ const QUICK_TOOLS = [
     desc: 'Deep technical SEO, speed, security, AEO & GEO diagnostic with side-by-side compare.',
     path: '/tools/analyzer',
     badge: 'Flagship Suite',
-    accent: 'indigo',
   },
   {
     name: '300 DPI Photo Resizer',
     desc: 'Resize and crop photos to official passport, visa, and social standards in-browser.',
     path: '/tools/resizer',
     badge: 'Popular',
-    accent: 'sky',
   },
   {
     name: 'JSON Formatter & Validator',
     desc: 'Beautify, minify, and inspect JSON payloads with tree view and syntax check.',
     path: '/tools/json-formatter-validator',
     badge: 'Developer',
-    accent: 'mint',
   },
   {
     name: 'QR Code Studio',
     desc: 'Generate high-resolution custom QR codes for links, Wi-Fi, UPI, and vCards.',
     path: '/tools/qr-generator',
     badge: 'Utility',
-    accent: 'amber',
   },
-];
-
-type HeroTabId = 'overview' | 'timeline' | 'vitals';
-
-const HERO_TABS: { id: HeroTabId; label: string }[] = [
-  { id: 'overview', label: 'Sprint Board' },
-  { id: 'timeline', label: '48h Timeline' },
-  { id: 'vitals', label: 'Vitals' },
 ];
 
 export default function Home() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activePreviewProject, setActivePreviewProject] = useState<ShowcaseProject | null>(null);
-  const [activeHeroTab, setActiveHeroTab] = useState<HeroTabId>('overview');
+  const heroWrapRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
   const totalToolsCount = getAllCatalogTools().length;
 
+  // Subtle GPU-only exit glide (transform & opacity only, native compositor scroll — zero snapping/jerking)
+  const { scrollYProgress } = useScroll({
+    target: heroWrapRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroContentY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : -36]);
+  const heroContentOpacity = useTransform(scrollYProgress, [0, 0.9, 1], [1, prefersReduced ? 1 : 0.88, prefersReduced ? 1 : 0.72]);
+  const wordmarkParallaxY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 20]);
+
+  // Smooth full-screen hero transition (NO half-stops, works with wheel, trackpad, touch & keyboard, never traps below hero)
+  useEffect(() => {
+    if (prefersReduced || typeof window === 'undefined') return;
+
+    let rafId = 0;
+    let settleTimer = 0;
+    let isAnimating = false;
+    let lockUntil = 0;
+    let lastScrollY = window.scrollY || 0;
+    let lastDirection: 'down' | 'up' = 'down';
+    let touchStartY = 0;
+    let touchStartScrollY = 0;
+    let touchStartedInZone = false;
+
+    const getHeroHeight = () => {
+      const el = heroWrapRef.current;
+      if (!el) return window.innerHeight || 0;
+      return Math.round(el.getBoundingClientRect().height);
+    };
+
+    const hasOpenDialog = () => Boolean(document.querySelector('[role="dialog"]'));
+
+    const cancelAnim = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      isAnimating = false;
+    };
+
+    const animateTo = (targetY: number, durationMs = 520) => {
+      cancelAnim();
+      const startY = window.scrollY || document.documentElement.scrollTop || 0;
+      const clampedTarget = Math.max(0, Math.round(targetY));
+      const delta = clampedTarget - startY;
+      if (Math.abs(delta) < 2) {
+        window.scrollTo(0, clampedTarget);
+        return;
+      }
+
+      isAnimating = true;
+      lockUntil = performance.now() + durationMs + 160;
+      const startTime = performance.now();
+
+      const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = easeOutQuint(progress);
+        window.scrollTo(0, Math.round(startY + delta * eased));
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          window.scrollTo(0, clampedTarget);
+          rafId = 0;
+          isAnimating = false;
+          lastScrollY = clampedTarget;
+        }
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      if (hasOpenDialog() || e.ctrlKey) return;
+      const heroH = getHeroHeight();
+      if (heroH <= 0) return;
+
+      const now = performance.now();
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const dy = e.deltaY;
+
+      // Keep trackpad inertia locked briefly so one flick transitions cleanly without flying past section 2
+      if (isAnimating || now < lockUntil) {
+        if (y <= heroH + 64) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      // Near top: any intentional downward wheel glides hero completely out
+      if (y <= 44 && dy > 10) {
+        e.preventDefault();
+        lastDirection = 'down';
+        animateTo(heroH, 540);
+        return;
+      }
+
+      // Right after hero top: any intentional upward wheel glides hero smoothly back full-screen
+      if (y > 44 && y <= heroH + 56 && dy < -10) {
+        e.preventDefault();
+        lastDirection = 'up';
+        animateTo(0, 520);
+        return;
+      }
+
+      // If somehow halfway inside the hero, complete the transition cleanly in wheel direction
+      if (y > 10 && y < heroH - 10 && Math.abs(dy) > 4) {
+        e.preventDefault();
+        if (dy > 0) {
+          lastDirection = 'down';
+          animateTo(heroH, 460);
+        } else {
+          lastDirection = 'up';
+          animateTo(0, 460);
+        }
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (hasOpenDialog() || e.touches.length !== 1) {
+        touchStartedInZone = false;
+        return;
+      }
+      const heroH = getHeroHeight();
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      touchStartY = e.touches[0].clientY;
+      touchStartScrollY = y;
+      touchStartedInZone = y <= heroH + 56;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (!touchStartedInZone || hasOpenDialog() || e.changedTouches.length === 0) return;
+      touchStartedInZone = false;
+      const heroH = getHeroHeight();
+      if (heroH <= 0) return;
+
+      const deltaTouch = touchStartY - e.changedTouches[0].clientY; // positive = swipe up (scroll down)
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+
+      if (isAnimating) return;
+
+      // Swiped up while inside hero -> settle completely onto next section
+      if (touchStartScrollY < heroH * 0.9 && deltaTouch > 28 && y < heroH - 4) {
+        lastDirection = 'down';
+        animateTo(heroH, 460);
+        return;
+      }
+
+      // Swiped down while inside hero or right at top of next section -> settle back full-screen hero
+      if (touchStartScrollY <= heroH + 56 && deltaTouch < -28 && y > 4 && y <= heroH + 64) {
+        lastDirection = 'up';
+        animateTo(0, 460);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (hasOpenDialog()) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
+        return;
+      }
+      const heroH = getHeroHeight();
+      if (heroH <= 0) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+
+      if (
+        (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) &&
+        y <= 24
+      ) {
+        e.preventDefault();
+        lastDirection = 'down';
+        animateTo(heroH, 520);
+      } else if (
+        (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) &&
+        y > 0 &&
+        y <= heroH + 56
+      ) {
+        e.preventDefault();
+        lastDirection = 'up';
+        animateTo(0, 500);
+      }
+    };
+
+    const handleScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y > lastScrollY + 1) lastDirection = 'down';
+      else if (y < lastScrollY - 1) lastDirection = 'up';
+      lastScrollY = y;
+
+      if (isAnimating || hasOpenDialog()) return;
+
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (isAnimating || hasOpenDialog()) return;
+        const heroH = getHeroHeight();
+        const curY = window.scrollY || document.documentElement.scrollTop || 0;
+        // Fallback guard (e.g., scrollbar drag): never leave hero parked halfway
+        if (curY > 12 && curY < heroH - 12) {
+          const ratio = curY / heroH;
+          if (lastDirection === 'down') {
+            animateTo(ratio >= 0.16 ? heroH : 0, 380);
+          } else {
+            animateTo(ratio <= 0.84 ? 0 : heroH, 380);
+          }
+        }
+      }, 130);
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      cancelAnim();
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [prefersReduced]);
+
+  const capabilityItems = [
+    'Hospitality & Resorts',
+    'Clinics & Healthcare',
+    'Architecture Studios',
+    'Local Businesses',
+    'SaaS & Web Apps',
+    'AI Workflow Automation',
+    `${totalToolsCount} Free Browser Tools`,
+    'Direct Founder Access',
+  ];
+
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-24 space-y-12 sm:space-y-16">
+    <div className="min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] pb-24 space-y-10 sm:space-y-16 overflow-x-clip">
       <SEO
         title="SamaXon Digital Solutions — Custom Websites, Apps & AI Automation | 48-Hour Live Demo"
         description="SamaXon Digital Solutions designs and builds custom websites, mobile apps, and AI workflows for businesses in Delhi-NCR and across India. Review a clickable live demo in 48 hours before you pay."
@@ -214,419 +389,294 @@ export default function Home() {
       />
 
       {/* =====================================================================
-          1. HERO SECTION — TACTILE SOFT-3D BENTO LIGHT UI SHOWCASE
+          1. FULL-SCREEN DEEP-BLUE SAMAXON HERO (100dvh, EDGE-TO-EDGE FULL BLEED)
          ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6" id="hero-section">
-        <div className="bento-surface p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-7 space-y-6 text-left">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="soft-pill-inset px-3.5 py-1.5 text-[12.5px] font-semibold text-[#171A24] inline-flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#10B981]" />
-                  <span>{SITE_CONFIG.address.city}, India</span>
-                </span>
-                <span className="soft-pill px-3.5 py-1.5 text-[12.5px] font-semibold text-[#6355E8]">
-                  48-Hour Clickable Demo First
-                </span>
+      <div ref={heroWrapRef} className="w-full max-w-full min-w-0 p-0 m-0 overflow-hidden bg-[#06132E]">
+        <section
+          ref={heroRef}
+          id="hero-section"
+          data-hero-section="true"
+          className="relative w-full max-w-full min-w-0 min-h-[100svh] [@supports(height:100dvh)]:min-h-[100dvh] overflow-hidden flex flex-col justify-between text-white border-0 outline-none ring-0 shadow-none"
+          style={{
+            background:
+              'linear-gradient(155deg, #06132E 0%, #0C2560 36%, #163C8C 64%, #0B1940 100%)',
+          }}
+        >
+          {/* Ambient Deep-Blue / Indigo Radial Glow + Masked Hairline Grid + Fine Grain */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div
+              className="sx-hero-glow-drift absolute top-[18%] left-1/2 w-[92%] max-w-[1040px] h-[68%] rounded-full"
+              style={{
+                background:
+                  'radial-gradient(ellipse 68% 58% at 50% 44%, rgba(81, 70, 214, 0.44) 0%, rgba(47, 124, 246, 0.30) 44%, transparent 74%)',
+              }}
+            />
+            <div
+              className="absolute -bottom-24 -right-20 w-[460px] h-[460px] rounded-full opacity-75"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(82, 152, 250, 0.28) 0%, transparent 64%)',
+              }}
+            />
+            <div
+              className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full opacity-55"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(81, 70, 214, 0.28) 0%, transparent 65%)',
+              }}
+            />
+            <div className="absolute inset-0 sx-hero-grid-dark" />
+            <div className="absolute inset-0 sx-hero-grain opacity-[0.03]" />
+          </div>
+
+          {/* Centerpiece Content Stage (GPU-only transform/opacity exit glide) */}
+          <motion.div
+            style={{
+              y: heroContentY,
+              opacity: heroContentOpacity,
+            }}
+            className="relative z-10 flex-1 flex flex-col justify-center items-center text-center w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-[88px] sm:pt-[100px] pb-6 sm:pb-8 will-change-[transform,opacity]"
+          >
+            {/* Eyebrow with Delicate Flanking Hairline Rules */}
+            <div
+              className="sx-hero-fade-up inline-flex items-center justify-center gap-3 sm:gap-4 mb-3 sm:mb-4"
+              style={{ animationDelay: '0ms' }}
+            >
+              <span aria-hidden="true" className="hidden sm:block w-10 h-px bg-white/30" />
+              <span className="text-[12px] sm:text-[13.5px] font-semibold tracking-[0.025em] text-[#C7D7FF]">
+                {SITE_CONFIG.address.city} · Demo-First Digital Studio
+              </span>
+              <span aria-hidden="true" className="hidden sm:block w-10 h-px bg-white/30" />
+            </div>
+
+            {/* Monumental Brand Centerpiece Wordmark */}
+            <motion.div
+              style={{ y: wordmarkParallaxY }}
+              aria-hidden="true"
+              className="w-full overflow-hidden pb-1 will-change-transform select-none"
+            >
+              <div
+                className="sx-hero-wordmark font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(2.9rem,15.2vw,13rem)] bg-[linear-gradient(180deg,#FFFFFF_0%,#EBF1FF_54%,rgba(162,188,255,0.68)_100%)] bg-clip-text text-transparent whitespace-nowrap"
+                style={{ animationDelay: '80ms' }}
+              >
+                SAMAXON
               </div>
+            </motion.div>
 
-              <h1 className="text-[2.2rem] sm:text-[3.1rem] lg:text-[3.55rem] font-bold tracking-[-0.03em] text-[#171A24] leading-[1.1]">
-                Custom websites, apps &amp; AI tools —{' '}
-                <span className="text-[#6355E8]">see a live demo in 48 hours</span> before you commit.
-              </h1>
+            {/* Primary Offer Headline (Controlled Line Breaks, Zero Orphan Word, NO Paragraph Below) */}
+            <h1 className="font-display font-semibold tracking-[-0.028em] text-white leading-[1.15] text-[clamp(1.22rem,4.9vw,1.65rem)] sm:text-[clamp(1.65rem,3.3vw,2.5rem)] lg:text-[clamp(2.15rem,2.9vw,2.75rem)] max-w-4xl mt-3 sm:mt-4 [text-wrap:balance]">
+              <span className="block overflow-hidden pb-[0.05em]">
+                <span className="sx-hero-line" style={{ animationDelay: '200ms' }}>
+                  Custom websites, apps &amp; AI&nbsp;tools&nbsp;—
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.06em]">
+                <span className="sx-hero-line" style={{ animationDelay: '280ms' }}>
+                  <span className="inline-block text-[#9EC1FF]">live demo in 48&nbsp;hours</span>{' '}
+                  <span className="inline-block text-white">before you commit.</span>
+                </span>
+              </span>
+            </h1>
 
-              <p className="text-[16px] sm:text-[17px] text-[#5B6475] leading-relaxed max-w-2xl">
-                Skip vague pitch decks and slow page-builder templates. Share your business goals and we build a working, clickable preview of your actual website or software within 48 hours. You own 100% of the code.
-              </p>
+            {/* Primary White CTA Pill + Quiet Secondary Link */}
+            <div
+              className="sx-hero-fade-up flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 mt-6 sm:mt-8 w-full sm:w-auto"
+              style={{ animationDelay: '360ms' }}
+            >
+              <Link
+                to="/contact"
+                id="hero-request-demo-cta"
+                className="w-full sm:w-auto min-h-[50px] sm:min-h-[54px] px-7 sm:px-8 py-3.5 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[14.5px] sm:text-[15.5px] font-bold shadow-[0_18px_40px_-10px_rgba(3,9,24,0.52),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                <span>Request Your 48-Hour Demo</span>
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+              </Link>
 
-              {/* Primary & Secondary CTAs */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Link
-                  to="/contact"
-                  className="soft-cta-dark px-6 py-3.5 text-[14.5px]"
-                  id="hero-request-demo-cta"
-                >
-                  <span>Request Your 48-Hour Demo</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </Link>
+              <Link
+                to="/projects"
+                id="hero-explore-work-cta"
+                className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-[14.5px] sm:text-[15px] font-semibold text-white/88 hover:text-white transition-colors underline underline-offset-[6px] decoration-white/35 hover:decoration-white whitespace-nowrap"
+              >
+                <span>Explore Live Builds</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+              </Link>
+            </div>
+          </motion.div>
 
-                <Link
-                  to="/projects"
-                  className="soft-pill px-6 py-3.5 text-[14.5px]"
-                  id="hero-explore-work-cta"
-                >
-                  <span>Explore Live Builds</span>
-                </Link>
-
-                <Link
-                  to="/tools/analyzer"
-                  className="soft-pill px-5 py-3.5 text-[13.5px] text-[#6355E8]"
-                  id="hero-run-audit-cta"
-                >
-                  <Search className="w-4 h-4 text-[#6355E8]" strokeWidth={1.9} />
-                  <span>Free Website Audit</span>
-                </Link>
+          {/* Anchored Bottom Slim Stats Bar (Hairline Dividers + Odometer Rolling Counters) */}
+          <div
+            className="sx-hero-fade-up relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-8 lg:pb-9"
+            style={{ animationDelay: '440ms' }}
+          >
+            <div className="pt-5 border-t border-white/15 grid grid-cols-3 divide-x divide-white/14 max-w-3xl mx-auto text-center tabular-nums">
+              <div className="px-2 sm:px-6 min-w-0">
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
+                  <RollingNumber value={48} suffix=" Hours" animateOnMount durationMs={680} staggerMs={45} />
+                </div>
+                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
+                  Live demo
+                </div>
               </div>
-
-              {/* Clean Fact Strip */}
-              <div className="pt-4 border-t border-slate-900/[0.06] grid grid-cols-3 gap-4 max-w-xl">
-                <div>
-                  <div className="text-lg sm:text-xl font-bold text-[#171A24]">48 Hours</div>
-                  <div className="text-xs text-[#5B6475]">To review your live demo</div>
+              <div className="px-1.5 sm:px-6 min-w-0">
+                <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
+                  <span className="font-semibold text-white/85 text-[0.84em] mr-0.5">From </span>
+                  <RollingNumber value={15000} prefix="₹" animateOnMount durationMs={760} staggerMs={40} />
                 </div>
-                <div>
-                  <div className="text-lg sm:text-xl font-bold text-[#171A24]">From ₹15,000</div>
-                  <div className="text-xs text-[#5B6475]">Transparent INR packages</div>
+                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
+                  Transparent start
                 </div>
-                <div>
-                  <div className="text-lg sm:text-xl font-bold text-[#171A24]">100% Yours</div>
-                  <div className="text-xs text-[#5B6475]">Full code &amp; domain ownership</div>
+              </div>
+              <div className="px-2 sm:px-6 min-w-0">
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
+                  <RollingNumber value={100} suffix="% Yours" animateOnMount durationMs={720} staggerMs={42} />
+                </div>
+                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
+                  Code &amp; domain
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+      </div>
 
-            {/* Right Interactive Tactile Soft-3D Bento Showcase (Matching Reference UI Depth) */}
-            <div className="lg:col-span-5">
-              <div className="rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.95)] space-y-3.5">
-                {/* Top Mini Pill Navigation (Zero-Glitch Horizontal Sliding Pill Track) */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <SlidingPillTrack
-                    items={HERO_TABS}
-                    activeId={activeHeroTab}
-                    onChange={setActiveHeroTab}
-                    ariaLabel="Sprint preview tabs"
-                    insetY={4}
-                    trackClassName="p-1 bg-[#E4E8F0] rounded-full inline-flex items-center gap-1 border border-white/80 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)]"
-                    pillClassName="rounded-full bg-white shadow-[0_4px_10px_-2px_rgba(23,26,36,0.10),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
-                    buttonClassName="px-3.5 py-1.5 rounded-full text-[12px] font-semibold"
-                    activeButtonClassName="text-[#171A24] font-bold"
-                    inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
-                  />
-
-                  <span className="soft-pill px-3 py-1 text-[11px] font-semibold text-[#10B981]">
-                    • Active Studio
-                  </span>
-                </div>
-
-                {/* Inner Elevated Floating Card 1: Locked Min-Height & Smooth Crossfade for Sprint / Timeline / Vitals */}
-                <div className="soft-card p-5 space-y-3.5 text-left">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C96A8] block">
-                        {activeHeroTab === 'overview'
-                          ? '48-Hour Demo Pipeline'
-                          : activeHeroTab === 'timeline'
-                          ? 'Hour-by-Hour Sprint Clock'
-                          : 'PERFORMANCE & SEO BENCHMARKS'}
-                      </span>
-                      <div className="text-[15.5px] font-bold text-[#171A24] mt-0.5">
-                        {activeHeroTab === 'overview'
-                          ? 'Live Client Staging Preview'
-                          : activeHeroTab === 'timeline'
-                          ? '0h Brief to 48h Staging Link'
-                          : 'Built for Speed & Search Visibility'}
-                      </div>
-                    </div>
-                    <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#6355E8] shrink-0">
-                      {activeHeroTab === 'vitals'
-                        ? 'Core Web Vitals'
-                        : activeHeroTab === 'timeline'
-                        ? '48h SLA'
-                        : 'Zero Risk'}
+      {/* =====================================================================
+          1B. HONEST SECTOR & CAPABILITY STRIP (NO FAKE LOGOS OR RATINGS)
+         ===================================================================== */}
+      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="sx-marquee-mask py-3 border-y border-slate-900/[0.07]">
+          <div className="sx-marquee-track items-center">
+            {[0, 1].map((dup) => (
+              <div
+                key={dup}
+                aria-hidden={dup === 1}
+                className={`flex shrink-0 items-center gap-8 sm:gap-12 pr-8 sm:pr-12 ${
+                  dup === 1 ? 'motion-reduce:hidden' : 'motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0 motion-reduce:gap-x-6 motion-reduce:gap-y-2'
+                }`}
+              >
+                {capabilityItems.map((item) => (
+                  <span
+                    key={`${dup}-${item}`}
+                    className="text-[13px] sm:text-[13.5px] font-semibold text-[#4B5565] whitespace-nowrap inline-flex items-center gap-8 sm:gap-12"
+                  >
+                    <span>{item}</span>
+                    <span aria-hidden="true" className="text-[#5146D6]/50">
+                      ·
                     </span>
-                  </div>
-
-                  {/* Consistent min-height container prevents vertical card snapping on tab switch — Instant visible rendering on mobile & desktop */}
-                  <div className="min-h-[214px] flex flex-col justify-between">
-                    {activeHeroTab === 'overview' && (
-                      <div className="space-y-2.5 animate-fade-in">
-                        <div className="soft-pill-indigo rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center justify-between gap-2 sm:block">
-                              <div className="text-[12.5px] font-bold text-white leading-snug">
-                                01. Interactive UI &amp; Layout Demo
-                              </div>
-                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
-                                • 48h Demo
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-white/85 leading-snug mt-0.5 sm:mt-0">
-                              Day 1–2 · Clickable staging URL shared
-                            </div>
-                          </div>
-                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                            • 48h Demo
-                          </span>
-                        </div>
-
-                        <div className="soft-pill-sky rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center justify-between gap-2 sm:block">
-                              <div className="text-[12.5px] font-bold text-[#171A24] leading-snug">
-                                02. Backend, Forms &amp; Automations
-                              </div>
-                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
-                                • Approved
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-[#171A24]/75 leading-snug mt-0.5 sm:mt-0">
-                              Day 3–7 · WhatsApp, payments &amp; admin
-                            </div>
-                          </div>
-                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                            • Approved
-                          </span>
-                        </div>
-
-                        <div className="soft-pill-mint rounded-[16px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex items-center justify-between gap-2 sm:block">
-                              <div className="text-[12.5px] font-bold text-white leading-snug">
-                                03. Custom Domain &amp; Code Handover
-                              </div>
-                              <span className="sm:hidden px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10.5px] font-semibold shrink-0 shadow-xs">
-                                • Live
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-white/90 leading-snug mt-0.5 sm:mt-0">
-                              100% repository &amp; admin credentials
-                            </div>
-                          </div>
-                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-semibold shrink-0 shadow-xs">
-                            • Live
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeHeroTab === 'timeline' && (
-                      <div className="space-y-2 animate-fade-in">
-                        {[
-                          {
-                            hour: '00h',
-                            title: '2-Minute Brief & Architecture Lock',
-                            detail: 'Brand goals, references & core user flow mapped',
-                            badge: 'Start',
-                            accent: 'bg-[#6355E8]/12 text-[#6355E8]',
-                          },
-                          {
-                            hour: '12h',
-                            title: 'Soft-3D UI System & Responsive Grid',
-                            detail: 'Custom typography, colors & hero layout compiled',
-                            badge: 'Design',
-                            accent: 'bg-[#38BDF8]/15 text-[#0284C7]',
-                          },
-                          {
-                            hour: '24h',
-                            title: 'Interactive Calculators & Lead Flows',
-                            detail: 'Real React components & mobile navigation wired',
-                            badge: 'Code',
-                            accent: 'bg-[#F59E0B]/15 text-[#D97706]',
-                          },
-                          {
-                            hour: '48h',
-                            title: 'Private Clickable Staging Link Sent',
-                            detail: 'Test live on your phone & laptop before committing',
-                            badge: 'Ready',
-                            accent: 'bg-[#10B981]/15 text-[#059669]',
-                          },
-                        ].map((step) => (
-                          <div
-                            key={step.hour}
-                            className="p-2.5 rounded-[14px] bg-[#F6F7FA] border border-slate-900/[0.05] flex items-start sm:items-center justify-between gap-2.5"
-                          >
-                            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                              <span
-                                className={`px-2 py-1 rounded-lg font-mono text-[11px] font-bold shrink-0 ${step.accent}`}
-                              >
-                                {step.hour}
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-[12px] font-bold text-[#171A24] leading-snug">
-                                  {step.title}
-                                </div>
-                                <div className="text-[10.5px] text-[#5B6475] leading-snug">
-                                  {step.detail}
-                                </div>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded-full bg-white text-[#171A24] text-[10px] font-semibold border border-slate-900/[0.06] shrink-0">
-                              {step.badge}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {activeHeroTab === 'vitals' && (
-                      <div className="flex flex-col justify-between gap-2.5 h-full animate-fade-in">
-                        <div className="grid grid-cols-3 gap-2.5">
-                          {[
-                            { label: 'LCP Speed', value: '1.1s', pill: 'soft-pill-indigo' },
-                            { label: 'SEO Schema', value: '100%', pill: 'soft-pill-sky' },
-                            { label: 'Ownership', value: '100%', pill: 'soft-pill-mint' },
-                          ].map((stat) => (
-                            <div
-                              key={stat.label}
-                              className={`${stat.pill} rounded-[16px] p-3 text-left flex flex-col justify-between`}
-                            >
-                              <span className="text-[11px] font-medium opacity-85">
-                                {stat.label}
-                              </span>
-                              <span className="text-lg font-bold mt-1">{stat.value}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div className="p-3 rounded-[16px] bg-[#F6F7FA] border border-slate-900/[0.06] space-y-2">
-                          <div className="flex items-center justify-between text-[11.5px]">
-                            <span className="font-bold text-[#171A24]">
-                              Core Web Vitals &amp; Technical SEO
-                            </span>
-                            <span className="font-mono font-bold text-[#10B981]">PASS · 60fps</span>
-                          </div>
-                          <div className="w-full h-2 rounded-full bg-[#E9ECF1] overflow-hidden">
-                            <div className="h-full w-[98%] rounded-full bg-gradient-to-r from-[#6355E8] via-[#38BDF8] to-[#10B981]" />
-                          </div>
-                          <div className="flex items-center justify-between text-[10.5px] text-[#5B6475]">
-                            <span>Pre-rendered HTML + JSON-LD</span>
-                            <span>Zero WordPress Bloat</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Inner Elevated Floating Card 2 + Warm Amber Highlight & Signature 3D Frosted Glass Orb */}
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  {/* Warm Amber Highlight Pill Card */}
-                  <div className="sm:col-span-7 soft-pill-amber rounded-[20px] p-4 text-left flex flex-col justify-between">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#171A24]/75">
-                        Direct Founder Studio
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/90 text-[#171A24] text-[10.5px] font-semibold">
-                        Delhi-NCR
-                      </span>
-                    </div>
-                    <div className="mt-2">
-                      <div className="text-[14px] font-bold text-[#171A24] leading-snug">
-                        Zero middleman retainers
-                      </div>
-                      <div className="text-[11.5px] text-[#171A24]/80 mt-0.5">
-                        Direct WhatsApp &amp; staging link access
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Signature 3D Frosted Glass Orb Card */}
-                  <div className="sm:col-span-5 soft-card px-4 py-3.5 flex items-center gap-3.5 text-left">
-                    <div
-                      className="w-10 h-10 rounded-full soft-orb shrink-0 flex items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      <Sparkles className="w-4 h-4 text-white drop-shadow" strokeWidth={2} />
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="text-[11px] font-semibold text-[#8C96A8] leading-tight">
-                        Client Portal
-                      </div>
-                      <Link
-                        to="/control"
-                        className="text-[13px] font-bold text-[#171A24] hover:text-[#6355E8] inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        <span>Try Sandbox</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                  </span>
+                ))}
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          2. SERVICES BENTO GRID — 3 CORE ENGINEERING DISCIPLINES
+          2. SERVICES BENTO GRID — COMPLETE DIGITAL CAPABILITIES (11 SERVICES)
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="services-section">
-        <ScrollReveal className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
+        <ScrollReveal className="bento-surface p-5 sm:p-10 lg:p-12 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
             <div className="space-y-2 max-w-2xl">
-              <span className="section-eyebrow block">3 Core Disciplines</span>
+              <span className="section-eyebrow block">Everything Digital · 11 Services</span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
-                Practical digital products engineered for revenue and speed.
+                One studio for everything your business needs online.
               </h2>
+              <p className="text-[14.5px] sm:text-[15.5px] text-[#4B5565] leading-relaxed">
+                From websites, apps, bots, and AI automation to SEO, Google Maps, audits, and graphic design — inspect our full range below.
+              </p>
             </div>
             <Link
               to="/services"
-              className="soft-pill px-5 py-2.5 text-[13.5px] self-start md:self-auto"
+              className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] self-start md:self-auto whitespace-nowrap"
             >
-              <span>Explore Services &amp; Deliverables</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              <span>View Full Service Details</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             </Link>
           </div>
 
-          <StaggerContainer className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {CORE_DISCIPLINES.map((service) => {
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+            {ALL_SERVICES.map((service) => {
               const IconComponent = service.icon;
+              const isWide = Boolean(service.featuredWide);
               return (
                 <StaggerItem
                   key={service.id}
-                  className="soft-card soft-card-hover p-6 sm:p-7 flex flex-col justify-between text-left space-y-6"
+                  className={isWide ? 'md:col-span-2 lg:col-span-2 h-full' : 'h-full'}
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`w-12 h-12 rounded-[16px] ${service.pillStyle} flex items-center justify-center`}
-                      >
-                        <IconComponent className="w-5 h-5" strokeWidth={1.9} />
-                      </div>
-                      <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5B6475]">
-                        {service.badge}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <h3 className="text-xl font-bold text-[#171A24] leading-snug">
-                        {service.title}
-                      </h3>
-                      <p className="text-[14.5px] text-[#5B6475] leading-relaxed">
-                        {service.summary}
-                      </p>
-                    </div>
-
-                    <ul className="space-y-2 pt-1">
-                      {service.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-[13.5px] text-[#171A24]"
-                        >
-                          <CheckCircle2
-                            className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5"
-                            strokeWidth={1.9}
-                          />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-900/[0.06] flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#8C96A8]">
-                      {service.footerTag}
-                    </span>
+                  <article
+                    className={`soft-card soft-card-hover p-4 sm:p-5 flex h-full text-left gap-4 sm:gap-5 ${
+                      isWide ? 'flex-col lg:flex-row lg:items-center' : 'flex-col justify-between'
+                    }`}
+                  >
+                    {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS) */}
                     <Link
-                      to={`/contact?service=${encodeURIComponent(service.title)}`}
-                      className="text-[13px] font-semibold text-[#6355E8] hover:underline inline-flex items-center gap-1 shrink-0"
+                      to={`/services#${service.id}`}
+                      aria-label={`View ${service.title} details`}
+                      className={`group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] ${
+                        isWide ? 'w-full lg:w-[46%]' : 'w-full'
+                      }`}
                     >
-                      <span>Request Demo</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+                      <img
+                        src={service.image}
+                        alt={service.imageAlt}
+                        width={800}
+                        height={450}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                      />
                     </Link>
-                  </div>
+
+                    <div className="flex flex-col justify-between flex-1 gap-4 min-w-0">
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <span className="inline-flex items-center gap-2 min-w-0">
+                            <span
+                              className={`w-8 h-8 rounded-[10px] ${service.pillStyle} flex items-center justify-center shrink-0`}
+                            >
+                              <IconComponent className="w-4 h-4" strokeWidth={1.9} />
+                            </span>
+                            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#596273] truncate">
+                              {service.category}
+                            </span>
+                          </span>
+                          <span className="text-[12px] font-semibold text-[#5146D6] whitespace-nowrap shrink-0 tabular-nums">
+                            {service.priceLabel}
+                          </span>
+                        </div>
+
+                        <h3 className="text-[18px] sm:text-[19px] font-bold text-[#171A24] leading-snug">
+                          {service.title}
+                        </h3>
+
+                        <p className="text-[13.5px] sm:text-[14px] text-[#4B5565] leading-relaxed">
+                          {service.benefit}
+                        </p>
+
+                        {service.priceNote && (
+                          <p className="text-[12px] font-medium text-[#596273]">
+                            {service.priceNote}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-auto pt-3 border-t border-slate-900/[0.07] flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <Link
+                          to={`/services#${service.id}`}
+                          className="min-h-[36px] text-[12.5px] font-semibold text-[#596273] hover:text-[#171A24] transition-colors inline-flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <span>What&rsquo;s included</span>
+                        </Link>
+                        <Link
+                          to={`/contact?service=${encodeURIComponent(service.ctaService)}`}
+                          className="min-h-[36px] text-[13px] font-semibold text-[#5146D6] hover:underline inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+                        >
+                          <span>{service.ctaLabel}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
                 </StaggerItem>
               );
             })}
@@ -639,219 +689,232 @@ export default function Home() {
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="work-section">
         <div className="space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left px-1">
+          <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left px-1">
             <div className="space-y-2 max-w-2xl">
               <span className="section-eyebrow block">Selected Work &amp; Architecture</span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
                 Inspect our build quality before you inquire.
               </h2>
-              <p className="text-[15px] text-[#5B6475]">
+              <p className="text-[15px] text-[#4B5565]">
                 Every card below is transparently labeled as either a verified client deployment or an interactive architecture showcase.
               </p>
             </div>
             <Link
               to="/projects"
-              className="soft-pill px-5 py-2.5 text-[13.5px] self-start md:self-auto"
+              className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] self-start md:self-auto whitespace-nowrap"
             >
               <span>View Full Portfolio</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             </Link>
-          </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {SHOWCASE_PROJECTS.slice(0, 3).map((project) => (
-              <article
-                key={project.id}
-                className="bento-surface p-5 sm:p-6 flex flex-col justify-between text-left space-y-5"
-              >
-                <div className="space-y-4">
-                  <ProjectMockupFrame project={project} />
+              <StaggerItem key={project.id} className="h-full">
+                <article className="bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between text-left gap-5 h-full">
+                  <div className="space-y-4">
+                    <ProjectMockupFrame project={project} />
 
-                  <div className="space-y-2 pt-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#171A24]">
-                        {project.statusLabel}
-                      </span>
-                      <span className="text-xs font-medium text-[#8C96A8]">
-                        {project.sector}
-                      </span>
+                    <div className="space-y-2 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#596273]">
+                        <span className="font-semibold text-[#171A24]">
+                          {project.statusLabel}
+                        </span>
+                        <span className="font-medium">{project.sector}</span>
+                      </div>
+
+                      <h3 className="text-xl font-bold text-[#171A24] leading-snug">
+                        {project.title}
+                      </h3>
+                      <p className="text-[14px] text-[#4B5565] leading-relaxed">
+                        {project.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-auto space-y-4 pt-3 border-t border-slate-900/[0.07]">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-[#596273]">
+                      {project.techStack.map((tech, idx) => (
+                        <span key={tech} className="inline-flex items-center gap-2.5">
+                          <span>{tech}</span>
+                          {idx < project.techStack.length - 1 && (
+                            <span aria-hidden="true">·</span>
+                          )}
+                        </span>
+                      ))}
                     </div>
 
-                    <h3 className="text-xl font-bold text-[#171A24]">{project.title}</h3>
-                    <p className="text-[14px] text-[#5B6475] leading-relaxed">
-                      {project.summary}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-3 border-t border-slate-900/[0.06]">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-1 rounded-full bg-white border border-slate-900/[0.06] text-[11.5px] font-medium text-[#5B6475]"
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActivePreviewProject(project)}
+                        className="soft-pill min-h-[40px] px-4 py-2 text-[13px] cursor-pointer whitespace-nowrap"
                       >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                        <Eye className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
+                        <span>Inspect Architecture</span>
+                      </button>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setActivePreviewProject(project)}
-                      className="soft-pill px-4 py-2 text-[13px] cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                      <span>Inspect Architecture</span>
-                    </button>
-
-                    <Link
-                      to={`/contact?project=${encodeURIComponent(project.title)}`}
-                      className="text-[13px] font-semibold text-[#6355E8] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Request Similar</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
-                    </Link>
+                      <Link
+                        to={`/contact?project=${encodeURIComponent(project.title)}`}
+                        className="min-h-[40px] text-[13px] font-semibold text-[#5146D6] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                      >
+                        <span>Request Similar</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* =====================================================================
-          4. FREE WEBSITE AUDIT SUITE + 51 BROWSER TOOLS + PARTNER SPOTLIGHT
+          4. FREE WEBSITE AUDIT SUITE + FREE BROWSER TOOLS + PARTNER SPOTLIGHT
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="audit-and-tools-spotlight">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Flagship Card: Website SEO, Speed, Security, AEO & GEO Audit Suite */}
-          <div className="lg:col-span-7 bento-surface p-6 sm:p-9 flex flex-col justify-between text-left space-y-6">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="soft-pill-indigo px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
-                  <Gauge className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Live Diagnostic &amp; Lead-Gen Suite</span>
-                </span>
-                <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#171A24]">
-                  12-Tab Deep Scanner
-                </span>
+          <ScrollReveal className="lg:col-span-7 h-full">
+            <div className="bento-surface p-6 sm:p-9 flex flex-col justify-between text-left gap-6 h-full">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                  <span className="font-semibold text-[#5146D6] inline-flex items-center gap-1.5">
+                    <Gauge className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    <span>Live Diagnostic &amp; Lead-Gen Suite</span>
+                  </span>
+                  <span className="font-medium text-[#596273]">12-Tab Deep Scanner</span>
+                </div>
+
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
+                  Scan your website for SEO, Core Web Vitals, AEO &amp; security gaps.
+                </h2>
+
+                <p className="text-[15px] text-[#4B5565] leading-relaxed">
+                  Run a real-time inspection on any domain. Our diagnostic engine audits your HTML metadata, schema graph, server latency, animation jank, and AI search readiness — with one-click 48-hour engineering remediation.
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                  {[
+                    { label: 'Technical SEO', score: 'Meta & Schema' },
+                    { label: 'Speed & CWV', score: 'TTFB & Jank' },
+                    { label: 'AEO / GEO AI', score: 'Citation Ready' },
+                    { label: 'Security Headers', score: 'CSP & SSL' },
+                  ].map((item) => (
+                    <div key={item.label} className="soft-card p-3.5 text-left">
+                      <div className="text-[12px] font-medium text-[#596273] leading-snug">
+                        {item.label}
+                      </div>
+                      <div className="text-[13.5px] font-bold text-[#171A24] mt-0.5 leading-snug">
+                        {item.score}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
-                Scan your website for SEO, Core Web Vitals, AEO &amp; security gaps.
-              </h2>
-
-              <p className="text-[15px] text-[#5B6475] leading-relaxed">
-                Run a real-time inspection on any domain. Our diagnostic engine audits your HTML metadata, schema graph, server latency, animation jank, and AI search readiness — with one-click 48-hour engineering remediation.
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                {[
-                  { label: 'Technical SEO', score: 'Meta & Schema' },
-                  { label: 'Speed & CWV', score: 'TTFB & Jank' },
-                  { label: 'AEO / GEO AI', score: 'Citation Ready' },
-                  { label: 'Security Headers', score: 'CSP & SSL' },
-                ].map((item) => (
-                  <div key={item.label} className="soft-card p-3.5 text-left">
-                    <div className="text-[11.5px] font-semibold text-[#8C96A8]">{item.label}</div>
-                    <div className="text-[13.5px] font-bold text-[#171A24] mt-0.5">{item.score}</div>
-                  </div>
-                ))}
+              <div className="mt-auto flex flex-wrap items-center gap-3 pt-4 border-t border-slate-900/[0.07]">
+                <Link
+                  to="/tools/analyzer"
+                  className="soft-cta-indigo min-h-[44px] px-6 py-2.5 text-[14px] whitespace-nowrap"
+                >
+                  <Search className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>Launch Website Analyzer</span>
+                </Link>
+                <Link
+                  to="/tools/seo-audit"
+                  className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
+                >
+                  <span>SEO Audit</span>
+                </Link>
+                <Link
+                  to="/tools/speed-checker"
+                  className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
+                >
+                  <span>Speed Checker</span>
+                </Link>
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-900/[0.06]">
-              <Link
-                to="/tools/analyzer"
-                className="soft-cta-indigo px-6 py-3 text-[14px]"
-              >
-                <Search className="w-4 h-4" strokeWidth={2} />
-                <span>Launch Website Analyzer</span>
-              </Link>
-              <Link
-                to="/tools/seo-audit"
-                className="soft-pill px-5 py-3 text-[13.5px]"
-              >
-                <span>SEO Audit</span>
-              </Link>
-              <Link
-                to="/tools/speed-checker"
-                className="soft-pill px-5 py-3 text-[13.5px]"
-              >
-                <span>Speed Checker</span>
-              </Link>
-            </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Curated Free Tools Directory + Referral Partner Program */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             {/* Free Browser Tools Card */}
-            <div className="bento-surface p-6 sm:p-7 space-y-4 text-left flex-1 flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="soft-pill-sky px-3.5 py-1 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
-                    <Wrench className="w-3.5 h-3.5" strokeWidth={1.9} />
-                    <span>{totalToolsCount} Free Browser Utilities</span>
-                  </span>
-                  <Link
-                    to="/tools"
-                    className="text-[13px] font-semibold text-[#6355E8] hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>All {totalToolsCount} Tools</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-
-                <h3 className="text-xl font-bold text-[#171A24]">
-                  Zero-signup developer, image, PDF &amp; GST calculators.
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  {QUICK_TOOLS.map((tool) => (
+            <ScrollReveal delay={0.08} className="flex-1">
+              <div className="bento-surface p-6 sm:p-7 space-y-4 text-left h-full flex flex-col justify-between">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[12.5px] font-semibold text-[#5146D6] inline-flex items-center gap-1.5">
+                      <Wrench className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
+                      <span>{`${totalToolsCount} Free Browser Utilities`}</span>
+                    </span>
                     <Link
-                      key={tool.path}
-                      to={tool.path}
-                      className="soft-card soft-card-hover p-3.5 flex flex-col justify-between gap-1 text-left"
+                      to="/tools"
+                      onPointerEnter={() => {
+                        import('./Tools').catch(() => {});
+                      }}
+                      onFocus={() => {
+                        import('./Tools').catch(() => {});
+                      }}
+                      className="min-h-[40px] px-2 -mr-2 rounded-lg text-[13px] font-semibold text-[#5146D6] hover:bg-[#5146D6]/8 hover:underline active:scale-[0.97] transition-all inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[13px] font-bold text-[#171A24] truncate">
-                          {tool.name}
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
-                      </div>
-                      <span className="text-[11.5px] text-[#5B6475] line-clamp-1">
-                        {tool.desc}
-                      </span>
+                      <span>{`All ${totalToolsCount} Tools`}</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </Link>
-                  ))}
+                  </div>
+
+                  <h3 className="text-xl font-bold text-[#171A24] leading-snug">
+                    Zero-signup developer, image, PDF &amp; GST calculators.
+                  </h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 items-stretch">
+                    {QUICK_TOOLS.map((tool) => (
+                      <Link
+                        key={tool.path}
+                        to={tool.path}
+                        className="soft-card soft-card-hover p-3.5 flex flex-col justify-start gap-1.5 text-left h-full"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-[13.5px] font-bold text-[#171A24] leading-snug">
+                            {tool.name}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[#5146D6] shrink-0 mt-0.5" />
+                        </div>
+                        <span className="text-[12px] text-[#4B5565] leading-relaxed">
+                          {tool.desc}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Partner Program Card */}
-            <div className="bento-surface p-6 sm:p-7 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#10B981]">
-                  <Handshake className="w-4 h-4" strokeWidth={2} />
-                  <span>SamaXon Partner Program</span>
+            <ScrollReveal delay={0.14}>
+              <div className="bento-surface p-6 sm:p-7 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0D8A65]">
+                    <Handshake className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    <span>SamaXon Partner Program</span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[#171A24] leading-snug">
+                    Earn 15%–20% direct referral payouts.
+                  </h3>
+                  <p className="text-[13.5px] text-[#4B5565] leading-relaxed">
+                    Refer a founder or business seeking a website, app, or automation build.
+                  </p>
                 </div>
-                <h3 className="text-lg font-bold text-[#171A24]">
-                  Earn 15%–20% direct referral payouts.
-                </h3>
-                <p className="text-[13.5px] text-[#5B6475]">
-                  Refer a founder or business seeking a website, app, or automation build.
-                </p>
+                <Link
+                  to="/partner"
+                  className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] shrink-0 self-start sm:self-center whitespace-nowrap"
+                >
+                  <span>Calculate Payout</span>
+                  <ArrowRight className="w-4 h-4 text-[#5146D6] shrink-0" />
+                </Link>
               </div>
-              <Link
-                to="/partner"
-                className="soft-pill px-5 py-3 text-[13.5px] shrink-0 self-start sm:self-center"
-              >
-                <span>Calculate Payout</span>
-                <ArrowRight className="w-4 h-4 text-[#6355E8]" />
-              </Link>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -860,7 +923,7 @@ export default function Home() {
           5. HOW OUR 48-HOUR DEMO PROCESS WORKS
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="process-section">
-        <div className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
+        <ScrollReveal className="bento-surface p-6 sm:p-10 lg:p-12 space-y-8">
           <div className="max-w-2xl text-left space-y-2">
             <span className="section-eyebrow block">How It Works</span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
@@ -868,7 +931,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
             {[
               {
                 step: '01',
@@ -892,25 +955,26 @@ export default function Home() {
                 pillClass: 'soft-pill-mint',
               },
             ].map((item) => (
-              <div key={item.step} className="soft-card p-6 text-left flex flex-col justify-between space-y-5">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`w-10 h-10 rounded-full ${item.pillClass} font-bold text-sm flex items-center justify-center`}
-                    >
-                      {item.step}
-                    </span>
-                    <span className="soft-pill-inset px-3 py-1 text-[11.5px] font-semibold text-[#5B6475]">
-                      {item.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-[#171A24]">{item.title}</h3>
-                  <p className="text-[14px] text-[#5B6475] leading-relaxed">{item.desc}</p>
+              <StaggerItem
+                key={item.step}
+                className="soft-card soft-card-hover p-6 text-left flex flex-col justify-start space-y-4 h-full"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`w-10 h-10 rounded-full ${item.pillClass} font-bold text-sm flex items-center justify-center shrink-0 tabular-nums`}
+                  >
+                    {item.step}
+                  </span>
+                  <span className="text-[12px] font-semibold text-[#596273]">
+                    {item.badge}
+                  </span>
                 </div>
-              </div>
+                <h3 className="text-lg font-bold text-[#171A24] leading-snug">{item.title}</h3>
+                <p className="text-[14px] text-[#4B5565] leading-relaxed">{item.desc}</p>
+              </StaggerItem>
             ))}
-          </div>
-        </div>
+          </StaggerContainer>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================
@@ -918,94 +982,94 @@ export default function Home() {
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="pricing-preview-section">
         <div className="space-y-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left px-1">
+          <ScrollReveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left px-1">
             <div className="space-y-2 max-w-2xl">
               <span className="section-eyebrow block">Transparent Pricing</span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
                 Clear INR packages. No surprise retainers.
               </h2>
-              <p className="text-[15px] text-[#5B6475]">
+              <p className="text-[15px] text-[#4B5565]">
                 Every tier starts with a 48-hour live demo preview and includes complete source code ownership.
               </p>
             </div>
             <Link
               to="/pricing"
-              className="soft-pill px-5 py-2.5 text-[13.5px] self-start md:self-auto"
+              className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] self-start md:self-auto whitespace-nowrap"
             >
               <span>Compare Full Feature Matrix</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             </Link>
-          </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {PRICING_TIERS.map((tier) => (
-              <div
-                key={tier.id}
-                className={`p-6 sm:p-8 flex flex-col justify-between text-left space-y-6 ${
-                  tier.highlighted
-                    ? 'bento-surface ring-2 ring-[#6355E8]/25'
-                    : 'soft-card'
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#6355E8]">
-                      {tier.tagline}
-                    </span>
-                    {tier.badge && (
-                      <span className="soft-pill-indigo px-3 py-0.5 rounded-full text-[11px] font-semibold shrink-0">
-                        {tier.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-[#171A24]">{tier.name}</h3>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-[28px] sm:text-3xl font-bold text-[#171A24] tracking-tight">
-                        {tier.priceHeadline}
-                      </span>
-                    </div>
-                    <div className="text-xs font-semibold text-[#5B6475] mt-1">
-                      {tier.priceRange}
-                    </div>
-                    <div className="text-xs font-medium text-[#8C96A8] mt-1.5 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
-                      <span>Typical delivery: {tier.deliveryTime}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-[14px] text-[#5B6475] leading-relaxed">
-                    {tier.description}
-                  </p>
-
-                  <ul className="space-y-2.5 pt-2 border-t border-slate-900/[0.06]">
-                    {tier.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2.5 text-[13.5px] text-[#171A24]">
-                        <CheckCircle2
-                          className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5"
-                          strokeWidth={1.9}
-                        />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  to={`/contact?package=${encodeURIComponent(tier.name)}`}
-                  className={
+              <StaggerItem key={tier.id} className="h-full">
+                <div
+                  className={`p-6 sm:p-8 flex flex-col justify-between text-left gap-6 h-full soft-card-hover ${
                     tier.highlighted
-                      ? 'soft-cta-indigo w-full py-3.5 text-[14px]'
-                      : 'soft-cta-dark w-full py-3.5 text-[14px]'
-                  }
+                      ? 'bento-surface ring-2 ring-[#5146D6]/25'
+                      : 'soft-card'
+                  }`}
                 >
-                  <span>{tier.ctaLabel}</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </Link>
-              </div>
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                      <span className="font-semibold text-[#5146D6]">{tier.tagline}</span>
+                      {tier.badge && (
+                        <span className="font-semibold text-[#171A24]">{tier.badge}</span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-bold text-[#171A24] leading-snug">
+                        {tier.name}
+                      </h3>
+                      <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+                        <span className="text-[28px] sm:text-3xl font-bold text-[#171A24] tracking-tight">
+                          {tier.priceHeadline}
+                        </span>
+                      </div>
+                      <div className="text-[12.5px] font-semibold text-[#4B5565] mt-1">
+                        {tier.priceRange}
+                      </div>
+                      <div className="text-[12.5px] font-medium text-[#596273] mt-1.5 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
+                        <span>{`Typical delivery: ${tier.deliveryTime}`}</span>
+                      </div>
+                    </div>
+
+                    <p className="text-[14px] text-[#4B5565] leading-relaxed">
+                      {tier.description}
+                    </p>
+
+                    <ul className="space-y-2.5 pt-3 border-t border-slate-900/[0.07]">
+                      {tier.features.map((feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-start gap-2.5 text-[13.5px] text-[#171A24] leading-snug"
+                        >
+                          <CheckCircle2
+                            className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5"
+                            strokeWidth={1.9}
+                          />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    to={`/contact?package=${encodeURIComponent(tier.name)}`}
+                    className={`mt-auto min-h-[48px] w-full py-3 px-5 text-[14px] whitespace-nowrap ${
+                      tier.highlighted ? 'soft-cta-indigo' : 'soft-cta-dark'
+                    }`}
+                  >
+                    <span>{tier.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  </Link>
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
@@ -1013,7 +1077,7 @@ export default function Home() {
           7. FREQUENTLY ASKED QUESTIONS
          ===================================================================== */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6" id="faq-section">
-        <div className="bento-surface p-6 sm:p-10 space-y-6">
+        <ScrollReveal className="bento-surface p-6 sm:p-10 space-y-6">
           <div className="text-left space-y-2">
             <span className="section-eyebrow block">Common Questions</span>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
@@ -1030,13 +1094,15 @@ export default function Home() {
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
+                    className="w-full min-h-[56px] px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
-                    <span className="text-[15.5px] font-semibold text-[#171A24]">{faq.q}</span>
-                    <span className="soft-pill-inset w-8 h-8 flex items-center justify-center shrink-0">
+                    <span className="text-[15.5px] font-semibold text-[#171A24] leading-snug">
+                      {faq.q}
+                    </span>
+                    <span className="soft-pill-inset w-9 h-9 flex items-center justify-center shrink-0">
                       <ChevronDown
-                        className={`w-4 h-4 text-[#5B6475] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isOpen ? 'rotate-180 text-[#6355E8]' : ''
+                        className={`w-4 h-4 text-[#4B5565] transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? 'rotate-180 text-[#5146D6]' : ''
                         }`}
                         strokeWidth={1.9}
                       />
@@ -1053,7 +1119,7 @@ export default function Home() {
                     }}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 pb-5 pt-1 text-[14.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
+                      <div className="px-5 pb-5 pt-3 text-[14.5px] text-[#4B5565] leading-relaxed border-t border-slate-900/[0.06]">
                         {faq.a}
                       </div>
                     </div>
@@ -1062,40 +1128,43 @@ export default function Home() {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================
           8. BOTTOM CALL TO ACTION
          ===================================================================== */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6" id="cta-section">
-        <div className="bento-surface p-7 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
+        <ScrollReveal className="bento-surface p-7 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
           <div className="space-y-3 max-w-2xl">
             <span className="section-eyebrow block">Ready When You Are</span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
               Let&rsquo;s build your 48-hour live preview.
             </h2>
-            <p className="text-[15.5px] text-[#5B6475] leading-relaxed">
+            <p className="text-[15.5px] text-[#4B5565] leading-relaxed">
               Send your project brief online or message us directly on WhatsApp. We respond with a clear plan and start preparing your interactive demo.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5 shrink-0">
-            <Link to="/contact" className="soft-cta-dark px-7 py-4 text-[14.5px]">
+            <Link
+              to="/contact"
+              className="soft-cta-dark min-h-[48px] px-7 py-3.5 text-[14.5px] whitespace-nowrap"
+            >
               <span>Request Your 48-Hour Demo</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
             </Link>
             <a
               href={getWhatsAppInquiryUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="soft-pill px-6 py-4 text-[14.5px]"
+              className="soft-pill min-h-[48px] px-6 py-3.5 text-[14.5px] whitespace-nowrap"
             >
-              <MessageSquare className="w-4 h-4 text-[#10B981]" strokeWidth={1.9} />
+              <MessageSquare className="w-4 h-4 text-[#0D8A65] shrink-0" strokeWidth={1.9} />
               <span>Chat on WhatsApp</span>
             </a>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <ProjectPreviewModal

@@ -355,13 +355,13 @@ export default function JsonFormatterValidator() {
             <button
               type="button"
               onClick={() => setWordWrap(!wordWrap)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-colors cursor-pointer ${
-                wordWrap 
-                  ? 'soft-pill-primary font-bold' 
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono whitespace-nowrap transition-all active:scale-[0.97] cursor-pointer ${
+                wordWrap
+                  ? 'soft-pill-primary font-bold'
                   : 'soft-pill-secondary'
               }`}
             >
-              Wrap: {wordWrap ? 'On' : 'Off'}
+              {`Wrap: ${wordWrap ? 'On' : 'Off'}`}
             </button>
 
             <button
@@ -389,14 +389,16 @@ export default function JsonFormatterValidator() {
         {inputJson.trim() ? (
           stats.valid ? (
             <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between gap-3 text-xs text-emerald-900">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="font-mono font-bold">Valid JSON Syntax</span>
-                <span className="text-emerald-700 hidden sm:inline">· Structure parsed successfully with zero errors</span>
+                <span className="font-mono font-bold whitespace-nowrap">Valid JSON Syntax</span>
+                <span className="text-emerald-700 hidden sm:inline">
+                  {`• ${stats.lineCount} ${stats.lineCount === 1 ? 'line' : 'lines'} • ${(stats.sizeBytes / 1024).toFixed(1)} KB`}
+                </span>
               </div>
-              <div className="flex items-center gap-3 font-mono text-[11px] text-emerald-700">
-                <span>Type: <strong className="text-emerald-900 capitalize">{stats.type}</strong></span>
-                <span>Depth: <strong className="text-emerald-900">{stats.maxDepth}</strong></span>
+              <div className="flex items-center gap-3 font-mono text-[11px] text-emerald-700 whitespace-nowrap">
+                <span>{`Type: ${stats.type.charAt(0).toUpperCase() + stats.type.slice(1)}`}</span>
+                <span>{`Depth: ${stats.maxDepth}`}</span>
               </div>
             </div>
           ) : (
@@ -435,10 +437,16 @@ export default function JsonFormatterValidator() {
               <Code2 className="w-3.5 h-3.5 text-[#6355E8]" />
               <span className="font-bold text-[#1A1D24]">JSON Input / Output Buffer</span>
             </div>
-            <div className="flex items-center gap-3">
-              <span>Lines: {stats.lineCount}</span>
-              <span>Chars: {stats.charCount}</span>
-              <span>Size: {(stats.sizeBytes / 1024).toFixed(2)} KB</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+              <span>{`Lines: ${stats.lineCount}`}</span>
+              <span aria-hidden="true" className="text-[#8E96A8]">•</span>
+              <span>{`Chars: ${stats.charCount}`}</span>
+              <span aria-hidden="true" className="text-[#8E96A8]">•</span>
+              <span>
+                {stats.sizeBytes < 1024
+                  ? `Size: ${stats.sizeBytes} B`
+                  : `Size: ${(stats.sizeBytes / 1024).toFixed(2)} KB`}
+              </span>
             </div>
           </div>
 
@@ -496,8 +504,8 @@ export default function JsonFormatterValidator() {
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#5C6475] uppercase">Payload Status</span>
           <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${inputJson.trim() ? (stats.valid ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-[#8E96A8]'}`} />
-            <span className="font-mono font-bold text-sm sm:text-base text-[#1A1D24]">
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${inputJson.trim() ? (stats.valid ? 'bg-emerald-500' : 'bg-rose-500') : 'bg-[#8E96A8]'}`} />
+            <span className="font-mono font-bold text-sm sm:text-base text-[#1A1D24] whitespace-nowrap">
               {!inputJson.trim() ? 'Empty Buffer' : stats.valid ? 'Valid JSON' : 'Syntax Error'}
             </span>
           </div>

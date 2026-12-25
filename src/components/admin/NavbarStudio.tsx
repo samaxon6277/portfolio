@@ -146,13 +146,13 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
   const handleUseDefaultIndigoMonogram = () => {
     setConfig((prev) => ({
       ...prev,
-      logoUrl: '',
-      useSoft3DOrb: true,
+      logoUrl: '/assets/brand/samaxon-logo.webp?v=5',
+      useSoft3DOrb: false,
       logoZoom: 1,
       offsetX: 0,
       offsetY: 0,
     }));
-    showToast('Switched to Crisp Soft-3D Indigo "S" Monogram.');
+    showToast('Restored official SamaXon transparent logo.');
   };
 
   const handleDiscardChanges = () => {

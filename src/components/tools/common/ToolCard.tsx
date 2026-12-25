@@ -100,57 +100,53 @@ export const ToolCard: React.FC<ToolCardProps> = ({ tool, onClick, featured = fa
       id={`tool-card-${tool.id}`}
       to={tool.route}
       onClick={handleClick}
-      className={`group soft-card-elevated p-5 sm:p-6 relative flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1 active:translate-y-0 overflow-hidden cursor-pointer ${
-        featured ? 'ring-1 ring-[#6355E8]/25' : ''
+      className={`group soft-card-elevated p-5 sm:p-6 relative flex flex-col justify-between gap-4 h-full transition-all duration-300 hover:-translate-y-1 active:translate-y-0 cursor-pointer text-left ${
+        featured ? 'ring-1 ring-[#5146D6]/25' : ''
       }`}
     >
-      {/* Top Section: Clean Pastel Icon Badge + Category Chip */}
+      {/* Top Section: Clean Pastel Icon Badge + Quiet Category Label */}
       <div className="space-y-3.5">
         <div className="flex items-center justify-between gap-3">
           <div
-            className={`w-11 h-11 rounded-[15px] flex items-center justify-center border shadow-xs transition-transform duration-200 group-hover:scale-105 ${iconAccent}`}
+            className={`w-11 h-11 rounded-[15px] flex items-center justify-center border shadow-xs transition-transform duration-200 group-hover:scale-105 shrink-0 ${iconAccent}`}
           >
             <IconComponent className="w-5 h-5" strokeWidth={1.85} />
           </div>
 
-          <span className="px-3 py-1 rounded-full bg-[#F6F7FA] border border-slate-900/[0.05] text-[10.5px] font-mono font-semibold text-[#5B6475] tracking-wider uppercase">
+          <span className="text-[12px] font-semibold text-[#596273]">
             {tool.badge || 'Free Utility'}
           </span>
         </div>
 
         <div className="space-y-1.5">
-          <h3 className="font-display font-bold text-[17px] text-[#171A24] group-hover:text-[#6355E8] transition-colors duration-150 line-clamp-1">
+          <h3 className="font-display font-bold text-[17px] text-[#171A24] group-hover:text-[#5146D6] transition-colors duration-150 leading-snug">
             {tool.name}
           </h3>
 
-          <p className="text-[13.5px] text-[#5B6475] leading-relaxed line-clamp-2">
+          <p className="text-[13.5px] text-[#4B5565] leading-relaxed">
             {tool.description}
           </p>
         </div>
       </div>
 
-      {/* Bottom Section: Subtle Feature Chips + Open Tool Hover Glide (Stacked cleanly on <640px so tags never clip mid-word) */}
-      <div className="pt-3.5 border-t border-slate-900/[0.05] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+      {/* Bottom Section: Unboxed feature metadata + Open Tool link */}
+      <div className="mt-auto pt-3.5 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 text-[12px] text-[#596273]">
           {tool.featurePills && tool.featurePills.length > 0 ? (
             tool.featurePills.slice(0, 2).map((pill, idx) => (
-              <span
-                key={idx}
-                className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05] whitespace-nowrap"
-              >
-                {pill}
+              <span key={idx} className="inline-flex items-center gap-2 font-medium">
+                <span>{pill}</span>
+                {idx === 0 && tool.featurePills!.length > 1 && <span aria-hidden="true">·</span>}
               </span>
             ))
           ) : (
-            <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#5B6475] border border-slate-900/[0.05]">
-              Browser Native
-            </span>
+            <span className="font-medium">Browser Native</span>
           )}
         </div>
 
-        <span className="text-[12.5px] font-bold text-[#171A24] group-hover:text-[#6355E8] inline-flex items-center gap-1 shrink-0 transition-colors self-end sm:self-auto">
+        <span className="text-[13px] font-bold text-[#171A24] group-hover:text-[#5146D6] inline-flex items-center gap-1 shrink-0 transition-colors whitespace-nowrap">
           <span>Open Tool</span>
-          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} />
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" strokeWidth={2} />
         </span>
       </div>
     </Link>

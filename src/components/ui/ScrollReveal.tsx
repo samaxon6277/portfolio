@@ -1,6 +1,5 @@
-import React, { ReactNode, useMemo } from 'react';
-import { motion, Variants } from 'motion/react';
-import { usePrefersReducedMotion, useIsMobile, DURATION, EASING } from '../../utils/motion';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { usePrefersReducedMotion, useIsMobile } from '../../utils/motion';
 
 export type RevealDirection = 'up' | 'down' | 'left' | 'right' | 'scale' | 'blur' | 'clip' | 'none';
 
@@ -22,26 +21,81 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   className = '',
   direction = 'up',
   delay = 0,
-  duration = DURATION.emphasis,
+  duration = 0.52,
   distance,
-  threshold = 0.12,
+  threshold = 0.01,
   scale = false,
   once = true,
   id,
 }) => {
   const prefersReduced = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState<boolean>(() => prefersReduced || direction === 'none');
 
-  // Compute mobile-calibrated motion distance
-  const travelDistance = useMemo(() => {
-    if (distance !== undefined) {
-      return isMobile ? Math.min(distance, 16) : distance;
+  useEffect(() => {
+    if (prefersReduced || direction === 'none') {
+      setIsVisible(true);
+      return;
     }
-    if (direction === 'left' || direction === 'right') {
-      return isMobile ? 14 : 24;
+
+    const el = ref.current;
+    if (!el) return;
+
+    const reveal = () => setIsVisible(true);
+
+    const checkInView = () => {
+      const rect = el.getBoundingClientRect();
+      const viewH = window.innerHeight || document.documentElement.clientHeight || 900;
+      if (rect.top < viewH + 80 && rect.bottom > -80) {
+        reveal();
+        return true;
+      }
+      return false;
+    };
+
+    // Reveal immediately if already inside or above the viewport on mount
+    if (checkInView()) return;
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < (window.innerHeight || 900)) {
+              reveal();
+              if (once && observer) observer.disconnect();
+            } else if (!once) {
+              setIsVisible(false);
+            }
+          }
+        },
+        {
+          root: null,
+          rootMargin: '0px 0px 80px 0px',
+          threshold: Math.min(0.15, Math.max(0.01, threshold)),
+        }
+      );
+      observer.observe(el);
     }
-    return isMobile ? 14 : 20;
-  }, [distance, direction, isMobile]);
+
+    // Passive scroll fallback for sandboxed iframes where IO can lag
+    const onScroll = () => {
+      if (checkInView() && once && observer) {
+        observer.disconnect();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // Safety timer: never leave content permanently invisible
+    const safetyTimer = window.setTimeout(reveal, 1600);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(safetyTimer);
+    };
+  }, [prefersReduced, direction, threshold, once]);
 
   if (prefersReduced || direction === 'none') {
     return (
@@ -51,79 +105,51 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     );
   }
 
-  const getInitialProps = () => {
-    const base: Record<string, any> = { opacity: 0 };
-    if (scale) base.scale = 0.96;
+  const dist =
+    distance !== undefined
+      ? isMobile
+        ? Math.min(distance, 14)
+        : distance
+      : isMobile
+      ? 14
+      : 22;
 
+  const getHiddenTransform = () => {
+    const scalePart = scale || direction === 'scale' || direction === 'blur' ? ' scale(0.97)' : '';
     switch (direction) {
-      case 'up':
-        base.y = travelDistance;
-        break;
       case 'down':
-        base.y = -travelDistance;
-        break;
+        return `translate3d(0, -${dist}px, 0)${scalePart}`;
       case 'left':
-        base.x = -travelDistance;
-        break;
+        return `translate3d(-${dist}px, 0, 0)${scalePart}`;
       case 'right':
-        base.x = travelDistance;
-        break;
+        return `translate3d(${dist}px, 0, 0)${scalePart}`;
       case 'scale':
-        base.scale = isMobile ? 0.96 : 0.94;
-        break;
+        return 'translate3d(0, 12px, 0) scale(0.96)';
       case 'blur':
-        // Strict GPU-only replacement for scroll blur (zero paint cost)
-        base.y = travelDistance * 0.6;
-        base.scale = 0.98;
-        break;
       case 'clip':
-        base.clipPath = 'inset(100% 0% 0% 0%)';
-        base.y = travelDistance * 0.5;
-        break;
+      case 'up':
+      default:
+        return `translate3d(0, ${dist}px, 0)${scalePart}`;
     }
-    return base;
   };
 
-  const getAnimateProps = () => {
-    const base: Record<string, any> = {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      scale: 1,
-    };
-    if (direction === 'clip') {
-      base.clipPath = 'inset(0% 0% 0% 0%)';
-    }
-    return base;
-  };
-
-  const variants: Variants = {
-    hidden: getInitialProps(),
-    visible: {
-      ...getAnimateProps(),
-      transition: {
-        duration,
-        delay,
-        ease: EASING.outQuint,
-      },
-    },
-  };
+  const durationMs = Math.round(Math.max(0.28, duration) * 1000);
+  const delayMs = Math.round(Math.max(0, delay) * 1000);
 
   return (
-    <motion.div
+    <div
+      ref={ref}
       id={id}
       className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{
-        once,
-        amount: isMobile ? 0.04 : typeof threshold === 'number' ? threshold : 0.12,
-        margin: '0px 0px -16px 0px',
+      style={{
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible ? 'translate3d(0, 0, 0) scale(1)' : getHiddenTransform(),
+        transition: `opacity ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        willChange: isVisible ? 'auto' : 'transform, opacity',
       }}
-      variants={variants}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 

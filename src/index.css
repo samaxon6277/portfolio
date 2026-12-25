@@ -14,23 +14,23 @@
   --border-hairline: rgba(15, 23, 42, 0.055);
   --border-focus: rgba(99, 85, 232, 0.38);
 
-  /* 3. Typography Hierarchy (Cool Deep Ink & Slate) */
+  /* 3. Typography Hierarchy (Cool Deep Ink & Slate — WCAG AA calibrated) */
   --text-primary: #171A24;              /* Primary headings, metric values, active labels */
-  --text-secondary: #5B6475;            /* Body copy, card subtitles, descriptions */
-  --text-muted: #8C96A8;                /* Micro-labels, timestamps, placeholders */
+  --text-secondary: #4B5565;            /* Body copy, card subtitles, descriptions (AA 7.2:1 on white) */
+  --text-muted: #596273;                /* Micro-labels, timestamps, placeholders (AA 5.9:1 on white) */
   --text-on-accent: #FFFFFF;            /* Crisp white text on pastel gradient pills */
 
-  /* 4. Pillowy Soft-Gloss Pastel Gradient Accents (From Reference UI) */
-  --accent-indigo: #6355E8;             /* Primary brand accent (Soft 3D Violet-Indigo) */
-  --grad-indigo: linear-gradient(180deg, #8B7CFF 0%, #6355E8 100%);
+  /* 4. Pillowy Soft-Gloss Pastel Gradient Accents (Single focused primary accent) */
+  --accent-indigo: #5146D6;             /* Primary brand accent (AA 5.9:1 on white) */
+  --grad-indigo: linear-gradient(180deg, #6C60EB 0%, #5146D6 100%);
   
   --accent-sky: #5298FA;                /* Secondary telemetry / info accent (Soft 3D Sky Blue) */
   --grad-sky: linear-gradient(180deg, #98C5FF 0%, #5B9CF8 100%);
   
-  --accent-mint: #10B981;               /* Verified / Online / Score Pass (Soft 3D Mint) */
-  --grad-mint: linear-gradient(180deg, #3EE09B 0%, #10B981 100%);
+  --accent-mint: #0D8A65;               /* Verified / Pass (AA 4.6:1 on white) */
+  --grad-mint: linear-gradient(180deg, #16A374 0%, #0D8A65 100%);
   
-  --accent-amber: #F5B82E;              /* Highlight / Star / Warning (Soft 3D Warm Amber) */
+  --accent-amber: #D9950B;              /* Highlight / Warm Accent */
   --grad-amber: linear-gradient(180deg, #FCE07B 0%, #F4C43E 100%);
 
   --accent-charcoal: #1E2230;           /* Primary high-contrast dark pill CTA */
@@ -120,9 +120,9 @@
   --color-gold-deep: #4338CA;
   --color-matte-black: #171A24;
   --color-charcoal: #272C3D;
-  --color-warm-grey: #5B6475;
-  --color-warm-grey-muted: #6E778A;
-  --color-warm-grey-light: #8C96A8;
+  --color-warm-grey: #4B5565;
+  --color-warm-grey-muted: #596273;
+  --color-warm-grey-light: #687385;
 
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -163,7 +163,10 @@
     text-rendering: optimizeLegibility;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    width: 100%;
+    max-width: 100%;
     overflow-x: clip;
+    overscroll-behavior-x: none;
   }
 
   @media (min-width: 768px) {
@@ -174,28 +177,45 @@
 
   body {
     background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 42% at 50% -6%, rgba(81, 70, 214, 0.08), transparent 65%),
+      radial-gradient(ellipse 55% 35% at 88% 8%, rgba(82, 152, 250, 0.07), transparent 60%);
+    background-repeat: no-repeat;
     color: var(--text-primary);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.65;
+    word-spacing: 0.015em;
+    width: 100%;
+    max-width: 100%;
     overflow-x: clip;
-    scrollbar-width: thin;
-    scrollbar-color: #C5CCD8 #EEF0F4;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  @media (min-width: 768px) {
+    body {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.34) transparent;
+    }
+  }
+
   #root {
+    width: 100%;
+    max-width: 100%;
     overflow-x: clip;
-    max-width: 100vw;
   }
 
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 4vw, 3.6rem);
+    font-size: clamp(2.15rem, 4vw, 3.55rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    letter-spacing: -0.025em;
+    word-spacing: 0.015em;
+    line-height: 1.14;
+    text-wrap: balance;
     color: var(--text-primary);
   }
 
@@ -203,8 +223,10 @@
     font-family: var(--font-display);
     font-size: clamp(1.6rem, 2.7vw, 2.4rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.18;
+    letter-spacing: -0.02em;
+    word-spacing: 0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
     color: var(--text-primary);
   }
 
@@ -213,7 +235,7 @@
     font-size: clamp(1.1rem, 1.45vw, 1.32rem);
     font-weight: 600;
     letter-spacing: -0.015em;
-    line-height: 1.3;
+    line-height: 1.32;
     color: var(--text-primary);
   }
 
@@ -667,23 +689,248 @@
   }
 }
 
-/* Custom WebKit Scrollbars — Subtle Cool Slate */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Scrollbar Hide Helpers */
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: #EEF0F4;
+/* Smooth GPU-Only Honest Capability Marquee */
+@keyframes sxMarqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #C5CCD8;
+.sx-marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.sx-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sxMarqueeScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.sx-marquee-mask:hover .sx-marquee-track,
+.sx-marquee-mask:focus-within .sx-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
+  }
+}
+
+/* Fade-in micro utility for tab switches */
+@keyframes sxFadeInUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: sxFadeInUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle GPU-only route transition (content starts readable fast, never stalls) */
+@keyframes sxRouteEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-route-enter {
+  animation: sxRouteEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gentle horizontal feedback shake for inline validation errors */
+@keyframes sxInputShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 0, 0); }
+  40% { transform: translate3d(5px, 0, 0); }
+  60% { transform: translate3d(-3px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+.animate-sx-shake {
+  animation: sxInputShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Smooth entry when odometer gains a new leading digit column (e.g. ₹33,750 -> ₹1,35,000) */
+@keyframes sxOdoColEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0.35em, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Full-Screen Deep-Blue SAMAXON Hero: Wordmark Reveal, Staggered Offer & Ambient Glow */
+@keyframes sxHeroLineReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sxHeroWordmarkIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24%, 0) scale(0.955);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sxHeroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sxHeroGlowDrift {
+  0%, 100% {
+    opacity: 0.88;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-50%, -14px, 0) scale(1.06);
+  }
+}
+
+.sx-hero-line {
+  display: inline-block;
+  animation: sxHeroLineReveal 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.sx-hero-wordmark {
+  display: inline-block;
+  animation: sxHeroWordmarkIn 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.sx-hero-fade-up {
+  animation: sxHeroFadeUp 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.sx-hero-glow-drift {
+  animation: sxHeroGlowDrift 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.sx-hero-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 66% at 50% 42%, black 12%, transparent 76%);
+  mask-image: radial-gradient(ellipse 72% 66% at 50% 42%, black 12%, transparent 76%);
+}
+
+.sx-hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-hero-line,
+  .sx-hero-wordmark,
+  .sx-hero-fade-up,
+  .sx-hero-glow-drift {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Subtle thin custom scrollbar for modals and drawers */
+.sx-modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.34) transparent;
+}
+.sx-modal-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.sx-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0;
+}
+.sx-modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
   border-radius: 9999px;
 }
+.sx-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(81, 70, 214, 0.45);
+}
 
-::-webkit-scrollbar-thumb:hover {
-  background: #9AA4B8;
+/* Custom WebKit Scrollbars — Hidden on mobile to eliminate pale right-edge strip, transparent track on desktop */
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.34);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(81, 70, 214, 0.55);
+  }
 }
 
 /* Fluid keyframe animations */

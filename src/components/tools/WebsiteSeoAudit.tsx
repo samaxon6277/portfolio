@@ -32,6 +32,7 @@ import {
 import { trackToolUsage } from '../../utils/analytics';
 import { getWhatsAppInquiryUrl } from '../../config/siteConfig';
 import { useAnimatedCounter } from '../../utils/motion';
+import RollingNumber from '../ui/RollingNumber';
 import SlidingPillTrack from '../ui/SlidingPillTrack';
 
 interface SeoIssue {
@@ -183,7 +184,7 @@ function SeoScoreRing({ score, grade, size = 128 }: { score: number; grade: stri
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-3xl font-display font-bold text-[#171A24] tabular-nums leading-none">
-          {animatedScore}
+          <RollingNumber value={score} animateOnMount durationMs={720} staggerMs={45} />
         </span>
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] mt-1 font-bold">
           Grade {grade}
