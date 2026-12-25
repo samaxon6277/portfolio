@@ -84,19 +84,27 @@
     },
     {
       "source": "/api/lead-alerts/config",
-      "destination": "/api/lead-alerts?action=config"
+      "destination": "/api/site-config?resource=lead-alerts&action=config"
     },
     {
       "source": "/api/lead-alerts/test",
-      "destination": "/api/lead-alerts?action=test"
+      "destination": "/api/site-config?resource=lead-alerts&action=test"
+    },
+    {
+      "source": "/api/inquire",
+      "destination": "/api/leads?resource=inquire"
+    },
+    {
+      "source": "/api/submit-audit-lead",
+      "destination": "/api/leads?resource=submit-audit-lead"
     },
     {
       "source": "/api/admin/audit-leads",
-      "destination": "/api/admin-audit-leads"
+      "destination": "/api/leads?resource=admin-audit-leads"
     },
     {
       "source": "/api/admin/audit-leads/:id",
-      "destination": "/api/admin-audit-leads?id=:id"
+      "destination": "/api/leads?resource=admin-audit-leads&id=:id"
     },
     {
       "source": "/api/tools-generate-brief",

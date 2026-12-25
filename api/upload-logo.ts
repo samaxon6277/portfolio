@@ -6,7 +6,7 @@ import {
   getUserScopedSupabase,
   setCorsHeaders,
   verifyAdminRequest,
-} from './_supabase';
+} from '../server-lib/supabase';
 
 const ALLOWED_TYPES: Record<string, string> = {
   'image/png': 'png',

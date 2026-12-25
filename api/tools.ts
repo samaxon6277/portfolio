@@ -1,13 +1,13 @@
 // Consolidated Vercel Serverless Function: /api/tools
-// Dispatches to helper modules in api/_handlers/ (ignored by Vercel function count):
+// Dispatches to helper modules in server-lib/tools/ (outside /api so Vercel counts only 1 function):
 // - /api/tools-generate-brief & /api/tools/generate-brief -> toolAction=generate-brief
 // - /api/tools-seo-audit      & /api/tools/seo-audit      -> toolAction=seo-audit
 // - /api/tools-seo            & /api/tools/seo            -> toolAction=seo
 // - /api/tools-speed-check    & /api/tools/speed-check    -> toolAction=speed-check
-import generateBriefHandler from './_handlers/tools-generate-brief';
-import seoAuditHandler from './_handlers/tools-seo-audit';
-import seoCatalogHandler from './_handlers/tools-seo';
-import speedCheckHandler from './_handlers/tools-speed-check';
+import generateBriefHandler from '../server-lib/tools/tools-generate-brief';
+import seoAuditHandler from '../server-lib/tools/tools-seo-audit';
+import seoCatalogHandler from '../server-lib/tools/tools-seo';
+import speedCheckHandler from '../server-lib/tools/tools-speed-check';
 
 function parseUrl(req: any): URL {
   try {
