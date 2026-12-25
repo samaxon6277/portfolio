@@ -34,6 +34,8 @@ import {
   DEFAULT_BRAND_LOGO_URL,
   fetchBrandNavbarConfigFromSupabase,
   getBrandNavbarConfig,
+  getResolvedPlacement,
+  getLogoFrameStyles,
 } from '../utils/brandNavbarConfig';
 
 // Strict Route-Level & Tab-Level Lazy Code Splitting for Admin Sub-Modules
@@ -63,7 +65,7 @@ export default function AdminPanel() {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   useScrollLock(mobileDrawerOpen);
   const [navSearchQuery, setNavSearchQuery] = useState('');
-  const [systemSubTab, setSystemSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>('media');
+  const [systemSubTab, setSystemSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>('brand');
   const [brandConfig, setBrandConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
   const seenLeadIdsRef = useRef<Set<string> | null>(null);
   const seenAuditIdsRef = useRef<Set<string> | null>(null);
@@ -855,18 +857,28 @@ export default function AdminPanel() {
           <div className="bg-white rounded-[26px] p-7 sm:p-9 border border-slate-900/[0.06] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05),inset_0_1px_0_0_rgba(255,255,255,1)]">
             {/* Translucent 3D Glass Orb Accent (matching reference UI card right panel) */}
             <div className="flex flex-col items-center text-center mb-7">
-              <div className="w-20 h-20 rounded-2xl mb-4 flex items-center justify-center relative overflow-hidden">
-                <img
-                  src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                  alt={brandConfig.brandName || 'SamaXon'}
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                      e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                    }
-                  }}
-                  className="w-full h-full object-contain"
-                />
-              </div>
+              {(() => {
+                const signInPlacement = getResolvedPlacement(brandConfig, 'signIn');
+                const { containerStyle, imageStyle } = getLogoFrameStyles(signInPlacement);
+                return (
+                  <div
+                    style={containerStyle}
+                    className="mb-4 flex items-center justify-center relative shrink-0"
+                  >
+                    <img
+                      src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                      alt={brandConfig.brandName || 'SamaXon'}
+                      style={imageStyle}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                        }
+                      }}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                );
+              })()}
 
               <span className="text-xs font-semibold text-[#6355E8] tracking-tight">
                 SamaXon Digital Solutions
@@ -1085,21 +1097,25 @@ export default function AdminPanel() {
               className="flex items-center gap-2.5 min-w-0 text-left group cursor-pointer"
               title="Open Brand & Navbar Studio"
             >
-              <div className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0 overflow-hidden">
-                <img
-                  src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                  alt={brandConfig.brandName || 'SamaXon'}
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                      e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                    }
-                  }}
-                  style={{
-                    transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
-                  }}
-                  className="w-full h-full object-contain"
-                />
-              </div>
+              {(() => {
+                const sidebarPlacement = getResolvedPlacement(brandConfig, 'adminSidebar');
+                const { containerStyle, imageStyle } = getLogoFrameStyles(sidebarPlacement);
+                return (
+                  <div style={containerStyle} className="flex items-center justify-center shrink-0">
+                    <img
+                      src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                      alt={brandConfig.brandName || 'SamaXon'}
+                      onError={(e) => {
+                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                        }
+                      }}
+                      style={imageStyle}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                );
+              })()}
               {!railCollapsed && (
                 <div className="min-w-0 text-left">
                   <span className="font-display font-bold text-sm text-[#171A24] tracking-tight block truncate group-hover:text-[#6355E8] transition-colors">
@@ -1188,46 +1204,6 @@ export default function AdminPanel() {
               </div>
             ))}
           </nav>
-
-          {/* Bottom User Footer */}
-          <div className="p-3 border-t border-slate-900/[0.06] bg-[#F6F7FA]/60">
-            {railCollapsed ? (
-              <div className="flex flex-col items-center gap-2">
-                <CustomTooltip content="Sign Out" position="right">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    aria-label="Sign Out"
-                    className="w-10 h-10 rounded-full bg-white hover:bg-rose-50 text-[#5B6475] hover:text-rose-600 border border-slate-900/[0.06] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                  >
-                    <LogOut className="w-4 h-4" strokeWidth={1.85} />
-                  </button>
-                </CustomTooltip>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-[#6355E8]/10 text-[#6355E8] font-display font-bold text-xs flex items-center justify-center shrink-0">
-                    {initials}
-                  </div>
-                  <div className="min-w-0 text-left">
-                    <span className="text-xs font-bold text-[#171A24] block truncate">{currentUser?.full_name}</span>
-                    <span className="text-[10px] font-mono text-[#5B6475] block truncate">{currentUser?.role}</span>
-                  </div>
-                </div>
-                <CustomTooltip content="Sign Out" position="top">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    aria-label="Sign Out"
-                    className="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-[#5B6475] hover:text-rose-600 border border-slate-900/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                  >
-                    <LogOut className="w-3.5 h-3.5" strokeWidth={1.85} />
-                  </button>
-                </CustomTooltip>
-              </div>
-            )}
-          </div>
         </aside>
 
         {/* Mobile Slide-Out Soft-3D Navigation Drawer (< 1024px) */}
@@ -1253,18 +1229,27 @@ export default function AdminPanel() {
                 <div>
                   <div className="p-4 border-b border-slate-900/[0.06] flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 overflow-hidden">
-                        <img
-                          src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                          alt={brandConfig.brandName || 'SamaXon'}
-                          onError={(e) => {
-                            if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                              e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                            }
-                          }}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
+                      {(() => {
+                        const drawerPlacement = getResolvedPlacement(brandConfig, 'adminSidebar');
+                        const { containerStyle, imageStyle } = getLogoFrameStyles(drawerPlacement, {
+                          sizeMultiplier: 0.9,
+                        });
+                        return (
+                          <div style={containerStyle} className="flex items-center justify-center shrink-0">
+                            <img
+                              src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                              alt={brandConfig.brandName || 'SamaXon'}
+                              style={imageStyle}
+                              onError={(e) => {
+                                if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                                  e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                                }
+                              }}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        );
+                      })()}
                       <div>
                         <span className="font-display font-bold text-sm text-[#171A24] block">{brandConfig.brandName || 'SamaXon'}</span>
                         <span className="text-[10px] text-[#5B6475] block">Executive Studio</span>
@@ -1396,7 +1381,6 @@ export default function AdminPanel() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="h-full"
                 >
                   {activeTab === 'dashboard' && (
                     <DashboardTab

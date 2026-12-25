@@ -1146,3 +1146,70 @@ input[type="number"] {
   transform: scale(0.97);
   box-shadow: var(--elev-inset);
 }
+
+/* Soft-3D Admin Panel Utilities (s3d-* classes referenced across Admin modules) */
+.s3d-card {
+  background-color: var(--surface-card);
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  border-radius: 22px;
+  box-shadow: var(--elev-card);
+}
+
+.s3d-btn-primary {
+  background: linear-gradient(180deg, #6355E8 0%, #5146D6 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  box-shadow: var(--elev-accent-indigo);
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+.s3d-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.s3d-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.s3d-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.s3d-btn-secondary {
+  background-color: var(--surface-bento);
+  color: var(--text-primary);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  box-shadow: var(--elev-pill);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.s3d-btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-recessed);
+}
+.s3d-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.s3d-pill-indigo {
+  background: linear-gradient(180deg, #6355E8 0%, #5146D6 100%);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(81, 70, 214, 0.4);
+  box-shadow: 0 6px 14px -4px rgba(81, 70, 214, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.s3d-input {
+  background-color: var(--surface-recessed);
+  color: var(--text-primary);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 14px;
+  box-shadow: var(--elev-inset);
+  outline: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.s3d-input:focus {
+  background-color: #FFFFFF;
+  border-color: var(--accent-indigo);
+  box-shadow: 0 0 0 3px rgba(81, 70, 214, 0.14);
+}
+

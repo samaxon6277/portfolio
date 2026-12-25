@@ -353,14 +353,14 @@ export default function AdminHeader({
             >
               <Bell className="w-4 h-4" strokeWidth={1.85} />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#6355E8] text-white text-[9px] font-mono font-bold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#6355E8] text-white text-[10px] font-mono font-bold flex items-center justify-center tabular-nums">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-white border border-slate-900/[0.08] rounded-[22px] shadow-[0_22px_48px_-12px_rgba(23,26,36,0.14),0_4px_12px_-2px_rgba(23,26,36,0.05)] p-4 z-50 text-left">
+              <div className="absolute right-0 mt-2.5 w-[min(22rem,calc(100vw-2rem))] sm:w-96 bg-white border border-slate-900/[0.08] rounded-[22px] shadow-[0_22px_48px_-12px_rgba(23,26,36,0.14),0_4px_12px_-2px_rgba(23,26,36,0.05)] p-4 z-50 text-left">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-900/[0.06] mb-3">
                   <span className="text-xs font-bold text-[#171A24]">
                     Recent Workspace Activity
@@ -447,7 +447,7 @@ export default function AdminHeader({
               <span className="text-[11px] font-bold text-[#171A24] truncate leading-tight">
                 {currentUser?.full_name || 'Studio Admin'}
               </span>
-              <span className="text-[9px] font-mono text-[#5B6475] truncate">
+              <span className="text-[10.5px] font-sans font-medium tracking-normal text-[#5B6475] truncate">
                 {currentUser?.role || 'Executive'}
               </span>
             </div>

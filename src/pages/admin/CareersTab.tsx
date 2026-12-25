@@ -225,7 +225,7 @@ export default function CareersTab({
         onChange={setSelectedStatus}
         ariaLabel="Filter applicants by stage"
         insetY={6}
-        trackClassName="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
+        trackClassName="inline-flex w-fit max-w-full items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
         pillClassName="rounded-full bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.08)]"
         buttonClassName="px-4 py-2 rounded-full text-xs font-semibold gap-2"
         activeButtonClassName="text-[#171A24]"

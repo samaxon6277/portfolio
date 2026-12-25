@@ -274,7 +274,7 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
         onChange={setSelectedStatus}
         ariaLabel="Filter leads by stage"
         insetY={6}
-        trackClassName="flex items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
+        trackClassName="inline-flex w-fit max-w-full items-center gap-1.5 overflow-x-auto p-1.5 bg-[#E9ECF1] rounded-full border border-slate-900/[0.05] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)]"
         pillClassName="rounded-full bg-white shadow-[0_4px_12px_-2px_rgba(23,26,36,0.08)]"
         buttonClassName="px-4 py-2 rounded-full text-xs font-semibold gap-2"
         activeButtonClassName="text-[#171A24]"
@@ -351,8 +351,26 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
         {/* Mobile & Tablet Card Stack (< 768px) — ZERO Horizontal Clipping */}
         <div className="block md:hidden p-3.5 space-y-3">
           {filteredLeads.length === 0 ? (
-            <div className="text-center py-10 text-[#5B6475] text-xs bg-[#F6F7FA] rounded-[18px]">
-              No matching client inquiries found.
+            <div className="text-center py-10 px-4 text-[#5B6475] text-xs bg-[#F6F7FA] rounded-[18px] space-y-2.5">
+              <p className="font-semibold text-sm text-[#171A24]">
+                {cleanViewOnly && testOrDupCount > 0
+                  ? `${testOrDupCount} inquiries are hidden by Clean View`
+                  : 'No matching client inquiries found'}
+              </p>
+              <p className="max-w-sm mx-auto">
+                {cleanViewOnly && testOrDupCount > 0
+                  ? 'All stored records are currently flagged as test, duplicate, or hidden.'
+                  : 'Try clearing your search or filters, or submit a test inquiry from the public contact page.'}
+              </p>
+              {cleanViewOnly && testOrDupCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCleanViewOnly(false)}
+                  className="mt-1 px-4 py-2 rounded-full bg-[#5146D6] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Show All {leads.length} Inquiries
+                </button>
+              )}
             </div>
           ) : (
             filteredLeads.map((lead) => {
@@ -365,17 +383,17 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h4 className="font-bold text-[#171A24] text-sm">{lead.name}</h4>
                         {cls?.isTest && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-mono font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-bold uppercase">
                             TEST
                           </span>
                         )}
                         {cls?.isDuplicate && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-mono font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-mono font-bold uppercase">
                             DUPLICATE
                           </span>
                         )}
                         {cls?.isHidden && (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-mono font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-mono font-bold uppercase">
                             HIDDEN
                           </span>
                         )}
@@ -505,8 +523,29 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
             <tbody className="divide-y divide-slate-900/[0.05]">
               {filteredLeads.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-[#5B6475]">
-                    No matching client inquiries found.
+                  <td colSpan={6} className="text-center py-14 px-6 text-[#5B6475]">
+                    <div className="space-y-2.5 max-w-md mx-auto">
+                      <p className="font-display font-bold text-base text-[#171A24]">
+                        {cleanViewOnly && testOrDupCount > 0
+                          ? `${testOrDupCount} inquiries are hidden by Clean View`
+                          : 'No matching client inquiries found'}
+                      </p>
+                      <p className="text-xs text-[#5B6475]">
+                        {cleanViewOnly && testOrDupCount > 0
+                          ? 'Clean View filters out test, duplicate, and manually hidden submissions so only real prospects show here.'
+                          : 'Adjust your search, priority, or stage filters — or new inquiries submitted via samaxon.site will appear here automatically.'}
+                      </p>
+                      {cleanViewOnly && testOrDupCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setCleanViewOnly(false)}
+                          className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#5146D6] hover:brightness-105 text-white text-xs font-semibold cursor-pointer transition-all"
+                        >
+                          <EyeOff className="w-3.5 h-3.5" />
+                          Show All {leads.length} Stored Inquiries
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -520,17 +559,17 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-[#171A24] text-sm">{lead.name}</span>
                             {cls?.isTest && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-mono font-bold uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-bold uppercase">
                                 TEST
                               </span>
                             )}
                             {cls?.isDuplicate && (
-                              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-mono font-bold uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-mono font-bold uppercase">
                                 DUPLICATE
                               </span>
                             )}
                             {cls?.isHidden && (
-                              <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] font-mono font-bold uppercase">
+                              <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-mono font-bold uppercase">
                                 HIDDEN
                               </span>
                             )}

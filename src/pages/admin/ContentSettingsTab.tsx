@@ -303,7 +303,7 @@ export default function ContentSettingsTab({
         <div className="relative max-w-full overflow-x-auto scrollbar-none py-1">
           <div className="flex flex-nowrap items-center bg-[#E9ECF1] shadow-[var(--shadow-recessed)] p-1.5 rounded-2xl text-xs font-semibold gap-1 whitespace-nowrap" id="content-sub-navigator">
             {[
-              { id: 'services', label: 'Core Services (3)' },
+              { id: 'services', label: `Core Services (${services.length})` },
               { id: 'portfolio', label: 'Portfolio' },
               { id: 'pricing', label: 'Pricing Plans' },
               { id: 'testimonials', label: 'Client Reviews' },
@@ -341,43 +341,48 @@ export default function ContentSettingsTab({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 text-left items-stretch">
             {services.map(srv => (
-              <div key={srv.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
-                    <div>
+              <div key={srv.id} className="bg-white border border-slate-900/[0.08] rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] p-5 gap-4 flex flex-col justify-between h-full">
+                <div className="flex-1 flex flex-col">
+                  <div className="flex items-start justify-between gap-2 border-b border-[#E2E6EE] pb-3 mb-3">
+                    <div className="min-w-0">
                       <h4 className="font-display font-bold text-base text-[#14171F]">{srv.title}</h4>
                       <span className="text-[11px] uppercase font-mono tracking-wider font-bold text-[#4F46E5] block mt-0.5">{srv.category}</span>
                     </div>
-                    <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 border border-[#10B981]/20 bg-[#ECFDF5] text-[#059669] rounded-full">
+                    <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 border border-[#10B981]/20 bg-[#ECFDF5] text-[#059669] rounded-full shrink-0">
                       Active
                     </span>
                   </div>
                   <p className="text-xs text-[#4A5264] leading-relaxed mb-3"><strong>Core Deliverables:</strong> {srv.deliverables.join(', ')}</p>
-                  <p className="text-xs text-[#14171F]/80 italic">“{srv.headline} — {srv.solutionCopy}”</p>
+                  <p className="text-xs text-[#14171F]/80 italic mt-auto">“{srv.headline} — {srv.solutionCopy}”</p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
+                <div className="flex flex-wrap items-center gap-2 pt-3.5 border-t border-[#E2E6EE]">
                   <button 
+                    type="button"
                     onClick={() => setEditingService(srv)}
-                    className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                    className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Discipline
+                    <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" /> Edit
                   </button>
                   <button 
+                    type="button"
                     onClick={() => handleDuplicateService(srv)}
-                    aria-label="Duplicate Service"
-                    className="p-1.5 bg-[#F6F7FA] hover:bg-[#EEF2FF] border border-white text-[#4A5264] hover:text-[#4F46E5] rounded-lg transition-colors cursor-pointer"
+                    title="Duplicate Service Discipline"
+                    aria-label={`Duplicate ${srv.title}`}
+                    className="px-2.5 py-1.5 bg-[#F6F7FA] hover:bg-[#EEF2FF] border border-slate-900/[0.07] text-[#4A5264] hover:text-[#4F46E5] rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                   >
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-3.5 h-3.5" /> Duplicate
                   </button>
                   <button 
+                    type="button"
                     onClick={() => handleDeleteService(srv.id)}
-                    aria-label="Delete Service"
-                    className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
+                    title="Delete Service Discipline"
+                    aria-label={`Delete ${srv.title}`}
+                    className="px-2.5 py-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-slate-900/[0.07] text-[#5B6475] hover:text-[#DC2626] rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ml-auto"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
                   </button>
                 </div>
               </div>

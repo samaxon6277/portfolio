@@ -37,6 +37,8 @@ import {
   BRAND_NAVBAR_UPDATED_EVENT,
   DEFAULT_BRAND_LOGO_URL,
   getBrandNavbarConfig,
+  getResolvedPlacement,
+  getLogoFrameStyles,
 } from '../utils/brandNavbarConfig';
 import { usePwaInstall } from '../utils/usePwaInstall';
 
@@ -81,25 +83,32 @@ export default function Footer({}: FooterProps) {
                   className="inline-flex items-center gap-3 cursor-pointer group"
                   aria-label="SamaXon Digital Solutions Home"
                 >
-                  <div className="w-11 h-11 flex items-center justify-center shrink-0 overflow-hidden transition-transform duration-200 group-hover:scale-105">
-                    <img
-                      src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                      alt={brandConfig.brandName || 'SamaXon'}
-                      width={44}
-                      height={44}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                        }
-                      }}
-                      style={{
-                        transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
-                      }}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
+                  {(() => {
+                    const footerPlacement = getResolvedPlacement(brandConfig, 'footer');
+                    const { containerStyle, imageStyle, boxSizePx } = getLogoFrameStyles(footerPlacement);
+                    return (
+                      <div
+                        style={containerStyle}
+                        className="flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+                      >
+                        <img
+                          src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                          alt={brandConfig.brandName || 'SamaXon'}
+                          width={boxSizePx}
+                          height={boxSizePx}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                              e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                            }
+                          }}
+                          style={imageStyle}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    );
+                  })()}
                   <div className="flex flex-col text-left">
                     <span className="font-display font-bold text-lg text-[#171A24] tracking-tight leading-tight">
                       {`${brandConfig.brandName || 'SamaXon'} ${brandConfig.tagline || 'Digital Solutions'}`}

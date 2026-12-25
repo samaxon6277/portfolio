@@ -41,6 +41,9 @@ import { Lead, JobApplication } from '../../types';
 import { getAuditHistory } from '../../utils/auditEngine/auditHistory';
 import { classifyLeads } from '../../utils/leadClassification';
 import RollingNumber from '../../components/ui/RollingNumber';
+import { getAllCatalogTools } from '../../data/toolsCatalog';
+
+const ACTUAL_TOOLS_COUNT = getAllCatalogTools().length;
 
 interface DashboardTabProps {
   leads: Lead[];
@@ -107,6 +110,7 @@ export default function DashboardTab({
     });
   }, [leads]);
 
+  const hiddenLeadsCount = Math.max(0, leads.length - realLeads.length);
   const hasRealRecords = realLeads.length > 0 || careers.length > 0 || activityLogs.length > 0;
   const [showPreviewData, setShowPreviewData] = useState<boolean>(!hasRealRecords);
 
@@ -289,12 +293,7 @@ export default function DashboardTab({
 
     const total = contactForm + auditFix + pricingCalc + whatsapp;
     if (total === 0) {
-      return [
-        { name: 'Direct Contact Form', value: 1, color: '#6355E8' },
-        { name: 'Website Audit Fix Funnel', value: Math.max(1, auditHistory.length), color: '#0EA5E9' },
-        { name: 'Pricing Calculator', value: 1, color: '#10B981' },
-        { name: 'WhatsApp Direct', value: 1, color: '#F59E0B' },
-      ];
+      return [];
     }
 
     return [
@@ -502,16 +501,22 @@ export default function DashboardTab({
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight">
+          <div className="flex items-end justify-between gap-2 pt-1">
+            <div className="min-w-0">
+              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight tabular-nums">
                 <AnimatedCounter value={kpiMetrics.totalLeads} />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6355E8] mt-1">
-                {kpiMetrics.newLeads} new awaiting triage
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5146D6] mt-1">
+                {kpiMetrics.newLeads > 0
+                  ? `${kpiMetrics.newLeads} new awaiting triage`
+                  : hiddenLeadsCount > 0 && !showPreviewData
+                  ? `${leads.length} stored (${hiddenLeadsCount} test/dup hidden)`
+                  : 'No active inquiries in range'}
               </span>
             </div>
-            <MiniSparkline points={kpiMetrics.leadSpark} color="#6355E8" />
+            {kpiMetrics.totalLeads > 0 && (
+              <MiniSparkline points={kpiMetrics.leadSpark} color="#6355E8" />
+            )}
           </div>
         </motion.div>
 
@@ -529,16 +534,20 @@ export default function DashboardTab({
               <Bug className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight">
+          <div className="flex items-end justify-between gap-2 pt-1">
+            <div className="min-w-0">
+              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight tabular-nums">
                 <AnimatedCounter value={kpiMetrics.auditRequests} />
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 mt-1">
-                {auditHistory.length} local diagnostic scans
+                {auditHistory.length > 0
+                  ? `${auditHistory.length} local diagnostic scans`
+                  : 'No audit requests yet'}
               </span>
             </div>
-            <MiniSparkline points={kpiMetrics.auditSpark} color="#0EA5E9" />
+            {kpiMetrics.auditRequests > 0 && (
+              <MiniSparkline points={kpiMetrics.auditSpark} color="#0EA5E9" />
+            )}
           </div>
         </motion.div>
 
@@ -556,16 +565,20 @@ export default function DashboardTab({
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight">
+          <div className="flex items-end justify-between gap-2 pt-1">
+            <div className="min-w-0">
+              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight tabular-nums">
                 <AnimatedCounter value={kpiMetrics.careerApplicants} />
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 mt-1">
-                Engineering &amp; UI talent pool
+                {kpiMetrics.careerApplicants > 0
+                  ? 'Engineering & UI talent pool'
+                  : 'No applications yet'}
               </span>
             </div>
-            <MiniSparkline points={kpiMetrics.careerSpark} color="#F59E0B" />
+            {kpiMetrics.careerApplicants > 0 && (
+              <MiniSparkline points={kpiMetrics.careerSpark} color="#F59E0B" />
+            )}
           </div>
         </motion.div>
 
@@ -585,16 +598,20 @@ export default function DashboardTab({
               <IndianRupee className="w-4 h-4" />
             </div>
           </div>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight">
+          <div className="flex items-end justify-between gap-2 pt-1">
+            <div className="min-w-0">
+              <div className="text-3xl font-display font-bold text-[#171A24] tracking-tight tabular-nums">
                 <AnimatedCounter value={kpiMetrics.pipelineInr} prefix="₹" />
               </div>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mt-1">
-                Synced to ₹15k / ₹35k / ₹80k+ tiers
+                {kpiMetrics.pipelineInr > 0
+                  ? 'Synced to ₹15k / ₹35k / ₹80k+ tiers'
+                  : 'Populates from active lead budgets'}
               </span>
             </div>
-            <MiniSparkline points={kpiMetrics.pipelineSpark} color="#10B981" />
+            {kpiMetrics.pipelineInr > 0 && (
+              <MiniSparkline points={kpiMetrics.pipelineSpark} color="#10B981" />
+            )}
           </div>
         </motion.div>
       </div>
@@ -712,57 +729,69 @@ export default function DashboardTab({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 my-auto">
-            <div className="h-44 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={leadSourceDistribution}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={44}
-                    outerRadius={68}
-                    paddingAngle={4}
-                  >
-                    {leadSourceDistribution.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} stroke="#FFFFFF" strokeWidth={2} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderRadius: '14px',
-                      border: '1px solid rgba(15,23,42,0.08)',
-                      fontSize: '12px',
-                    }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+          {leadSourceDistribution.length === 0 ? (
+            <div className="flex flex-col items-center justify-center text-center py-10 px-4 my-auto rounded-2xl bg-[#F6F7FA] border border-slate-900/[0.05]">
+              <PieChartIcon className="w-7 h-7 text-[#8C96A8] mb-2" />
+              <p className="text-xs font-semibold text-[#171A24]">No lead source data yet</p>
+              <p className="text-[11.5px] text-[#5B6475] mt-1 max-w-xs">
+                {hiddenLeadsCount > 0
+                  ? `${leads.length} stored inquiries are currently filtered as test or duplicate. Toggle Show Preview Data or inspect all in Inquiries.`
+                  : 'Real source attribution will appear here as soon as inbound leads arrive.'}
+              </p>
             </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4 my-auto">
+              <div className="h-44 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={leadSourceDistribution}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={44}
+                      outerRadius={68}
+                      paddingAngle={4}
+                    >
+                      {leadSourceDistribution.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} stroke="#FFFFFF" strokeWidth={2} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '14px',
+                        border: '1px solid rgba(15,23,42,0.08)',
+                        fontSize: '12px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
 
-            <div className="space-y-2.5">
-              {leadSourceDistribution.map((src) => {
-                const total = leadSourceDistribution.reduce((a, b) => a + b.value, 0) || 1;
-                const pct = Math.round((src.value / total) * 100);
-                return (
-                  <div key={src.name} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700 truncate pr-2">{src.name}</span>
-                      <span className="font-mono font-bold text-slate-900">{pct}%</span>
+              <div className="space-y-2.5">
+                {leadSourceDistribution.map((src) => {
+                  const total = leadSourceDistribution.reduce((a, b) => a + b.value, 0) || 1;
+                  const pct = Math.round((src.value / total) * 100);
+                  return (
+                    <div key={src.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-700 truncate pr-2">{src.name}</span>
+                        <span className="font-mono font-bold text-slate-900 tabular-nums">{pct}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-[#E9ECF1] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%`, backgroundColor: src.color }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 rounded-full bg-[#E9ECF1] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{ width: `${pct}%`, backgroundColor: src.color }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>48h Demo Prototype SLA</span>
@@ -809,7 +838,7 @@ export default function DashboardTab({
           </div>
 
           <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">12 Curated Flagship Tools</span>
+            <span className="text-slate-500">{ACTUAL_TOOLS_COUNT} Live Free Tools</span>
             <button
               type="button"
               onClick={() => onNavigateTo('tools-updates')}

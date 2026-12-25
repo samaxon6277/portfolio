@@ -60,6 +60,13 @@ export default function ChatManagerTab() {
   const [editingFaq, setEditingFaq] = useState<ChatFaqItem | null>(null);
   const [keywordsInput, setKeywordsInput] = useState('');
   const [showCopySettings, setShowCopySettings] = useState(false);
+  const [expandedFaqIds, setExpandedFaqIds] = useState<string[]>([]);
+
+  const toggleExpandFaq = (id: string) => {
+    setExpandedFaqIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -223,15 +230,21 @@ export default function ChatManagerTab() {
           <button
             type="button"
             onClick={handleToggleWidget}
-            disabled={saving || loading}
-            className={`px-5 py-3 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm ${
+            disabled={saving}
+            className={`px-5 py-3 rounded-full text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-60 ${
               config.enabled
-                ? 'bg-[linear-gradient(135deg,#10B981_0%,#059669_100%)] text-white shadow-[0_10px_20px_-6px_rgba(16,185,129,0.4)]'
-                : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                ? 'bg-[#059669] hover:bg-[#047857] text-white border border-[#059669] shadow-[0_10px_20px_-6px_rgba(5,150,105,0.45)]'
+                : 'bg-white text-[#4A5264] border border-slate-300 hover:bg-[#F6F7FA]'
             }`}
           >
             <Power className="w-4 h-4" />
-            <span>Chat Widget: {config.enabled ? 'ON (Visible)' : 'OFF (Hidden)'}</span>
+            <span>
+              {loading
+                ? 'Loading Widget Status...'
+                : config.enabled
+                ? 'Chat Widget: ON (Live)'
+                : 'Chat Widget: OFF (Hidden)'}
+            </span>
           </button>
 
           <button
@@ -427,9 +440,30 @@ export default function ChatManagerTab() {
                 </button>
               </div>
 
-              <p className="text-xs text-[#5B6475] whitespace-pre-line line-clamp-3 leading-relaxed">
-                {faq.answerEn}
-              </p>
+              {(() => {
+                const isExpanded = expandedFaqIds.includes(faq.id);
+                const isLong = faq.answerEn.length > 150 || faq.answerEn.split('\n').length > 3;
+                return (
+                  <div className="space-y-1">
+                    <p
+                      className={`text-xs text-[#5B6475] whitespace-pre-line leading-relaxed ${
+                        isExpanded || !isLong ? '' : 'line-clamp-3'
+                      }`}
+                    >
+                      {faq.answerEn}
+                    </p>
+                    {isLong && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpandFaq(faq.id)}
+                        className="text-[11px] font-semibold text-[#5146D6] hover:underline cursor-pointer"
+                      >
+                        {isExpanded ? 'Show less' : 'Show full answer'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-wrap gap-1 pt-1">
                 {(faq.keywords || []).slice(0, 7).map((kw) => (

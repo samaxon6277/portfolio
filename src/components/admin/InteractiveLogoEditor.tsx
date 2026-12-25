@@ -394,7 +394,7 @@ export const InteractiveLogoEditor: React.FC<InteractiveLogoEditorProps> = ({
               <h4 className="text-xs font-bold uppercase tracking-widest text-white">
                 Interactive Logo Studio
               </h4>
-              <span className="px-2 py-0.5 rounded-full bg-[#4F46E5]/25 text-[#A5B4FC] text-[9px] font-mono uppercase tracking-widest">
+              <span className="px-2 py-0.5 rounded-full bg-[#4F46E5]/25 text-[#A5B4FC] text-[10px] font-mono uppercase tracking-wider">
                 Direct Drag & Resize
               </span>
             </div>
@@ -959,26 +959,24 @@ const SliderControl: React.FC<SliderControlProps> = ({
   onChange,
   onReset,
 }) => (
-  <div className="p-3.5 rounded-2xl bg-[#F6F7FA] border border-white space-y-2">
-    <div className="flex items-center justify-between">
-      <span className="text-[11px] font-bold text-[#14171F]">{label}</span>
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onReset}
-          className="text-[10px] text-[#7C8598] hover:text-[#4F46E5] font-semibold transition-colors"
-        >
-          Reset
-        </button>
-      </div>
-    </div>
+  <div className="p-3.5 rounded-2xl bg-[#F6F7FA] border border-slate-900/[0.06] space-y-1.5">
     <CustomSlider
+      label={label}
       min={min}
       max={max}
       value={value}
       valueSuffix={unit}
       onChange={onChange}
     />
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={onReset}
+        className="text-[11px] text-[#5B6475] hover:text-[#5146D6] font-semibold transition-colors cursor-pointer"
+      >
+        Reset
+      </button>
+    </div>
   </div>
 );
 

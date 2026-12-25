@@ -26,6 +26,8 @@ import {
   DEFAULT_BRAND_LOGO_URL,
   fetchBrandNavbarConfigFromSupabase,
   getBrandNavbarConfig,
+  getResolvedPlacement,
+  getLogoFrameStyles,
 } from '../utils/brandNavbarConfig';
 import { usePwaInstall } from '../utils/usePwaInstall';
 import { useScrollLock } from '../utils/useScrollLock';
@@ -470,43 +472,41 @@ export default function Navbar({}: NavbarProps) {
             }}
             className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group select-none"
           >
-            <div
-              style={{
-                width: `${brandConfig.containerSizePx}px`,
-                height: `${brandConfig.containerSizePx}px`,
-              }}
-              className={`flex items-center justify-center overflow-hidden shrink-0 relative transition-[transform,background-color,box-shadow,border-color] duration-200 group-hover:scale-105 ${
-                brandConfig.borderRadiusStyle === 'circle'
-                  ? 'rounded-full'
-                  : brandConfig.borderRadiusStyle === 'squircle'
-                  ? 'rounded-[14px]'
-                  : 'rounded-[11px]'
-              } ${
-                overDarkHero
-                  ? 'bg-transparent border-0 shadow-none ring-0 outline-none rounded-none'
-                  : brandConfig.showSoft3DBackground
-                  ? 'soft-orb shadow-[0_6px_14px_-3px_rgba(99,85,232,0.42),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)]'
-                  : 'bg-transparent border-0 shadow-none ring-0 outline-none'
-              }`}
-            >
-              <img
-                src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                alt={brandConfig.brandName || 'SamaXon'}
-                width={brandConfig.containerSizePx}
-                height={brandConfig.containerSizePx}
-                fetchPriority="high"
-                decoding="async"
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                    e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                  }
-                }}
-                style={{
-                  transform: `translate3d(${brandConfig.offsetX}px, ${brandConfig.offsetY}px, 0) scale(${brandConfig.logoScale})`,
-                }}
-                className="w-full h-full object-contain transition-transform duration-150"
-              />
-            </div>
+            {(() => {
+              const navPlacement = getResolvedPlacement(brandConfig, 'navbar');
+              const { containerStyle, imageStyle } = getLogoFrameStyles(navPlacement, {
+                forceTransparent: overDarkHero,
+                useSoft3DOrb: !overDarkHero && brandConfig.showSoft3DBackground,
+              });
+              return (
+                <div
+                  style={containerStyle}
+                  className={`flex items-center justify-center shrink-0 relative transition-[transform,background-color,box-shadow,border-color] duration-200 group-hover:scale-105 ${
+                    overDarkHero
+                      ? 'bg-transparent border-0 shadow-none ring-0 outline-none'
+                      : brandConfig.showSoft3DBackground
+                      ? 'soft-orb shadow-[0_6px_14px_-3px_rgba(99,85,232,0.42),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)]'
+                      : ''
+                  }`}
+                >
+                  <img
+                    src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                    alt={brandConfig.brandName || 'SamaXon'}
+                    width={navPlacement.sizePx}
+                    height={navPlacement.sizePx}
+                    fetchPriority="high"
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                        e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                      }
+                    }}
+                    style={imageStyle}
+                    className="w-full h-full object-contain transition-transform duration-150"
+                  />
+                </div>
+              );
+            })()}
 
             <div className="flex flex-col text-left">
               <span
@@ -516,7 +516,7 @@ export default function Navbar({}: NavbarProps) {
               >
                 {brandConfig.brandName || 'SamaXon'}
               </span>
-              {brandConfig.tagline && (
+              {brandConfig.showTagline && brandConfig.tagline && (
                 <span
                   className={`text-[11px] font-semibold leading-none mt-1 transition-colors duration-300 ${
                     overDarkHero ? 'text-white/75' : 'text-[#5B6475]'
@@ -781,20 +781,30 @@ export default function Navbar({}: NavbarProps) {
                   }}
                   className="flex items-center gap-2.5 min-w-0"
                 >
-                  <div className="w-9 h-9 flex items-center justify-center overflow-hidden shrink-0">
-                    <img
-                      src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
-                      alt={brandConfig.brandName || 'SamaXon'}
-                      width={36}
-                      height={36}
-                      onError={(e) => {
-                        if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
-                          e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
-                        }
-                      }}
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
+                  {(() => {
+                    const mobilePlacement = getResolvedPlacement(brandConfig, 'navbar');
+                    const { containerStyle, imageStyle, boxSizePx } = getLogoFrameStyles(mobilePlacement, {
+                      sizeMultiplier: 0.9,
+                      forceTransparent: true,
+                    });
+                    return (
+                      <div style={containerStyle} className="flex items-center justify-center shrink-0">
+                        <img
+                          src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
+                          alt={brandConfig.brandName || 'SamaXon'}
+                          width={boxSizePx}
+                          height={boxSizePx}
+                          style={imageStyle}
+                          onError={(e) => {
+                            if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
+                              e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
+                            }
+                          }}
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    );
+                  })()}
                   <div className="min-w-0">
                     <span className="font-display font-extrabold text-[15px] text-white block leading-none tracking-[-0.02em] truncate">
                       {brandConfig.brandName || 'SamaXon'}

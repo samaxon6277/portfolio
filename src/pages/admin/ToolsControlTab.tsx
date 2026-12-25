@@ -93,14 +93,13 @@ export default function ToolsControlTab() {
   }, [tools]);
 
   return (
-    <div className="space-y-6 pb-20 text-left">
+    <div className="space-y-6 pb-6 text-left">
       {/* Top Executive Summary Card */}
       <div className="s3d-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/15 text-[10px] font-bold uppercase tracking-widest">
-            <Wrench className="w-3.5 h-3.5" />
-            <span>Tools Hub Live Switchboard</span>
-          </div>
+          <span className="text-xs font-semibold text-[#5146D6] tracking-tight block">
+            Tools Hub Live Switchboard
+          </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#14171F] tracking-tight font-display">
             Free Tools Visibility Control
           </h2>
@@ -201,19 +200,19 @@ export default function ToolsControlTab() {
           </div>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {/* Category Filter Pills — Wrap cleanly with zero right-edge clipping */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === 'all'
-                ? 's3d-pill-indigo text-white shadow-sm'
-                : 'bg-[#F6F7FA] text-[#4A5264] hover:text-[#14171F] border border-white'
+                ? 'bg-[#5146D6] text-white shadow-[0_6px_14px_-4px_rgba(81,70,214,0.45)] border border-[#5146D6]'
+                : 'bg-[#F6F7FA] text-[#4A5264] hover:text-[#14171F] hover:bg-[#E9ECF1] border border-slate-900/[0.06]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>All Categories</span>
+            <span>All Categories ({stats.total})</span>
           </button>
           {categories.map((cat) => {
             const countInCat = tools.filter((t) => t.category === cat).length;
@@ -223,14 +222,14 @@ export default function ToolsControlTab() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   active
-                    ? 's3d-pill-indigo text-white shadow-sm'
-                    : 'bg-[#F6F7FA] text-[#4A5264] hover:text-[#14171F] border border-white'
+                    ? 'bg-[#5146D6] text-white shadow-[0_6px_14px_-4px_rgba(81,70,214,0.45)] border border-[#5146D6]'
+                    : 'bg-[#F6F7FA] text-[#4A5264] hover:text-[#14171F] hover:bg-[#E9ECF1] border border-slate-900/[0.06]'
                 }`}
               >
                 <span>{cat}</span>
-                <span className={`text-[10px] ${active ? 'text-white/80' : 'text-[#7C8598]'}`}>
+                <span className={`text-[10px] ${active ? 'text-white/85' : 'text-[#5B6475]'}`}>
                   ({countInCat})
                 </span>
               </button>
@@ -290,7 +289,7 @@ export default function ToolsControlTab() {
                     <h3 className="text-base font-bold text-[#14171F] leading-snug font-display">
                       {tool.name}
                     </h3>
-                    <p className="text-xs text-[#4A5264] mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#4A5264] mt-1.5 leading-relaxed">
                       {tool.description}
                     </p>
                   </div>

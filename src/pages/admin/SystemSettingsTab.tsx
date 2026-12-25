@@ -38,7 +38,9 @@ export default function SystemSettingsTab({
   onUpdateMedia, onUpdateWebsiteSettings, onUpdateAdminUsers
 }: SystemSettingsTabProps) {
   const { showConfirm, showToast, showAlert } = useCustomUi();
-  const [subTab, setSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>('brand');
+  const [subTab, setSubTab] = useState<'media' | 'analytics' | 'botlogs' | 'team' | 'brand' | 'audit' | 'profile' | 'alerts'>(
+    initialSubTab || 'brand'
+  );
   const [localSettings, setLocalSettings] = useState<WebsiteSettings>(websiteSettings);
 
   useEffect(() => {
@@ -334,7 +336,7 @@ export default function SystemSettingsTab({
               <div className="md:col-span-2">
                 <button 
                   type="submit"
-                  className="s3d-btn-primary w-full py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full px-4 py-2.5 rounded-[14px] bg-[#5146D6] hover:bg-[#4338CA] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-[0_8px_18px_-4px_rgba(81,70,214,0.45)] transition-all cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Add Asset

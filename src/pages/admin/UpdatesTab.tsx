@@ -28,6 +28,9 @@ import {
 import CustomSelect from '../../components/ui/CustomSelect';
 import { CustomTooltip } from '../../components/ui/CustomTooltip';
 import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
+import { getAllCatalogTools } from '../../data/toolsCatalog';
+
+const ACTUAL_TOOLS_COUNT = getAllCatalogTools().length;
 
 interface CompletedUpgrade {
   id: string;
@@ -55,12 +58,12 @@ const COMPLETED_UPGRADES: CompletedUpgrade[] = [
     id: 'v4.5',
     version: 'v4.5.0 — Tactile Soft-3D Executive Suite',
     date: 'Current Build',
-    title: 'Tactile Soft-3D Bento Light UI + 51 Tools Hub + Executive Admin Suite',
+    title: `Tactile Soft-3D Bento Light UI + ${ACTUAL_TOOLS_COUNT} Tools Hub + Executive Admin Suite`,
     category: 'Admin & CMS',
     summary:
       'Unified the entire platform around the Tactile Soft-3D Bento Light UI architecture (#EEF0F4 mist canvas, #F6F7FA bento containers, #FFFFFF elevated floating cards with specular top edge, and zero default browser inputs).',
     highlights: [
-      'Upgraded all 51 free browser tools and Admin Panel tabs to Tactile Soft-3D Bento Light UI.',
+      `Upgraded all ${ACTUAL_TOOLS_COUNT} free browser tools and Admin Panel tabs to Tactile Soft-3D Bento Light UI.`,
       'Added real-time Free Tools Visibility Switchboard in Admin Panel -> Tools Control.',
       'Implemented strict React.lazy() route and tab bundle isolation for Admin Panel.',
       'Hardened build-time static SEO pre-rendering and single semantic H1 compliance.',
@@ -74,14 +77,14 @@ const COMPLETED_UPGRADES: CompletedUpgrade[] = [
   },
   {
     id: 'v4.4',
-    version: 'v4.4.0 — 51 Free Tools Expansion & Dedicated Categories',
+    version: `v4.4.0 — ${ACTUAL_TOOLS_COUNT} Free Tools Hub & Dedicated Categories`,
     date: 'Recent Release',
-    title: 'Expanded Free Tools Hub from 17 to 51 Complete Client-Side Utilities',
+    title: `Expanded Free Tools Hub to ${ACTUAL_TOOLS_COUNT} Complete Client-Side Utilities`,
     category: 'Tools Hub',
     summary:
-      'Built 34 brand-new interactive utilities across 6 organized categories (Image Studio, PDF & Docs, Business & GST, Marketing & Growth, Dev & SEO, Security & Privacy) with dedicated modular components.',
+      `Built ${ACTUAL_TOOLS_COUNT} interactive browser-side utilities across organized categories (Image Studio, PDF & Docs, Business & GST, Marketing & Growth, Dev & SEO, Security & Privacy) with dedicated modular components.`,
     highlights: [
-      'Added 51 specialized client-side tools with zero server upload latency.',
+      `Currently shipping ${ACTUAL_TOOLS_COUNT} specialized client-side tools with zero server upload latency.`,
       'Created dedicated modular tool components for every single utility.',
       'Integrated Web Audio API acoustic feedback and unified ToolChrome wrapper.',
       'Added category tabs, instant search, and tool switcher drawer.',
@@ -183,7 +186,7 @@ export default function UpdatesTab() {
   const [promptTargetArea, setPromptTargetArea] = useState('Home / Hero Section');
   const [promptGoal, setPromptGoal] = useState('');
   const [promptVisualStyle, setPromptVisualStyle] = useState('Keep strict Tactile Soft-3D Bento Light UI (#EEF0F4 canvas, #FFFFFF elevated cards, #4F46E5 indigo accents)');
-  const [promptConstraints, setPromptConstraints] = useState('Do not break any existing routes, Supabase sync, or 51 tools functionality.');
+  const [promptConstraints, setPromptConstraints] = useState(`Do not break any existing routes, Supabase sync, or ${ACTUAL_TOOLS_COUNT} tools functionality.`);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   const saveBacklog = (items: BacklogTask[]) => {
@@ -253,7 +256,7 @@ ${promptGoal || '[Describe the exact feature, layout update, or refinement neede
   };
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6 pb-6">
       {/* Top Executive Header Card */}
       <div className="s3d-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
@@ -292,7 +295,7 @@ ${promptGoal || '[Describe the exact feature, layout update, or refinement neede
           onChange={setActiveSubTab}
           ariaLabel="Updates and roadmap tabs"
           insetY={6}
-          trackClassName="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#E9ECF1] shadow-[var(--shadow-recessed)] shrink-0 overflow-x-auto scrollbar-none"
+          trackClassName="inline-flex w-fit max-w-full items-center gap-1.5 p-1.5 rounded-2xl bg-[#E9ECF1] shadow-[var(--shadow-recessed)] shrink-0 overflow-x-auto scrollbar-none"
           pillClassName="rounded-xl bg-white shadow-sm border border-white"
           buttonClassName="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider gap-2"
           activeButtonClassName="text-[#14171F]"
