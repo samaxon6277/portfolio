@@ -11,7 +11,12 @@ import {
 
 import { Lead, CareerApplication, Service, PortfolioProject, Testimonial, BlogPost, MediaAsset, JobApplication } from '../types';
 import { supabaseService, dbRoleToUi, uiRoleToDb } from '../utils/supabaseService';
-import { supabase } from '../utils/supabase';
+import {
+  supabase,
+  isSupabaseConfigured,
+  getMissingSupabaseEnvMessage,
+  formatSupabaseAuthError,
+} from '../utils/supabase';
 import { useCustomUi } from '../context/CustomUiContext';
 import { logger } from '../utils/logger';
 import { SITE_CONFIG } from '../config/siteConfig';
@@ -725,6 +730,10 @@ export default function AdminPanel() {
     setLoginError('');
 
     try {
+      if (!isSupabaseConfigured) {
+        throw new Error(getMissingSupabaseEnvMessage());
+      }
+
       const emailLower = loginEmail.trim().toLowerCase();
       if (!emailLower || !loginPassword) {
         throw new Error('Please enter both your email address and password.');
@@ -736,12 +745,7 @@ export default function AdminPanel() {
       });
 
       if (signInError) {
-        const errMsg = signInError.message.toLowerCase();
-        if (errMsg.includes('invalid login credentials') || errMsg.includes('invalid grant')) {
-          throw new Error('Invalid email or password.');
-        } else {
-          throw signInError;
-        }
+        throw new Error(formatSupabaseAuthError(signInError));
       }
 
       const authUser = signInData?.user;
@@ -795,7 +799,7 @@ export default function AdminPanel() {
         is_admin: true
       });
     } catch (err: any) {
-      setLoginError(err.message || 'Authentication failed. Please try again.');
+      setLoginError(formatSupabaseAuthError(err));
     } finally {
       setIsSubmittingAuth(false);
     }
@@ -876,6 +880,13 @@ export default function AdminPanel() {
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-5">
+              {!isSupabaseConfigured && !loginError && (
+                <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium rounded-[16px] flex items-start gap-2.5">
+                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+                  <span>{getMissingSupabaseEnvMessage()}</span>
+                </div>
+              )}
+
               {loginError && (
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.98 }}

@@ -1,23 +1,34 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+function cleanEnv(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function getServerSupabaseConfig() {
   const url =
-    process.env.SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    '';
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+    cleanEnv(process.env.SUPABASE_URL) ||
+    cleanEnv(process.env.VITE_SUPABASE_URL) ||
+    cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const serviceRoleKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   const anonKey =
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    '';
+    cleanEnv(process.env.SUPABASE_ANON_KEY) ||
+    cleanEnv(process.env.VITE_SUPABASE_ANON_KEY) ||
+    cleanEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY) ||
+    cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   const activeKey = serviceRoleKey || anonKey;
   return {
-    url: url.trim(),
-    key: activeKey.trim(),
-    usingServiceRole: Boolean(serviceRoleKey.trim()),
-    configured: Boolean(url.trim() && activeKey.trim()),
+    url,
+    key: activeKey,
+    usingServiceRole: Boolean(serviceRoleKey),
+    configured: Boolean(url && activeKey),
   };
 }
 
@@ -107,11 +118,18 @@ export async function verifyAdminRequest(req: any): Promise<{
     return { ok: true, token, userId: data.user.id };
   }
 
-  // When only the anon key is available on the server, forward any user JWT to Supabase
-  // so Supabase RLS policies remain the single authority.
+  // When only the anon key is available on the server, forward the signed-in admin's JWT
+  // to Supabase so Supabase RLS & Storage policies act as the single authority.
   if (token) {
-    const { data } = await client.auth.getUser(token);
-    return { ok: true, token, userId: data?.user?.id };
+    const { data, error } = await client.auth.getUser(token);
+    if (error || !data?.user) {
+      return {
+        ok: false,
+        token: '',
+        error: 'Invalid or expired admin session. Please sign in again.',
+      };
+    }
+    return { ok: true, token, userId: data.user.id };
   }
 
   return { ok: true, token: '' };

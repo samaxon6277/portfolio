@@ -66,7 +66,7 @@ export function formatSupabaseError(err: any, fallbackContext: string): string {
   const msg = String(err?.message || err?.error_description || err || '').trim();
   const code = String(err?.code || '').trim();
   if (/failed to fetch|networkerror|load failed|enotfound|econnrefused|fetch failed/i.test(msg)) {
-    return `Cannot reach Supabase server (${fallbackContext}). Check your internet connection or project status.`;
+    return `Cannot reach Supabase server (${fallbackContext}). Check VITE_SUPABASE_URL, your internet connection, or Supabase project status.`;
   }
   if (code === '42501' || /row-level security|permission denied|violates row-level/i.test(msg)) {
     return `Supabase permission denied (RLS policy blocked ${fallbackContext}). Sign in as an authenticated admin or check RLS policies.`;
@@ -272,6 +272,14 @@ export async function writeSiteSettingToSupabase<T>(
         if (json?.error) {
           lastError = json.error;
         }
+      } else if (contentType.includes('application/json')) {
+        const errJson = await res.json().catch(() => null);
+        if (errJson?.error) {
+          lastError = errJson.error;
+        }
+      } else if (!res.ok) {
+        const apiNote = `Server API ${apiPath} returned HTTP ${res.status}.`;
+        lastError = lastError ? `${lastError} (${apiNote})` : apiNote;
       }
     } catch {
       // Keep original Supabase error message
@@ -390,6 +398,8 @@ export async function uploadBrandLogoToStorage(file: File): Promise<{
       if (errJson?.error && !directError) {
         directError = errJson.error;
       }
+    } else if (!res.ok && !directError) {
+      directError = `Logo upload API (/api/upload-logo) returned HTTP ${res.status}.`;
     }
   } catch {
     // Keep original direct Supabase error message

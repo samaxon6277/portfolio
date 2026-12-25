@@ -75,6 +75,10 @@
       "destination": "/api/site-config?resource=site-config&key=:key"
     },
     {
+      "source": "/api/upload-logo",
+      "destination": "/api/site-config?resource=upload-logo"
+    },
+    {
       "source": "/api/chat-config",
       "destination": "/api/site-config?resource=chat-config"
     },
