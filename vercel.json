@@ -71,6 +71,66 @@
   ],
   "rewrites": [
     {
+      "source": "/api/site-config/:key",
+      "destination": "/api/site-config?resource=site-config&key=:key"
+    },
+    {
+      "source": "/api/chat-config",
+      "destination": "/api/site-config?resource=chat-config"
+    },
+    {
+      "source": "/api/site-updates",
+      "destination": "/api/site-config?resource=site-updates"
+    },
+    {
+      "source": "/api/lead-alerts/config",
+      "destination": "/api/lead-alerts?action=config"
+    },
+    {
+      "source": "/api/lead-alerts/test",
+      "destination": "/api/lead-alerts?action=test"
+    },
+    {
+      "source": "/api/admin/audit-leads",
+      "destination": "/api/admin-audit-leads"
+    },
+    {
+      "source": "/api/admin/audit-leads/:id",
+      "destination": "/api/admin-audit-leads?id=:id"
+    },
+    {
+      "source": "/api/tools-generate-brief",
+      "destination": "/api/tools?toolAction=generate-brief"
+    },
+    {
+      "source": "/api/tools/generate-brief",
+      "destination": "/api/tools?toolAction=generate-brief"
+    },
+    {
+      "source": "/api/tools-seo-audit",
+      "destination": "/api/tools?toolAction=seo-audit"
+    },
+    {
+      "source": "/api/tools/seo-audit",
+      "destination": "/api/tools?toolAction=seo-audit"
+    },
+    {
+      "source": "/api/tools-seo",
+      "destination": "/api/tools?toolAction=seo"
+    },
+    {
+      "source": "/api/tools/seo",
+      "destination": "/api/tools?toolAction=seo"
+    },
+    {
+      "source": "/api/tools-speed-check",
+      "destination": "/api/tools?toolAction=speed-check"
+    },
+    {
+      "source": "/api/tools/speed-check",
+      "destination": "/api/tools?toolAction=speed-check"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },
