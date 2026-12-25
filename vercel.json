@@ -75,7 +75,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/|assets/|sw\\.js$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|manifest\\.json$|site\\.webmanifest$|browserconfig\\.xml$|favicon\\.svg$|favicon\\.png$|favicon\\.ico$|apple-touch-icon\\.png$|pwa-192x192\\.png$|pwa-512x512\\.png$|pwa-maskable-512x512\\.png$|logo\\.png$|og-image\\.jpg$|og-image\\.png$|google6c3bb0a21048c8cf\\.html$).*)",
+      "source": "/((?!api/|assets/|images/|sw\\.js$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|manifest\\.json$|site\\.webmanifest$|browserconfig\\.xml$|favicon\\.svg$|favicon\\.png$|favicon\\.ico$|apple-touch-icon\\.png$|pwa-192x192\\.png$|pwa-512x512\\.png$|pwa-maskable-512x512\\.png$|logo\\.png$|og-image\\.jpg$|og-image\\.png$|google6c3bb0a21048c8cf\\.html$).*)",
       "destination": "/index.html"
     }
   ]

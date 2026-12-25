@@ -924,7 +924,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
   ];
 
   return (
-    <div className="bg-[#FFFDF8] min-h-screen pb-20 text-left overflow-x-clip" id={`seo-landing-${niche}`}>
+    <div className="bg-[#FFFDF8] min-h-screen pb-8 sm:pb-10 text-left overflow-x-clip" id={`seo-landing-${niche}`}>
       <SEO 
         title={config.title}
         description={config.description}

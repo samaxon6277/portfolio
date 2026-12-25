@@ -19,7 +19,7 @@ export default function Company() {
   };
 
   return (
-    <div className="min-h-screen text-[#161922] bg-[#EEF0F4] pb-16 text-left overflow-x-clip" id="company-viewport">
+    <div className="min-h-screen text-[#161922] bg-[#EEF0F4] pb-8 sm:pb-10 text-left overflow-x-clip" id="company-viewport">
       <SEO
         title="Company Overview | SamaXon Digital Solutions"
         description="Learn about SamaXon Digital Solutions — a founder-led custom web, app, and AI automation studio in Delhi-NCR, India."

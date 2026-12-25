@@ -418,7 +418,7 @@ Please confirm 48-Hour sprint slot availability.`;
   const whatsappInquiryLink = getWhatsAppInquiryUrl(whatsappBriefText);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF8] pb-24 text-left overflow-x-clip" id="service-experience-portal">
+    <div className="min-h-screen bg-[#FFFDF8] pb-8 sm:pb-10 text-left overflow-x-clip" id="service-experience-portal">
       <SEO 
         title={`${currentConfig.name} - Instant Experience & Request Portal | SamaXon`}
         description={`Test drive and configure your ${currentConfig.name}. Interactive live sandbox, transparent pricing calculator, and 48-Hour delivery guarantee.`}

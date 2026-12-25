@@ -50,7 +50,7 @@ export default function Updates() {
   });
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 text-left overflow-x-clip">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-8 sm:pb-10 text-left overflow-x-clip">
       <SEO
         title="Platform Changelog & Release Notes | SamaXon Digital Solutions"
         description="Track platform updates, UI/UX improvements, and tool releases on SamaXon Digital Solutions."

@@ -219,7 +219,7 @@ export default function Tools() {
     }
     return (
       <div
-        className="min-h-screen bg-[#EEF0F4] pb-24 text-left overflow-x-clip"
+        className="min-h-screen bg-[#EEF0F4] pb-8 sm:pb-10 text-left overflow-x-clip"
         id="samaxon-tools-category-not-found"
       >
         <PageHeroBanner maxWidthClass="max-w-xl" innerClassName="text-center space-y-4">
@@ -316,7 +316,7 @@ export default function Tools() {
   );
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] pb-24 text-left text-[#171A24] overflow-x-clip" id="samaxon-tools-hub">
+    <div className="min-h-screen bg-[#EEF0F4] pb-8 sm:pb-10 text-left text-[#171A24] overflow-x-clip" id="samaxon-tools-hub">
       <SEO
         title={currentToolSeo.pageTitle}
         description={currentToolSeo.metaDescription}

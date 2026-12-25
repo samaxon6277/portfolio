@@ -23,6 +23,7 @@ import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { getAllCatalogTools } from '../data/toolsCatalog';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 import RollingNumber from '../components/ui/RollingNumber';
+import ServiceImage from '../components/ui/ServiceImage';
 import { usePrefersReducedMotion } from '../utils/motion';
 
 const PRICING_TIERS = [
@@ -241,14 +242,14 @@ export default function Home() {
       const heroH = cachedHeroH || measureHeroHeight();
       if (heroH <= 0) return;
       const curY = window.scrollY || document.documentElement.scrollTop || 0;
-      if (curY > 14 && curY < heroH - 14) {
+      if (curY > 6 && curY < heroH - 2) {
         const ratio = curY / heroH;
         const target =
           lastDirection === 'down'
-            ? ratio >= 0.18
+            ? ratio >= 0.14
               ? heroH
               : 0
-            : ratio <= 0.82
+            : ratio <= 0.86
             ? 0
             : heroH;
         // On touch devices use native browser smooth scroll so we never fight GPU compositor momentum
@@ -406,7 +407,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] pb-24 space-y-10 sm:space-y-16 overflow-x-clip">
+    <div className="min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] pb-6 sm:pb-8 space-y-10 sm:space-y-14 overflow-x-clip">
       <SEO
         title="SamaXon Digital Solutions — Custom Websites, Apps & AI Automation | 48-Hour Live Demo"
         description="SamaXon Digital Solutions designs and builds custom websites, mobile apps, and AI workflows for businesses in Delhi-NCR and across India. Review a clickable live demo in 48 hours before you pay."
@@ -492,17 +493,22 @@ export default function Home() {
               </div>
             </motion.div>
 
-            {/* Primary Offer Headline (Controlled Line Breaks, Zero Orphan Word, NO Paragraph Below) */}
-            <h1 className="font-display font-semibold tracking-[-0.028em] text-white leading-[1.15] text-[clamp(1.22rem,4.9vw,1.65rem)] sm:text-[clamp(1.65rem,3.3vw,2.5rem)] lg:text-[clamp(2.15rem,2.9vw,2.75rem)] max-w-4xl mt-3 sm:mt-4 [text-wrap:balance]">
+            {/* Primary Offer Headline (Real Spaces, Controlled Line Breaks, Zero Orphan Word) */}
+            <h1 className="font-display font-semibold tracking-[-0.015em] [word-spacing:0.04em] text-white leading-[1.18] text-[clamp(1.22rem,4.9vw,1.65rem)] sm:text-[clamp(1.65rem,3.3vw,2.5rem)] lg:text-[clamp(2.15rem,2.9vw,2.75rem)] max-w-4xl mt-3 sm:mt-4 [text-wrap:balance]">
               <span className="block overflow-hidden pb-[0.05em]">
                 <span className="sx-hero-line" style={{ animationDelay: '200ms' }}>
-                  Custom websites, apps &amp; AI&nbsp;tools&nbsp;—
+                  {'Custom websites, apps & AI tools —'}
                 </span>
               </span>
               <span className="block overflow-hidden pb-[0.06em]">
                 <span className="sx-hero-line" style={{ animationDelay: '280ms' }}>
-                  <span className="inline-block text-[#9EC1FF]">live demo in 48&nbsp;hours</span>{' '}
-                  <span className="inline-block text-white">before you commit.</span>
+                  <span className="inline-block text-[#9EC1FF] whitespace-nowrap">
+                    {'live demo in 48 hours'}
+                  </span>
+                  {' '}
+                  <span className="inline-block text-white whitespace-nowrap">
+                    {'before you commit.'}
+                  </span>
                 </span>
               </span>
             </h1>
@@ -571,7 +577,7 @@ export default function Home() {
       {/* =====================================================================
           1B. HONEST SECTOR & CAPABILITY STRIP (NO FAKE LOGOS OR RATINGS)
          ===================================================================== */}
-      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 snap-start scroll-mt-10 sm:scroll-mt-16">
+      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 !mt-0 pt-20 sm:pt-24 snap-start scroll-mt-0">
         <div className="sx-marquee-mask py-3 border-y border-slate-900/[0.07]">
           <div className="sx-marquee-track items-center">
             {[0, 1].map((dup) => (
@@ -637,7 +643,7 @@ export default function Home() {
                       isWide ? 'flex-col lg:flex-row lg:items-center' : 'flex-col justify-between'
                     }`}
                   >
-                    {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS) */}
+                    {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS, Safe Fallback) */}
                     <Link
                       to={`/services#${service.id}`}
                       aria-label={`View ${service.title} details`}
@@ -645,13 +651,13 @@ export default function Home() {
                         isWide ? 'w-full lg:w-[46%]' : 'w-full'
                       }`}
                     >
-                      <img
+                      <ServiceImage
                         src={service.image}
+                        fallbackSrc={`/images/services/${service.id}.webp`}
                         alt={service.imageAlt}
-                        width={800}
-                        height={450}
+                        title={service.shortTitle}
+                        icon={IconComponent}
                         loading="lazy"
-                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                       />
                     </Link>

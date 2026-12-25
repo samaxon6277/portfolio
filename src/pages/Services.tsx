@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import ServiceImage from '../components/ui/ServiceImage';
 import { ALL_SERVICES } from '../data/services';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
@@ -29,7 +30,7 @@ export default function Services() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-16 overflow-x-clip" id="services-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-8 sm:pb-10 overflow-x-clip" id="services-page">
       <SEO
         title="Services | Websites, Apps, AI, Bots, SEO, GBP, Audits & Graphic Design — SamaXon"
         description="Complete end-to-end digital services from SamaXon in Delhi-NCR: custom websites, web & mobile apps, AI automation, WhatsApp & Telegram bots, SEO, booking systems, Google Business Profile setup & audit, website audits, and graphic design."
@@ -80,13 +81,13 @@ export default function Services() {
                     {/* Left Visual + Overview */}
                     <div className="lg:col-span-6 flex flex-col gap-5">
                       <div className="overflow-hidden rounded-[18px] bg-[#06132E] aspect-[16/9] w-full shrink-0">
-                        <img
+                        <ServiceImage
                           src={service.image}
+                          fallbackSrc={`/images/services/${service.id}.webp`}
                           alt={service.imageAlt}
-                          width={800}
-                          height={450}
+                          title={service.shortTitle}
+                          icon={Icon}
                           loading={idx < 2 ? 'eager' : 'lazy'}
-                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       </div>

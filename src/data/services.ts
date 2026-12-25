@@ -57,7 +57,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-indigo',
     accent: 'var(--accent-indigo)',
     shadow: 'var(--shadow-accent-indigo)',
-    image: '/images/services/custom-websites.webp',
+    image: '/assets/services/custom-websites.jpg',
     imageAlt:
       'Deep-blue 3D frosted-glass browser mockup showing a custom responsive website bento layout',
     bestFor:
@@ -88,7 +88,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-sky',
     accent: 'var(--accent-sky)',
     shadow: 'var(--shadow-accent-sky)',
-    image: '/images/services/web-mobile-apps.webp',
+    image: '/assets/services/web-mobile-apps.jpg',
     imageAlt:
       'Floating glass smartphones and tablet dashboard showcasing custom web and mobile app interfaces',
     bestFor:
@@ -117,7 +117,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-mint',
     accent: 'var(--accent-mint)',
     shadow: 'var(--shadow-accent-mint)',
-    image: '/images/services/ai-automation.webp',
+    image: '/assets/services/ai-automation.jpg',
     imageAlt:
       'Connected translucent workflow nodes orbiting a central AI prism illustrating automated business pipelines',
     bestFor:
@@ -146,7 +146,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-mint',
     accent: 'var(--accent-mint)',
     shadow: 'var(--shadow-accent-mint)',
-    image: '/images/services/bots-chatbots.webp',
+    image: '/assets/services/bots-chatbots.jpg',
     imageAlt:
       'Isometric dark-glass smartphone surrounded by floating chat bubbles representing WhatsApp, website chatbots, and Telegram bots',
     bestFor:
@@ -175,7 +175,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-sky',
     accent: 'var(--accent-sky)',
     shadow: 'var(--shadow-accent-sky)',
-    image: '/images/services/seo.webp',
+    image: '/assets/services/seo.jpg',
     imageAlt:
       'Glass analytics card with upward growth curve, ranking bars, and magnifying lens depicting SEO performance',
     bestFor:
@@ -204,7 +204,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-indigo',
     accent: 'var(--accent-indigo)',
     shadow: 'var(--shadow-accent-indigo)',
-    image: '/images/services/booking-systems.webp',
+    image: '/assets/services/booking-systems.jpg',
     imageAlt:
       'Translucent glass calendar grid with highlighted time slots and confirmation check badge for online booking systems',
     bestFor:
@@ -233,7 +233,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-sky',
     accent: 'var(--accent-sky)',
     shadow: 'var(--shadow-accent-sky)',
-    image: '/images/services/gbp-setup.webp',
+    image: '/assets/services/gbp-setup.jpg',
     imageAlt:
       '3D dark-blue grid map with glowing location pin and verified business listing card for Google Business Profile setup',
     bestFor:
@@ -262,7 +262,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-indigo',
     accent: 'var(--accent-indigo)',
     shadow: 'var(--shadow-accent-indigo)',
-    image: '/images/services/gbp-audit.webp',
+    image: '/assets/services/gbp-audit.jpg',
     imageAlt:
       'Glass diagnostic radar grid over a local map with glowing pin markers and checklist representing a Google Business Profile audit',
     bestFor:
@@ -291,7 +291,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-mint',
     accent: 'var(--accent-mint)',
     shadow: 'var(--shadow-accent-mint)',
-    image: '/images/services/website-audit.webp',
+    image: '/assets/services/website-audit.jpg',
     imageAlt:
       'Diagnostic dashboard with glowing speed, SEO, and health gauges beside a glass security shield representing a website audit',
     bestFor:
@@ -324,7 +324,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-indigo',
     accent: 'var(--accent-indigo)',
     shadow: 'var(--shadow-accent-indigo)',
-    image: '/images/services/graphic-design.webp',
+    image: '/assets/services/graphic-design.jpg',
     imageAlt:
       'Floating glass artboards, geometric poster cards, social post tiles, color swatch fan, and glowing vector pen tool for graphic design',
     bestFor:
@@ -353,7 +353,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     pillStyle: 'soft-pill-sky',
     accent: 'var(--accent-sky)',
     shadow: 'var(--shadow-accent-sky)',
-    image: '/images/services/digital-solutions.webp',
+    image: '/assets/services/digital-solutions.jpg',
     imageAlt:
       'Orbiting glass modules for web, mobile, analytics, security, chat, calendar, and design around a central digital core',
     bestFor:

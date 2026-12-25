@@ -16,7 +16,7 @@ export default function SamaXonEdge({ setCurrentPage }: SamaXonEdgeProps) {
   };
 
   return (
-    <div className="min-h-screen pb-24 overflow-x-clip" style={{ background: 'var(--shade)', color: 'var(--fg)' }} id="samaxon-edge-page">
+    <div className="min-h-screen pb-8 sm:pb-10 overflow-x-clip" style={{ background: 'var(--shade)', color: 'var(--fg)' }} id="samaxon-edge-page">
       <SEO 
         title="The SamaXon Edge - Demo-First & 48H Process"
         description="We do not sell promises. We show direction. Read about our elite demo-first model, senior developer execution, and the 48-Hour Promise."

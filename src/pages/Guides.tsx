@@ -29,7 +29,7 @@ export default function Guides() {
   };
 
   return (
-    <div className="bg-[#EEF0F4] min-h-screen pb-24 text-[#171A24] text-left overflow-x-clip" id="guides-knowledge-hub">
+    <div className="bg-[#EEF0F4] min-h-screen pb-8 sm:pb-10 text-[#171A24] text-left overflow-x-clip" id="guides-knowledge-hub">
       <SEO 
         title="Knowledge Guides & Buyer's Intelligence | SamaXon Digital Solutions"
         description="Comprehensive, transparent guides on website design & development costs in India, essential contract checklists, and technology stack comparisons (Next.js, Flutter, React Native)."

@@ -8,7 +8,7 @@ interface LegalPagesProps {
 
 export default function LegalPages({ type }: LegalPagesProps) {
   return (
-    <div className="bg-[#EEF0F4] min-h-screen pb-16 text-left text-[#161922] overflow-x-clip" id={`legal-page-${type}`}>
+    <div className="bg-[#EEF0F4] min-h-screen pb-8 sm:pb-10 text-left text-[#161922] overflow-x-clip" id={`legal-page-${type}`}>
       {type === 'privacy' && (
         <>
           <SEO

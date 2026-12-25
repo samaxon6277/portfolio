@@ -240,7 +240,7 @@ export default function AuditFixRequest() {
   );
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] pb-20 text-[#171A24] text-left overflow-x-clip">
+    <div className="min-h-screen bg-[#EEF0F4] pb-8 sm:pb-10 text-[#171A24] text-left overflow-x-clip">
       <SEO
         title="48-Hour Website Audit Fix & Remediation Request | SamaXon Digital Solutions"
         description="Submit your website audit findings for 48-hour technical SEO, speed, security, and Core Web Vitals remediation by SamaXon Digital Solutions."

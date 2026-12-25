@@ -16,6 +16,7 @@ export default function ConversionOptimiser() {
   const [hideOnMobileHero, setHideOnMobileHero] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.location.pathname === '/' && window.innerWidth < 768
   );
+  const [hideOnFooter, setHideOnFooter] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,6 +68,51 @@ export default function ConversionOptimiser() {
     };
   }, [location.pathname]);
 
+  // Never overlap footer content, CTAs, or legal links on mobile or desktop
+  useEffect(() => {
+    let observer: IntersectionObserver | null = null;
+    let rafId = 0;
+
+    const checkFooterOverlap = () => {
+      rafId = 0;
+      const footerEl = document.querySelector('footer');
+      if (!footerEl) {
+        setHideOnFooter((prev) => (prev ? false : prev));
+        return;
+      }
+      const rect = footerEl.getBoundingClientRect();
+      const shouldHide = rect.top < window.innerHeight - 16 && rect.bottom > 0;
+      setHideOnFooter((prev) => (prev === shouldHide ? prev : shouldHide));
+    };
+
+    const scheduleCheck = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(checkFooterOverlap);
+    };
+
+    const bindObserver = () => {
+      const footerEl = document.querySelector('footer');
+      if (!footerEl || typeof IntersectionObserver === 'undefined') return;
+      observer = new IntersectionObserver(
+        () => scheduleCheck(),
+        { threshold: [0, 0.01, 0.1] }
+      );
+      observer.observe(footerEl);
+    };
+
+    bindObserver();
+    checkFooterOverlap();
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      if (observer) observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [location.pathname]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -110,7 +156,7 @@ export default function ConversionOptimiser() {
     return null;
   }
 
-  const isHidden = !isOpen && hideOnMobileHero;
+  const isHidden = !isOpen && (hideOnMobileHero || hideOnFooter);
 
   return (
     <div id="conversion-optimiser-global-hooks">

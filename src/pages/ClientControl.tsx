@@ -83,7 +83,7 @@ export default function ClientControl() {
 
   return (
     <div
-      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 space-y-12 text-left overflow-x-clip"
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-8 sm:pb-10 space-y-12 text-left overflow-x-clip"
       id="client-control-page"
     >
       <SEO

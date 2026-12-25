@@ -229,7 +229,7 @@ export default function Careers() {
 
   return (
     <div
-      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 space-y-12 sm:space-y-16 text-left overflow-x-clip"
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-8 sm:pb-10 space-y-12 sm:space-y-14 text-left overflow-x-clip"
       id="careers-viewport"
     >
       <SEO

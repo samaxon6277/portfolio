@@ -1,5 +1,5 @@
 // SamaXon Digital Solutions — Production-Safe Service Worker (PWA Installability & Network-First Code/CSS)
-const CACHE_VERSION = 'samaxon-pwa-v4';
+const CACHE_VERSION = 'samaxon-pwa-v5';
 const SHELL_ASSETS = [
   '/',
   '/site.webmanifest',
@@ -98,7 +98,8 @@ self.addEventListener('fetch', (event) => {
         const cached = await cache.match(request);
         const networkPromise = fetch(request)
           .then((networkRes) => {
-            if (networkRes && networkRes.ok) {
+            const ct = (networkRes.headers.get('content-type') || '').toLowerCase();
+            if (networkRes && networkRes.ok && !ct.includes('text/html')) {
               cache.put(request, networkRes.clone()).catch(() => {});
             }
             return networkRes;

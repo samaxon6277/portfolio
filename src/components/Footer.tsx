@@ -68,7 +68,7 @@ export default function Footer({}: FooterProps) {
   )}`;
 
   return (
-    <footer className="bg-[#EEF0F4] text-[#171A24] pt-12 pb-24 sm:pb-20 px-4 sm:px-6 overflow-hidden">
+    <footer className="bg-[#EEF0F4] text-[#171A24] pt-4 sm:pt-6 pb-4 sm:pb-6 px-4 sm:px-6 overflow-hidden">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Primary Soft-3D Bento Footer Shell */}
         <div className="soft-bento p-8 sm:p-10 lg:p-12">

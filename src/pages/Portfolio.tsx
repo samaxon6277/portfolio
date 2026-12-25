@@ -28,7 +28,7 @@ export default function Portfolio() {
       : SHOWCASE_PROJECTS.filter((project) => project.category === activeFilter);
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-20 overflow-x-clip" id="work-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-8 sm:pb-10 overflow-x-clip" id="work-page">
       <SEO
         title="Work & Live Demos | SamaXon Digital Solutions"
         description="Explore interactive live demos and concept builds for hospitality, architecture, healthcare, and custom business web apps engineered by SamaXon."
