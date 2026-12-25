@@ -143,34 +143,54 @@ export default function Home() {
 
   const totalToolsCount = getAllCatalogTools().length;
 
-  // Subtle GPU-only exit glide (transform & opacity only, native compositor scroll — zero snapping/jerking)
+  // Detect coarse-pointer touch devices (real phones/tablets) so native compositor scrolling stays silky-smooth
+  const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: none) and (pointer: coarse)');
+    const onChange = (e: MediaQueryListEvent) => setIsTouchDevice(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const disableParallax = prefersReduced || isTouchDevice;
+
+  // Subtle GPU-only exit glide on desktop only (phones use pure native compositor scrolling for zero jitter)
   const { scrollYProgress } = useScroll({
     target: heroWrapRef,
     offset: ['start start', 'end start'],
   });
-  const heroContentY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : -36]);
-  const heroContentOpacity = useTransform(scrollYProgress, [0, 0.9, 1], [1, prefersReduced ? 1 : 0.88, prefersReduced ? 1 : 0.72]);
-  const wordmarkParallaxY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 20]);
+  const heroContentY = useTransform(scrollYProgress, [0, 1], [0, disableParallax ? 0 : -36]);
+  const heroContentOpacity = useTransform(scrollYProgress, [0, 0.9, 1], [1, disableParallax ? 1 : 0.88, disableParallax ? 1 : 0.72]);
+  const wordmarkParallaxY = useTransform(scrollYProgress, [0, 1], [0, disableParallax ? 0 : 20]);
 
-  // Smooth full-screen hero transition (NO half-stops, works with wheel, trackpad, touch & keyboard, never traps below hero)
+  // Smooth full-screen hero transition (NO half-stops; native compositor snap on phones, eased rAF on desktop wheel/keys)
   useEffect(() => {
     if (prefersReduced || typeof window === 'undefined') return;
+
+    const rootEl = document.documentElement;
+    rootEl.classList.add('sx-home-snap');
 
     let rafId = 0;
     let settleTimer = 0;
     let isAnimating = false;
+    let isTouching = false;
     let lockUntil = 0;
     let lastScrollY = window.scrollY || 0;
     let lastDirection: 'down' | 'up' = 'down';
-    let touchStartY = 0;
-    let touchStartScrollY = 0;
-    let touchStartedInZone = false;
+    let cachedHeroH = 0;
 
-    const getHeroHeight = () => {
+    const measureHeroHeight = () => {
       const el = heroWrapRef.current;
-      if (!el) return window.innerHeight || 0;
-      return Math.round(el.getBoundingClientRect().height);
+      cachedHeroH = el ? Math.round(el.getBoundingClientRect().height) : window.innerHeight || 0;
+      return cachedHeroH;
     };
+
+    measureHeroHeight();
 
     const hasOpenDialog = () => Boolean(document.querySelector('[role="dialog"]'));
 
@@ -193,7 +213,7 @@ export default function Home() {
       }
 
       isAnimating = true;
-      lockUntil = performance.now() + durationMs + 160;
+      lockUntil = performance.now() + durationMs + 140;
       const startTime = performance.now();
 
       const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
@@ -216,16 +236,40 @@ export default function Home() {
       rafId = window.requestAnimationFrame(step);
     };
 
+    const settleIfHalfway = () => {
+      if (isAnimating || isTouching || hasOpenDialog()) return;
+      const heroH = cachedHeroH || measureHeroHeight();
+      if (heroH <= 0) return;
+      const curY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (curY > 14 && curY < heroH - 14) {
+        const ratio = curY / heroH;
+        const target =
+          lastDirection === 'down'
+            ? ratio >= 0.18
+              ? heroH
+              : 0
+            : ratio <= 0.82
+            ? 0
+            : heroH;
+        // On touch devices use native browser smooth scroll so we never fight GPU compositor momentum
+        if (isTouchDevice) {
+          window.scrollTo({ top: target, behavior: 'smooth' });
+        } else {
+          animateTo(target, 380);
+        }
+      }
+    };
+
+    // Desktop mouse wheel / trackpad — crisp single-shot eased transition with zero half-stops
     const handleWheel = (e: WheelEvent) => {
-      if (hasOpenDialog() || e.ctrlKey) return;
-      const heroH = getHeroHeight();
+      if (isTouchDevice || hasOpenDialog() || e.ctrlKey) return;
+      const heroH = cachedHeroH || measureHeroHeight();
       if (heroH <= 0) return;
 
       const now = performance.now();
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       const dy = e.deltaY;
 
-      // Keep trackpad inertia locked briefly so one flick transitions cleanly without flying past section 2
       if (isAnimating || now < lockUntil) {
         if (y <= heroH + 64) {
           e.preventDefault();
@@ -233,79 +277,40 @@ export default function Home() {
         return;
       }
 
-      // Near top: any intentional downward wheel glides hero completely out
       if (y <= 44 && dy > 10) {
         e.preventDefault();
         lastDirection = 'down';
-        animateTo(heroH, 540);
+        animateTo(heroH, 520);
         return;
       }
 
-      // Right after hero top: any intentional upward wheel glides hero smoothly back full-screen
       if (y > 44 && y <= heroH + 56 && dy < -10) {
         e.preventDefault();
         lastDirection = 'up';
-        animateTo(0, 520);
+        animateTo(0, 500);
         return;
       }
 
-      // If somehow halfway inside the hero, complete the transition cleanly in wheel direction
       if (y > 10 && y < heroH - 10 && Math.abs(dy) > 4) {
         e.preventDefault();
         if (dy > 0) {
           lastDirection = 'down';
-          animateTo(heroH, 460);
+          animateTo(heroH, 440);
         } else {
           lastDirection = 'up';
-          animateTo(0, 460);
+          animateTo(0, 440);
         }
       }
     };
 
-    const handleTouchStart = (e: TouchEvent) => {
-      if (hasOpenDialog() || e.touches.length !== 1) {
-        touchStartedInZone = false;
-        return;
-      }
-      const heroH = getHeroHeight();
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      touchStartY = e.touches[0].clientY;
-      touchStartScrollY = y;
-      touchStartedInZone = y <= heroH + 56;
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (!touchStartedInZone || hasOpenDialog() || e.changedTouches.length === 0) return;
-      touchStartedInZone = false;
-      const heroH = getHeroHeight();
-      if (heroH <= 0) return;
-
-      const deltaTouch = touchStartY - e.changedTouches[0].clientY; // positive = swipe up (scroll down)
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-
-      if (isAnimating) return;
-
-      // Swiped up while inside hero -> settle completely onto next section
-      if (touchStartScrollY < heroH * 0.9 && deltaTouch > 28 && y < heroH - 4) {
-        lastDirection = 'down';
-        animateTo(heroH, 460);
-        return;
-      }
-
-      // Swiped down while inside hero or right at top of next section -> settle back full-screen hero
-      if (touchStartScrollY <= heroH + 56 && deltaTouch < -28 && y > 4 && y <= heroH + 64) {
-        lastDirection = 'up';
-        animateTo(0, 460);
-      }
-    };
-
+    // Keyboard navigation support
     const handleKeyDown = (e: KeyboardEvent) => {
       if (hasOpenDialog()) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
         return;
       }
-      const heroH = getHeroHeight();
+      const heroH = cachedHeroH || measureHeroHeight();
       if (heroH <= 0) return;
       const y = window.scrollY || document.documentElement.scrollTop || 0;
 
@@ -315,7 +320,7 @@ export default function Home() {
       ) {
         e.preventDefault();
         lastDirection = 'down';
-        animateTo(heroH, 520);
+        animateTo(heroH, 500);
       } else if (
         (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home' || (e.key === ' ' && e.shiftKey)) &&
         y > 0 &&
@@ -323,8 +328,21 @@ export default function Home() {
       ) {
         e.preventDefault();
         lastDirection = 'up';
-        animateTo(0, 500);
+        animateTo(0, 480);
       }
+    };
+
+    // Passive touch flags — ZERO e.preventDefault() and ZERO rAF scrollTo fighting native phone momentum
+    const handleTouchStart = () => {
+      isTouching = true;
+      cancelAnim();
+      window.clearTimeout(settleTimer);
+    };
+
+    const handleTouchEnd = () => {
+      isTouching = false;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settleIfHalfway, 300);
     };
 
     const handleScroll = () => {
@@ -333,41 +351,48 @@ export default function Home() {
       else if (y < lastScrollY - 1) lastDirection = 'up';
       lastScrollY = y;
 
-      if (isAnimating || hasOpenDialog()) return;
+      if (isAnimating || isTouching || hasOpenDialog()) return;
 
       window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => {
-        if (isAnimating || hasOpenDialog()) return;
-        const heroH = getHeroHeight();
-        const curY = window.scrollY || document.documentElement.scrollTop || 0;
-        // Fallback guard (e.g., scrollbar drag): never leave hero parked halfway
-        if (curY > 12 && curY < heroH - 12) {
-          const ratio = curY / heroH;
-          if (lastDirection === 'down') {
-            animateTo(ratio >= 0.16 ? heroH : 0, 380);
-          } else {
-            animateTo(ratio <= 0.84 ? 0 : heroH, 380);
-          }
-        }
-      }, 130);
+      settleTimer = window.setTimeout(settleIfHalfway, isTouchDevice ? 260 : 150);
     };
 
-    window.addEventListener('wheel', handleWheel, { passive: false });
+    const handleScrollEnd = () => {
+      window.clearTimeout(settleTimer);
+      settleIfHalfway();
+    };
+
+    const handleOrientationOrResize = () => {
+      measureHeroHeight();
+    };
+
+    if (!isTouchDevice) {
+      window.addEventListener('wheel', handleWheel, { passive: false });
+    }
+    window.addEventListener('keydown', handleKeyDown, { passive: false });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('keydown', handleKeyDown, { passive: false });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scrollend', handleScrollEnd as EventListener, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationOrResize, { passive: true });
+    window.addEventListener('resize', handleOrientationOrResize, { passive: true });
 
     return () => {
+      rootEl.classList.remove('sx-home-snap');
       cancelAnim();
       window.clearTimeout(settleTimer);
       window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchcancel', handleTouchEnd);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scrollend', handleScrollEnd as EventListener);
+      window.removeEventListener('orientationchange', handleOrientationOrResize);
+      window.removeEventListener('resize', handleOrientationOrResize);
     };
-  }, [prefersReduced]);
+  }, [prefersReduced, isTouchDevice]);
 
   const capabilityItems = [
     'Hospitality & Resorts',
@@ -389,20 +414,20 @@ export default function Home() {
       />
 
       {/* =====================================================================
-          1. FULL-SCREEN DEEP-BLUE SAMAXON HERO (100dvh, EDGE-TO-EDGE FULL BLEED)
+          1. FULL-SCREEN DEEP-BLUE SAMAXON HERO (STABLE 100svh, EDGE-TO-EDGE FULL BLEED)
          ===================================================================== */}
-      <div ref={heroWrapRef} className="w-full max-w-full min-w-0 p-0 m-0 overflow-hidden bg-[#06132E]">
+      <div
+        ref={heroWrapRef}
+        className="w-full max-w-full min-w-0 p-0 m-0 overflow-hidden bg-[#06132E] snap-start"
+      >
         <section
           ref={heroRef}
           id="hero-section"
+          data-dark-hero="true"
           data-hero-section="true"
-          className="relative w-full max-w-full min-w-0 min-h-[100svh] [@supports(height:100dvh)]:min-h-[100dvh] overflow-hidden flex flex-col justify-between text-white border-0 outline-none ring-0 shadow-none"
-          style={{
-            background:
-              'linear-gradient(155deg, #06132E 0%, #0C2560 36%, #163C8C 64%, #0B1940 100%)',
-          }}
+          className="sx-dark-hero-surface relative w-full max-w-full min-w-0 min-h-[100svh] overflow-hidden flex flex-col justify-between text-white border-0 outline-none ring-0 shadow-none"
         >
-          {/* Ambient Deep-Blue / Indigo Radial Glow + Masked Hairline Grid + Fine Grain */}
+          {/* Ambient Deep-Blue / Indigo Radial Glow + Masked Hairline Grid + Fine Grain (desktop-only drift & grain) */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div
               className="sx-hero-glow-drift absolute top-[18%] left-1/2 w-[92%] max-w-[1040px] h-[68%] rounded-full"
@@ -426,16 +451,20 @@ export default function Home() {
               }}
             />
             <div className="absolute inset-0 sx-hero-grid-dark" />
-            <div className="absolute inset-0 sx-hero-grain opacity-[0.03]" />
+            <div className="hidden md:block absolute inset-0 sx-hero-grain opacity-[0.03]" />
           </div>
 
-          {/* Centerpiece Content Stage (GPU-only transform/opacity exit glide) */}
+          {/* Centerpiece Content Stage (GPU-only transform/opacity exit glide on desktop, static on touch phones) */}
           <motion.div
-            style={{
-              y: heroContentY,
-              opacity: heroContentOpacity,
-            }}
-            className="relative z-10 flex-1 flex flex-col justify-center items-center text-center w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-[88px] sm:pt-[100px] pb-6 sm:pb-8 will-change-[transform,opacity]"
+            style={
+              disableParallax
+                ? undefined
+                : {
+                    y: heroContentY,
+                    opacity: heroContentOpacity,
+                  }
+            }
+            className="relative z-10 flex-1 flex flex-col justify-center items-center text-center w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pt-[88px] sm:pt-[100px] pb-6 sm:pb-8 md:will-change-[transform,opacity]"
           >
             {/* Eyebrow with Delicate Flanking Hairline Rules */}
             <div
@@ -451,9 +480,9 @@ export default function Home() {
 
             {/* Monumental Brand Centerpiece Wordmark */}
             <motion.div
-              style={{ y: wordmarkParallaxY }}
+              style={disableParallax ? undefined : { y: wordmarkParallaxY }}
               aria-hidden="true"
-              className="w-full overflow-hidden pb-1 will-change-transform select-none"
+              className="w-full overflow-hidden pb-1 select-none"
             >
               <div
                 className="sx-hero-wordmark font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(2.9rem,15.2vw,13rem)] bg-[linear-gradient(180deg,#FFFFFF_0%,#EBF1FF_54%,rgba(162,188,255,0.68)_100%)] bg-clip-text text-transparent whitespace-nowrap"
@@ -542,7 +571,7 @@ export default function Home() {
       {/* =====================================================================
           1B. HONEST SECTOR & CAPABILITY STRIP (NO FAKE LOGOS OR RATINGS)
          ===================================================================== */}
-      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6">
+      <section aria-label="Industries and capabilities" className="max-w-7xl mx-auto px-4 sm:px-6 snap-start scroll-mt-10 sm:scroll-mt-16">
         <div className="sx-marquee-mask py-3 border-y border-slate-900/[0.07]">
           <div className="sx-marquee-track items-center">
             {[0, 1].map((dup) => (

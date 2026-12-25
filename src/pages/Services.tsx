@@ -10,6 +10,7 @@ import {
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { ALL_SERVICES } from '../data/services';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 export default function Services() {
   const { hash } = useLocation();
@@ -28,39 +29,42 @@ export default function Services() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-16 overflow-x-clip" id="services-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-16 overflow-x-clip" id="services-page">
       <SEO
         title="Services | Websites, Apps, AI, Bots, SEO, GBP, Audits & Graphic Design — SamaXon"
         description="Complete end-to-end digital services from SamaXon in Delhi-NCR: custom websites, web & mobile apps, AI automation, WhatsApp & Telegram bots, SEO, booking systems, Google Business Profile setup & audit, website audits, and graphic design."
         canonicalPath="/services"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10 sm:space-y-12">
-        {/* Hero Header + Quick Jump Index */}
-        <section className="bento-surface p-6 sm:p-10 lg:p-12 text-left space-y-6">
-          <div className="space-y-4">
-            <span className="section-eyebrow block">Everything Digital · 11 Services</span>
-            <h1 className="text-[30px] sm:text-[42px] lg:text-[46px] font-bold text-[#161922] leading-[1.12] max-w-4xl">
-              Complete digital engineering, automation, growth &amp; design — under one roof.
-            </h1>
-            <p className="text-[15px] sm:text-[16.5px] text-[#5A6475] leading-relaxed max-w-3xl">
-              Whether you need a fast business website, a custom mobile app, WhatsApp &amp; Telegram bots, SEO, Google Business Profile setup or audit, website audit, or cohesive graphic design, we deliver clean work you own 100%.
-            </p>
-          </div>
+      {/* Full-Bleed Deep-Blue Hero Header + Quick Jump Index */}
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="space-y-6">
+        <div className="space-y-4">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+            Everything Digital · 11 Services
+          </span>
+          <h1 className="text-[30px] sm:text-[42px] lg:text-[46px] font-bold text-white leading-[1.12] max-w-4xl">
+            Complete digital engineering, automation, growth &amp; design — under one roof.
+          </h1>
+          <p className="text-[15px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed max-w-3xl">
+            Whether you need a fast business website, a custom mobile app, WhatsApp &amp; Telegram bots, SEO, Google Business Profile setup or audit, website audit, or cohesive graphic design, we deliver clean work you own 100%.
+          </p>
+        </div>
 
-          {/* Clean Scrollable Jump Links */}
-          <div className="pt-2 flex flex-wrap gap-2">
-            {ALL_SERVICES.map((service) => (
-              <a
-                key={service.id}
-                href={`#${service.id}`}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white hover:bg-[#F1F3F8] border border-slate-900/[0.07] text-[12.5px] font-semibold text-[#334155] hover:text-[#5146D6] transition-colors inline-flex items-center whitespace-nowrap"
-              >
-                {service.shortTitle}
-              </a>
-            ))}
-          </div>
-        </section>
+        {/* Clean High-Contrast Jump Links */}
+        <div className="pt-2 flex flex-wrap gap-2">
+          {ALL_SERVICES.map((service) => (
+            <a
+              key={service.id}
+              href={`#${service.id}`}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-full bg-white/[0.10] hover:bg-white hover:text-[#0B1736] border border-white/[0.16] text-[12.5px] font-semibold text-white transition-colors inline-flex items-center whitespace-nowrap"
+            >
+              {service.shortTitle}
+            </a>
+          ))}
+        </div>
+      </PageHeroBanner>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-10 sm:space-y-12">
 
         {/* All 11 Service Bento Cards with Matched Deep-Blue Agency Visuals */}
         <section aria-label="All digital services" className="space-y-6">

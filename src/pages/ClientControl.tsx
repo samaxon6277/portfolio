@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const SANDBOX_MILESTONES = [
   {
@@ -82,7 +83,7 @@ export default function ClientControl() {
 
   return (
     <div
-      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 space-y-12 text-left"
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 space-y-12 text-left overflow-x-clip"
       id="client-control-page"
     >
       <SEO
@@ -92,34 +93,38 @@ export default function ClientControl() {
         noindex={true}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* 1. Header Intro Bento */}
-        <section className="bento-surface p-6 sm:p-10 lg:p-12 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex flex-wrap items-center gap-2">
-              <span className="soft-pill-indigo px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
-                <Sliders className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>Interactive Client Control Sandbox</span>
-              </span>
-              <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#171A24]">
-                100% Source Code &amp; Admin Handover
-              </span>
-            </div>
-
-            <Link to="/contact" className="soft-cta-dark px-5 py-2.5 text-[13.5px]">
-              <span>Request Your Custom Build</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={2} />
-            </Link>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex flex-wrap items-center gap-2">
+            <span className="px-3.5 py-1.5 rounded-full bg-white/[0.14] border border-white/[0.18] text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+              <span>Interactive Client Control Sandbox</span>
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[12px] font-semibold text-[#D6E3FF]">
+              100% Source Code &amp; Admin Handover
+            </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12] max-w-3xl">
-            Manage your website, leads, and settings without developer lock-in.
-          </h1>
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] font-bold px-5 py-2.5 text-[13.5px] transition-colors"
+          >
+            <span>Request Your Custom Build</span>
+            <ArrowRight className="w-4 h-4" strokeWidth={2} />
+          </Link>
+        </div>
 
-          <p className="text-[16px] text-[#5B6475] leading-relaxed max-w-3xl">
-            Every custom platform we deliver comes with clean administrative controls and complete repository ownership. Test-drive the interactive client workspace below to see how you track milestones, inspect incoming leads, and toggle live site features.
-          </p>
-        </section>
+        <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-[-0.03em] leading-[1.12] max-w-3xl">
+          Manage your website, leads, and settings without developer lock-in.
+        </h1>
+
+        <p className="text-[16px] text-[#C7D7FF] leading-relaxed max-w-3xl">
+          Every custom platform we deliver comes with clean administrative controls and complete repository ownership. Test-drive the interactive client workspace below to see how you track milestones, inspect incoming leads, and toggle live site features.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
 
         {/* 2. Interactive Soft-3D Client Workspace Sandbox */}
         <section className="bento-surface p-5 sm:p-8 lg:p-10 space-y-6">

@@ -6,6 +6,7 @@ import {
   Lightbulb, AlertTriangle, ShieldCheck, ChevronRight, MessageSquare 
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import NotFound from './NotFound';
 
 interface CaseStudyDetails {
@@ -250,7 +251,7 @@ export default function CaseStudyDetail() {
 
   return (
     <div
-      className="pt-24 sm:pt-28 pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left"
+      className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
       id={`case-detail-${study.id}`}
     >
       <SEO
@@ -260,40 +261,41 @@ export default function CaseStudyDetail() {
         keywords={study.targetKeywords}
       />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Navigation Breadcrumb */}
+      <PageHeroBanner maxWidthClass="max-w-5xl" innerClassName="space-y-6">
         <div>
           <Link
             to="/case-studies"
-            className="soft-pill px-4 py-2 text-[12.5px] inline-flex items-center gap-1.5"
+            className="px-4 py-2 rounded-full bg-white/[0.10] hover:bg-white/[0.18] border border-white/[0.16] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#9EC1FF]" />
             <span>Back to Case Studies</span>
           </Link>
         </div>
 
-        {/* Header Bento */}
-        <div className="bento-surface p-6 sm:p-10 space-y-5">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="soft-pill-indigo px-3.5 py-1 rounded-full text-xs font-semibold">
+            <span className="px-3.5 py-1 rounded-full bg-white/[0.14] border border-white/[0.18] text-white text-xs font-semibold">
               {study.industry}
             </span>
-            <span className="soft-pill-inset px-3.5 py-1 text-xs font-semibold text-[#171A24] inline-flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span className="px-3.5 py-1 rounded-full bg-white/[0.08] border border-white/[0.14] text-xs font-semibold text-[#D6E3FF] inline-flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5 text-[#9EC1FF]" />
               <span>Architecture Case Study</span>
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#171A24] leading-tight">
+          <h1 className="text-2xl sm:text-4xl font-bold text-white leading-tight">
             {study.title}
           </h1>
 
-          <p className="text-xs font-semibold text-[#5B6475]">
+          <p className="text-xs font-semibold text-[#C7D7FF]">
             Principal Architect:{' '}
-            <span className="text-[#171A24]">Samar Khan (SamaXon Digital Solutions)</span> &middot;
-            Status: <span className="text-[#10B981]">Production Architecture</span>
+            <span className="text-white">Samar Khan (SamaXon Digital Solutions)</span> &middot;
+            Status: <span className="text-emerald-300">Production Architecture</span>
           </p>
         </div>
+      </PageHeroBanner>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
 
         {/* Hero Visual Banner */}
         <div className="bento-surface p-4 sm:p-5 space-y-4">

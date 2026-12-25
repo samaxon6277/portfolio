@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   X,
@@ -41,7 +41,7 @@ export default function Navbar({}: NavbarProps) {
   const [navHidden, setNavHidden] = useState(false);
   const location = useLocation();
   const [overDarkHero, setOverDarkHero] = useState(
-    () => typeof window !== 'undefined' && window.location.pathname === '/'
+    () => typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')
   );
   const [optimisticPath, setOptimisticPath] = useState(location.pathname);
   const settings = useLiveWebsiteSettings();
@@ -164,23 +164,21 @@ export default function Navbar({}: NavbarProps) {
     setNavHidden(false);
   }, [location.pathname]);
 
-  // Track whether navbar is positioned over the deep-blue homepage hero
-  useEffect(() => {
-    if (location.pathname !== '/') {
-      setOverDarkHero(false);
-      return;
-    }
-
+  // Track whether navbar sits over ANY deep-blue hero/header section ([data-dark-hero="true"])
+  useLayoutEffect(() => {
     let rafId = 0;
+    const findDarkHero = () =>
+      document.querySelector<HTMLElement>('[data-dark-hero="true"], #hero-section');
+
     const updateHeroBlend = () => {
       rafId = 0;
-      const heroEl = document.getElementById('hero-section');
+      const heroEl = findDarkHero();
       if (!heroEl) {
         setOverDarkHero((prev) => (prev ? false : prev));
         return;
       }
       const rect = heroEl.getBoundingClientRect();
-      // Remain blended while hero sits behind the floating top navbar
+      // Remain blended transparently while the deep-blue header sits behind the floating top navbar
       const next = rect.bottom > 84 && rect.top < 120;
       setOverDarkHero((prev) => (prev === next ? prev : next));
     };
@@ -191,10 +189,20 @@ export default function Navbar({}: NavbarProps) {
     };
 
     updateHeroBlend();
+    // Re-check once lazy routes mount their <PageHeroBanner>
+    const observer = new MutationObserver(() => {
+      if (!rafId) scheduleHeroBlend();
+    });
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }
+
     window.addEventListener('scroll', scheduleHeroBlend, { passive: true });
     window.addEventListener('resize', scheduleHeroBlend, { passive: true });
 
     return () => {
+      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', scheduleHeroBlend);
       window.removeEventListener('resize', scheduleHeroBlend);
@@ -724,7 +732,7 @@ export default function Navbar({}: NavbarProps) {
         </nav>
       </header>
 
-      {/* Mobile Curved Deep-Blue Floating Drawer Panel with Smooth GPU Reveal & Full Scrollability */}
+      {/* Mobile Curved Deep-Blue Floating Panel — Zero Scroll, Fits One Screen Cleanly */}
       <AnimatePresence>
         {isOpen && (
           <>
@@ -732,9 +740,9 @@ export default function Navbar({}: NavbarProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-[#040B1D]/58 backdrop-blur-[4px] z-[60] lg:hidden touch-none will-change-[opacity]"
+              className="fixed inset-0 bg-[#040B1D]/58 z-[60] lg:hidden touch-none will-change-[opacity]"
               id="mobile-menu-backdrop"
             />
 
@@ -744,43 +752,43 @@ export default function Navbar({}: NavbarProps) {
               aria-modal="true"
               aria-label="Mobile navigation menu"
               data-lenis-prevent
-              initial={{ x: '108%', opacity: 0.6, scale: 0.98 }}
-              animate={{ x: 0, opacity: 1, scale: 1 }}
-              exit={{ x: '108%', opacity: 0.6, scale: 0.98 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ x: '108%', opacity: 0.72 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: '108%', opacity: 0.72 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 background:
-                  'linear-gradient(165deg, #071636 0%, #0C2358 55%, #091B42 100%)',
+                  'linear-gradient(165deg, #06132E 0%, #0C2560 48%, #091B42 100%)',
                 paddingTop: 'env(safe-area-inset-top, 0px)',
                 paddingBottom: 'env(safe-area-inset-bottom, 0px)',
               }}
-              className="fixed right-2.5 top-2.5 bottom-2.5 w-[calc(100%-20px)] max-w-[368px] rounded-[26px] border border-white/[0.12] z-[70] lg:hidden shadow-[0_28px_64px_-16px_rgba(2,7,20,0.68),inset_0_1px_0_rgba(255,255,255,0.14)] flex flex-col text-left text-white overflow-hidden will-change-[transform,opacity]"
+              className="fixed right-2 top-2 bottom-2 max-h-[calc(100svh-16px)] w-[calc(100%-16px)] max-w-[368px] rounded-[24px] border border-white/[0.12] z-[70] lg:hidden shadow-[0_24px_56px_-14px_rgba(2,7,20,0.68),inset_0_1px_0_rgba(255,255,255,0.14)] flex flex-col text-left text-white overflow-hidden will-change-[transform,opacity]"
               id="mobile-menu-drawer"
             >
-              {/* Fixed Sticky Drawer Header — Close Button Always Reachable */}
-              <div className="shrink-0 flex items-center justify-between px-5 pt-5 pb-4 border-b border-white/[0.10]">
+              {/* Fixed Compact Header — Logo + Close Button Always Visible */}
+              <div className="shrink-0 flex items-center justify-between px-4 py-[clamp(10px,1.8svh,16px)] border-b border-white/[0.10]">
                 <Link
                   to="/"
                   onClick={() => {
                     setOptimisticPath('/');
                     setIsOpen(false);
                   }}
-                  className="flex items-center gap-3 min-w-0"
+                  className="flex items-center gap-2.5 min-w-0"
                 >
-                  <div className="w-10 h-10 flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="w-9 h-9 flex items-center justify-center overflow-hidden shrink-0">
                     <img
                       src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
                       alt={brandConfig.brandName || 'SamaXon'}
-                      width={40}
-                      height={40}
+                      width={36}
+                      height={36}
                       className="w-full h-full object-contain"
                     />
                   </div>
                   <div className="min-w-0">
-                    <span className="font-display font-extrabold text-[15.5px] text-white block leading-none tracking-[-0.02em] truncate">
+                    <span className="font-display font-extrabold text-[15px] text-white block leading-none tracking-[-0.02em] truncate">
                       {brandConfig.brandName || 'SamaXon'}
                     </span>
-                    <span className="text-[11.5px] text-[#B9CDFF] block mt-1 truncate">
+                    <span className="text-[11px] text-[#B9CDFF] block mt-0.5 truncate">
                       {brandConfig.tagline || 'Digital Solutions'} · 48h Studio
                     </span>
                   </div>
@@ -789,79 +797,79 @@ export default function Navbar({}: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="w-11 h-11 rounded-none bg-transparent hover:bg-white/[0.08] flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none"
+                  className="w-10 h-10 rounded-none bg-transparent hover:bg-white/[0.08] flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none"
                   aria-label="Close menu"
                 >
                   <X className="w-5 h-5" strokeWidth={1.9} />
                 </button>
               </div>
 
-              {/* Scrollable Body — Every Section & Link Always Reachable */}
-              <div
-                data-modal-scroll
-                data-lenis-prevent
-                className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y sx-modal-scroll px-5 py-5 space-y-6"
-              >
-                {/* Primary Links */}
-                <div className="space-y-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/80 block px-2">
+              {/* Single-Screen Body — NO SCROLL, Compact 2-Column Layout */}
+              <div className="flex-1 min-h-0 overflow-hidden px-3.5 py-[clamp(10px,1.8svh,18px)] flex flex-col justify-between gap-[clamp(8px,1.4svh,16px)]">
+                {/* Primary Links (2-col grid, Pricing spans full width) */}
+                <div className="space-y-[clamp(5px,0.9svh,10px)]">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-none">
                     Core Navigation
                   </span>
-                  <div className="flex flex-col gap-1">
-                    {primaryNavItems.map((item, idx) => (
-                      <motion.div
-                        key={item.id}
-                        initial={{ opacity: 0, x: 12 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{
-                          duration: 0.24,
-                          delay: 0.04 + idx * 0.028,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                      >
-                        <NavLink
-                          to={item.path}
-                          end={item.path === '/'}
-                          onClick={() => {
-                            setOptimisticPath(item.path);
-                            setIsOpen(false);
-                          }}
-                          className={({ isActive }) =>
-                            `w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-[14px] text-[14px] font-semibold transition-colors flex items-center justify-between ${
-                              isActive
-                                ? 'bg-white/[0.14] text-white font-bold'
-                                : 'text-[#D6E3FF] hover:bg-white/[0.08] hover:text-white'
-                            }`
-                          }
-                        >
-                          <span>{item.label}</span>
-                          {item.badge && (
-                            <span className="px-2 py-0.5 bg-[#5298FA]/22 text-[#BFE0FF] text-[10px] font-mono font-semibold rounded-full">
-                              {item.badge}
-                            </span>
-                          )}
-                        </NavLink>
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Secondary Ecosystem Links */}
-                <div className="space-y-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/80 block px-2">
-                    Studio &amp; Programs
-                  </span>
-                  <div className="grid grid-cols-1 gap-1">
-                    {moreMenuItems.map((item, idx) => {
-                      const Icon = subIcon(item.icon);
+                  <div className="grid grid-cols-2 gap-[clamp(5px,0.85svh,8px)]">
+                    {primaryNavItems.map((item, idx) => {
+                      const isLastOdd = idx === primaryNavItems.length - 1 && primaryNavItems.length % 2 === 1;
                       return (
                         <motion.div
                           key={item.id}
-                          initial={{ opacity: 0, x: 12 }}
+                          initial={{ opacity: 0, x: 8 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{
-                            duration: 0.24,
-                            delay: 0.16 + idx * 0.024,
+                            duration: 0.2,
+                            delay: 0.03 + idx * 0.02,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={isLastOdd ? 'col-span-2' : ''}
+                        >
+                          <NavLink
+                            to={item.path}
+                            end={item.path === '/'}
+                            onClick={() => {
+                              setOptimisticPath(item.path);
+                              setIsOpen(false);
+                            }}
+                            className={({ isActive }) =>
+                              `w-full min-h-[clamp(38px,5.8svh,46px)] text-left px-3 py-1.5 rounded-[12px] text-[clamp(12.5px,1.8svh,14px)] font-semibold transition-colors flex items-center justify-between gap-1.5 leading-none ${
+                                isActive
+                                  ? 'bg-white/[0.16] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                  : 'bg-white/[0.05] text-[#DCE7FF] hover:bg-white/[0.10] hover:text-white'
+                              }`
+                            }
+                          >
+                            <span className="truncate">{item.label}</span>
+                            {item.badge && (
+                              <span className="px-1.5 py-0.5 bg-[#5298FA]/24 text-[#C6E3FF] text-[10px] font-mono font-semibold rounded-full shrink-0 leading-none">
+                                {item.badge.replace(' Free', '')}
+                              </span>
+                            )}
+                          </NavLink>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Secondary Ecosystem Links (2-col compact tiles) */}
+                <div className="space-y-[clamp(5px,0.9svh,10px)]">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-none">
+                    Studio &amp; Programs
+                  </span>
+                  <div className="grid grid-cols-2 gap-[clamp(5px,0.85svh,8px)]">
+                    {moreMenuItems.map((item, idx) => {
+                      const Icon = item.icon;
+                      return (
+                        <motion.div
+                          key={item.id}
+                          initial={{ opacity: 0, x: 8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.2,
+                            delay: 0.1 + idx * 0.018,
                             ease: [0.22, 1, 0.36, 1],
                           }}
                         >
@@ -872,22 +880,22 @@ export default function Navbar({}: NavbarProps) {
                               setIsOpen(false);
                             }}
                             className={({ isActive }) =>
-                              `w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-[14px] text-[13.5px] font-semibold transition-colors flex items-center justify-between ${
+                              `w-full h-full min-h-[clamp(44px,6.8svh,54px)] text-left px-2.5 py-2 rounded-[12px] text-[clamp(11.5px,1.6svh,12.5px)] font-semibold transition-colors flex items-center gap-2 leading-[1.18] ${
                                 isActive
-                                  ? 'bg-white/[0.14] text-white font-bold'
-                                  : 'text-[#D6E3FF] hover:bg-white/[0.08] hover:text-white'
+                                  ? 'bg-white/[0.16] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                                  : 'bg-white/[0.04] text-[#D6E3FF] hover:bg-white/[0.09] hover:text-white'
                               }`
                             }
                           >
-                            <span className="flex items-center gap-2.5">
-                              <Icon className="w-4 h-4 text-[#8AB8FF] shrink-0" strokeWidth={1.75} />
+                            <Icon className="w-3.5 h-3.5 text-[#8AB8FF] shrink-0" strokeWidth={1.85} />
+                            <span className="min-w-0 flex-1 flex flex-col gap-0.5">
                               <span>{item.label}</span>
+                              {item.badge && (
+                                <span className="text-[10px] font-mono font-semibold text-[#9DD0FF] leading-none">
+                                  {item.badge}
+                                </span>
+                              )}
                             </span>
-                            {item.badge && (
-                              <span className="px-2 py-0.5 bg-[#5298FA]/22 text-[#BFE0FF] text-[10px] font-mono font-semibold rounded-full">
-                                {item.badge}
-                              </span>
-                            )}
                           </NavLink>
                         </motion.div>
                       );
@@ -895,65 +903,54 @@ export default function Navbar({}: NavbarProps) {
                   </div>
                 </div>
 
-                {/* Drawer Contact Card + PWA Install App Button (inside scrollable area so nothing ever gets cut off!) */}
-                <div className="pt-4 border-t border-white/[0.10] space-y-3">
+                {/* Condensed Bottom Studio Contact Card (+ Optional Install Pill, NO Demo Button) */}
+                <div className="pt-[clamp(8px,1.2svh,12px)] border-t border-white/[0.10] space-y-2 shrink-0">
                   {isInstallable && !isInstalled && (
                     <button
                       type="button"
                       onClick={() => {
                         triggerInstall();
                       }}
-                      className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-white/[0.12] hover:bg-white/[0.18] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                      className="w-full min-h-[36px] py-1.5 px-3 rounded-full bg-white/[0.12] hover:bg-white/[0.18] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5" strokeWidth={2} />
+                      <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                       <span>Install SamaXon App</span>
                     </button>
                   )}
 
-                  <div className="p-4 bg-white/[0.06] border border-white/[0.09] rounded-[18px] space-y-2.5 text-xs">
+                  <div className="p-[clamp(10px,1.6svh,14px)] bg-white/[0.06] border border-white/[0.10] rounded-[16px] space-y-1.5 text-[11.5px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-[#9EC1FF] font-bold text-[11.5px]">
-                        <Sparkles className="w-3.5 h-3.5" strokeWidth={1.85} />
-                        Direct Studio Desk
+                      <span className="flex items-center gap-1.5 text-[#A9C9FF] font-bold text-[11.5px] leading-none">
+                        <Sparkles className="w-3 h-3 shrink-0" strokeWidth={1.9} />
+                        <span>Direct Studio Desk</span>
                       </span>
-                      <span className="text-[10px] font-mono font-semibold text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-mono font-semibold text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full leading-none">
                         48h SLA
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-0.5">
                       <a
                         href={`tel:${(settings.directPhone || settings.phoneWhatsapp).replace(/[^0-9+]/g, '')}`}
-                        className="flex items-center gap-2 text-white hover:text-[#9EC1FF] font-semibold transition-colors"
+                        className="flex items-center gap-1.5 text-white hover:text-[#9EC1FF] font-semibold transition-colors whitespace-nowrap"
                       >
-                        <Phone className="w-3.5 h-3.5 text-[#8AB8FF] shrink-0" strokeWidth={1.75} />
-                        <span className="font-mono">{settings.directPhone || settings.phoneWhatsapp}</span>
+                        <Phone className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
+                        <span className="font-mono text-[11.5px]">{settings.directPhone || settings.phoneWhatsapp}</span>
                       </a>
-                      <a
-                        href={`mailto:${settings.contactEmail}`}
-                        className="flex items-center gap-2 text-[#C7D7FF] hover:text-white transition-colors"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-[#8AB8FF] shrink-0" strokeWidth={1.75} />
-                        <span className="font-mono text-[11.5px] truncate">{settings.contactEmail}</span>
-                      </a>
-                      <div className="flex items-center gap-2 text-[#C7D7FF] text-[11.5px]">
-                        <MapPin className="w-3.5 h-3.5 text-[#8AB8FF] shrink-0" strokeWidth={1.75} />
+                      <div className="flex items-center gap-1 text-[#C7D7FF] text-[11px] whitespace-nowrap">
+                        <MapPin className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
                         <span>Delhi-NCR, India</span>
                       </div>
                     </div>
-                  </div>
 
-                  <Link
-                    to="/contact"
-                    onClick={() => {
-                      setOptimisticPath('/contact');
-                      setIsOpen(false);
-                    }}
-                    className="w-full min-h-[48px] py-3.5 bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[13.5px] font-bold rounded-full text-center transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>Get 48h Interactive Demo</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
-                  </Link>
+                    <a
+                      href={`mailto:${settings.contactEmail}`}
+                      className="flex items-center gap-1.5 text-[#C7D7FF] hover:text-white transition-colors min-w-0"
+                    >
+                      <Mail className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
+                      <span className="font-mono text-[11px] truncate">{settings.contactEmail}</span>
+                    </a>
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -962,8 +959,4 @@ export default function Navbar({}: NavbarProps) {
       </AnimatePresence>
     </>
   );
-}
-
-function subIcon<T>(icon: T): T {
-  return icon;
 }

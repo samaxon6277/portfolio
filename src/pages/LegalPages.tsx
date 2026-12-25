@@ -1,4 +1,5 @@
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { SITE_CONFIG } from '../config/siteConfig';
 
 interface LegalPagesProps {
@@ -7,7 +8,7 @@ interface LegalPagesProps {
 
 export default function LegalPages({ type }: LegalPagesProps) {
   return (
-    <div className="bg-[#EEF0F4] min-h-screen pt-24 sm:pt-28 pb-16 text-left text-[#161922]" id={`legal-page-${type}`}>
+    <div className="bg-[#EEF0F4] min-h-screen pb-16 text-left text-[#161922] overflow-x-clip" id={`legal-page-${type}`}>
       {type === 'privacy' && (
         <>
           <SEO
@@ -15,13 +16,15 @@ export default function LegalPages({ type }: LegalPagesProps) {
             description="How SamaXon Digital Solutions collects, uses, and protects your inquiry details and project information."
             canonicalPath="/privacy"
           />
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <PageHeroBanner maxWidthClass="max-w-4xl" innerClassName="space-y-2">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+              Legal
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white">Privacy Policy</h1>
+            <p className="text-sm text-[#C7D7FF]">SamaXon Digital Solutions — Delhi-NCR, India</p>
+          </PageHeroBanner>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10">
             <div className="bento-surface p-7 sm:p-10 space-y-8">
-              <div className="border-b border-slate-900/[0.07] pb-6 space-y-2">
-                <span className="section-eyebrow block">Legal</span>
-                <h1 className="text-3xl sm:text-4xl font-bold text-[#161922]">Privacy Policy</h1>
-                <p className="text-sm text-[#5A6475]">SamaXon Digital Solutions — Delhi-NCR, India</p>
-              </div>
 
               <div className="space-y-6 text-[15px] text-[#5A6475] leading-relaxed">
                 <section className="space-y-2">
@@ -68,13 +71,15 @@ export default function LegalPages({ type }: LegalPagesProps) {
             description="Clear project terms, 48-hour demo scope, and source code ownership terms for SamaXon Digital Solutions."
             canonicalPath="/terms"
           />
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <PageHeroBanner maxWidthClass="max-w-4xl" innerClassName="space-y-2">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+              Legal
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white">Terms of Service</h1>
+            <p className="text-sm text-[#C7D7FF]">SamaXon Digital Solutions — Delhi-NCR, India</p>
+          </PageHeroBanner>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10">
             <div className="bento-surface p-7 sm:p-10 space-y-8">
-              <div className="border-b border-slate-900/[0.07] pb-6 space-y-2">
-                <span className="section-eyebrow block">Legal</span>
-                <h1 className="text-3xl sm:text-4xl font-bold text-[#161922]">Terms of Service</h1>
-                <p className="text-sm text-[#5A6475]">SamaXon Digital Solutions — Delhi-NCR, India</p>
-              </div>
 
               <div className="space-y-6 text-[15px] text-[#5A6475] leading-relaxed">
                 <section className="space-y-2">
@@ -110,13 +115,15 @@ export default function LegalPages({ type }: LegalPagesProps) {
             description="Demo-first protection and transparent milestone refund terms at SamaXon Digital Solutions."
             canonicalPath="/refund"
           />
-          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <PageHeroBanner maxWidthClass="max-w-4xl" innerClassName="space-y-2">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+              Legal
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white">Refund Policy</h1>
+            <p className="text-sm text-[#C7D7FF]">SamaXon Digital Solutions — Delhi-NCR, India</p>
+          </PageHeroBanner>
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-10">
             <div className="bento-surface p-7 sm:p-10 space-y-8">
-              <div className="border-b border-slate-900/[0.07] pb-6 space-y-2">
-                <span className="section-eyebrow block">Legal</span>
-                <h1 className="text-3xl sm:text-4xl font-bold text-[#161922]">Refund Policy</h1>
-                <p className="text-sm text-[#5A6475]">SamaXon Digital Solutions — Delhi-NCR, India</p>
-              </div>
 
               <div className="space-y-6 text-[15px] text-[#5A6475] leading-relaxed">
                 <section className="space-y-2">

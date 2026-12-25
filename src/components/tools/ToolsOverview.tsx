@@ -17,12 +17,14 @@ import { CategoryCard } from './CategoryCard';
 import { ToolCard } from './common/ToolCard';
 import { CommandPalette } from './common/CommandPalette';
 import SlidingPillTrack from '../ui/SlidingPillTrack';
+import PageHeroBanner from '../ui/PageHeroBanner';
 
 interface ToolsOverviewProps {
   onSelectTool?: (toolId: any) => void;
+  breadcrumbNode?: React.ReactNode;
 }
 
-export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
+export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOverviewProps) {
   const [toolsConfig, setToolsConfig] = useState<ToolItemConfig[]>(getToolsConfig());
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -91,12 +93,12 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
       {
         id: 'tools' as const,
         label: `All Tools (${allTools.length})`,
-        icon: <Cpu className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />,
+        icon: <Cpu className="w-3.5 h-3.5 text-current" strokeWidth={1.85} />,
       },
       {
         id: 'categories' as const,
         label: `Categories (${TOOL_CATEGORIES.length})`,
-        icon: <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />,
+        icon: <LayoutGrid className="w-3.5 h-3.5 text-current" strokeWidth={1.85} />,
       },
     ],
     [allTools.length]
@@ -143,37 +145,38 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
   );
 
   return (
-    <div className="space-y-8 sm:space-y-10 text-left text-[#171A24]" id="tools-overview-workspace">
+    <div className="text-left text-[#171A24]" id="tools-overview-workspace">
       {/* Command Palette Modal */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
       />
 
-      {/* Soft-3D Light Tools Hub Hero Header */}
-      <section
-        aria-label="Free Browser Tools Hub"
-        className="soft-bento-card p-6 sm:p-9 lg:p-10 relative overflow-hidden"
-      >
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      {/* Edge-to-Edge Deep-Blue Tools Hub Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="lg:px-8 space-y-6">
+        {breadcrumbNode && (
+          <div className="pb-4 border-b border-white/[0.12]">{breadcrumbNode}</div>
+        )}
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] font-mono text-[11px] font-bold uppercase tracking-wider border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)]">
-                <span className="w-5 h-5 rounded-full soft-orb inline-flex items-center justify-center shrink-0">
-                  <Sparkles className="w-3 h-3 text-white" strokeWidth={2.2} />
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.12] text-white font-mono text-[11px] font-bold uppercase tracking-wider border border-white/[0.18]">
+                <span className="w-5 h-5 rounded-full bg-white text-[#0B1940] inline-flex items-center justify-center shrink-0">
+                  <Sparkles className="w-3 h-3" strokeWidth={2.2} />
                 </span>
                 <span>{`${allTools.length} Free Browser Tools`}</span>
               </span>
-              <span className="text-[#4B5565] text-xs hidden sm:inline font-medium">
+              <span className="text-blue-100/80 text-xs hidden sm:inline font-medium">
                 100% Client-Side Privacy · Zero Sign-Up Required
               </span>
             </div>
 
-            <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[#171A24]">
+            <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-white">
               Free Web, SEO &amp; Developer Tools
             </h1>
 
-            <p className="text-sm sm:text-base text-[#4B5565] leading-relaxed">
+            <p className="text-sm sm:text-base text-blue-100/85 leading-relaxed">
               {'Practical browser utilities for founders, designers, and engineers — image optimizers, PDF suites, technical SEO/GEO/AEO auditors, and developer sandboxes running directly in your browser.'}
             </p>
           </div>
@@ -183,13 +186,13 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
             <button
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="soft-pill-secondary px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-4 cursor-pointer"
+              className="rounded-full bg-white/[0.12] hover:bg-white/[0.18] border border-white/[0.2] text-white px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-4 cursor-pointer transition-colors"
             >
-              <div className="flex items-center gap-2 text-[#5B6475]">
-                <Search className="w-4 h-4 text-[#6355E8]" strokeWidth={1.85} />
+              <div className="flex items-center gap-2 text-blue-50">
+                <Search className="w-4 h-4 text-[#93C5FD]" strokeWidth={1.85} />
                 <span>Quick command search...</span>
               </div>
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono font-bold bg-[#E9ECF1] text-[#171A24] rounded-lg border border-slate-900/[0.06]">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono font-bold bg-white/[0.14] text-white rounded-lg border border-white/[0.2]">
                 <Command className="w-3 h-3" />
                 <span>K</span>
               </kbd>
@@ -202,16 +205,17 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
               onChange={setViewMode}
               ariaLabel="Tools hub view mode"
               insetY={6}
-              trackClassName="inline-flex rounded-full bg-[#E9ECF1] p-1.5 shadow-[inset_0_2px_5px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] text-xs font-bold self-start sm:self-auto"
-              pillClassName="rounded-full bg-white shadow-[0_6px_14px_-4px_rgba(23,26,36,0.12),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
+              trackClassName="inline-flex rounded-full bg-white/[0.12] border border-white/[0.18] p-1.5 text-xs font-bold self-start sm:self-auto"
+              pillClassName="rounded-full bg-white shadow-[0_6px_14px_-4px_rgba(6,19,46,0.3)]"
               buttonClassName="px-4 py-2 rounded-full text-xs font-bold"
-              activeButtonClassName="text-[#171A24]"
-              inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
+              activeButtonClassName="text-[#0B1940]"
+              inactiveButtonClassName="text-white/80 hover:text-white"
             />
           </div>
         </div>
-      </section>
+      </PageHeroBanner>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-8 sm:space-y-10">
       {/* Primary Discovery Section */}
       {viewMode === 'tools' ? (
         <div className="space-y-6">
@@ -409,6 +413,7 @@ export default function ToolsOverview({ onSelectTool }: ToolsOverviewProps) {
           </div>
         </div>
       </section>
+      </div>
     </div>
   );
 }

@@ -148,7 +148,7 @@ const PRERENDER_MAP: Record<string, PrerenderMetadata> = {
     bodyHtml: buildSoftPrerenderShell(
       '48-Hour Live Demo',
       'Request your free 48-hour live demo.',
-      'Share a short brief or message us directly on WhatsApp (+91 80768 74034) or email samaxon.official@gmail.com. Based in Delhi-NCR, India.'
+      'Share a short brief or message us directly on WhatsApp (+91 80768 74034) or email samaxonofficial@gmail.com. Based in Delhi-NCR, India.'
     )
   },
   '/banquet-hall-website-design': {

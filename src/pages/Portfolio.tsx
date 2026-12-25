@@ -7,6 +7,7 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { SHOWCASE_PROJECTS, ShowcaseCategory, ShowcaseProject } from '../data/projects';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 type FilterTab = 'all' | ShowcaseCategory;
 
@@ -27,40 +28,43 @@ export default function Portfolio() {
       : SHOWCASE_PROJECTS.filter((project) => project.category === activeFilter);
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-20" id="work-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-20 overflow-x-clip" id="work-page">
       <SEO
         title="Work & Live Demos | SamaXon Digital Solutions"
         description="Explore interactive live demos and concept builds for hospitality, architecture, healthcare, and custom business web apps engineered by SamaXon."
         canonicalPath="/projects"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-        {/* Header Bento Block */}
-        <section className="bento-surface p-7 sm:p-10 space-y-6 text-left">
-          <div className="space-y-3 max-w-2xl">
-            <span className="section-eyebrow block">Work &amp; Showcase</span>
-            <h1 className="text-[32px] sm:text-[44px] font-bold text-[#161922] leading-[1.12]">
-              Live demos &amp; concept builds.
-            </h1>
-            <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
-              Honest examples of the interfaces, booking flows, and automation systems we build. Every client project starts with a custom clickable staging demo delivered in 48 hours.
-            </p>
-          </div>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-6">
+        <div className="space-y-3 max-w-2xl">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+            Work &amp; Showcase
+          </span>
+          <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12]">
+            Live demos &amp; concept builds.
+          </h1>
+          <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed">
+            Honest examples of the interfaces, booking flows, and automation systems we build. Every client project starts with a custom clickable staging demo delivered in 48 hours.
+          </p>
+        </div>
 
-          {/* Recessed Zero-Glitch Sliding Filter Pills */}
-          <SlidingPillTrack
-            items={FILTERS}
-            activeId={activeFilter}
-            onChange={setActiveFilter}
-            ariaLabel="Filter projects by category"
-            insetY={5}
-            trackClassName="inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-[#EAECEF] border border-slate-900/[0.06] shadow-[var(--shadow-inset)] overflow-x-auto scrollbar-none max-w-full"
-            pillClassName="rounded-full bg-white shadow-[var(--shadow-pill-raised)] border border-slate-900/[0.05]"
-            buttonClassName="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13.5px] font-semibold"
-            activeButtonClassName="text-[#161922] font-bold"
-            inactiveButtonClassName="text-[#5A6475] hover:text-[#161922]"
-          />
-        </section>
+        {/* High-Contrast Sliding Filter Pills */}
+        <SlidingPillTrack
+          items={FILTERS}
+          activeId={activeFilter}
+          onChange={setActiveFilter}
+          ariaLabel="Filter projects by category"
+          insetY={5}
+          trackClassName="inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-white/[0.10] border border-white/[0.14] overflow-x-auto scrollbar-none max-w-full"
+          pillClassName="rounded-full bg-white shadow-[0_6px_16px_-4px_rgba(3,9,24,0.35)]"
+          buttonClassName="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[13.5px] font-semibold"
+          activeButtonClassName="text-[#0B1736] font-bold"
+          inactiveButtonClassName="text-[#D6E3FF] hover:text-white"
+        />
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-12">
 
         {/* Showcase Cards Grid */}
         <section aria-label="Project showcase grid">

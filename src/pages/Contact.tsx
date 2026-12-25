@@ -13,6 +13,7 @@ import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { supabaseService } from '../utils/supabaseService';
 import { Lead } from '../types';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const PROJECT_TYPES = [
   'Custom Business Website',
@@ -147,24 +148,29 @@ export default function Contact() {
   );
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-12" id="contact-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-12 overflow-x-clip" id="contact-page">
       <SEO
         title="Contact & Request 48h Live Demo | SamaXon Digital Solutions"
         description="Start a short project brief or message SamaXon directly on WhatsApp (+91 80768 74034). Founder-led digital engineering in Delhi-NCR, India."
         canonicalPath="/contact"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Header */}
-        <section className="text-left space-y-3 max-w-2xl px-1">
-          <span className="section-eyebrow block">Start a Brief</span>
-          <h1 className="text-[32px] sm:text-[44px] font-bold text-[#161922] leading-[1.12]">
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-6xl">
+        <div className="text-left space-y-3 max-w-2xl">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+            Start a Brief
+          </span>
+          <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12]">
             Request your free 48-hour live demo.
           </h1>
-          <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
+          <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed">
             Tell us a little about what you are building. No pushy sales calls — we review your brief and respond directly with next steps.
           </p>
-        </section>
+        </div>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
 
         {/* 2-Column Soft-3D Bento Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">

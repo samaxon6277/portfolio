@@ -25,6 +25,7 @@ import { useCustomUi } from '../context/CustomUiContext';
 import CustomSelect from '../components/CustomSelect';
 import CustomDropzone from '../components/ui/CustomDropzone';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const DEPARTMENTS: { value: 'all' | DepartmentType; label: string }[] = [
   { value: 'all', label: 'All Open Roles' },
@@ -228,7 +229,7 @@ export default function Careers() {
 
   return (
     <div
-      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 space-y-12 sm:space-y-16 text-left"
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 space-y-12 sm:space-y-16 text-left overflow-x-clip"
       id="careers-viewport"
     >
       <SEO
@@ -237,84 +238,86 @@ export default function Careers() {
         canonicalPath="/careers"
       />
 
-      {/* =====================================================================
-          1. HERO SECTION — TACTILE SOFT-3D BENTO LIGHT UI
-         ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bento-surface p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="soft-pill-indigo px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Careers &amp; Talent Network</span>
-                </span>
-                <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#171A24]">
-                  Remote-First &middot; Delhi-NCR Studio
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12]">
-                Build calm, fast software with{' '}
-                <span className="text-[#6355E8]">zero agency bloat.</span>
-              </h1>
-
-              <p className="text-[16px] text-[#5B6475] leading-relaxed max-w-2xl">
-                We are a focused team of engineers, product designers, and growth specialists who care deeply about clean typography, sub-second speed, and shipping real working demos in 48 hours.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#open-positions" className="soft-cta-dark px-6 py-3.5 text-[14px]">
-                  <span>View Open Positions ({openJobs.length})</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </a>
-                <a href="#application-form" className="soft-pill px-6 py-3.5 text-[14px]">
-                  <span>Submit General Application</span>
-                </a>
-              </div>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-7xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="px-3.5 py-1.5 rounded-full bg-white/[0.14] border border-white/[0.18] text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+                <span>Careers &amp; Talent Network</span>
+              </span>
+              <span className="px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[12px] font-semibold text-[#D6E3FF]">
+                Remote-First &middot; Delhi-NCR Studio
+              </span>
             </div>
 
-            {/* Right Culture & Perks Soft-3D Cards */}
-            <div className="lg:col-span-5">
-              <div className="rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)] space-y-3">
-                {[
-                  {
-                    title: 'Ship Real Code, Not Slide Decks',
-                    desc: 'Work directly with founders on React 19, TypeScript, Tailwind, and AI automation pipelines.',
-                    badge: '• Craft First',
-                    pill: 'soft-pill-indigo',
-                  },
-                  {
-                    title: 'Async & Remote-Friendly Workflow',
-                    desc: 'Clear sprint specs, flexible hours, and zero redundant status meetings.',
-                    badge: '• Remote / NCR',
-                    pill: 'soft-pill-sky',
-                  },
-                  {
-                    title: 'Transparent Compensation & Bonuses',
-                    desc: 'Competitive monthly retainers or full-time pay plus sprint delivery bonuses.',
-                    badge: '• On-Time Pay',
-                    pill: 'soft-pill-mint',
-                  },
-                ].map((perk) => (
-                  <div
-                    key={perk.title}
-                    className={`${perk.pill} rounded-[18px] p-4 flex items-start justify-between gap-3`}
-                  >
-                    <div className="space-y-1">
-                      <div className="text-[14px] font-bold">{perk.title}</div>
-                      <p className="text-[12px] opacity-90 leading-relaxed">{perk.desc}</p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-bold shrink-0">
-                      {perk.badge}
-                    </span>
+            <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-[-0.03em] leading-[1.12]">
+              Build calm, fast software with{' '}
+              <span className="text-[#9EC1FF]">zero agency bloat.</span>
+            </h1>
+
+            <p className="text-[16px] text-[#C7D7FF] leading-relaxed max-w-2xl">
+              We are a focused team of engineers, product designers, and growth specialists who care deeply about clean typography, sub-second speed, and shipping real working demos in 48 hours.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#open-positions"
+                className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] font-bold px-6 py-3.5 text-[14px] transition-colors"
+              >
+                <span>View Open Positions ({openJobs.length})</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              </a>
+              <a
+                href="#application-form"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.18] text-white font-semibold px-6 py-3.5 text-[14px] transition-colors"
+              >
+                <span>Submit General Application</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right Culture & Perks Cards on Deep Blue */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[24px] bg-white/[0.07] p-4 sm:p-5 border border-white/[0.14] space-y-3">
+              {[
+                {
+                  title: 'Ship Real Code, Not Slide Decks',
+                  desc: 'Work directly with founders on React 19, TypeScript, Tailwind, and AI automation pipelines.',
+                  badge: '• Craft First',
+                  pill: 'soft-pill-indigo',
+                },
+                {
+                  title: 'Async & Remote-Friendly Workflow',
+                  desc: 'Clear sprint specs, flexible hours, and zero redundant status meetings.',
+                  badge: '• Remote / NCR',
+                  pill: 'soft-pill-sky',
+                },
+                {
+                  title: 'Transparent Compensation & Bonuses',
+                  desc: 'Competitive monthly retainers or full-time pay plus sprint delivery bonuses.',
+                  badge: '• On-Time Pay',
+                  pill: 'soft-pill-mint',
+                },
+              ].map((perk) => (
+                <div
+                  key={perk.title}
+                  className={`${perk.pill} rounded-[18px] p-4 flex items-start justify-between gap-3`}
+                >
+                  <div className="space-y-1">
+                    <div className="text-[14px] font-bold">{perk.title}</div>
+                    <p className="text-[12px] opacity-90 leading-relaxed text-white">{perk.desc}</p>
                   </div>
-                ))}
-              </div>
+                  <span className="px-2.5 py-1 rounded-full bg-white text-[#171A24] text-[11px] font-bold shrink-0">
+                    {perk.badge}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-      </section>
+      </PageHeroBanner>
 
       {/* =====================================================================
           2. OPEN ROLES DIRECTORY WITH RECESSED DEPARTMENT FILTER TRACK

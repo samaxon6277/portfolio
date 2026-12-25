@@ -31,6 +31,7 @@ import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { Lead } from '../types';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const PARTNER_FAQS = [
   {
@@ -180,7 +181,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
 
   return (
     <div
-      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 space-y-12 sm:space-y-16 text-left"
+      className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 space-y-12 sm:space-y-16 text-left overflow-x-clip"
       id="partner-program-page"
     >
       <SEO
@@ -189,94 +190,90 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
         canonicalPath="/partner"
       />
 
-      {/* =====================================================================
-          1. HERO SECTION — TACTILE SOFT-3D BENTO LIGHT UI
-         ===================================================================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bento-surface p-6 sm:p-10 lg:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="soft-pill-mint px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5">
-                  <Handshake className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Official Referral &amp; Agency Partner Program</span>
-                </span>
-                <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#171A24]">
-                  15% – 20% Direct Payout
-                </span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24] tracking-[-0.03em] leading-[1.12]">
-                Turn your business network into{' '}
-                <span className="text-[#5146D6]">high-trust referral revenue.</span>
-              </h1>
-
-              <p className="text-[16px] text-[#4B5565] leading-relaxed max-w-2xl">
-                Know a founder, clinic, hospitality group, or growing brand looking for a custom website, mobile app, or AI workflow? Introduce them to SamaXon. We build a clickable 48-hour demo to close the deal, and you earn up to 20% commission.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <a
-                  href="#partner-registration-form"
-                  className="soft-cta-dark px-6 py-3.5 text-[14.5px]"
-                >
-                  <span>Become a Referral Partner</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </a>
-                <a
-                  href="#commission-calculator"
-                  className="soft-pill px-6 py-3.5 text-[14.5px]"
-                >
-                  <span>Calculate Your Payout</span>
-                </a>
-              </div>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-7xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex flex-wrap items-center gap-2">
+              <span className="px-3.5 py-1.5 rounded-full bg-white/[0.14] border border-white/[0.18] text-white text-[12px] font-semibold inline-flex items-center gap-1.5">
+                <Handshake className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+                <span>Official Referral &amp; Agency Partner Program</span>
+              </span>
+              <span className="px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[12px] font-semibold text-[#D6E3FF]">
+                15% – 20% Direct Payout
+              </span>
             </div>
 
-            {/* Right Soft-3D Commission Tier Summary Cards */}
-            <div className="lg:col-span-5">
-              <div className="rounded-[24px] bg-[#EEF0F4] p-4 sm:p-5 border border-white/90 shadow-[inset_0_2px_6px_rgba(15,23,42,0.06),0_1px_0_rgba(255,255,255,0.95)] space-y-3">
-                <div className="soft-pill-indigo rounded-[18px] p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/80 block">
-                      Custom Websites &amp; Mobile Apps
-                    </span>
-                    <div className="text-2xl font-bold text-white mt-0.5">15% Commission</div>
-                    <span className="text-[12px] text-white/85">
-                      Paid within 48h of client kickoff
-                    </span>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
-                    • Active
+            <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-[-0.03em] leading-[1.12]">
+              Turn your business network into{' '}
+              <span className="text-[#9EC1FF]">high-trust referral revenue.</span>
+            </h1>
+
+            <p className="text-[16px] text-[#C7D7FF] leading-relaxed max-w-2xl">
+              Know a founder, clinic, hospitality group, or growing brand looking for a custom website, mobile app, or AI workflow? Introduce them to SamaXon. We build a clickable 48-hour demo to close the deal, and you earn up to 20% commission.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <a
+                href="#partner-registration-form"
+                className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] font-bold px-6 py-3.5 text-[14.5px] transition-colors"
+              >
+                <span>Become a Referral Partner</span>
+                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+              </a>
+              <a
+                href="#commission-calculator"
+                className="inline-flex items-center gap-2 rounded-full bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.18] text-white font-semibold px-6 py-3.5 text-[14.5px] transition-colors"
+              >
+                <span>Calculate Your Payout</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right Commission Tier Summary Cards */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[24px] bg-white/[0.07] p-4 sm:p-5 border border-white/[0.14] space-y-3">
+              <div className="soft-pill-indigo rounded-[18px] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/80 block">
+                    Custom Websites &amp; Mobile Apps
+                  </span>
+                  <div className="text-2xl font-bold text-white mt-0.5">15% Commission</div>
+                  <span className="text-[12px] text-white/85">
+                    Paid within 48h of client kickoff
                   </span>
                 </div>
+                <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
+                  • Active
+                </span>
+              </div>
 
-                <div className="soft-pill-mint rounded-[18px] p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85 block">
-                      AI Workflows, SaaS &amp; Automations
-                    </span>
-                    <div className="text-2xl font-bold text-white mt-0.5">20% Commission</div>
-                    <span className="text-[12px] text-white/90">
-                      Includes recurring expansion milestones
-                    </span>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
-                    • High Yield
+              <div className="soft-pill-mint rounded-[18px] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/85 block">
+                    AI Workflows, SaaS &amp; Automations
+                  </span>
+                  <div className="text-2xl font-bold text-white mt-0.5">20% Commission</div>
+                  <span className="text-[12px] text-white/90">
+                    Includes recurring expansion milestones
                   </span>
                 </div>
+                <span className="px-3 py-1 rounded-full bg-white text-[#171A24] text-[11.5px] font-bold shrink-0">
+                  • High Yield
+                </span>
+              </div>
 
-                <div className="soft-card p-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full soft-orb flex items-center justify-center shrink-0">
-                      <Zap className="w-4 h-4 text-white" strokeWidth={2} />
+              <div className="rounded-[18px] bg-white/[0.09] border border-white/[0.14] p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full soft-orb flex items-center justify-center shrink-0">
+                    <Zap className="w-4 h-4 text-white" strokeWidth={2} />
+                  </div>
+                  <div>
+                    <div className="text-[13.5px] font-bold text-white">
+                      48-Hour Demo Closes Deals Fast
                     </div>
-                    <div>
-                      <div className="text-[13.5px] font-bold text-[#171A24]">
-                        48-Hour Demo Closes Deals Fast
-                      </div>
-                      <div className="text-[12px] text-[#4B5565]">
-                        Your referrals see live software before paying
-                      </div>
+                    <div className="text-[12px] text-[#C7D7FF]">
+                      Your referrals see live software before paying
                     </div>
                   </div>
                 </div>
@@ -284,7 +281,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
             </div>
           </div>
         </div>
-      </section>
+      </PageHeroBanner>
 
       {/* =====================================================================
           2. INTERACTIVE SOFT-3D COMMISSION CALCULATOR

@@ -9,6 +9,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const ENGINEERING_STANDARDS = [
   {
@@ -54,52 +55,61 @@ const QUALITY_CHECKLIST = [
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-12" id="about-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-12 overflow-x-clip" id="about-page">
       <SEO
         title="About SamaXon Digital Solutions | Founder-Led Studio in Delhi-NCR"
         description="Learn how SamaXon Digital Solutions in Delhi-NCR builds fast custom websites, web apps, and AI workflow automations with direct founder execution and 48-hour live demos."
         canonicalPath="/about"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-        {/* Hero Story Bento */}
-        <section className="bento-surface p-7 sm:p-10 lg:p-12 text-left">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 soft-pill-inset px-3.5 py-1.5 text-[12.5px] font-semibold text-[#5A6475]">
-                <MapPin className="w-3.5 h-3.5 text-[#5B7CFA]" strokeWidth={2} />
-                <span>Delhi-NCR, India</span>
-              </div>
-
-              <h1 className="text-[32px] sm:text-[44px] font-bold text-[#161922] leading-[1.12]">
-                A founder-led studio built on speed and honest craft.
-              </h1>
-
-              <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
-                SamaXon Digital Solutions started with a simple frustration: small and growing businesses were forced to choose between slow, generic templates or overpriced agency timelines that took weeks just to show a static mockup.
-              </p>
-
-              <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed">
-                We flipped that workflow. Instead of pitch decks and padded estimates, we build a clickable staging demo in 48 hours so you can judge our UI craft and engineering quality firsthand before committing.
-              </p>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-6xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.10] border border-white/[0.16] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#D6E3FF]">
+              <MapPin className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+              <span>Delhi-NCR, India</span>
             </div>
 
-            <div className="lg:col-span-5 soft-card p-6 sm:p-7 space-y-5">
-              <span className="section-eyebrow block">How We Operate</span>
-              <h2 className="text-[20px] font-semibold text-[#161922] leading-snug">
-                Small team. Direct accountability.
-              </h2>
-              <p className="text-[14.5px] text-[#5A6475] leading-relaxed">
-                Based in Delhi-NCR, we partner directly with founders, clinics, hospitality venues, and service businesses across India and abroad. Every project is scoped honestly, written in clean TypeScript, and handed over with full ownership.
-              </p>
-              <div className="pt-2 border-t border-slate-900/[0.06] flex flex-wrap gap-2">
-                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">Demo-First Workflow</span>
-                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">Direct Founder Access</span>
-                <span className="soft-pill-inset px-3 py-1 text-[12px] text-[#161922]">100% Code Ownership</span>
-              </div>
+            <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12]">
+              A founder-led studio built on speed and honest craft.
+            </h1>
+
+            <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed">
+              SamaXon Digital Solutions started with a simple frustration: small and growing businesses were forced to choose between slow, generic templates or overpriced agency timelines that took weeks just to show a static mockup.
+            </p>
+
+            <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed">
+              We flipped that workflow. Instead of pitch decks and padded estimates, we build a clickable staging demo in 48 hours so you can judge our UI craft and engineering quality firsthand before committing.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 rounded-[22px] bg-white/[0.08] border border-white/[0.14] p-6 sm:p-7 space-y-5">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+              How We Operate
+            </span>
+            <h2 className="text-[20px] font-semibold text-white leading-snug">
+              Small team. Direct accountability.
+            </h2>
+            <p className="text-[14.5px] text-[#C7D7FF] leading-relaxed">
+              Based in Delhi-NCR, we partner directly with founders, clinics, hospitality venues, and service businesses across India and abroad. Every project is scoped honestly, written in clean TypeScript, and handed over with full ownership.
+            </p>
+            <div className="pt-3 border-t border-white/[0.12] flex flex-wrap gap-2">
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+                Demo-First Workflow
+              </span>
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+                Direct Founder Access
+              </span>
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+                100% Code Ownership
+              </span>
             </div>
           </div>
-        </section>
+        </div>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-12">
 
         {/* 4 Engineering Standards */}
         <section aria-label="Engineering standards" className="space-y-6">

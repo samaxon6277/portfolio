@@ -15,6 +15,7 @@ import {
   SITE_UPDATES_EVENT,
 } from '../utils/siteUpdatesManager';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 export default function Updates() {
   const [updates, setUpdates] = useState<WebsiteUpdateLog[]>([]);
@@ -49,29 +50,29 @@ export default function Updates() {
   });
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-24 sm:pt-28 pb-20 text-left">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 text-left overflow-x-clip">
       <SEO
         title="Platform Changelog & Release Notes | SamaXon Digital Solutions"
         description="Track platform updates, UI/UX improvements, and tool releases on SamaXon Digital Solutions."
         canonicalPath="/updates"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* 1. Hero Header */}
-        <div className="bento-surface p-6 sm:p-10 space-y-4">
-          <div className="inline-flex items-center gap-2 soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#6355E8]">
-            <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>Platform Changelog &amp; Release Notes</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24]">
-            What&rsquo;s new on SamaXon.
-          </h1>
-
-          <p className="text-[15.5px] text-[#5B6475] max-w-2xl leading-relaxed">
-            Transparent release notes documenting new free browser tools, UI/UX refinements, and performance improvements across the platform.
-          </p>
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-4">
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.10] border border-white/[0.16] px-3.5 py-1.5 text-[12px] font-semibold text-[#D6E3FF]">
+          <Sparkles className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+          <span>Platform Changelog &amp; Release Notes</span>
         </div>
+
+        <h1 className="text-3xl sm:text-5xl font-bold text-white">
+          What&rsquo;s new on SamaXon.
+        </h1>
+
+        <p className="text-[15.5px] text-[#C7D7FF] max-w-2xl leading-relaxed">
+          Transparent release notes documenting new free browser tools, UI/UX refinements, and performance improvements across the platform.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
 
         {/* 2. Latest Release Spotlight */}
         {latestUpdate && (

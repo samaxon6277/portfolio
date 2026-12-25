@@ -7,6 +7,7 @@ import {
   FileText, User, Layers
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import CustomSelect from '../components/CustomSelect';
 import { DEFAULT_PRICING } from '../utils/defaultData';
 import { PricingPlan, Lead } from '../types';
@@ -258,47 +259,39 @@ ${formData.name}`;
   };
 
   return (
-    <div className="pt-28 pb-20 min-h-screen text-matte-black bg-soft-ivory relative" id="select-direction-viewport">
+    <div className="pb-20 min-h-screen text-matte-black bg-soft-ivory relative overflow-x-clip" id="select-direction-viewport">
       <SEO 
         title="Initiate Your Selected Direction | SamaXon"
         description="Share your requirements for your chosen package. Connect instantly via standard portal submission, direct WhatsApp chat, or direct professional email."
         canonicalPath="/select-direction"
       />
 
-      {/* Background Decorative Rings */}
-      <div 
-        className="fixed inset-0 pointer-events-none z-0" 
-        style={{
-          background: 'radial-gradient(circle at 80% 20%, rgba(214, 180, 106, 0.12) 0%, transparent 50%), radial-gradient(circle at 10% 80%, rgba(214, 180, 106, 0.08) 0%, transparent 50%)'
-        }}
-      />
-
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
-        
-        {/* Back Link */}
-        <div className="mb-8">
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-5">
+        <div>
           <Link 
             to="/pricing"
-            className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#8A8178] hover:text-[#BFA15A] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#C7D7FF] hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Pricing Packages
           </Link>
         </div>
 
-        {/* Header Block */}
-        <div className="mb-12 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-gold/10 border border-champagne-gold/25 text-[#BFA15A] text-[9px] font-bold font-mono uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.12] border border-white/[0.18] text-[#D6E3FF] text-[10px] font-bold font-mono uppercase tracking-widest">
+            <Sparkles className="w-3.5 h-3.5 text-[#9EC1FF]" />
             Project Activation Node
           </div>
-          <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight text-neutral-900 uppercase">
+          <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight text-white uppercase">
             CHOOSE YOUR PROJECT PATH
           </h1>
-          <p className="text-xs text-[#8A8178] max-w-2xl">
+          <p className="text-sm text-[#C7D7FF] max-w-2xl leading-relaxed">
             You are initiating a direct workflow. Fill in your communication channels and choose how you want to connect—submit through the site, chat instantly on WhatsApp, or send a direct project mail.
           </p>
         </div>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 relative z-10">
 
         {/* Main Grid Structure */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

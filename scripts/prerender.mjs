@@ -102,7 +102,7 @@ const ROUTES = [
     bodyHtml: wrapSoftShell(
       '48-Hour Live Demo',
       'Request your free 48-hour live demo.',
-      'Share a short brief or message us directly on WhatsApp (+91 80768 74034) or email samaxon.official@gmail.com.'
+      'Share a short brief or message us directly on WhatsApp (+91 80768 74034) or email samaxonofficial@gmail.com.'
     )
   },
   {

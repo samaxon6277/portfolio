@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Award, ArrowRight, Sparkles, ShieldCheck } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { DEFAULT_FOUNDER } from '../utils/defaultData';
 import { FounderDetails } from '../types';
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +23,7 @@ export default function Founder() {
 
   return (
     <div
-      className="pt-24 sm:pt-28 pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left"
+      className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
       id="founder-viewport"
     >
       <SEO
@@ -31,17 +32,19 @@ export default function Founder() {
         canonicalPath="/founder"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Header Bento */}
-        <div className="bento-surface p-6 sm:p-10 space-y-3">
-          <span className="section-eyebrow block">Founder &amp; Principal Architect</span>
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24]">
-            Direct engineering leadership. Zero middlemen.
-          </h1>
-          <p className="text-[15.5px] text-[#5B6475] max-w-2xl leading-relaxed">
-            Meet the technical architect behind SamaXon&rsquo;s 48-hour live demo workflow and hand-coded web, app, and automation systems.
-          </p>
-        </div>
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-3">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+          Founder &amp; Principal Architect
+        </span>
+        <h1 className="text-3xl sm:text-5xl font-bold text-white">
+          Direct engineering leadership. Zero middlemen.
+        </h1>
+        <p className="text-[15.5px] text-[#C7D7FF] max-w-2xl leading-relaxed">
+          Meet the technical architect behind SamaXon&rsquo;s 48-hour live demo workflow and hand-coded web, app, and automation systems.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
 
         {/* Founder Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

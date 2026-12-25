@@ -5,6 +5,7 @@ import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 const PRICING_TIERS = [
   {
@@ -93,24 +94,27 @@ export default function Pricing() {
   );
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pt-24 sm:pt-28 pb-12" id="pricing-page">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-12 overflow-x-clip" id="pricing-page">
       <SEO
         title="Pricing | Transparent Website & App Tiers — SamaXon"
         description="Transparent INR starting tiers for custom business websites (From ₹15,000), custom web systems (From ₹35,000), and web/mobile apps & AI automation (From ₹80,000). Zero hidden fees."
         canonicalPath="/pricing"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-14">
-        {/* Header Bento */}
-        <section className="bento-surface p-7 sm:p-10 lg:p-12 text-left space-y-4">
-          <span className="section-eyebrow block">Pricing</span>
-          <h1 className="text-[32px] sm:text-[44px] font-bold text-[#161922] leading-[1.12] max-w-3xl">
-            Transparent starting tiers. Zero hidden fees.
-          </h1>
-          <p className="text-[15.5px] sm:text-[16.5px] text-[#5A6475] leading-relaxed max-w-2xl">
-            Every build includes responsive mobile engineering, built-in technical SEO, and 100% source code ownership — with no forced monthly agency retainers.
-          </p>
-        </section>
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-4">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+          Pricing
+        </span>
+        <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12] max-w-3xl">
+          Transparent starting tiers. Zero hidden fees.
+        </h1>
+        <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed max-w-2xl">
+          Every build includes responsive mobile engineering, built-in technical SEO, and 100% source code ownership — with no forced monthly agency retainers.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-14">
 
         {/* 3 Pricing Tiers Grid (2 cols on tablet, 3 cols on desktop) */}
         <section aria-label="Pricing tiers">

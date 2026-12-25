@@ -23,6 +23,7 @@ import {
   generateToolHowToSchema,
 } from '../data/toolsSeoKeywords';
 import { SkeletonToolWorkspace } from '../components/ui/CustomLoadingState';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 // Code-split the 29 curated power tool engines so they only load on demand
 const WebsiteAnalyzer = React.lazy(() => import('../components/tools/WebsiteAnalyzer'));
@@ -218,31 +219,27 @@ export default function Tools() {
     }
     return (
       <div
-        className="min-h-screen bg-[#EEF0F4] pt-28 sm:pt-32 pb-24 text-left"
+        className="min-h-screen bg-[#EEF0F4] pb-24 text-left overflow-x-clip"
         id="samaxon-tools-category-not-found"
       >
-        <div className="max-w-xl mx-auto px-4 text-center space-y-6 py-16">
-          <div className="soft-bento-card p-8 sm:p-10 space-y-5">
-            <div className="w-16 h-16 rounded-2xl bg-white text-[#6355E8] flex items-center justify-center mx-auto border border-slate-900/[0.06] shadow-sm">
-              <LayoutGrid className="w-8 h-8" />
-            </div>
-            <div className="space-y-2">
-              <h1 className="font-display font-bold text-2xl text-[#171A24]">Category Not Found</h1>
-              <p className="text-sm text-[#5B6475]">
-                The requested tool category could not be located or may have been reorganized.
-              </p>
-            </div>
-            <div>
-              <Link
-                to="/tools"
-                className="soft-pill-primary inline-flex items-center gap-2 px-6 py-3 text-xs font-bold"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Explore All Categories</span>
-              </Link>
-            </div>
+        <PageHeroBanner maxWidthClass="max-w-xl" innerClassName="text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-white/[0.12] border border-white/[0.2] text-white flex items-center justify-center mx-auto">
+            <LayoutGrid className="w-8 h-8" />
           </div>
-        </div>
+          <h1 className="font-display font-bold text-3xl text-white">Category Not Found</h1>
+          <p className="text-sm text-blue-100/85">
+            The requested tool category could not be located or may have been reorganized.
+          </p>
+          <div className="pt-2">
+            <Link
+              to="/tools"
+              className="inline-flex items-center gap-2 rounded-full bg-white text-[#0B1940] hover:bg-blue-50 px-6 py-3 text-xs font-bold transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Explore All Categories</span>
+            </Link>
+          </div>
+        </PageHeroBanner>
       </div>
     );
   }
@@ -269,8 +266,57 @@ export default function Tools() {
 
   const toolCategory = activeTab !== 'overview' ? getCategoryForTool(activeTab) : null;
 
+  const breadcrumbBar = (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-2 text-xs sm:text-sm font-medium text-blue-100/80 overflow-x-auto py-1"
+      >
+        <Link to="/" className="hover:text-white transition-colors shrink-0">
+          Home
+        </Link>
+        <ChevronRight className="w-3.5 h-3.5 text-blue-200/60 shrink-0" />
+        <Link
+          to="/tools"
+          className={`hover:text-white transition-colors shrink-0 ${
+            activeTab === 'overview' ? 'text-white font-bold' : 'text-[#93C5FD] font-bold'
+          }`}
+        >
+          Tools
+        </Link>
+        {activeTab !== 'overview' && toolCategory && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60 shrink-0" />
+            <Link
+              to={`/tools/category/${toolCategory.slug}`}
+              className="hover:text-white transition-colors shrink-0 max-w-[180px] sm:max-w-none truncate"
+            >
+              {toolCategory.name}
+            </Link>
+          </>
+        )}
+        {activeTab !== 'overview' && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60 shrink-0" />
+            <span className="text-white font-bold truncate max-w-[180px] sm:max-w-none shrink-0">
+              {currentToolConfig?.shortName || getToolTitle()}
+            </span>
+          </>
+        )}
+      </nav>
+
+      <div className="flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.12] border border-white/[0.18] text-xs font-semibold text-white/95">
+          <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
+          <ShieldCheck className="w-3.5 h-3.5 text-[#34D399]" strokeWidth={1.85} />
+          <span>100% Client-Side Privacy</span>
+        </span>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#EEF0F4] pt-28 sm:pt-32 pb-24 text-left text-[#171A24]" id="samaxon-tools-hub">
+    <div className="min-h-screen bg-[#EEF0F4] pb-24 text-left text-[#171A24] overflow-x-clip" id="samaxon-tools-hub">
       <SEO
         title={currentToolSeo.pageTitle}
         description={currentToolSeo.metaDescription}
@@ -279,161 +325,132 @@ export default function Tools() {
         schemas={toolSchemas}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
-        {/* Soft-3D Breadcrumb & Privacy Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-900/[0.06]">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B6475] overflow-x-auto py-1"
-          >
-            <Link to="/" className="hover:text-[#171A24] transition-colors shrink-0">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
-            <Link
-              to="/tools"
-              className={`hover:text-[#171A24] transition-colors shrink-0 ${
-                activeTab === 'overview' ? 'text-[#171A24] font-bold' : 'text-[#6355E8] font-bold'
-              }`}
-            >
-              Tools
-            </Link>
-            {activeTab !== 'overview' && toolCategory && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
-                <Link
-                  to={`/tools/category/${toolCategory.slug}`}
-                  className="hover:text-[#171A24] transition-colors shrink-0 max-w-[180px] sm:max-w-none truncate"
-                >
-                  {toolCategory.name}
-                </Link>
-              </>
-            )}
-            {activeTab !== 'overview' && (
-              <>
-                <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
-                <span className="text-[#171A24] font-bold truncate max-w-[180px] sm:max-w-none shrink-0">
-                  {currentToolConfig?.shortName || getToolTitle()}
-                </span>
-              </>
-            )}
-          </nav>
+      {activeTab === 'overview' ? (
+        <ToolsOverview
+          breadcrumbNode={breadcrumbBar}
+          onSelectTool={(tool) => handleTabChange(tool)}
+        />
+      ) : (
+        <>
+          <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="lg:px-8 space-y-5">
+            <div className="pb-4 border-b border-white/[0.12]">{breadcrumbBar}</div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] text-xs font-semibold text-[#5B6475]">
-              <span className="w-2 h-2 rounded-full bg-[#10B981]" aria-hidden="true" />
-              <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.85} />
-              <span>100% Client-Side Privacy</span>
-            </span>
-          </div>
-        </div>
+            {/* Active Tool Workspace Header */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                {toolCategory ? (
+                  <Link
+                    to={`/tools/category/${toolCategory.slug}`}
+                    className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
+                    <span>{toolCategory.name}</span>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/tools"
+                    onClick={() => resetScrollToTop()}
+                    className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
+                    <span>All Tools</span>
+                  </Link>
+                )}
 
-        {/* Active Tool Workspace Top Bar */}
-        {activeTab !== 'overview' && (
-          <div className="soft-card-elevated p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              {toolCategory ? (
-                <Link
-                  to={`/tools/category/${toolCategory.slug}`}
-                  className="soft-pill-secondary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={2} />
-                  <span>{toolCategory.name}</span>
-                </Link>
-              ) : (
                 <Link
                   to="/tools"
-                  onClick={() => resetScrollToTop()}
-                  className="soft-pill-secondary px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5"
+                  className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  aria-label="View All Categories"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={2} />
-                  <span>All Tools</span>
+                  <LayoutGrid className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={1.85} />
+                  <span className="hidden sm:inline">All Tools</span>
                 </Link>
-              )}
 
-              <Link
-                to="/tools"
-                className="soft-pill-secondary px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
-                aria-label="View All Categories"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
-                <span className="hidden sm:inline">All Tools</span>
-              </Link>
-
-              <div className="pl-1">
-                <span className="text-[11px] font-mono font-bold uppercase text-[#6355E8] tracking-wider block">
-                  {toolCategory ? toolCategory.name : 'Browser Workspace'}
-                </span>
-                <h1 className="font-display font-bold text-lg sm:text-xl text-[#171A24]">
-                  {getToolTitle()}
-                </h1>
-              </div>
-            </div>
-
-            {/* Quick Tool Switcher Dropdown */}
-            <div className="relative" ref={switchMenuRef}>
-              <button
-                type="button"
-                onClick={() => setSwitchMenuOpen((prev) => !prev)}
-                className="soft-pill-secondary px-4 py-2.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <LayoutGrid className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
-                <span>Switch Tool ({toolsConfig.length})</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#8C95A6] transition-transform duration-200 ${
-                    switchMenuOpen ? 'rotate-180 text-[#6355E8]' : ''
-                  }`}
-                />
-              </button>
-
-              {switchMenuOpen && (
-                <div
-                  data-lenis-prevent
-                  className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] bg-white border border-slate-900/[0.08] rounded-[20px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16)] py-2 z-50 text-left"
-                >
-                  <div className="px-3.5 py-2 border-b border-slate-900/[0.06] text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-bold">
-                    Select a Studio Tool
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="w-24 sm:w-32 aspect-[16/9] rounded-xl overflow-hidden border border-white/20 bg-[#061848] shadow-[0_10px_24px_-8px_rgba(3,10,30,0.65)] shrink-0">
+                    <img
+                      src={`/assets/tools/${activeTab}.webp`}
+                      alt={`${getToolTitle()} preview cover`}
+                      width={800}
+                      height={450}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div data-lenis-prevent className="max-h-80 overflow-y-auto custom-scrollbar">
-                    {toolsConfig.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => handleTabChange(t.id)}
-                        className={`w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[#F6F7FA] cursor-pointer transition-colors ${
-                          activeTab === t.id
-                            ? 'bg-[#6355E8]/10 text-[#6355E8] font-bold'
-                            : 'text-[#171A24]'
-                        }`}
-                      >
-                        <span className="truncate pr-2">{t.name}</span>
-                        {t.enabled ? (
-                          <span
-                            className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
-                            aria-label="Online"
-                          />
-                        ) : (
-                          <span className="text-[9px] px-1.5 py-0.5 bg-[#F59E0B]/15 text-[#D97706] rounded font-bold shrink-0">
-                            Maintenance
-                          </span>
-                        )}
-                      </button>
-                    ))}
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-mono font-bold uppercase text-[#BFDBFE] tracking-wider block truncate">
+                      {toolCategory ? toolCategory.name : 'Browser Workspace'}
+                    </span>
+                    <h1 className="font-display font-bold text-lg sm:text-2xl text-white leading-tight">
+                      {getToolTitle()}
+                    </h1>
                   </div>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
+              </div>
 
-        {/* Active View Content */}
-        <div className="pt-1">
-          {activeTab === 'overview' && (
-            <ToolsOverview onSelectTool={(tool) => handleTabChange(tool)} />
-          )}
+              {/* Quick Tool Switcher Dropdown */}
+              <div className="relative" ref={switchMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setSwitchMenuOpen((prev) => !prev)}
+                  className="rounded-full bg-white text-[#0B1940] hover:bg-blue-50 px-4 py-2.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_-6px_rgba(6,19,46,0.35)]"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5 text-[#0C2560]" strokeWidth={1.85} />
+                  <span>Switch Tool ({toolsConfig.length})</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#0C2560]/70 transition-transform duration-200 ${
+                      switchMenuOpen ? 'rotate-180 text-[#0C2560]' : ''
+                    }`}
+                  />
+                </button>
+
+                {switchMenuOpen && (
+                  <div
+                    data-lenis-prevent
+                    className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] bg-white border border-slate-900/[0.08] rounded-[20px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16)] py-2 z-50 text-left"
+                  >
+                    <div className="px-3.5 py-2 border-b border-slate-900/[0.06] text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-bold">
+                      Select a Studio Tool
+                    </div>
+                    <div data-lenis-prevent className="max-h-80 overflow-y-auto custom-scrollbar">
+                      {toolsConfig.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => handleTabChange(t.id)}
+                          className={`w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[#F6F7FA] cursor-pointer transition-colors ${
+                            activeTab === t.id
+                              ? 'bg-[#6355E8]/10 text-[#6355E8] font-bold'
+                              : 'text-[#171A24]'
+                          }`}
+                        >
+                          <span className="truncate pr-2">{t.name}</span>
+                          {t.enabled ? (
+                            <span
+                              className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
+                              aria-label="Online"
+                            />
+                          ) : (
+                            <span className="text-[9px] px-1.5 py-0.5 bg-[#F59E0B]/15 text-[#D97706] rounded font-bold shrink-0">
+                              Maintenance
+                            </span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </PageHeroBanner>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            {/* Active View Content */}
+            <div>
 
           {/* Maintenance Guard for Individual Tools */}
-          {activeTab !== 'overview' && currentToolConfig && !currentToolConfig.enabled ? (
+          {currentToolConfig && !currentToolConfig.enabled ? (
             <div className="soft-bento-card p-8 sm:p-12 text-center space-y-5 max-w-xl mx-auto">
               <div className="w-16 h-16 rounded-2xl bg-[#F59E0B]/10 text-[#D97706] border border-[#F59E0B]/25 flex items-center justify-center mx-auto">
                 <AlertTriangle className="w-8 h-8" />
@@ -505,8 +522,10 @@ export default function Tools() {
               </motion.div>
             </React.Suspense>
           )}
-        </div>
-      </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

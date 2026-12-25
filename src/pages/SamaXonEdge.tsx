@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { EDGE_BULLETS } from '../data';
 
 interface SamaXonEdgeProps {
@@ -15,25 +16,26 @@ export default function SamaXonEdge({ setCurrentPage }: SamaXonEdgeProps) {
   };
 
   return (
-    <div className="min-h-screen pt-28 pb-24" style={{ background: 'var(--shade)', color: 'var(--fg)' }} id="samaxon-edge-page">
+    <div className="min-h-screen pb-24 overflow-x-clip" style={{ background: 'var(--shade)', color: 'var(--fg)' }} id="samaxon-edge-page">
       <SEO 
         title="The SamaXon Edge - Demo-First & 48H Process"
         description="We do not sell promises. We show direction. Read about our elite demo-first model, senior developer execution, and the 48-Hour Promise."
         canonicalPath="/edge"
       />
 
-      <div className="max-w-7xl mx-auto px-6">
-        
-        {/* --- HEADER --- */}
-        <div className="text-left flex flex-col items-start gap-4 mb-16 max-w-4xl pb-12 hairline-b">
-          <p className="section-eyebrow">STUDIO ADVANTAGE &middot; DEMO-FIRST PROTOCOL</p>
-          <h1 className="section-h2">
-            We do not sell promises. We show direction.
-          </h1>
-          <p className="body-copy max-w-2xl">
-            SamaXon’s demo-first model is engineered for founders and operators who expect tangible proof of speed, visual discipline, and technical execution before commitment.
-          </p>
-        </div>
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="space-y-4">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF]">
+          STUDIO ADVANTAGE &middot; DEMO-FIRST PROTOCOL
+        </p>
+        <h1 className="text-3xl sm:text-5xl font-bold text-white leading-[1.12] max-w-4xl">
+          We do not sell promises. We show direction.
+        </h1>
+        <p className="text-[15.5px] sm:text-[17px] text-[#C7D7FF] max-w-2xl leading-relaxed">
+          SamaXon’s demo-first model is engineered for founders and operators who expect tangible proof of speed, visual discipline, and technical execution before commitment.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
 
         {/* --- MAIN VALUE PROPOSITION WINGS --- */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20" id="edge-pillars">

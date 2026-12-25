@@ -17,6 +17,7 @@ import {
 } from '../../data/toolsCatalog';
 import SEO from '../SEO';
 import { ToolCard } from './common/ToolCard';
+import PageHeroBanner from '../ui/PageHeroBanner';
 
 interface CategoryDetailViewProps {
   category: ToolCategory;
@@ -31,7 +32,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
   const collectionSchema = generateCategoryCollectionSchema(category, tools);
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pt-28 pb-20 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#EEF0F4] text-[#171A24] pb-20 overflow-x-clip">
       <SEO
         title={category.seoTitle}
         description={category.seoDescription}
@@ -40,68 +41,68 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
         schemas={[breadcrumbSchema, collectionSchema]}
       />
 
-      <div className="max-w-7xl mx-auto space-y-10">
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="lg:px-8 space-y-6">
         {/* Navigation Breadcrumbs & Back Action */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5B6475] overflow-x-auto py-1"
+            className="flex items-center gap-2 text-xs sm:text-sm font-medium text-blue-100/80 overflow-x-auto py-1"
           >
-            <Link to="/" className="hover:text-[#171A24] transition-colors shrink-0">
+            <Link to="/" className="hover:text-white transition-colors shrink-0">
               Home
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60 shrink-0" />
             <Link
               to="/tools"
-              className="hover:text-[#171A24] font-bold text-[#6355E8] transition-colors shrink-0"
+              className="hover:text-white font-bold text-[#93C5FD] transition-colors shrink-0"
             >
               Tools
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#8C95A6] shrink-0" />
-            <span className="font-bold text-[#171A24] shrink-0">{category.name}</span>
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60 shrink-0" />
+            <span className="font-bold text-white shrink-0">{category.name}</span>
           </nav>
 
           <Link
             to="/tools"
-            className="soft-pill-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-bold shrink-0"
+            className="inline-flex items-center gap-2 rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold shrink-0 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" />
             <span>Back to All Tools</span>
           </Link>
         </div>
 
-        {/* Category Header Banner */}
-        <header className="soft-bento-card p-6 sm:p-10 relative overflow-hidden">
-          <div className="relative z-10 max-w-4xl space-y-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Category Suite</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#171A24] text-xs font-mono font-bold border border-slate-900/[0.06]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
-                {tools.length} Practical {tools.length === 1 ? 'Tool' : 'Tools'}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#10B981]/10 text-xs font-mono font-bold text-[#059669]">
-                <Lock className="w-3 h-3" />
-                <span>100% Client-Side Privacy</span>
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#171A24] tracking-tight">
-              {category.name}
-            </h1>
-
-            <p className="text-base text-[#5B6475] leading-relaxed max-w-3xl">
-              {category.shortDescription}
-            </p>
-
-            <p className="text-xs sm:text-sm text-[#8C95A6] leading-relaxed max-w-3xl pt-1">
-              {category.purpose}
-            </p>
+        {/* Category Header Content */}
+        <header className="max-w-4xl space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/[0.12] text-[#BFDBFE] text-xs font-mono font-bold uppercase tracking-wider border border-white/[0.18]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Category Suite</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/[0.12] text-white text-xs font-mono font-bold border border-white/[0.18]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
+              {tools.length} Practical {tools.length === 1 ? 'Tool' : 'Tools'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-xs font-mono font-bold text-emerald-200">
+              <Lock className="w-3 h-3" />
+              <span>100% Client-Side Privacy</span>
+            </span>
           </div>
-        </header>
 
+          <h1 className="text-3xl sm:text-4xl font-bold font-display text-white tracking-tight">
+            {category.name}
+          </h1>
+
+          <p className="text-base text-blue-100/90 leading-relaxed max-w-3xl">
+            {category.shortDescription}
+          </p>
+
+          <p className="text-xs sm:text-sm text-blue-100/75 leading-relaxed max-w-3xl pt-1">
+            {category.purpose}
+          </p>
+        </header>
+      </PageHeroBanner>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
         {/* Tools Grid Section */}
         <section aria-labelledby="category-tools-heading" className="space-y-6">
           <div>

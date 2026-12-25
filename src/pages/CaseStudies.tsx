@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, ArrowRight, CheckCircle2 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { DEFAULT_CASE_STUDIES } from '../utils/defaultData';
 import { CaseStudy } from '../types';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +25,7 @@ export default function CaseStudies() {
 
   return (
     <div
-      className="pt-24 sm:pt-28 pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left"
+      className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
       id="casestudies-viewport"
     >
       <SEO
@@ -33,21 +34,21 @@ export default function CaseStudies() {
         canonicalPath="/case-studies"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Section Header */}
-        <div className="bento-surface p-6 sm:p-10 space-y-4">
-          <div className="inline-flex items-center gap-2 soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#6355E8]">
-            <TrendingUp className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>Architecture Case Studies</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-bold text-[#171A24]">
-            Real architectures &amp; measurable outcomes.
-          </h1>
-          <p className="text-[15.5px] text-[#5B6475] max-w-2xl leading-relaxed">
-            Compare before-and-after workflows, page speed improvements, and direct conversion results from our custom builds.
-          </p>
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-4">
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.10] border border-white/[0.16] px-3.5 py-1.5 text-[12px] font-semibold text-[#D6E3FF]">
+          <TrendingUp className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+          <span>Architecture Case Studies</span>
         </div>
+
+        <h1 className="text-3xl sm:text-5xl font-bold text-white">
+          Real architectures &amp; measurable outcomes.
+        </h1>
+        <p className="text-[15.5px] text-[#C7D7FF] max-w-2xl leading-relaxed">
+          Compare before-and-after workflows, page speed improvements, and direct conversion results from our custom builds.
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 space-y-10">
 
         {/* Case Studies Display Stack */}
         <div className="space-y-8">

@@ -16,6 +16,7 @@ import { WebsiteAuditLead } from '../types';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 export default function AuditFixRequest() {
   const location = useLocation();
@@ -239,7 +240,7 @@ export default function AuditFixRequest() {
   );
 
   return (
-    <div className="min-h-screen bg-[#EEF0F4] pt-24 sm:pt-28 pb-20 text-[#171A24] text-left">
+    <div className="min-h-screen bg-[#EEF0F4] pb-20 text-[#171A24] text-left overflow-x-clip">
       <SEO
         title="48-Hour Website Audit Fix & Remediation Request | SamaXon Digital Solutions"
         description="Submit your website audit findings for 48-hour technical SEO, speed, security, and Core Web Vitals remediation by SamaXon Digital Solutions."
@@ -247,73 +248,76 @@ export default function AuditFixRequest() {
         noindex={true}
       />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
-        {/* Top Breadcrumb */}
+      {/* Full-Bleed Deep-Blue Hero Header */}
+      <PageHeroBanner maxWidthClass="max-w-4xl" innerClassName="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="soft-pill px-4 py-2 text-[12.5px] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.10] hover:bg-white/[0.18] border border-white/[0.16] text-white text-[12.5px] font-semibold cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Audit Report</span>
           </button>
 
-          <span className="soft-pill-indigo px-3.5 py-1.5 rounded-full text-[12px] font-semibold">
+          <span className="px-3.5 py-1.5 rounded-full bg-white/[0.14] border border-white/[0.18] text-white text-[12px] font-semibold">
             SamaXon 48-Hour Remediation Desk
           </span>
         </div>
 
-        {!submittedTicket ? (
-          <div className="space-y-6">
-            {/* Header Bento */}
-            <div className="bento-surface p-6 sm:p-8 space-y-4">
-              <span className="section-eyebrow block">
-                Technical SEO, Speed &amp; Security Remediation
-              </span>
-              <h1 className="text-2xl sm:text-4xl font-bold text-[#171A24]">
-                Fix detected website issues in 48 hours.
-              </h1>
-              <p className="text-[15px] text-[#5B6475] leading-relaxed max-w-2xl">
-                Select the audit findings you want resolved below. Our senior engineers will inspect your domain, patch security and Core Web Vitals bottlenecks, and deploy verified fixes.
-              </p>
+        <div className="space-y-4">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+            Technical SEO, Speed &amp; Security Remediation
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-bold text-white">
+            Fix detected website issues in 48 hours.
+          </h1>
+          <p className="text-[15px] text-[#C7D7FF] leading-relaxed max-w-2xl">
+            Select the audit findings you want resolved below. Our senior engineers will inspect your domain, patch security and Core Web Vitals bottlenecks, and deploy verified fixes.
+          </p>
 
-              {/* Target Website Card */}
-              <div className="soft-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C96A8] block">
-                    Target Domain Under Review
-                  </span>
-                  <div className="flex items-center gap-2 text-lg font-bold text-[#171A24] break-all">
-                    <Globe className="w-4 h-4 text-[#6355E8] shrink-0" />
-                    <span>{websiteUrl || 'Enter your website URL below'}</span>
-                  </div>
-                  <div className="text-xs text-[#5B6475] flex flex-wrap items-center gap-3 pt-0.5">
-                    <span>
-                      Audit Score: <strong className="text-[#171A24]">{initialScore}/100</strong>
-                    </span>
-                    <span>&middot;</span>
-                    <span className="text-rose-600 font-semibold">
-                      {criticalIssues.length} Critical
-                    </span>
-                    <span>&middot;</span>
-                    <span className="text-amber-600 font-semibold">
-                      {warningIssues.length} Warnings
-                    </span>
-                  </div>
+          {!submittedTicket && (
+            <div className="rounded-[20px] bg-white/[0.08] border border-white/[0.14] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9EC1FF] block">
+                  Target Domain Under Review
+                </span>
+                <div className="flex items-center gap-2 text-lg font-bold text-white break-all">
+                  <Globe className="w-4 h-4 text-[#9EC1FF] shrink-0" />
+                  <span>{websiteUrl || 'Enter your website URL below'}</span>
                 </div>
-
-                <div className="soft-inset px-4 py-2.5 rounded-[14px] shrink-0">
-                  <span className="text-[11px] font-semibold text-[#8C96A8] block">
-                    Turnaround SLA
+                <div className="text-xs text-[#C7D7FF] flex flex-wrap items-center gap-3 pt-0.5">
+                  <span>
+                    Audit Score: <strong className="text-white">{initialScore}/100</strong>
                   </span>
-                  <span className="text-[13.5px] font-bold text-[#171A24] flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
-                    <span>Under 48 Hours</span>
+                  <span>&middot;</span>
+                  <span className="text-rose-200 font-semibold">
+                    {criticalIssues.length} Critical
+                  </span>
+                  <span>&middot;</span>
+                  <span className="text-amber-200 font-semibold">
+                    {warningIssues.length} Warnings
                   </span>
                 </div>
               </div>
+
+              <div className="bg-white/[0.10] border border-white/[0.14] px-4 py-2.5 rounded-[14px] shrink-0">
+                <span className="text-[11px] font-semibold text-[#C7D7FF] block">
+                  Turnaround SLA
+                </span>
+                <span className="text-[13.5px] font-bold text-white flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#9EC1FF]" />
+                  <span>Under 48 Hours</span>
+                </span>
+              </div>
             </div>
+          )}
+        </div>
+      </PageHeroBanner>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
+        {!submittedTicket ? (
+          <div className="space-y-6">
 
             {/* Detected Issues Checklist */}
             <div className="bento-surface p-6 sm:p-8 space-y-5">

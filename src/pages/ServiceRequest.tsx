@@ -9,6 +9,7 @@ import {
 import SEO from '../components/SEO';
 import CustomSelect from '../components/CustomSelect';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { useCustomUi } from '../context/CustomUiContext';
 import { SERVICES_DATA } from '../data';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
@@ -417,32 +418,46 @@ Please confirm 48-Hour sprint slot availability.`;
   const whatsappInquiryLink = getWhatsAppInquiryUrl(whatsappBriefText);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF8] pt-28 sm:pt-32 pb-24 text-left" id="service-experience-portal">
+    <div className="min-h-screen bg-[#FFFDF8] pb-24 text-left overflow-x-clip" id="service-experience-portal">
       <SEO 
         title={`${currentConfig.name} - Instant Experience & Request Portal | SamaXon`}
         description={`Test drive and configure your ${currentConfig.name}. Interactive live sandbox, transparent pricing calculator, and 48-Hour delivery guarantee.`}
         canonicalPath="/service-request"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <PageHeroBanner maxWidthClass="max-w-7xl" innerClassName="lg:px-8 space-y-6">
         {/* Navigation Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D6B46A]/20 pb-5">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#8A8178]">
-            <Link to="/" className="hover:text-[#111111] transition-colors">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#D6B46A]" />
-            <Link to="/services" className="hover:text-[#111111] transition-colors">Services</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#D6B46A]" />
-            <span className="text-[#BFA15A] font-bold uppercase">{currentConfig.name}</span>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.12] pb-5">
+          <div className="flex items-center gap-2 text-xs font-mono text-blue-100/80">
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60" />
+            <Link to="/services" className="hover:text-white transition-colors">Services</Link>
+            <ChevronRight className="w-3.5 h-3.5 text-blue-200/60" />
+            <span className="text-white font-bold uppercase">{currentConfig.name}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 bg-[#6355E8]/10 border border-[#6355E8]/25 text-[#6355E8] text-[10px] font-mono uppercase font-bold rounded-full flex items-center gap-1.5">
-              <Crown className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span className="px-3.5 py-1.5 bg-white/[0.12] border border-white/[0.2] text-white text-[10px] font-mono uppercase font-bold rounded-full flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-[#93C5FD]" />
               48-HOUR CLICKABLE DEMO INCLUDED
             </span>
           </div>
         </div>
 
+        <div className="max-w-3xl space-y-3">
+          <span className="px-3 py-1 bg-white/[0.12] border border-white/[0.18] text-[#BFDBFE] text-[10px] font-mono uppercase tracking-widest font-bold rounded-md inline-block">
+            INTERACTIVE LIVE EXPERIENCE
+          </span>
+          <h1 className="font-display font-medium text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+            {currentConfig.name}
+          </h1>
+          <p className="text-sm sm:text-base text-blue-100/85 leading-relaxed">
+            {currentConfig.tagline}
+          </p>
+        </div>
+      </PageHeroBanner>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-12">
         {/* Studio Service Selector Dropdown */}
         <div className="bg-white border border-[#D6B46A]/25 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -483,21 +498,10 @@ Please confirm 48-Hour sprint slot availability.`;
           </div>
         </div>
 
-        {/* Main Service Presentation Hero */}
+        {/* Main Service Presentation Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT: Service Description, Interactive Feature Sandbox & Inclusions (lg:col-span-7) */}
+          {/* LEFT: Interactive Feature Sandbox & Inclusions (lg:col-span-7) */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="space-y-3">
-              <span className="px-3 py-1 bg-[#111111] text-[#D6B46A] text-[10px] font-mono uppercase tracking-widest font-bold rounded-md inline-block">
-                INTERACTIVE LIVE EXPERIENCE
-              </span>
-              <h1 className="font-display font-medium text-3xl sm:text-4xl text-[#111111] tracking-tight">
-                {currentConfig.name}
-              </h1>
-              <p className="text-sm sm:text-base text-[#8A8178] leading-relaxed">
-                {currentConfig.tagline}
-              </p>
-            </div>
 
             {/* INTERACTIVE SERVICE SANDBOX / BENEFIT SIMULATOR */}
             <div className="bg-white border border-[#D6B46A]/25 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-6" id="service-live-sandbox">

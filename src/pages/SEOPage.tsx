@@ -6,6 +6,7 @@ import {
   ShieldCheck, Zap, Laptop, Clock, CheckCircle, TrendingUp, DollarSign
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { supabaseService } from '../utils/supabaseService';
 
 interface FAQ {
@@ -923,7 +924,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
   ];
 
   return (
-    <div className="bg-[#FFFDF8] min-h-screen pt-32 pb-20 text-left" id={`seo-landing-${niche}`}>
+    <div className="bg-[#FFFDF8] min-h-screen pb-20 text-left overflow-x-clip" id={`seo-landing-${niche}`}>
       <SEO 
         title={config.title}
         description={config.description}
@@ -931,46 +932,45 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
         schemas={pageSchemas}
       />
 
-      <div className="max-w-6xl mx-auto px-6">
-        
+      <PageHeroBanner maxWidthClass="max-w-6xl" className="pb-14 sm:pb-16">
         {/* TOP BREADCRUMB */}
-        <div className="mb-6 flex flex-wrap items-center gap-1.5 text-[9px] font-mono tracking-widest text-[#8A8178] uppercase font-bold">
-          <Link to="/" className="hover:text-champagne-gold transition-colors">SamaXon</Link>
+        <div className="mb-6 flex flex-wrap items-center gap-1.5 text-[9px] font-mono tracking-widest text-blue-100/80 uppercase font-bold">
+          <Link to="/" className="hover:text-white transition-colors">SamaXon</Link>
           <span>/</span>
-          <Link to="/services" className="hover:text-champagne-gold transition-colors">Services</Link>
+          <Link to="/services" className="hover:text-white transition-colors">Services</Link>
           <span>/</span>
-          <span className="text-neutral-900">{niche} Web Solutions</span>
+          <span className="text-white">{niche} Web Solutions</span>
         </div>
 
         {/* HERO SECTION */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16 border-b border-neutral-150 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-champagne-gold/10 border border-champagne-gold/25 text-[#BFA15A] text-[9px] font-mono uppercase font-black tracking-widest rounded-full">
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/[0.12] border border-white/[0.18] text-[#BFDBFE] text-[9px] font-mono uppercase font-black tracking-widest rounded-full">
+              <Sparkles className="w-3.5 h-3.5" />
               Niche Service Excellence
             </div>
             
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-neutral-900 leading-tight uppercase">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight uppercase">
               {config.headline}
             </h1>
             
-            <p className="text-sm text-[#8A8178] leading-relaxed font-sans pr-4">
+            <p className="text-sm text-blue-100/85 leading-relaxed font-sans pr-4">
               {config.description}
             </p>
 
-            <div className="bg-rose-50/55 border border-rose-100 p-5 rounded-2xl space-y-1">
-              <span className="text-[9px] font-mono text-rose-800 font-extrabold flex items-center gap-1 uppercase tracking-wider">
-                <Flame className="w-4 h-4 text-rose-700 shrink-0" />
+            <div className="bg-rose-500/15 border border-rose-300/30 p-5 rounded-2xl space-y-1">
+              <span className="text-[9px] font-mono text-rose-200 font-extrabold flex items-center gap-1 uppercase tracking-wider">
+                <Flame className="w-4 h-4 text-rose-300 shrink-0" />
                 The Market Pain-Point
               </span>
-              <p className="text-[11.5px] text-rose-700/95 leading-relaxed font-sans">
+              <p className="text-[11.5px] text-rose-100/95 leading-relaxed font-sans">
                 {config.painPoint}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-1.5 pt-2">
               {config.keywords.map((word, idx) => (
-                <span key={idx} className="text-[9.5px] uppercase tracking-wider font-mono bg-white border border-[#D6B46A]/20 text-[#8A8178] px-2.5 py-0.5 rounded-md font-bold">
+                <span key={idx} className="text-[9.5px] uppercase tracking-wider font-mono bg-white/[0.1] border border-white/[0.18] text-blue-50 px-2.5 py-0.5 rounded-md font-bold">
                   #{word}
                 </span>
               ))}
@@ -979,45 +979,46 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
 
           {/* VISUAL DEVICE DECOR CONTAINER */}
           <div className="lg:col-span-5 relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-champagne-gold/10 via-transparent to-transparent rounded-3xl blur-2xl transform rotate-6 pointer-events-none" />
-            
-            <div className="relative bg-neutral-900 border border-champagne-gold/25 rounded-3xl p-6 shadow-xl space-y-5 text-white">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="relative bg-white/[0.08] border border-white/[0.18] rounded-3xl p-6 shadow-xl space-y-5 text-white">
+              <div className="flex items-center justify-between border-b border-white/15 pb-4">
                 <div className="flex gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                 </div>
-                <div className="bg-white/5 border border-white/10 text-[8px] font-mono text-neutral-400 px-3 py-1 rounded-full">
+                <div className="bg-white/10 border border-white/15 text-[8px] font-mono text-blue-100/90 px-3 py-1 rounded-full">
                   https://samaxon.site{config.canonicalPath}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <span className="text-[8px] font-mono text-champagne-gold uppercase tracking-widest block">Live Precompiled Asset Preview</span>
-                <h3 className="font-display font-bold text-base leading-snug">
+                <span className="text-[8px] font-mono text-[#93C5FD] uppercase tracking-widest block">Live Precompiled Asset Preview</span>
+                <h3 className="font-display font-bold text-base leading-snug text-white">
                   Speed-Compiled Direct Frameworks. <br />
-                  <span className="text-champagne-gold">No monthly platform taxes.</span>
+                  <span className="text-[#93C5FD]">No monthly platform taxes.</span>
                 </h3>
-                <p className="text-[10px] text-neutral-400 leading-relaxed font-sans">
+                <p className="text-[10px] text-blue-100/80 leading-relaxed font-sans">
                   {config.sol}
                 </p>
               </div>
 
-              <div className="p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between text-xs font-mono">
+              <div className="p-4 bg-white/[0.08] border border-white/15 rounded-2xl flex items-center justify-between text-xs font-mono">
                 <div>
-                  <span className="text-[7.5px] text-neutral-500 block uppercase">PAGE WEIGHT</span>
-                  <strong className="text-emerald-400">42 KB Total</strong>
+                  <span className="text-[7.5px] text-blue-200/75 block uppercase">PAGE WEIGHT</span>
+                  <strong className="text-emerald-300">42 KB Total</strong>
                 </div>
-                <div className="w-px h-8 bg-white/10" />
+                <div className="w-px h-8 bg-white/15" />
                 <div>
-                  <span className="text-[7.5px] text-neutral-500 block uppercase">LIGHTHOUSE</span>
-                  <strong className="text-emerald-400">100/100 PERFECT</strong>
+                  <span className="text-[7.5px] text-blue-200/75 block uppercase">LIGHTHOUSE</span>
+                  <strong className="text-emerald-300">100/100 PERFECT</strong>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
 
         {/* 1500+ WORDS COPY ANALYSIS DEPTH */}
         <div className="mb-20 space-y-12 border-b border-neutral-150 pb-16 bg-[#FFFDF8] rounded-3xl p-8 sm:p-10 border border-[#D6B46A]/10 shadow-sm relative overflow-hidden">

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Zap, Target, Cpu, ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { DEFAULT_COMPANY } from '../utils/defaultData';
 
 export default function Company() {
@@ -18,23 +19,26 @@ export default function Company() {
   };
 
   return (
-    <div className="pt-24 sm:pt-28 pb-16 min-h-screen text-[#161922] bg-[#EEF0F4] text-left" id="company-viewport">
+    <div className="min-h-screen text-[#161922] bg-[#EEF0F4] pb-16 text-left overflow-x-clip" id="company-viewport">
       <SEO
         title="Company Overview | SamaXon Digital Solutions"
         description="Learn about SamaXon Digital Solutions — a founder-led custom web, app, and AI automation studio in Delhi-NCR, India."
         canonicalPath="/company"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-        <section className="bento-surface p-7 sm:p-10 space-y-4">
-          <span className="section-eyebrow block">Company</span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#161922]">
-            SamaXon Digital Solutions — Delhi-NCR, India
-          </h1>
-          <p className="text-[15.5px] text-[#5A6475] leading-relaxed max-w-3xl">
-            {DEFAULT_COMPANY.overview}
-          </p>
-        </section>
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-4">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+          Company
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-bold text-white">
+          SamaXon Digital Solutions — Delhi-NCR, India
+        </h1>
+        <p className="text-[15.5px] text-[#C7D7FF] leading-relaxed max-w-3xl">
+          {DEFAULT_COMPANY.overview}
+        </p>
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 space-y-12">
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {DEFAULT_COMPANY.coreValues.map((value) => (

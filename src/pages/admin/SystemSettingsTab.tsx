@@ -709,7 +709,7 @@ export default function SystemSettingsTab({
                 <input 
                   type="email" 
                   value={localSettings.contactEmail || ''}
-                  placeholder="samaxon.official@gmail.com"
+                  placeholder="samaxonofficial@gmail.com"
                   onChange={e => setLocalSettings({ ...localSettings, contactEmail: e.target.value })}
                   className="s3d-input w-full px-3.5 py-2.5 font-semibold" 
                 />
