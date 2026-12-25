@@ -9,6 +9,7 @@ import CustomExportControls from '../ui/CustomExportControls';
 import CustomCopyButton from '../ui/CustomCopyButton';
 import CustomErrorState from '../ui/CustomErrorState';
 import CustomTabs from '../ui/CustomTabs';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 interface SiteAuditData {
   url: string;
@@ -84,7 +85,7 @@ export default function SeoCompetitorGapAnalyzer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: yourUrl })
       });
-      const dataYour = await resYour.json();
+      const parsedYour = await safeParseJsonResponse<any>(resYour, 'Could not reach your website right now.');
 
       // Crawl competitor 1
       const resComp1 = await fetch('/api/tools/seo-audit', {
@@ -92,31 +93,45 @@ export default function SeoCompetitorGapAnalyzer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: comp1Url })
       });
-      const dataComp1 = await resComp1.json();
+      const parsedComp1 = await safeParseJsonResponse<any>(resComp1, 'Could not reach the competitor website right now.');
 
-      let dataComp2 = null;
+      let dataComp2: any = null;
       if (comp2Url.trim()) {
         const resComp2 = await fetch('/api/tools/seo-audit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: comp2Url })
         });
-        dataComp2 = await resComp2.json();
+        const parsedComp2 = await safeParseJsonResponse<any>(resComp2, 'Could not reach the second competitor right now.');
+        dataComp2 = parsedComp2.data;
       }
 
-      if (!dataYour.success && !dataYour.reachable && !dataComp1.success && !dataComp1.reachable) {
-        setErrorMsg('Unable to retrieve audit data for the specified domains. Check firewall reachability.');
+      const dataYour = parsedYour.data;
+      const dataComp1 = parsedComp1.data;
+
+      if (!dataYour && !dataComp1) {
+        setErrorMsg(parsedYour.error || parsedComp1.error || 'We could not inspect those websites right now. Please try again in a moment.');
+        setIsLoading(false);
+        return;
+      }
+      if ((!parsedYour.ok || dataYour?.success === false) && (!parsedComp1.ok || dataComp1?.success === false)) {
+        setErrorMsg('We could not inspect those websites right now. Please double-check the URLs and try again.');
         setIsLoading(false);
         return;
       }
 
-      setYourSiteData(dataYour.data || dataYour);
-      setComp1Data(dataComp1.data || dataComp1);
-      if (dataComp2) setComp2Data(dataComp2.data || dataComp2);
+      setYourSiteData(dataYour?.data || dataYour);
+      setComp1Data(dataComp1?.data || dataComp1);
+      if (dataComp2) setComp2Data(dataComp2?.data || dataComp2);
 
       showToast('Competitor SEO gap analysis completed.', 'success');
-    } catch (err) {
-      setErrorMsg('Network error connecting to diagnostic crawler.');
+    } catch (err: unknown) {
+      setErrorMsg(
+        toFriendlyErrorMessage(
+          err,
+          'We could not complete the comparison right now. Please try again in a moment.'
+        )
+      );
     } finally {
       setIsLoading(false);
     }

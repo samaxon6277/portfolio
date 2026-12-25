@@ -11,6 +11,7 @@ import CustomBadge from '../ui/CustomBadge';
 import CustomLoadingState from '../ui/CustomLoadingState';
 import CustomEmptyState from '../ui/CustomEmptyState';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { safeParseJsonResponse } from '../../utils/friendlyError';
 
 export interface BusinessNameItem {
   name: string;
@@ -53,6 +54,117 @@ const INDUSTRY_PRESETS: Record<string, { label: string; defaultKeywords: string[
     defaultKeywords: ['Vitality', 'Biome', 'Zenith', 'Cellular', 'Pure']
   }
 };
+
+function generateClientFallbackNames(params: {
+  industry: string;
+  keywords: string;
+  tone: string;
+  nameStyle: string;
+  lengthPreference: string;
+}): BusinessNameItem[] {
+  const rawKeywords = params.keywords
+    .split(',')
+    .map((k) => k.replace(/[^a-zA-Z0-9 ]/g, '').trim())
+    .filter(Boolean);
+
+  const seedWords = rawKeywords.length > 0 ? rawKeywords : ['Apex', 'Velor', 'Crest', 'Lumen', 'Nova'];
+
+  const styleRoots: Record<string, { prefixes: string[]; suffixes: string[] }> = {
+    'Invented/Abstract': {
+      prefixes: ['Vel', 'Aur', 'Kyn', 'Sol', 'Ver', 'Lum', 'Zyn', 'Orr', 'Cal', 'Nav', 'Elu', 'Tor', 'Brio', 'Cael', 'Nuv', 'Syr', 'Alv', 'Cor', 'Mir', 'Val'],
+      suffixes: ['is', 'ra', 'on', 'ix', 'ea', 'va', 'os', 'um', 'en', 'ia', 'ar', 'ex', 'in', 'or', 'al', 'yn', 'es', 'o', 'a', 'i'],
+    },
+    Compound: {
+      prefixes: ['True', 'Apex', 'Prime', 'Vela', 'Pure', 'Core', 'Aura', 'Lumen', 'Peak', 'Crest', 'Ever', 'High', 'Bright', 'Clear', 'First', 'Grand', 'North', 'Silver', 'Harbor', 'Crown'],
+      suffixes: ['Flow', 'Mark', 'Grid', 'Vault', 'Craft', 'House', 'Labs', 'Desk', 'Works', 'Line', 'Pulse', 'Peak', 'Path', 'Base', 'Sync', 'Scale', 'Studio', 'Field', 'Forge', 'Gate'],
+    },
+    'Latin Roots': {
+      prefixes: ['Aure', 'Vita', 'Veri', 'Lumi', 'Alti', 'Soli', 'Novi', 'Cael', 'Fort', 'Orbi', 'Clar', 'Pris', 'Sanc', 'Magn', 'Fide', 'Opti', 'Terra', 'Velo', 'Arde', 'Regi'],
+      suffixes: ['um', 'is', 'ia', 'os', 'us', 'or', 'a', 'ex', 'en', 'ix', 'ta', 'ra', 'na', 'la', 'va', 'sa', 'ma', 'da', 'ka', 'za'],
+    },
+    Portmanteau: {
+      prefixes: ['Aur', 'Vel', 'Syn', 'Lum', 'Nex', 'Fin', 'Str', 'Cre', 'Opt', 'Dyn', 'Kov', 'Mar', 'Zev', 'Bex', 'Qor', 'Trel', 'Vex', 'Hal', 'Nor', 'Pry'],
+      suffixes: ['ora', 'ify', 'era', 'ist', 'ion', 'ity', 'vex', 'lux', 'arc', 'zen', 'net', 'hub', 'one', 'pro', 'lab', 'kit', 'box', 'way', 'bay', 'key'],
+    },
+    'Real Words': {
+      prefixes: ['Beacon', 'Harbor', 'Monolith', 'Canopy', 'Summit', 'Alder', 'Cairn', 'Meridian', 'Quarry', 'Pillar', 'Atelier', 'Sanctuary', 'Solstice', 'Bastion', 'Archive', 'Horizon', 'Citadel', 'Emblem', 'Compass', 'Pavilion'],
+      suffixes: ['House', 'Co', 'Group', 'Studio', 'Collective', 'Works', 'Foundry', 'Partners', 'Guild', 'Press', 'Lab', 'Room', 'Hall', 'Forge', 'Craft', 'Line', 'Mark', 'Club', 'Edit', 'Way'],
+    },
+  };
+
+  const bank = styleRoots[params.nameStyle] || styleRoots['Invented/Abstract'];
+  const shortOnly = params.lengthPreference === 'short';
+  const mediumOnly = params.lengthPreference === 'medium';
+
+  const vibesByTone: Record<string, string[]> = {
+    'Modern & Minimalist': ['Minimal', 'Modern', 'Refined'],
+    'Classic & Prestigious': ['Heritage', 'Prestigious', 'Timeless'],
+    'Creative & Evocative': ['Artistic', 'Evocative', 'Bold'],
+    'Tech & Innovative': ['Smart', 'Forward', 'Scalable'],
+    'Short & Punchy': ['Crisp', 'Memorable', 'Direct'],
+    'Ultra-Luxury': ['Bespoke', 'Architectural', 'Exclusive'],
+  };
+  const vibeSet = vibesByTone[params.tone] || ['Modern', 'Distinctive', 'Clean'];
+
+  const results: BusinessNameItem[] = [];
+  const seen = new Set<string>();
+  const offset = Math.floor(Math.random() * 10);
+
+  for (let attempt = 0; attempt < 80 && results.length < 20; attempt++) {
+    const i = attempt + offset;
+    const kw = seedWords[i % seedWords.length];
+    const kwClean = kw.split(/\s+/)[0].replace(/[^a-zA-Z]/g, '') || 'Apex';
+    const kwStem = kwClean.slice(0, shortOnly ? 3 : 4);
+    const prefix = bank.prefixes[i % bank.prefixes.length];
+    const suffix = bank.suffixes[(i * 3 + Math.floor(attempt / 5)) % bank.suffixes.length];
+
+    let candidate = '';
+    if (params.nameStyle === 'Real Words') {
+      candidate = attempt % 2 === 0 && !shortOnly ? `${prefix} ${suffix}` : prefix;
+    } else if (params.nameStyle === 'Compound') {
+      const left = attempt % 3 === 0 ? kwStem.charAt(0).toUpperCase() + kwStem.slice(1).toLowerCase() : prefix;
+      candidate = `${left}${suffix}`;
+    } else if (attempt % 4 === 0) {
+      candidate = `${kwStem.charAt(0).toUpperCase()}${kwStem.slice(1).toLowerCase()}${suffix}`;
+    } else {
+      candidate = `${prefix}${suffix}`;
+    }
+
+    const alphaLen = candidate.replace(/\s+/g, '').length;
+    if (shortOnly && alphaLen > 6) {
+      candidate = candidate.replace(/\s+/g, '').slice(0, 6);
+    } else if (mediumOnly && (alphaLen < 7 || alphaLen > 10)) {
+      if (alphaLen < 7) candidate = `${candidate}${suffix}`.slice(0, 9);
+      else candidate = candidate.slice(0, 9);
+    }
+
+    candidate = candidate
+      .split(' ')
+      .map((part) => (part ? part[0].toUpperCase() + part.slice(1).toLowerCase() : ''))
+      .join(' ')
+      .trim();
+
+    const key = candidate.toLowerCase();
+    if (!candidate || seen.has(key) || candidate.length < 3) continue;
+    seen.add(key);
+
+    const slug = candidate.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const syll = candidate.length > 5 ? `${candidate.slice(0, 3).toUpperCase()}-${candidate.slice(3).toLowerCase()}` : candidate.toUpperCase();
+
+    results.push({
+      name: candidate,
+      tagline: `${kwClean} clarity for ${params.industry.split('&')[0].trim().toLowerCase()}`,
+      vibe: [vibeSet[attempt % vibeSet.length], kwClean.slice(0, 12)],
+      rationale: `Built in the ${params.nameStyle.toLowerCase()} style with a ${params.tone.toLowerCase()} tone, drawing on "${kwClean}" for strong recall and clean domain fit.`,
+      domains: ['.com', '.io', '.co'],
+      pronunciation: syll,
+      style: params.nameStyle,
+      length: slug.length,
+    });
+  }
+
+  return results;
+}
 
 export default function BusinessNameGenerator() {
   const { showToast } = useCustomUi();
@@ -145,16 +257,26 @@ export default function BusinessNameGenerator() {
         })
       });
 
-      const data = await res.json();
-      if (data.success && Array.isArray(data.names)) {
-        setNames(data.names);
-        showToast(`Generated ${data.names.length} premium brand names!`, 'success');
+      const parsed = await safeParseJsonResponse<{ success?: boolean; names?: BusinessNameItem[]; error?: string }>(
+        res,
+        'Could not reach the naming service. Using our built-in generator instead.'
+      );
+      if (parsed.ok && parsed.data?.success && Array.isArray(parsed.data.names) && parsed.data.names.length > 0) {
+        setNames(parsed.data.names);
+        showToast(`Generated ${parsed.data.names.length} brand names!`, 'success');
       } else {
-        throw new Error(data.error || 'Failed to generate names');
+        throw new Error(parsed.error || 'Using built-in generator');
       }
-    } catch (err: any) {
-      console.warn('Error generating names, activating local generator fallback:', err);
-      showToast('Generated brand candidates using local linguistic engine.', 'info');
+    } catch {
+      const fallbackNames = generateClientFallbackNames({
+        industry: INDUSTRY_PRESETS[industry]?.label || industry,
+        keywords,
+        tone,
+        nameStyle,
+        lengthPreference,
+      });
+      setNames(fallbackNames);
+      showToast(`Generated ${fallbackNames.length} brand names using our built-in generator.`, 'info');
     } finally {
       setIsLoading(false);
     }

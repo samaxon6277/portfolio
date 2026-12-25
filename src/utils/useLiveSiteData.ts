@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Layers } from 'lucide-react';
 import { ALL_SERVICES, ServiceItem } from '../data/services';
-import { PricingPlan, Service } from '../types';
+import { SHOWCASE_PROJECTS, ShowcaseCategory, ShowcaseProject } from '../data/projects';
+import { PortfolioProject, PricingPlan, Service } from '../types';
 import { supabaseService } from './supabaseService';
 import { DEFAULT_PRICING } from './defaultData';
 import {
@@ -11,8 +12,11 @@ import {
 } from './supabaseSiteConfig';
 
 export const SERVICES_UPDATED_EVENT = 'samaxon_services_updated';
+export const PORTFOLIO_UPDATED_EVENT = 'samaxon_portfolio_updated';
 export const PRICING_UPDATED_EVENT = 'samaxon_pricing_updated';
 export const PRICING_STORAGE_KEY = 'samaxon_pricing_plans';
+export const SERVICES_STORAGE_KEY = 'samaxon_services';
+export const PORTFOLIO_STORAGE_KEY = 'samaxon_portfolio_projects';
 
 function mapAdminCategoryToLive(cat?: string): ServiceItem['category'] {
   const c = (cat || '').toLowerCase();
@@ -21,6 +25,63 @@ function mapAdminCategoryToLive(cat?: string): ServiceItem['category'] {
   if (c.includes('design')) return 'Design';
   if (c.includes('end')) return 'End-to-End';
   return 'Build';
+}
+
+function mapAdminPortfolioCategory(cat?: string): ShowcaseCategory {
+  const c = (cat || '').toLowerCase();
+  if (c === 'web-apps' || c === 'apps' || c === 'automations' || c === 'bots' || c === 'admin-ready') {
+    return 'web-apps';
+  }
+  if (c === 'concept-demos' || c === 'brand-identity' || c === 'graphics') {
+    return 'concept-demos';
+  }
+  return 'websites';
+}
+
+export function defaultServicesAsAdmin(): Service[] {
+  return ALL_SERVICES.map((s) => ({
+    id: s.id,
+    title: s.title,
+    headline: s.benefit,
+    category: s.category,
+    painPoint: s.bestFor,
+    solutionCopy: s.summary,
+    deliverables: [...s.included],
+    ctaText: s.ctaLabel,
+    benefitPoints: [s.priceLabel, s.priceNote || '', s.timeline].filter(Boolean),
+    image: s.image,
+    priceLabel: s.priceLabel,
+    priceNote: s.priceNote,
+    timeline: s.timeline,
+    ctaUrl: `/contact?service=${encodeURIComponent(s.ctaService)}`,
+  }));
+}
+
+export function defaultPortfolioAsAdmin(): PortfolioProject[] {
+  return SHOWCASE_PROJECTS.map((p) => ({
+    id: p.id,
+    title: p.title,
+    type: p.sector,
+    category: p.category,
+    problem: p.summary,
+    solution: p.highlights.join(' · '),
+    result: p.mockup.metrics.map((m) => `${m.label}: ${m.value}`).join(' · '),
+    visualTag: p.mockup.primaryBadge,
+    accentColor:
+      p.accentTheme === 'sky'
+        ? '#0284C7'
+        : p.accentTheme === 'mint'
+        ? '#0D8A65'
+        : p.accentTheme === 'amber'
+        ? '#D97706'
+        : '#6355E8',
+    thumbnailUrl: p.image,
+    liveUrl: p.liveUrl || p.previewRoute,
+    statusLabel: p.statusLabel,
+    sector: p.sector,
+    techStack: [...p.techStack],
+    highlights: [...p.highlights],
+  }));
 }
 
 function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
@@ -50,11 +111,14 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
         category: srv.category ? mapAdminCategoryToLive(srv.category) : base.category,
         benefit: srv.headline || base.benefit,
         summary: srv.solutionCopy || base.summary,
+        bestFor: srv.painPoint || base.bestFor,
         included: delivs.length > 0 ? delivs : base.included,
         ctaLabel: srv.ctaText || base.ctaLabel,
-        priceLabel: bp[0] || base.priceLabel,
-        priceNote: bp.length > 1 ? bp[1] : base.priceNote,
-        timeline: bp.length > 2 ? bp[2] : base.timeline,
+        priceLabel: srv.priceLabel || bp[0] || base.priceLabel,
+        priceNote: srv.priceNote !== undefined ? srv.priceNote : bp.length > 1 ? bp[1] : base.priceNote,
+        timeline: srv.timeline || (bp.length > 2 ? bp[2] : base.timeline),
+        image: srv.image && srv.image.trim() ? srv.image.trim() : base.image,
+        featuredWide: false,
       });
     } else {
       const idx = result.length + 1;
@@ -66,19 +130,20 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
         shortTitle: srv.title || 'Custom Service',
         benefit: srv.headline || srv.solutionCopy || 'Custom digital engineering service.',
         summary: srv.solutionCopy || srv.headline || 'Tailored digital engineering scope.',
-        priceLabel: bp[0] || 'Custom quote',
-        priceNote: bp.length > 1 ? bp[1] : undefined,
+        priceLabel: srv.priceLabel || bp[0] || 'Custom quote',
+        priceNote: srv.priceNote !== undefined ? srv.priceNote : bp.length > 1 ? bp[1] : undefined,
         icon: Layers,
         pillStyle: 'soft-pill-indigo',
         accent: 'var(--accent-indigo)',
         shadow: 'var(--shadow-accent-indigo)',
-        image: '/assets/services/digital-solutions.jpg',
+        image: srv.image && srv.image.trim() ? srv.image.trim() : '/assets/services/digital-solutions.jpg',
         imageAlt: srv.title || 'SamaXon Digital Service',
-        bestFor: 'Growing businesses looking for custom engineering.',
+        bestFor: srv.painPoint || 'Growing businesses looking for custom engineering.',
         included: delivs.length > 0 ? delivs : ['48-hour live preview', '100% ownership'],
-        timeline: bp.length > 2 ? bp[2] : 'Custom timeline',
+        timeline: srv.timeline || (bp.length > 2 ? bp[2] : 'Custom timeline'),
         ctaLabel: srv.ctaText || 'Request Quote',
         ctaService: srv.title || 'Custom Service',
+        featuredWide: false,
       });
     }
   }
@@ -86,16 +151,182 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
   return result.length > 0 ? result : ALL_SERVICES;
 }
 
+function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): ShowcaseProject[] {
+  if (!adminProjects || adminProjects.length === 0) {
+    return SHOWCASE_PROJECTS;
+  }
+
+  const defaultById = new Map<string, ShowcaseProject>(SHOWCASE_PROJECTS.map((p) => [p.id, p]));
+  const accentThemes: ShowcaseProject['accentTheme'][] = ['indigo', 'amber', 'mint', 'sky'];
+
+  return adminProjects
+    .filter((p) => p && p.id && p.title)
+    .map((p, idx) => {
+      const base = defaultById.get(p.id);
+      const theme: ShowcaseProject['accentTheme'] = base
+        ? base.accentTheme
+        : p.accentColor?.includes('0284')
+        ? 'sky'
+        : p.accentColor?.includes('0D8A')
+        ? 'mint'
+        : p.accentColor?.includes('D977')
+        ? 'amber'
+        : accentThemes[idx % accentThemes.length];
+
+      const cleanSlug = (p.title || 'project')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '')
+        .slice(0, 18);
+
+      const parsedHighlights =
+        Array.isArray(p.highlights) && p.highlights.length > 0
+          ? p.highlights.filter(Boolean)
+          : p.solution
+          ? p.solution
+              .split(/\s*·\s*|\n+/)
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .slice(0, 4)
+          : base?.highlights || ['Custom React & TypeScript architecture'];
+
+      const parsedStack =
+        Array.isArray(p.techStack) && p.techStack.length > 0
+          ? p.techStack.filter(Boolean)
+          : base?.techStack || ['React', 'TypeScript', 'Tailwind CSS'];
+
+      const liveHref = (p.liveUrl || '').trim();
+
+      return {
+        id: p.id,
+        title: p.title,
+        sector: p.sector || p.type || base?.sector || 'Custom Project',
+        category: mapAdminPortfolioCategory(p.category),
+        statusLabel: p.statusLabel || base?.statusLabel || 'Concept Build',
+        summary: p.problem || base?.summary || '',
+        highlights: parsedHighlights,
+        techStack: parsedStack,
+        accentTheme: theme,
+        previewRoute: liveHref || base?.previewRoute || '/contact',
+        liveUrl: liveHref || undefined,
+        image: p.thumbnailUrl && p.thumbnailUrl.trim() ? p.thumbnailUrl.trim() : base?.image,
+        imageAlt: base?.imageAlt || `${p.title} preview`,
+        mockup: base
+          ? {
+              ...base.mockup,
+              heroHeading: base.mockup.heroHeading,
+              heroSub: p.problem ? p.problem.slice(0, 90) : base.mockup.heroSub,
+              primaryBadge: p.visualTag || base.mockup.primaryBadge,
+            }
+          : {
+              domain: `${cleanSlug || 'project'}.demo`,
+              heroHeading: p.title,
+              heroSub: (p.result || p.problem || 'Custom digital build').slice(0, 88),
+              primaryBadge: p.visualTag || p.statusLabel || 'Project',
+              metrics: [
+                { label: 'Category', value: p.type || 'Custom' },
+                { label: 'Build', value: 'Fast UI' },
+                { label: 'Status', value: p.statusLabel || 'Live' },
+              ],
+              ctaLabel: 'View Project',
+            },
+      };
+    });
+}
+
 function getCachedAdminServices(): Service[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem('samaxon_services');
+    const raw = localStorage.getItem(SERVICES_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
+}
+
+function getCachedAdminPortfolio(): PortfolioProject[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchServicesFromSupabase(): Promise<Service[]> {
+  const remote = await readSiteSettingFromSupabase<Service[]>('services', {
+    apiPath: '/api/site-config/services',
+  });
+  if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(remote.data));
+      } catch {}
+    }
+    return remote.data;
+  }
+  const rows = await supabaseService.getServices().catch(() => []);
+  if (rows && rows.length > 0) {
+    return rows;
+  }
+  return defaultServicesAsAdmin();
+}
+
+export async function saveServicesEverywhere(
+  services: Service[]
+): Promise<ConfigSaveResult<Service[]>> {
+  const result = await writeSiteSettingToSupabase<Service[]>('services', services, {
+    apiPath: '/api/site-config/services',
+  });
+  // Best-effort mirror to legacy table
+  void supabaseService.upsertServices(services).catch(() => false);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(services));
+      window.dispatchEvent(new CustomEvent(SERVICES_UPDATED_EVENT, { detail: services }));
+    } catch {}
+  }
+  return result;
+}
+
+export async function fetchPortfolioFromSupabase(): Promise<PortfolioProject[]> {
+  const remote = await readSiteSettingFromSupabase<PortfolioProject[]>('portfolio', {
+    apiPath: '/api/site-config/portfolio',
+  });
+  if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(remote.data));
+      } catch {}
+    }
+    return remote.data;
+  }
+  const rows = await supabaseService.getPortfolioProjects().catch(() => []);
+  if (rows && rows.length > 0) {
+    return rows;
+  }
+  return defaultPortfolioAsAdmin();
+}
+
+export async function savePortfolioEverywhere(
+  projects: PortfolioProject[]
+): Promise<ConfigSaveResult<PortfolioProject[]>> {
+  const result = await writeSiteSettingToSupabase<PortfolioProject[]>('portfolio', projects, {
+    apiPath: '/api/site-config/portfolio',
+  });
+  // Best-effort mirror to legacy table
+  void supabaseService.upsertPortfolioProjects(projects).catch(() => false);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(projects));
+      window.dispatchEvent(new CustomEvent(PORTFOLIO_UPDATED_EVENT, { detail: projects }));
+    } catch {}
+  }
+  return result;
 }
 
 export function useLiveServices(): ServiceItem[] {
@@ -109,6 +340,17 @@ export function useLiveServices(): ServiceItem[] {
 
     const loadFromSource = async () => {
       try {
+        const remote = await readSiteSettingFromSupabase<Service[]>('services', {
+          apiPath: '/api/site-config/services',
+        });
+        if (!active) return;
+        if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+          setServices(mergeServicesWithDefaults(remote.data));
+          try {
+            localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(remote.data));
+          } catch {}
+          return;
+        }
         const rows = await supabaseService.getServices();
         if (!active) return;
         if (rows && rows.length > 0) {
@@ -121,7 +363,12 @@ export function useLiveServices(): ServiceItem[] {
       }
     };
 
-    const handleLocalUpdate = () => {
+    const handleLocalUpdate = (e: Event) => {
+      const custom = e as CustomEvent<Service[]>;
+      if (Array.isArray(custom.detail) && custom.detail.length > 0) {
+        setServices(mergeServicesWithDefaults(custom.detail));
+        return;
+      }
       const cached = getCachedAdminServices();
       setServices(cached.length > 0 ? mergeServicesWithDefaults(cached) : ALL_SERVICES);
     };
@@ -137,6 +384,63 @@ export function useLiveServices(): ServiceItem[] {
   }, []);
 
   return services;
+}
+
+export function useLiveShowcaseProjects(): ShowcaseProject[] {
+  const [projects, setProjects] = useState<ShowcaseProject[]>(() => {
+    const cached = getCachedAdminPortfolio();
+    return cached.length > 0 ? mapAdminPortfolioToShowcase(cached) : SHOWCASE_PROJECTS;
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    const loadFromSource = async () => {
+      try {
+        const remote = await readSiteSettingFromSupabase<PortfolioProject[]>('portfolio', {
+          apiPath: '/api/site-config/portfolio',
+        });
+        if (!active) return;
+        if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+          setProjects(mapAdminPortfolioToShowcase(remote.data));
+          try {
+            localStorage.setItem(PORTFOLIO_STORAGE_KEY, JSON.stringify(remote.data));
+          } catch {}
+          return;
+        }
+        const rows = await supabaseService.getPortfolioProjects();
+        if (!active) return;
+        if (rows && rows.length > 0) {
+          setProjects(mapAdminPortfolioToShowcase(rows));
+        } else {
+          setProjects(SHOWCASE_PROJECTS);
+        }
+      } catch {
+        // Keep current cached/default list
+      }
+    };
+
+    const handleLocalUpdate = (e: Event) => {
+      const custom = e as CustomEvent<PortfolioProject[]>;
+      if (Array.isArray(custom.detail) && custom.detail.length > 0) {
+        setProjects(mapAdminPortfolioToShowcase(custom.detail));
+        return;
+      }
+      const cached = getCachedAdminPortfolio();
+      setProjects(cached.length > 0 ? mapAdminPortfolioToShowcase(cached) : SHOWCASE_PROJECTS);
+    };
+
+    loadFromSource();
+    window.addEventListener(PORTFOLIO_UPDATED_EVENT, handleLocalUpdate);
+    window.addEventListener('storage', handleLocalUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener(PORTFOLIO_UPDATED_EVENT, handleLocalUpdate);
+      window.removeEventListener('storage', handleLocalUpdate);
+    };
+  }, []);
+
+  return projects;
 }
 
 export function getStoredPricingPlans(): PricingPlan[] {

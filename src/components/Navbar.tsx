@@ -481,7 +481,7 @@ export default function Navbar({}: NavbarProps) {
               return (
                 <div
                   style={containerStyle}
-                  className={`flex items-center justify-center shrink-0 relative transition-[transform,background-color,box-shadow,border-color] duration-200 group-hover:scale-105 ${
+                  className={`flex items-center justify-center shrink-0 relative transition-[transform,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:scale-[1.03] ${
                     overDarkHero
                       ? 'bg-transparent border-0 shadow-none ring-0 outline-none'
                       : brandConfig.showSoft3DBackground
@@ -502,7 +502,7 @@ export default function Navbar({}: NavbarProps) {
                       }
                     }}
                     style={imageStyle}
-                    className="w-full h-full object-contain transition-transform duration-150"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               );

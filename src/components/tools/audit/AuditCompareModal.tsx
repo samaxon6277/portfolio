@@ -24,6 +24,7 @@ import { runClientWebsiteAudit } from '../../../utils/clientWebsiteAnalyzer';
 import { normalizeToComprehensiveReport } from '../WebsiteAnalyzer';
 import CustomSelect from '../../ui/CustomSelect';
 import { useScrollLock } from '../../../utils/useScrollLock';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../../utils/friendlyError';
 
 interface AuditCompareModalProps {
   currentReport: ComprehensiveAuditReport;
@@ -146,12 +147,9 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
           method: 'GET',
           headers: { Accept: 'application/json' },
         });
-        const contentType = res.headers.get('content-type') || '';
-        if (contentType.includes('application/json')) {
-          const data = await res.json();
-          if (res.ok && data && data.reachable !== false) {
-            normalized = normalizeToComprehensiveReport(data);
-          }
+        const parsed = await safeParseJsonResponse<any>(res);
+        if (parsed.ok && parsed.data && parsed.data.reachable !== false) {
+          normalized = normalizeToComprehensiveReport(parsed.data);
         }
       } catch {
         // Fallback to client audit below
@@ -164,9 +162,12 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
 
       saveAuditToHistory(normalized);
       setSiteBReport(normalized);
-    } catch (err: any) {
+    } catch (err: unknown) {
       setScanError(
-        err?.message || 'Could not complete live scan of Site B. Please try another domain.'
+        toFriendlyErrorMessage(
+          err,
+          'Could not scan the second website right now. Please try another domain or try again in a moment.'
+        )
       );
     } finally {
       setScanningSiteB(false);

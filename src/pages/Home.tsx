@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { FormEvent, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,6 +8,7 @@ import {
   Clock,
   Eye,
   Gauge,
+  Globe,
   Handshake,
   MessageSquare,
   Search,
@@ -17,15 +18,18 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
-import { SHOWCASE_PROJECTS, ShowcaseProject } from '../data/projects';
-import { ALL_SERVICES } from '../data/services';
+import { ShowcaseProject } from '../data/projects';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { getAllCatalogTools } from '../data/toolsCatalog';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 import RollingNumber from '../components/ui/RollingNumber';
 import ServiceImage from '../components/ui/ServiceImage';
 import { usePrefersReducedMotion } from '../utils/motion';
-import { useLiveServices, useLivePricingPlans } from '../utils/useLiveSiteData';
+import {
+  useLiveServices,
+  useLivePricingPlans,
+  useLiveShowcaseProjects,
+} from '../utils/useLiveSiteData';
 
 const PRICING_TIERS = [
   {
@@ -137,8 +141,10 @@ const QUICK_TOOLS = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activePreviewProject, setActivePreviewProject] = useState<ShowcaseProject | null>(null);
+  const [quickScanUrl, setQuickScanUrl] = useState<string>('');
   const heroWrapRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
@@ -146,6 +152,17 @@ export default function Home() {
   const totalToolsCount = getAllCatalogTools().length;
   const liveServices = useLiveServices();
   const livePricingPlans = useLivePricingPlans();
+  const liveProjects = useLiveShowcaseProjects();
+
+  const handleQuickScan = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = quickScanUrl.trim().replace(/^https?:\/\//i, '');
+    if (!cleaned) {
+      navigate('/tools/analyzer');
+      return;
+    }
+    navigate(`/tools/analyzer?url=${encodeURIComponent(`https://${cleaned}`)}`);
+  };
 
   // Detect coarse-pointer touch devices (real phones/tablets) so native compositor scrolling stays silky-smooth
   const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
@@ -641,24 +658,14 @@ export default function Home() {
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
             {liveServices.map((service) => {
               const IconComponent = service.icon;
-              const isWide = Boolean(service.featuredWide);
               return (
-                <StaggerItem
-                  key={service.id}
-                  className={isWide ? 'md:col-span-2 lg:col-span-2 h-full' : 'h-full'}
-                >
-                  <article
-                    className={`soft-card soft-card-hover p-4 sm:p-5 flex h-full text-left gap-4 sm:gap-5 ${
-                      isWide ? 'flex-col lg:flex-row lg:items-center' : 'flex-col justify-between'
-                    }`}
-                  >
+                <StaggerItem key={service.id} className="h-full">
+                  <article className="soft-card soft-card-hover p-4 sm:p-5 flex flex-col justify-between h-full text-left gap-4 sm:gap-5">
                     {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS, Safe Fallback) */}
                     <Link
                       to={`/services#${service.id}`}
                       aria-label={`View ${service.title} details`}
-                      className={`group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] ${
-                        isWide ? 'w-full lg:w-[46%]' : 'w-full'
-                      }`}
+                      className="group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] w-full"
                     >
                       <ServiceImage
                         src={service.image}
@@ -753,9 +760,9 @@ export default function Home() {
           </ScrollReveal>
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {SHOWCASE_PROJECTS.slice(0, 3).map((project) => (
+            {liveProjects.slice(0, 3).map((project) => (
               <StaggerItem key={project.id} className="h-full">
-                <article className="bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between text-left gap-5 h-full">
+                <article className="group bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between text-left gap-5 h-full">
                   <div className="space-y-4">
                     <ProjectMockupFrame project={project} />
 
@@ -821,7 +828,7 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Flagship Card: Website SEO, Speed, Security, AEO & GEO Audit Suite */}
           <ScrollReveal className="lg:col-span-7 h-full">
-            <div className="bento-surface p-6 sm:p-9 flex flex-col justify-between text-left gap-6 h-full">
+            <div className="bento-surface p-6 sm:p-8 lg:p-9 flex flex-col justify-between text-left gap-6 h-full">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                   <span className="font-semibold text-[#5146D6] inline-flex items-center gap-1.5">
@@ -831,53 +838,141 @@ export default function Home() {
                   <span className="font-medium text-[#596273]">12-Tab Deep Scanner</span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24]">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] leading-tight">
                   Scan your website for SEO, Core Web Vitals, AEO &amp; security gaps.
                 </h2>
 
-                <p className="text-[15px] text-[#4B5565] leading-relaxed">
+                <p className="text-[14.5px] sm:text-[15px] text-[#4B5565] leading-relaxed">
                   Run a real-time inspection on any domain. Our diagnostic engine audits your HTML metadata, schema graph, server latency, animation jank, and AI search readiness — with one-click 48-hour engineering remediation.
                 </p>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                {/* Interactive Mini URL Scan Launcher */}
+                <form
+                  onSubmit={handleQuickScan}
+                  className="soft-card p-3 sm:p-4 space-y-3"
+                >
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <label htmlFor="home-quick-scan-url" className="sr-only">
+                      Website domain to scan
+                    </label>
+                    <div className="relative flex-1 min-w-0">
+                      <Globe
+                        className="w-4 h-4 text-[#596273] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        strokeWidth={1.8}
+                      />
+                      <input
+                        id="home-quick-scan-url"
+                        type="text"
+                        value={quickScanUrl}
+                        onChange={(e) => setQuickScanUrl(e.target.value)}
+                        placeholder="Enter any domain (e.g. yourbusiness.com)"
+                        className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl bg-[#F4F6FA] border border-slate-900/[0.08] text-[14px] text-[#171A24] placeholder:text-[#7C8598] focus:outline-none focus:ring-2 focus:ring-[#5146D6]/30 focus:border-[#5146D6]/50 transition-all"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="soft-cta-indigo min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Search className="w-4 h-4 shrink-0" strokeWidth={2} />
+                      <span>Run Free Scan</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                    <span className="text-[#596273] font-medium">Try sample:</span>
+                    {['samaxon.site', 'vercel.com', 'stripe.com'].map((domain) => (
+                      <button
+                        key={domain}
+                        type="button"
+                        onClick={() => navigate(`/tools/analyzer?url=${encodeURIComponent(`https://${domain}`)}`)}
+                        className="px-2.5 py-1 rounded-lg bg-[#EEF0F6] hover:bg-[#E2E6F2] text-[#353D4D] hover:text-[#5146D6] font-medium transition-colors cursor-pointer"
+                      >
+                        {domain}
+                      </button>
+                    ))}
+                  </div>
+                </form>
+
+                {/* Compact Live-Style Diagnostic Preview Meters */}
+                <div className="grid grid-cols-2 gap-3 pt-1">
                   {[
-                    { label: 'Technical SEO', score: 'Meta & Schema' },
-                    { label: 'Speed & CWV', score: 'TTFB & Jank' },
-                    { label: 'AEO / GEO AI', score: 'Citation Ready' },
-                    { label: 'Security Headers', score: 'CSP & SSL' },
+                    {
+                      label: 'Technical SEO',
+                      detail: 'Meta, OG & JSON-LD Schema',
+                      value: 'Checked',
+                      percent: 94,
+                      barClass: 'bg-[#5146D6]',
+                    },
+                    {
+                      label: 'Speed & CWV',
+                      detail: 'TTFB, LCP, CLS & Frame Jank',
+                      value: 'Checked',
+                      percent: 88,
+                      barClass: 'bg-[#0284C7]',
+                    },
+                    {
+                      label: 'AEO / GEO AI',
+                      detail: 'AI Search & Citation Clarity',
+                      value: 'Checked',
+                      percent: 82,
+                      barClass: 'bg-[#0D8A65]',
+                    },
+                    {
+                      label: 'Security Headers',
+                      detail: 'HTTPS, HSTS, CSP & Leaks',
+                      value: 'Checked',
+                      percent: 91,
+                      barClass: 'bg-[#D97706]',
+                    },
                   ].map((item) => (
-                    <div key={item.label} className="soft-card p-3.5 text-left">
-                      <div className="text-[12px] font-medium text-[#596273] leading-snug">
-                        {item.label}
+                    <div key={item.label} className="soft-card p-3.5 sm:p-4 text-left space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-bold text-[#171A24] leading-snug">
+                          {item.label}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#596273] whitespace-nowrap">
+                          {item.value}
+                        </span>
                       </div>
-                      <div className="text-[13.5px] font-bold text-[#171A24] mt-0.5 leading-snug">
-                        {item.score}
+                      <div className="h-1.5 w-full rounded-full bg-[#E5E9F2] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${item.barClass}`}
+                          style={{ width: `${item.percent}%` }}
+                        />
+                      </div>
+                      <div className="text-[11.5px] text-[#596273] leading-snug">
+                        {item.detail}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-4 border-t border-slate-900/[0.07]">
-                <Link
-                  to="/tools/analyzer"
-                  className="soft-cta-indigo min-h-[44px] px-6 py-2.5 text-[14px] whitespace-nowrap"
-                >
-                  <Search className="w-4 h-4 shrink-0" strokeWidth={2} />
-                  <span>Launch Website Analyzer</span>
-                </Link>
-                <Link
-                  to="/tools/seo-audit"
-                  className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
-                >
-                  <span>SEO Audit</span>
-                </Link>
-                <Link
-                  to="/tools/speed-checker"
-                  className="soft-pill min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
-                >
-                  <span>Speed Checker</span>
-                </Link>
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-900/[0.07]">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    to="/tools/analyzer"
+                    className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
+                  >
+                    <Gauge className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={2} />
+                    <span>Open 12-Tab Analyzer</span>
+                  </Link>
+                  <Link
+                    to="/tools/seo-audit"
+                    className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
+                  >
+                    <span>SEO Audit</span>
+                  </Link>
+                  <Link
+                    to="/tools/speed-checker"
+                    className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
+                  >
+                    <span>Speed Checker</span>
+                  </Link>
+                </div>
+                <span className="text-[12px] font-medium text-[#596273] whitespace-nowrap">
+                  No signup required
+                </span>
               </div>
             </div>
           </ScrollReveal>

@@ -16,6 +16,7 @@ import CustomSelect from '../ui/CustomSelect';
 import CustomExportControls from '../ui/CustomExportControls';
 import CustomEmptyState from '../ui/CustomEmptyState';
 import CustomBadge from '../ui/CustomBadge';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 const STORAGE_KEY = 'samaxon_launch_readiness_checklist_v1';
 
@@ -148,16 +149,20 @@ export default function WebsiteLaunchReadinessChecker() {
         body: JSON.stringify({ url: target })
       });
 
-      const data = await res.json();
-      if (!data.success) {
-        setProbeError(data.error || 'Could not access the remote URL for automated probing.');
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'We could not fetch live checks for that site right now. Please try again in a moment.'
+      );
+      if (!parsed.ok || !parsed.data || parsed.data.success === false) {
+        setProbeError(parsed.error || 'Could not reach that website right now. Please try again in a moment.');
         setIsProbing(false);
         return;
       }
 
+      const data = parsed.data;
       // Safely apply verified evidence to checklist items without marking unchecked ones as passed
       setItems(prev => prev.map(item => {
-        const meta = data.data?.meta;
+        const meta = data.meta || data.data?.meta;
         if (!meta) return item;
 
         if (item.id === 'sec-https') {
@@ -218,8 +223,13 @@ export default function WebsiteLaunchReadinessChecker() {
       }));
 
       showToast('Automated diagnostic data gathered and mapped to checklist evidence.', 'success');
-    } catch (err: any) {
-      setProbeError('Diagnostic probe timed out or could not reach server. Verify domain reachability.');
+    } catch (err: unknown) {
+      setProbeError(
+        toFriendlyErrorMessage(
+          err,
+          'We could not reach that website right now. Please verify the URL and try again in a moment.'
+        )
+      );
     } finally {
       setIsProbing(false);
     }
@@ -426,10 +436,21 @@ export default function WebsiteLaunchReadinessChecker() {
         </form>
 
         {probeError && (
-          <p className="text-xs text-rose-600 font-medium flex items-center gap-1.5" role="alert">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>{probeError}</span>
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-rose-600 font-medium" role="alert">
+            <span className="flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>{probeError}</span>
+            </span>
+            {probeUrl.trim() && (
+              <button
+                type="button"
+                onClick={(e) => handleQuickProbe(e as unknown as React.FormEvent)}
+                className="text-[#6355E8] hover:underline font-bold cursor-pointer"
+              >
+                Try Again
+              </button>
+            )}
+          </div>
         )}
       </div>
 

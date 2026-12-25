@@ -28,6 +28,7 @@ import { trackToolUsage } from '../../utils/analytics';
 import { getWhatsAppInquiryUrl } from '../../config/siteConfig';
 import { useAnimatedCounter } from '../../utils/motion';
 import RollingNumber from '../ui/RollingNumber';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 interface SpeedRecommendation {
   severity: 'high' | 'medium' | 'passed';
@@ -177,19 +178,25 @@ export default function WebsiteSpeedChecker() {
         body: JSON.stringify({ url: target }),
       });
 
-      const result = await response.json();
+      const parsed = await safeParseJsonResponse<SpeedCheckReport>(
+        response,
+        'We could not complete the speed check right now. Please try again in a moment.'
+      );
       clearInterval(stepInterval);
 
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to complete speed test.');
+      if (!parsed.ok || !parsed.data) {
+        throw new Error(parsed.error || 'We could not complete the speed check right now. Please try again in a moment.');
       }
 
-      setData(result);
+      setData(parsed.data);
       trackToolUsage('website-speed-checker');
-    } catch (err: any) {
+    } catch (err: unknown) {
       clearInterval(stepInterval);
       setError(
-        err.message || 'Unable to test website speed. Please verify the URL is online and try again.'
+        toFriendlyErrorMessage(
+          err,
+          'Unable to test website speed right now. Please check the URL and try again in a moment.'
+        )
       );
     } finally {
       setLoading(false);
@@ -362,14 +369,26 @@ export default function WebsiteSpeedChecker() {
 
       {/* Error State */}
       {error && (
-        <div className="soft-card-elevated border border-[#EF5B5B]/30 p-6 flex items-start gap-4 text-[#171A24]">
-          <div className="w-10 h-10 rounded-xl bg-[#EF5B5B]/10 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5 text-[#EF5B5B]" />
+        <div className="soft-card-elevated border border-[#EF5B5B]/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[#171A24]">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-[#EF5B5B]/10 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5 text-[#EF5B5B]" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="font-display font-bold text-sm text-[#171A24]">Could not finish the speed check</h4>
+              <p className="text-xs text-[#5B6475]">{error}</p>
+            </div>
           </div>
-          <div className="space-y-1">
-            <h4 className="font-display font-bold text-sm text-[#171A24]">Speed Test Interrupted</h4>
-            <p className="text-xs text-[#5B6475]">{error}</p>
-          </div>
+          {url.trim() && (
+            <button
+              type="button"
+              onClick={() => handleSpeedTest(null as any, url)}
+              className="soft-pill-secondary px-4 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Try Again</span>
+            </button>
+          )}
         </div>
       )}
 

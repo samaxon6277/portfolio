@@ -5,7 +5,7 @@
  * Core Server/Hybrid Analysis Implementation
  */
 
-import {
+import type {
   ComprehensiveAuditReport,
   AuditFinding,
   AuditCategory,
@@ -17,11 +17,11 @@ import {
   CoreWebVitalsData,
   ExecutionCapability,
   DevicePerformanceData
-} from './types';
-import { validateAndNormalizeUrl, isPrivateOrLocalHost } from './urlValidator';
-import { fetchBrowserPerformance } from './browserPerformance';
-import { analyzeRobotsAndSitemaps, crawlDiscoveredInternalPages } from './sitemapCrawler';
-import { analyzeAeoAndGeo } from './aeoGeoEngine';
+} from './types.js';
+import { validateAndNormalizeUrl, isPrivateOrLocalHost } from './urlValidator.js';
+import { fetchBrowserPerformance } from './browserPerformance.js';
+import { analyzeRobotsAndSitemaps, crawlDiscoveredInternalPages } from './sitemapCrawler.js';
+import { analyzeAeoAndGeo } from './aeoGeoEngine.js';
 
 // Common known trackers & third-party analytics
 const KNOWN_TRACKERS: { pattern: RegExp; name: string }[] = [

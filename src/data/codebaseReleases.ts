@@ -1,4 +1,4 @@
-import { WebsiteUpdateLog } from '../types';
+import type { WebsiteUpdateLog } from '../types.js';
 
 /**
  * CODEBASE_RELEASES: Automated Code-Level Deployment & Changelog Registry

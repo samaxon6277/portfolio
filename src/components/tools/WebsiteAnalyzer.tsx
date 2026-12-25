@@ -43,6 +43,7 @@ import SlidingPillTrack from '../ui/SlidingPillTrack';
 import { SkeletonAuditDashboard } from '../ui/CustomLoadingState';
 import RollingNumber from '../ui/RollingNumber';
 import { AuditOverviewTab } from './audit/AuditOverviewTab';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 import { AuditFindingsTab } from './audit/AuditFindingsTab';
 import { AuditPerformanceTab } from './audit/AuditPerformanceTab';
 import { AuditJavaScriptTab } from './audit/AuditJavaScriptTab';
@@ -738,6 +739,20 @@ export default function WebsiteAnalyzer() {
     setHistory(getAuditHistory());
   }, [report]);
 
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qUrl = params.get('url');
+      if (qUrl && qUrl.trim()) {
+        setUrl(qUrl.trim());
+        void handleAnalyze(null as any, qUrl.trim());
+      }
+    } catch {
+      // ignore invalid URL params
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const uniqueDomainHistory = React.useMemo(() => {
     const seen = new Set<string>();
     const list: AuditHistoryEntry[] = [];
@@ -833,15 +848,13 @@ export default function WebsiteAnalyzer() {
         }),
       });
 
-      const contentType = response.headers.get('content-type') || '';
+      const parsed = await safeParseJsonResponse<any>(response);
       let rawData: any = null;
 
-      if (contentType.includes('application/json')) {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Failed to analyze website.');
-        }
-        rawData = data;
+      if (parsed.ok && parsed.data) {
+        rawData = parsed.data;
+      } else if (parsed.status >= 400 && parsed.error && parsed.data?.error) {
+        throw new Error(parsed.error);
       } else {
         rawData = await runClientWebsiteAudit(targetToScan);
       }
@@ -872,10 +885,13 @@ export default function WebsiteAnalyzer() {
         } catch {
           // ignore
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         clearInterval(stepInterval);
         setError(
-          err.message || 'Unable to scan this website. Please check the URL and try again.'
+          toFriendlyErrorMessage(
+            err,
+            'Unable to scan this website right now. Please check the URL and try again in a moment.'
+          )
         );
       }
     } finally {

@@ -31,7 +31,7 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
   const accent = ACCENT_MAP[project.accentTheme];
 
   return (
-    <div className="rounded-[18px] bg-[#EEF0F4] p-3 border border-slate-900/[0.06] shadow-[inset_0_2px_5px_rgba(15,23,42,0.05)]">
+    <div className="rounded-[18px] bg-[#EEF0F4] p-2.5 sm:p-3 border border-slate-900/[0.06] shadow-[inset_0_2px_5px_rgba(15,23,42,0.05)]">
       {/* Mini Browser Window Chrome */}
       <div className="bg-white rounded-[14px] border border-slate-900/[0.06] shadow-[0_6px_16px_-6px_rgba(15,23,42,0.08)] overflow-hidden">
         <div className="px-3 py-2 bg-[#F6F7FA] border-b border-slate-900/[0.06] flex items-center justify-between gap-2">
@@ -52,13 +52,25 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
           </span>
         </div>
 
-        {/* Simulated UI Viewport */}
-        <div className="p-4 sm:p-5 space-y-3.5 text-left">
-          <div className="space-y-1.5">
-            <div className="text-[14.5px] sm:text-[15px] font-semibold text-[#171A24] leading-snug tracking-[-0.015em]">
+        {/* Crisp 16:9 Showcase Image */}
+        {project.image && (
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0F2347]">
+            <img
+              src={project.image}
+              alt={project.imageAlt || project.title}
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+            />
+          </div>
+        )}
+
+        {/* Compact UI Caption & Metrics Strip */}
+        <div className="p-3.5 sm:p-4 space-y-3 text-left">
+          <div className="space-y-1">
+            <div className="text-[14px] sm:text-[14.5px] font-semibold text-[#171A24] leading-snug tracking-[-0.015em]">
               {project.mockup.heroHeading}
             </div>
-            <div className="text-[12.5px] text-[#4B5565] leading-relaxed">
+            <div className="text-[12px] text-[#4B5565] leading-relaxed line-clamp-2">
               {project.mockup.heroSub}
             </div>
           </div>
@@ -67,12 +79,12 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
             {project.mockup.metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="rounded-xl bg-[#F6F7FA] border border-slate-900/[0.05] px-2 py-2 text-left min-w-0"
+                className="rounded-xl bg-[#F6F7FA] border border-slate-900/[0.05] px-2 py-1.5 text-left min-w-0"
               >
-                <div className="text-[11px] text-[#596273] leading-tight break-words">
+                <div className="text-[10.5px] text-[#596273] leading-tight break-words">
                   {metric.label}
                 </div>
-                <div className="text-[12px] font-semibold text-[#171A24] mt-0.5 leading-tight break-words tabular-nums">
+                <div className="text-[11.5px] font-semibold text-[#171A24] mt-0.5 leading-tight break-words tabular-nums">
                   {metric.value}
                 </div>
               </div>
@@ -81,12 +93,12 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <span
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-semibold text-white whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold text-white whitespace-nowrap"
               style={{ background: accent.gradient }}
             >
               {project.mockup.ctaLabel}
             </span>
-            <span className="text-[11.5px] font-medium text-[#596273] flex items-center gap-1 whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-medium text-[#596273] flex items-center gap-1 whitespace-nowrap shrink-0">
               <Layers className="w-3 h-3 shrink-0" strokeWidth={1.75} />
               <span>Custom UI</span>
             </span>
@@ -223,14 +235,27 @@ export function ProjectPreviewModal({
             ))}
           </div>
 
-          <Link
-            to={`/contact?project=${encodeURIComponent(project.title)}`}
-            className="soft-cta-indigo min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
-            onClick={onClose}
-          >
-            <span>Request Similar 48h Demo</span>
-            <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {project.liveUrl && /^https?:\/\//i.test(project.liveUrl) && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="soft-pill min-h-[44px] px-4 py-2.5 text-[13.5px] whitespace-nowrap"
+              >
+                <Globe className="w-4 h-4 text-[#5146D6] shrink-0" strokeWidth={1.85} />
+                <span>Open Live Demo</span>
+              </a>
+            )}
+            <Link
+              to={`/contact?project=${encodeURIComponent(project.title)}`}
+              className="soft-cta-indigo min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
+              onClick={onClose}
+            >
+              <span>Request Similar 48h Demo</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

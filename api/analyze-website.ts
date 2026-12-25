@@ -1,6 +1,6 @@
 // Vercel Serverless Function: /api/analyze-website
 // Comprehensive Multi-Vector Health, Security, Subpage Crawler & Deep Diagnostic Engine
-import { executeWebsiteAudit } from '../src/utils/auditEngine/auditCore';
+import { executeWebsiteAudit } from '../src/utils/auditEngine/auditCore.js';
 
 export interface ScannedPageDetail {
   path: string;

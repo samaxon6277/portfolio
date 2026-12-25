@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { getWhatsAppInquiryUrl } from '../../config/siteConfig';
 import CustomSelect from '../CustomSelect';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 interface BriefResult {
   executiveSummary: string;
@@ -168,15 +169,23 @@ export default function AiProjectBriefGenerator() {
         })
       });
 
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || 'Failed to generate project brief.');
+      const parsed = await safeParseJsonResponse<ApiResponse>(
+        res,
+        'We could not generate the project brief right now. Please try again in a moment.'
+      );
+      if (!parsed.ok || !parsed.data?.success) {
+        throw new Error(parsed.error || 'We could not generate the project brief right now. Please try again in a moment.');
       }
 
-      setData(json);
+      setData(parsed.data);
       setActiveTab('architecture');
-    } catch (err: any) {
-      setError(err.message || 'Error executing AI specification engine.');
+    } catch (err: unknown) {
+      setError(
+        toFriendlyErrorMessage(
+          err,
+          'We could not generate the project brief right now. Please try again in a moment.'
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -423,12 +432,25 @@ export default function AiProjectBriefGenerator() {
         </form>
 
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-start gap-3 text-rose-800 text-sm">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold">Generation Notice</p>
-              <p className="text-rose-700 mt-0.5">{error}</p>
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-800 text-sm">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Could not generate brief</p>
+                <p className="text-rose-700 mt-0.5">{error}</p>
+              </div>
             </div>
+            {businessName.trim() && (
+              <button
+                type="button"
+                onClick={(e) => handleGenerateBrief(e as unknown as React.FormEvent)}
+                disabled={loading}
+                className="px-4 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Try Again</span>
+              </button>
+            )}
           </div>
         )}
       </div>

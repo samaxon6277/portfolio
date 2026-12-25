@@ -6,7 +6,7 @@ import {
   generateToolFaqSchema, 
   generateToolHowToSchema,
   getTotalKeywordsAcrossAllTools 
-} from '../../src/data/toolsSeoKeywords';
+} from '../../src/data/toolsSeoKeywords.js';
 
 export default async function handler(req: any, res: any) {
   // CORS & Caching Headers for Search Crawlers

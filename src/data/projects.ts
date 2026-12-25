@@ -5,12 +5,15 @@ export interface ShowcaseProject {
   title: string;
   sector: string;
   category: ShowcaseCategory;
-  statusLabel: 'Live Demo' | 'Concept Build';
+  statusLabel: 'Live Demo' | 'Concept Build' | 'Client Deployment';
   summary: string;
   highlights: string[];
   techStack: string[];
   accentTheme: 'indigo' | 'sky' | 'mint' | 'amber';
   previewRoute: string;
+  liveUrl?: string;
+  image?: string;
+  imageAlt?: string;
   mockup: {
     domain: string;
     heroHeading: string;
@@ -38,6 +41,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'WhatsApp API'],
     accentTheme: 'indigo',
     previewRoute: '/select-direction',
+    image: '/assets/work/kasauli-crest-retreat.webp',
+    imageAlt: 'Kasauli Crest Hotel & Retreat deep-blue hospitality website showcase',
     mockup: {
       domain: 'kasaulicrest.demo',
       heroHeading: 'Hillside suites designed for quiet weekends.',
@@ -67,6 +72,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     techStack: ['React', 'Vite', 'Tailwind CSS', 'Structured SEO'],
     accentTheme: 'amber',
     previewRoute: '/select-direction',
+    image: '/assets/work/atelier-verma-interiors.webp',
+    imageAlt: 'Atelier Verma Architecture & Interiors deep-blue portfolio preview',
     mockup: {
       domain: 'atelierverma.demo',
       heroHeading: 'Calm residential architecture across Delhi-NCR.',
@@ -96,6 +103,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Local SEO'],
     accentTheme: 'mint',
     previewRoute: '/clinic-website-design',
+    image: '/assets/work/meridian-care-clinic.webp',
+    imageAlt: 'Meridian Dental & Ortho Clinic modern deep-blue healthcare website preview',
     mockup: {
       domain: 'meridiancare.demo',
       heroHeading: 'Gentle dental care with same-day appointments.',
@@ -125,6 +134,8 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     techStack: ['React', 'Node.js', 'Supabase', 'Webhook Automation'],
     accentTheme: 'sky',
     previewRoute: '/contact',
+    image: '/assets/work/pulseflow-lead-desk.webp',
+    imageAlt: 'PulseFlow Booking & Lead Desk deep-blue web app dashboard preview',
     mockup: {
       domain: 'app.pulseflow.demo',
       heroHeading: 'Every business inquiry routed in seconds.',

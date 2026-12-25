@@ -6,7 +6,7 @@
  * Strictly Real Evidence - Zero Fabricated Data
  */
 
-import { DevicePerformanceData } from './types';
+import type { DevicePerformanceData } from './types.js';
 
 interface PageSpeedAuditRef {
   id: string;

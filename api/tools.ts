@@ -1,13 +1,15 @@
 // Consolidated Vercel Serverless Function: /api/tools
 // Dispatches to helper modules in server-lib/tools/ (outside /api so Vercel counts only 1 function):
-// - /api/tools-generate-brief & /api/tools/generate-brief -> toolAction=generate-brief
-// - /api/tools-seo-audit      & /api/tools/seo-audit      -> toolAction=seo-audit
-// - /api/tools-seo            & /api/tools/seo            -> toolAction=seo
-// - /api/tools-speed-check    & /api/tools/speed-check    -> toolAction=speed-check
-import generateBriefHandler from '../server-lib/tools/tools-generate-brief';
-import seoAuditHandler from '../server-lib/tools/tools-seo-audit';
-import seoCatalogHandler from '../server-lib/tools/tools-seo';
-import speedCheckHandler from '../server-lib/tools/tools-speed-check';
+// - /api/tools-generate-brief          & /api/tools/generate-brief          -> toolAction=generate-brief
+// - /api/tools-seo-audit               & /api/tools/seo-audit               -> toolAction=seo-audit
+// - /api/tools-seo                     & /api/tools/seo                     -> toolAction=seo
+// - /api/tools-speed-check             & /api/tools/speed-check             -> toolAction=speed-check
+// - /api/tools-generate-business-names & /api/tools/generate-business-names -> toolAction=generate-business-names
+import generateBriefHandler from '../server-lib/tools/tools-generate-brief.js';
+import seoAuditHandler from '../server-lib/tools/tools-seo-audit.js';
+import seoCatalogHandler from '../server-lib/tools/tools-seo.js';
+import speedCheckHandler from '../server-lib/tools/tools-speed-check.js';
+import generateBusinessNamesHandler from '../server-lib/tools/tools-generate-business-names.js';
 
 function parseUrl(req: any): URL {
   try {
@@ -30,6 +32,7 @@ function getToolAction(req: any, url: URL): string {
 
   const pathname = url.pathname.toLowerCase();
   if (pathname.includes('generate-brief')) return 'generate-brief';
+  if (pathname.includes('generate-business-names')) return 'generate-business-names';
   if (pathname.includes('seo-audit')) return 'seo-audit';
   if (pathname.includes('speed-check')) return 'speed-check';
   if (pathname.includes('tools-seo') || pathname.endsWith('/seo')) return 'seo';
@@ -37,26 +40,39 @@ function getToolAction(req: any, url: URL): string {
 }
 
 export default async function handler(req: any, res: any) {
-  const url = parseUrl(req);
-  const action = getToolAction(req, url);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  switch (action) {
-    case 'generate-brief':
-      return generateBriefHandler(req, res);
-    case 'seo-audit':
-      return seoAuditHandler(req, res);
-    case 'seo':
-      return seoCatalogHandler(req, res);
-    case 'speed-check':
-      return speedCheckHandler(req, res);
-    default:
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-      if (req.method === 'OPTIONS') return res.status(204).end();
-      return res.status(404).json({
+  if (req.method === 'OPTIONS') return res.status(204).end();
+
+  try {
+    const url = parseUrl(req);
+    const action = getToolAction(req, url);
+
+    switch (action) {
+      case 'generate-brief':
+        return await generateBriefHandler(req, res);
+      case 'generate-business-names':
+        return await generateBusinessNamesHandler(req, res);
+      case 'seo-audit':
+        return await seoAuditHandler(req, res);
+      case 'seo':
+        return await seoCatalogHandler(req, res);
+      case 'speed-check':
+        return await speedCheckHandler(req, res);
+      default:
+        return res.status(404).json({
+          success: false,
+          error: 'This tool endpoint could not be found. Please refresh and try again.',
+        });
+    }
+  } catch {
+    if (!res.headersSent) {
+      return res.status(500).json({
         success: false,
-        error: `Unknown tool action: ${action || 'none'}`,
+        error: 'Something went wrong, please try again in a moment.',
       });
+    }
   }
 }

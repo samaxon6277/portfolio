@@ -10,6 +10,7 @@ import CustomTabs from '../ui/CustomTabs';
 import CustomCopyButton from '../ui/CustomCopyButton';
 import CustomExportControls from '../ui/CustomExportControls';
 import FormField from '../ui/FormField';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 interface OgMetadata {
   title: string;
@@ -152,14 +153,18 @@ export default function OpenGraphPreviewDesigner() {
         body: JSON.stringify({ url: target })
       });
 
-      const data = await res.json();
-      if (!data.success) {
-        setIngestError(data.error || 'Failed to inspect remote website metadata.');
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'We could not inspect that website right now. Please try again in a moment.'
+      );
+      if (!parsed.ok || !parsed.data || parsed.data.success === false) {
+        setIngestError(parsed.error || 'We could not inspect that website right now. Please try again in a moment.');
         setIsIngesting(false);
         return;
       }
 
-      const metaFound = data.data?.meta || {};
+      const data = parsed.data;
+      const metaFound = data.meta || data.data?.meta || {};
       setMeta(prev => ({
         ...prev,
         title: metaFound.ogTitle || metaFound.title || prev.title,
@@ -170,8 +175,13 @@ export default function OpenGraphPreviewDesigner() {
       }));
 
       showToast('Extracted existing Open Graph tags from website.', 'success');
-    } catch (err) {
-      setIngestError('Connection timeout or network error fetching target.');
+    } catch (err: unknown) {
+      setIngestError(
+        toFriendlyErrorMessage(
+          err,
+          'We could not reach that website right now. Please try again in a moment.'
+        )
+      );
     } finally {
       setIsIngesting(false);
     }

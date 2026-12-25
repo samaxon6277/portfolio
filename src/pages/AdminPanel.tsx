@@ -37,6 +37,12 @@ import {
   getResolvedPlacement,
   getLogoFrameStyles,
 } from '../utils/brandNavbarConfig';
+import {
+  fetchServicesFromSupabase,
+  saveServicesEverywhere,
+  fetchPortfolioFromSupabase,
+  savePortfolioEverywhere,
+} from '../utils/useLiveSiteData';
 
 // Strict Route-Level & Tab-Level Lazy Code Splitting for Admin Sub-Modules
 const DashboardTab = lazy(() => import('./admin/DashboardTab'));
@@ -162,8 +168,8 @@ export default function AdminPanel() {
         rawCrawlers,
         rawWebhooks
       ] = await Promise.all([
-        supabaseService.getPortfolioProjects(),
-        supabaseService.getServices(),
+        fetchPortfolioFromSupabase(),
+        fetchServicesFromSupabase(),
         supabaseService.getLeads(),
         supabaseService.getJobApplications(),
         supabaseService.getTestimonials(),
@@ -566,28 +572,38 @@ export default function AdminPanel() {
   };
 
   const handleUpdateServices = async (nextServices: Service[]) => {
-    const success = await supabaseService.upsertServices(nextServices);
-    if (success) {
-      setServices(nextServices);
+    setServices(nextServices);
+    const result = await saveServicesEverywhere(nextServices);
+    if (result.savedToServer) {
+      showToast('Services saved to Supabase and live on site.', 'success');
       await supabaseService.trackSiteEvent('update_all_services', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role
       });
-      syncWithDatabase();
+    } else {
+      showToast(
+        result.errorMessage || 'Could not save services to Supabase right now. Please try again.',
+        'error'
+      );
     }
   };
 
   const handleUpdatePortfolio = async (nextPortfolio: PortfolioProject[]) => {
-    const success = await supabaseService.upsertPortfolioProjects(nextPortfolio);
-    if (success) {
-      setPortfolioProjects(nextPortfolio);
+    setPortfolioProjects(nextPortfolio);
+    const result = await savePortfolioEverywhere(nextPortfolio);
+    if (result.savedToServer) {
+      showToast('Portfolio items saved to Supabase and live on site.', 'success');
       await supabaseService.trackSiteEvent('update_all_portfolio', {
         email: currentUser?.email,
         name: currentUser?.full_name,
         role: currentUser?.role
       });
-      syncWithDatabase();
+    } else {
+      showToast(
+        result.errorMessage || 'Could not save portfolio items to Supabase right now. Please try again.',
+        'error'
+      );
     }
   };
 

@@ -111,8 +111,7 @@ Return ONLY a valid JSON object strictly matching this schema with NO markdown w
   ]
 }`;
 
-        // Resilient model cascade: try primary gemini-3.8-flash, then gemini-3.1-flash-lite if demand spike / 503
-        const candidateModels = ['gemini-3.8-flash', 'gemini-3.1-flash-lite'];
+        const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
         for (const modelName of candidateModels) {
           try {
             const response = await ai.models.generateContent({
@@ -283,7 +282,7 @@ ${briefResult.conversionStrategy.map((c: string) => `- ${c}`).join('\n')}
       rawMarkdown
     });
 
-  } catch (err: any) {
-    return res.status(500).json({ success: false, error: 'Internal system error generating project brief.' });
+  } catch {
+    return res.status(500).json({ success: false, error: 'Something went wrong while creating your brief. Please try again in a moment.' });
   }
 }

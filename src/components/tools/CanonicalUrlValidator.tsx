@@ -20,6 +20,7 @@ import CustomSwitch from '../ui/CustomSwitch';
 import CustomTextarea from '../ui/CustomTextarea';
 import CustomSelect from '../CustomSelect';
 import FormField from '../ui/FormField';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 export default function CanonicalUrlValidator() {
   const { showToast, showConfirm } = useCustomUi();
@@ -139,15 +140,20 @@ export default function CanonicalUrlValidator() {
         body: JSON.stringify({ url: targetUrl.trim() })
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        showToast(data.error || 'Remote HTTP inspection could not be completed.', 'warning');
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'We could not inspect that URL right now. Please try again in a moment.'
+      );
+      if (!parsed.ok || !parsed.data?.success) {
+        const friendlyErr = parsed.error || 'We could not inspect that URL right now. Please try again in a moment.';
+        showToast(friendlyErr, 'warning');
         setRemoteResult({
           attempted: true,
           success: false,
-          errorMessage: data.error || 'Remote check failed.'
+          errorMessage: friendlyErr
         });
       } else {
+        const data = parsed.data;
         setRemoteResult({
           attempted: true,
           success: true,
@@ -162,13 +168,17 @@ export default function CanonicalUrlValidator() {
         });
         showToast('Remote server inspection completed successfully!', 'success');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const friendlyErr = toFriendlyErrorMessage(
+        err,
+        'We could not reach the verification service right now. Please try again in a moment.'
+      );
       setRemoteResult({
         attempted: true,
         success: false,
-        errorMessage: 'Network error contacting verification endpoint.'
+        errorMessage: friendlyErr
       });
-      showToast('Verification endpoint unreachable.', 'error');
+      showToast(friendlyErr, 'error');
     } finally {
       setIsCheckingRemote(false);
     }

@@ -114,19 +114,29 @@ export interface Service {
   deliverables: string[];
   ctaText: string;
   benefitPoints: string[];
+  image?: string;
+  priceLabel?: string;
+  priceNote?: string;
+  timeline?: string;
+  ctaUrl?: string;
 }
 
 export interface PortfolioProject {
   id: string;
   title: string;
   type: string;
-  category: 'websites' | 'apps' | 'brand-identity' | 'graphics' | 'automations' | 'bots' | 'admin-ready';
+  category: 'websites' | 'apps' | 'web-apps' | 'concept-demos' | 'brand-identity' | 'graphics' | 'automations' | 'bots' | 'admin-ready';
   problem: string;
   solution: string;
   result: string;
   visualTag: string; // e.g. "Premium Business Website", "Luxury Brand Identity"
   accentColor?: string;
   thumbnailUrl?: string;
+  liveUrl?: string;
+  statusLabel?: 'Live Demo' | 'Concept Build' | 'Client Deployment';
+  sector?: string;
+  techStack?: string[];
+  highlights?: string[];
 }
 
 export interface Testimonial {

@@ -11,7 +11,7 @@ import {
   sanitizeText,
   setCorsHeaders,
   verifyAdminRequest,
-} from '../server-lib/supabase';
+} from '../server-lib/supabase.js';
 
 function parseUrl(req: any): URL {
   try {
@@ -317,33 +317,43 @@ async function handleAdminAuditLeads(req: any, res: any, url: URL) {
 }
 
 export default async function handler(req: any, res: any) {
-  const url = parseUrl(req);
-  const pathname = url.pathname.toLowerCase();
-  let resource = getQueryParam(req, url, 'resource').toLowerCase();
+  try {
+    const url = parseUrl(req);
+    const pathname = url.pathname.toLowerCase();
+    let resource = getQueryParam(req, url, 'resource').toLowerCase();
 
-  if (!resource) {
-    if (pathname.startsWith('/api/submit-audit-lead')) {
-      resource = 'submit-audit-lead';
-    } else if (pathname.startsWith('/api/admin/audit-leads')) {
-      resource = 'admin-audit-leads';
-    } else if (pathname.startsWith('/api/inquire')) {
-      resource = 'inquire';
+    if (!resource) {
+      if (pathname.startsWith('/api/submit-audit-lead')) {
+        resource = 'submit-audit-lead';
+      } else if (pathname.startsWith('/api/admin/audit-leads')) {
+        resource = 'admin-audit-leads';
+      } else if (pathname.startsWith('/api/inquire')) {
+        resource = 'inquire';
+      }
     }
-  }
 
-  switch (resource) {
-    case 'inquire':
-      return handleInquire(req, res);
-    case 'submit-audit-lead':
-      return handleSubmitAuditLead(req, res);
-    case 'admin-audit-leads':
-      return handleAdminAuditLeads(req, res, url);
-    default:
-      setCorsHeaders(req, res, 'GET, POST, PATCH, DELETE, OPTIONS', true);
-      if (req.method === 'OPTIONS') return res.status(200).end();
-      return res.status(404).json({
-        success: false,
-        error: `Unknown leads resource: ${resource || 'none'}`,
-      });
+    switch (resource) {
+      case 'inquire':
+        return await handleInquire(req, res);
+      case 'submit-audit-lead':
+        return await handleSubmitAuditLead(req, res);
+      case 'admin-audit-leads':
+        return await handleAdminAuditLeads(req, res, url);
+      default:
+        setCorsHeaders(req, res, 'GET, POST, PATCH, DELETE, OPTIONS', true);
+        if (req.method === 'OPTIONS') return res.status(200).end();
+        return res.status(404).json({
+          success: false,
+          error: 'Requested action was not found.',
+        });
+    }
+  } catch (err: any) {
+    console.error('[api/leads] Unhandled error:', err);
+    setCorsHeaders(req, res, 'GET, POST, PATCH, DELETE, OPTIONS', true);
+    if (res.headersSent) return;
+    return res.status(500).json({
+      success: false,
+      error: 'Something went wrong, please try again in a moment.',
+    });
   }
 }

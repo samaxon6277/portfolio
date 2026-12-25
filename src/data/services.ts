@@ -367,6 +367,6 @@ export const ALL_SERVICES: ServiceItem[] = [
     timeline: 'Custom phased roadmap · 48h initial preview',
     ctaLabel: 'Request Demo',
     ctaService: 'Complete End-to-End Digital Solution',
-    featuredWide: true,
+    featuredWide: false,
   },
 ];

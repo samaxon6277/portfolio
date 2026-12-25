@@ -5,7 +5,8 @@ import SEO from '../components/SEO';
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
-import { SHOWCASE_PROJECTS, ShowcaseCategory, ShowcaseProject } from '../data/projects';
+import { ShowcaseCategory, ShowcaseProject } from '../data/projects';
+import { useLiveShowcaseProjects } from '../utils/useLiveSiteData';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
@@ -22,10 +23,12 @@ export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const [selectedProject, setSelectedProject] = useState<ShowcaseProject | null>(null);
 
+  const liveProjects = useLiveShowcaseProjects();
+
   const visibleProjects =
     activeFilter === 'all'
-      ? SHOWCASE_PROJECTS
-      : SHOWCASE_PROJECTS.filter((project) => project.category === activeFilter);
+      ? liveProjects
+      : liveProjects.filter((project) => project.category === activeFilter);
 
   return (
     <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-8 sm:pb-10 overflow-x-clip" id="work-page">
@@ -71,7 +74,7 @@ export default function Portfolio() {
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
             {visibleProjects.map((project) => (
               <StaggerItem key={project.id} className="h-full">
-                <article className="bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between gap-6 text-left h-full">
+                <article className="group bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between gap-6 text-left h-full">
                   <div className="space-y-5">
                     <ProjectMockupFrame project={project} />
 

@@ -154,20 +154,49 @@ export default function ContentSettingsTab({
     });
   };
 
-  const handleAddProject = (category: 'websites' | 'apps' | 'brand-identity' | 'graphics' | 'automations' | 'bots' | 'admin-ready' = 'websites') => {
+  const handleAddProject = (
+    category:
+      | 'websites'
+      | 'web-apps'
+      | 'concept-demos'
+      | 'apps'
+      | 'brand-identity'
+      | 'graphics'
+      | 'automations'
+      | 'bots'
+      | 'admin-ready' = 'websites'
+  ) => {
     let type = 'Custom Web Platform';
     let title = 'New Website Case Study';
-    if (category === 'apps') { type = 'Full-Stack Web Application'; title = 'New Web App Case Study'; }
-    if (category === 'automations') { type = 'Automated Workflow Pipeline'; title = 'New Automation Case Study'; }
+    if (category === 'web-apps' || category === 'apps') {
+      type = 'Full-Stack Web Application';
+      title = 'New Web App Case Study';
+    }
+    if (category === 'concept-demos') {
+      type = 'Interactive Concept Build';
+      title = 'New Concept Demo';
+    }
+    if (category === 'automations') {
+      type = 'Automated Workflow Pipeline';
+      title = 'New Automation Case Study';
+    }
 
     const newProj: PortfolioProject = {
       id: `proj-${Date.now()}`,
       title: title,
       type: type,
+      sector: type,
+      statusLabel: category === 'concept-demos' ? 'Concept Build' : 'Live Demo',
       category: category,
       problem: 'Manual workflow bottlenecks and slow mobile pages reduced conversion.',
       solution: 'Engineered a fast React application with interactive calculators and instant WhatsApp routing.',
       result: 'Sub-second mobile load times and direct inquiry capture.',
+      highlights: [
+        'Sub-second mobile page load',
+        'Custom React & TypeScript architecture',
+      ],
+      techStack: ['React', 'TypeScript', 'Tailwind CSS'],
+      liveUrl: '',
       visualTag: category,
       accentColor: '#6355E8'
     };
@@ -276,11 +305,24 @@ export default function ContentSettingsTab({
     }
   };
 
+  const handleServiceImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingService) return;
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      if (typeof reader.result === 'string') {
+        const compressed = await compressImage(reader.result, 1280, 0.88);
+        setEditingService((prev) => (prev ? { ...prev, image: compressed } : prev));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleThumbnailUrlSubmit = () => {
     showPrompt({
       title: 'Thumbnail Image URL',
       message: 'Enter thumbnail image URL (HTTPS or /assets/...):',
-      placeholder: '/assets/portfolio/case-study.webp',
+      placeholder: '/assets/work/kasauli-crest-retreat.webp',
       confirmText: 'Set Thumbnail',
       onConfirm: (url) => {
         if (url.trim() && editingProject) {
@@ -345,13 +387,18 @@ export default function ContentSettingsTab({
             {services.map(srv => (
               <div key={srv.id} className="bg-white border border-slate-900/[0.08] rounded-[22px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] p-5 gap-4 flex flex-col justify-between h-full">
                 <div className="flex-1 flex flex-col">
+                  {srv.image && (
+                    <div className="w-full aspect-[16/9] rounded-xl overflow-hidden border border-slate-900/[0.06] bg-[#06132E] mb-3">
+                      <img src={srv.image} alt={srv.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-2 border-b border-[#E2E6EE] pb-3 mb-3">
                     <div className="min-w-0">
                       <h4 className="font-display font-bold text-base text-[#14171F]">{srv.title}</h4>
                       <span className="text-[11px] uppercase font-mono tracking-wider font-bold text-[#4F46E5] block mt-0.5">{srv.category}</span>
                     </div>
                     <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 border border-[#10B981]/20 bg-[#ECFDF5] text-[#059669] rounded-full shrink-0">
-                      Active
+                      {srv.priceLabel || 'Active'}
                     </span>
                   </div>
                   <p className="text-xs text-[#4A5264] leading-relaxed mb-3"><strong>Core Deliverables:</strong> {srv.deliverables.join(', ')}</p>
@@ -399,7 +446,9 @@ export default function ContentSettingsTab({
               {[
                 { id: 'all', label: 'All Projects' },
                 { id: 'websites', label: 'Websites' },
-                { id: 'apps', label: 'Web & Mobile Apps' },
+                { id: 'web-apps', label: 'Web Apps' },
+                { id: 'concept-demos', label: 'Concept Demos' },
+                { id: 'apps', label: 'Mobile Apps' },
                 { id: 'automations', label: 'AI & Automations' }
               ].map(cat => (
                 <button
@@ -787,37 +836,166 @@ export default function ContentSettingsTab({
       <AnimatePresence>
         {/* EDITING SERVICE MODAL */}
         {editingService && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingService(null)} className="absolute inset-0 bg-slate-950/40" />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingService(null)} className="fixed inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left z-10">
-              <h4 className="font-display font-bold text-base text-[#14171F]">Update Service Discipline</h4>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl space-y-4 text-left my-8 z-10">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <h4 className="font-display font-bold text-base text-[#14171F]">Update Service Discipline</h4>
+                <button
+                  type="button"
+                  onClick={() => setEditingService(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
               
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Service Title</label>
-                  <input type="text" value={editingService.title} onChange={e => setEditingService({ ...editingService, title: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
+              <div className="space-y-3.5 text-xs max-h-[65vh] overflow-y-auto pr-1">
+                {/* Service Image Upload + URL */}
+                <div className="space-y-2 border border-[#E2E6EE] bg-[#F6F7FA] p-3.5 rounded-2xl">
+                  <span className="text-xs font-semibold text-[#4F46E5] block">Service Cover Image</span>
+                  {editingService.image && (
+                    <div className="relative w-full aspect-[16/9] max-h-40 rounded-xl overflow-hidden border border-slate-200 bg-[#06132E]">
+                      <img src={editingService.image} alt={editingService.title} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setEditingService({ ...editingService, image: '' })}
+                        className="absolute top-2 right-2 px-2.5 py-1 bg-rose-600 text-white text-[11px] font-semibold rounded-lg shadow hover:bg-rose-700 transition-colors cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={editingService.image || ''}
+                      onChange={e => setEditingService({ ...editingService, image: e.target.value })}
+                      placeholder="/assets/services/... or https://..."
+                      className="s3d-input sm:col-span-2 w-full px-3 py-2"
+                    />
+                    <label className="s3d-btn-secondary px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+                      <span>Upload Image</span>
+                      <input type="file" accept="image/*" onChange={handleServiceImageFileChange} className="sr-only" />
+                    </label>
+                  </div>
                 </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Headline</label>
-                  <input type="text" value={editingService.headline} onChange={e => setEditingService({ ...editingService, headline: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Service Title</label>
+                    <input type="text" value={editingService.title} onChange={e => setEditingService({ ...editingService, title: e.target.value })} className="s3d-input w-full px-3.5 py-2" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Category</label>
+                    <CustomSelect
+                      value={editingService.category || 'Build'}
+                      onChange={val => setEditingService({ ...editingService, category: val })}
+                      options={[
+                        { value: 'Build', label: 'Build' },
+                        { value: 'Design', label: 'Design' },
+                        { value: 'Automate', label: 'Automate' },
+                        { value: 'Grow & Audit', label: 'Grow & Audit' },
+                        { value: 'End-to-End', label: 'End-to-End' },
+                      ]}
+                    />
+                  </div>
                 </div>
+
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Client Pain Point</label>
-                  <input type="text" value={editingService.painPoint} onChange={e => setEditingService({ ...editingService, painPoint: e.target.value })} className="s3d-input w-full px-3.5 py-2.5" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Headline / Card Benefit</label>
+                  <input type="text" value={editingService.headline} onChange={e => setEditingService({ ...editingService, headline: e.target.value })} className="s3d-input w-full px-3.5 py-2" />
                 </div>
+
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">SamaXon Solution</label>
-                  <textarea rows={2} value={editingService.solutionCopy} onChange={e => setEditingService({ ...editingService, solutionCopy: e.target.value })} className="s3d-input w-full px-3.5 py-2.5 outline-none" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Client Pain Point / Best For</label>
+                  <input type="text" value={editingService.painPoint} onChange={e => setEditingService({ ...editingService, painPoint: e.target.value })} className="s3d-input w-full px-3.5 py-2" />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Description / SamaXon Solution</label>
+                  <textarea rows={2} value={editingService.solutionCopy} onChange={e => setEditingService({ ...editingService, solutionCopy: e.target.value })} className="s3d-input w-full px-3.5 py-2 outline-none" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Price Label</label>
+                    <input
+                      type="text"
+                      value={editingService.priceLabel || ''}
+                      onChange={e => setEditingService({ ...editingService, priceLabel: e.target.value })}
+                      placeholder="From ₹15,000"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Price Note</label>
+                    <input
+                      type="text"
+                      value={editingService.priceNote || ''}
+                      onChange={e => setEditingService({ ...editingService, priceNote: e.target.value })}
+                      placeholder="Optional note"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Delivery Timeline</label>
+                    <input
+                      type="text"
+                      value={editingService.timeline || ''}
+                      onChange={e => setEditingService({ ...editingService, timeline: e.target.value })}
+                      placeholder="7–10 days"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">CTA Button Label</label>
+                    <input
+                      type="text"
+                      value={editingService.ctaText || ''}
+                      onChange={e => setEditingService({ ...editingService, ctaText: e.target.value })}
+                      placeholder="Request 48h Demo"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">CTA Link</label>
+                    <input
+                      type="text"
+                      value={editingService.ctaUrl || ''}
+                      onChange={e => setEditingService({ ...editingService, ctaUrl: e.target.value })}
+                      placeholder="/contact?service=..."
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Deliverables (one per line)</label>
+                  <textarea
+                    rows={4}
+                    value={(editingService.deliverables || []).join('\n')}
+                    onChange={e =>
+                      setEditingService({
+                        ...editingService,
+                        deliverables: e.target.value.split('\n').map(line => line.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="48-Hour Live Prototype"
+                    className="s3d-input w-full px-3.5 py-2 outline-none"
+                  />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4">
-                <button onClick={() => setEditingService(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
-                <button onClick={() => {
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E6EE]">
+                <button type="button" onClick={() => setEditingService(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => {
                   onUpdateServices(services.map(s => s.id === editingService.id ? editingService : s));
                   setEditingService(null);
-                  showToast('Service discipline updated.', 'success');
                 }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">Save Changes</button>
               </div>
             </motion.div>
@@ -916,27 +1094,33 @@ export default function ContentSettingsTab({
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingProject(null)} className="fixed inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left my-8 z-10">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl space-y-4 text-left my-8 z-10">
               <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
                 <h4 className="font-display font-bold text-base text-[#14171F]">Update Portfolio Case Study</h4>
                 <button 
+                  type="button"
                   onClick={() => setEditingProject(null)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               
-              <div className="space-y-3.5 text-xs max-h-[60vh] overflow-y-auto pr-1">
+              <div className="space-y-3.5 text-xs max-h-[65vh] overflow-y-auto pr-1">
                 <div>
                   <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Name</label>
                   <input type="text" value={editingProject.title} onChange={e => setEditingProject({ ...editingProject, title: e.target.value })} className="s3d-input w-full px-3 py-2" />
                 </div>
                 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Type Subtitle</label>
-                    <input type="text" value={editingProject.type} onChange={e => setEditingProject({ ...editingProject, type: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Sector / Type</label>
+                    <input
+                      type="text"
+                      value={editingProject.sector || editingProject.type}
+                      onChange={e => setEditingProject({ ...editingProject, sector: e.target.value, type: e.target.value })}
+                      className="s3d-input w-full px-3 py-2"
+                    />
                   </div>
                   <div>
                     <label className="text-xs font-semibold text-[#4A5264] block mb-1">Category</label>
@@ -945,23 +1129,37 @@ export default function ContentSettingsTab({
                       onChange={val => setEditingProject({ ...editingProject, category: val as any })}
                       options={[
                         { value: 'websites', label: 'Websites' },
-                        { value: 'apps', label: 'Web & Mobile Apps' },
+                        { value: 'web-apps', label: 'Web Apps' },
+                        { value: 'concept-demos', label: 'Concept Demos' },
+                        { value: 'apps', label: 'Mobile Apps' },
                         { value: 'automations', label: 'AI & Automations' }
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Status Label</label>
+                    <CustomSelect
+                      value={editingProject.statusLabel || 'Concept Build'}
+                      onChange={val => setEditingProject({ ...editingProject, statusLabel: val as PortfolioProject['statusLabel'] })}
+                      options={[
+                        { value: 'Live Demo', label: 'Live Demo' },
+                        { value: 'Concept Build', label: 'Concept Build' },
+                        { value: 'Client Deployment', label: 'Client Deployment' },
                       ]}
                     />
                   </div>
                 </div>
 
-                {/* --- IMAGE THUMBNAIL UPLOADER CORES --- */}
-                <div className="space-y-2 border border-[#E2E6EE] bg-[#F6F7FA] p-3.5 rounded-2xl">
-                  <span className="text-xs font-semibold text-[#4F46E5] block">Project Showcase Thumbnail</span>
+                {/* --- IMAGE THUMBNAIL UPLOADER + URL --- */}
+                <div className="space-y-2.5 border border-[#E2E6EE] bg-[#F6F7FA] p-3.5 rounded-2xl">
+                  <span className="text-xs font-semibold text-[#4F46E5] block">Project Showcase Image</span>
                   
                   {editingProject.thumbnailUrl ? (
                     <div className="space-y-2">
                       <div className={`relative rounded-xl overflow-hidden border border-slate-200 group transition-all duration-300 ${
                         editingImageIsPortrait
                           ? 'aspect-[3/4] h-60 mx-auto'
-                          : 'aspect-[16/10] h-32 w-full'
+                          : 'aspect-[16/9] h-40 w-full'
                       }`}>
                         <img 
                           src={editingProject.thumbnailUrl} 
@@ -970,10 +1168,14 @@ export default function ContentSettingsTab({
                           onLoad={e => setEditingImageIsPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05)} 
                         />
                         <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <label className="px-3 py-1.5 bg-white text-[#14171F] text-xs font-semibold rounded-lg shadow hover:bg-slate-100 transition-colors cursor-pointer">
+                            Replace
+                            <input type="file" accept="image/*" onChange={handleThumbnailFileChange} className="sr-only" />
+                          </label>
                           <button 
                             type="button" 
                             onClick={() => setEditingProject({ ...editingProject, thumbnailUrl: undefined })}
-                            className="px-3 py-1.5 bg-rose-600 text-white text-xs font-semibold rounded-lg shadow hover:bg-rose-700 transition-colors"
+                            className="px-3 py-1.5 bg-rose-600 text-white text-xs font-semibold rounded-lg shadow hover:bg-rose-700 transition-colors cursor-pointer"
                           >
                             Remove
                           </button>
@@ -985,7 +1187,7 @@ export default function ContentSettingsTab({
                       <label className="border border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
                         <Smartphone className="w-6 h-6 text-[#4F46E5] mb-1" />
                         <span className="text-xs font-bold text-[#14171F]">Upload mockup screenshot</span>
-                        <span className="text-[11px] text-[#7C8598]">Click to browse local image</span>
+                        <span className="text-[11px] text-[#7C8598]">Click to browse local image (with crop assistant)</span>
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -993,20 +1195,41 @@ export default function ContentSettingsTab({
                           className="sr-only" 
                         />
                       </label>
-                      <button
-                        type="button"
-                        onClick={handleThumbnailUrlSubmit}
-                        className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
-                        Set Image URL
-                      </button>
                     </div>
                   )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={editingProject.thumbnailUrl || ''}
+                      onChange={e => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value })}
+                      placeholder="/assets/work/... or https://..."
+                      className="s3d-input sm:col-span-2 w-full px-3 py-2"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleThumbnailUrlSubmit}
+                      className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
+                      Set URL
+                    </button>
+                  </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Problem</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Live / Demo URL</label>
+                  <input
+                    type="text"
+                    value={editingProject.liveUrl || ''}
+                    onChange={e => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
+                    placeholder="https://demo.example.com or /contact"
+                    className="s3d-input w-full px-3 py-2"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Problem / Public Summary</label>
                   <textarea rows={2} value={editingProject.problem} onChange={e => setEditingProject({ ...editingProject, problem: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
@@ -1014,18 +1237,48 @@ export default function ContentSettingsTab({
                   <textarea rows={2} value={editingProject.solution} onChange={e => setEditingProject({ ...editingProject, solution: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Result</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Result / Metrics Label</label>
                   <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Architecture Highlights (one per line)</label>
+                  <textarea
+                    rows={3}
+                    value={(editingProject.highlights || []).join('\n')}
+                    onChange={e =>
+                      setEditingProject({
+                        ...editingProject,
+                        highlights: e.target.value.split('\n').map(line => line.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="Sub-second mobile page load"
+                    className="s3d-input w-full px-3 py-2 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Tech Stack (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={(editingProject.techStack || []).join(', ')}
+                    onChange={e =>
+                      setEditingProject({
+                        ...editingProject,
+                        techStack: e.target.value.split(',').map(item => item.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="React, TypeScript, Tailwind CSS"
+                    className="s3d-input w-full px-3 py-2 outline-none"
+                  />
                 </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-3.5 border-t border-[#E2E6EE]">
-                <button onClick={() => setEditingProject(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => setEditingProject(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
+                  type="button"
                   onClick={() => {
                     onUpdatePortfolio(portfolioProjects.map(p => p.id === editingProject.id ? editingProject : p));
                     setEditingProject(null);
-                    showToast('Case study saved.', 'success');
                   }} 
                   className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >

@@ -18,6 +18,7 @@ import CustomCopyButton from '../ui/CustomCopyButton';
 import CustomExportControls from '../ui/CustomExportControls';
 import CustomEmptyState from '../ui/CustomEmptyState';
 import CustomErrorState from '../ui/CustomErrorState';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 const SAMPLE_HTML_FLAWED = `<!DOCTYPE html>
 <html>
@@ -124,16 +125,19 @@ export default function WebsiteAccessibilityAuditor() {
         body: JSON.stringify({ url })
       });
 
-      const data = await res.json();
-      if (!data.success) {
-        setErrorMsg(data.error || 'Unable to fetch the specified URL for accessibility auditing.');
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'We could not inspect that website right now. Please try again in a moment.'
+      );
+      if (!parsed.ok || !parsed.data || parsed.data.success === false) {
+        setErrorMsg(parsed.error || 'We could not inspect that website right now. Please try again in a moment.');
         setIsLoading(false);
         return;
       }
 
+      const data = parsed.data;
       // If the backend returns meta or html, synthesize or run evaluation
-      // Synthesize HTML representation from structured response if raw html was not piped directly
-      const meta = data.data?.meta || {};
+      const meta = data.meta || data.data?.meta || {};
       const synthesizedHtml = `<!DOCTYPE html>
 <html ${meta.technical?.hasLang ? 'lang="en"' : ''}>
 <head>
@@ -156,8 +160,13 @@ export default function WebsiteAccessibilityAuditor() {
       const result = runAccessibilityAuditOnHtml(synthesizedHtml);
       setAuditResult(result);
       showToast('Live website accessibility evaluation completed.', 'success');
-    } catch (err: any) {
-      setErrorMsg('Network error connecting to diagnostic service. Please check URL reachability.');
+    } catch (err: unknown) {
+      setErrorMsg(
+        toFriendlyErrorMessage(
+          err,
+          'We could not reach that website right now. Please try again in a moment.'
+        )
+      );
     } finally {
       setIsLoading(false);
     }

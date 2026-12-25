@@ -13,9 +13,9 @@ import {
   sanitizeText,
   setCorsHeaders,
   verifyAdminRequest,
-} from '../server-lib/supabase';
-import { DEFAULT_CHAT_CONFIG } from '../src/utils/chatFaqData';
-import { CODEBASE_RELEASES } from '../src/data/codebaseReleases';
+} from '../server-lib/supabase.js';
+import { DEFAULT_CHAT_CONFIG } from '../src/utils/chatFaqData.js';
+import { CODEBASE_RELEASES } from '../src/data/codebaseReleases.js';
 
 // Inlined so the serverless function never pulls in browser-side Supabase client helpers.
 const DEFAULT_LEAD_ALERT_CONFIG = {
@@ -43,6 +43,8 @@ const ALLOWED_KEYS = new Map<
     { dedicatedTable: 'website_settings', dedicatedRowId: 'default', extraField: 'settings' },
   ],
   ['chat_config', { dedicatedTable: 'chat_config', dedicatedRowId: 'default' }],
+  ['services', {}],
+  ['portfolio', {}],
 ]);
 
 function parseUrl(req: any): URL {
@@ -676,48 +678,57 @@ async function handleUploadLogo(req: any, res: any) {
 }
 
 export default async function handler(req: any, res: any) {
-  const url = parseUrl(req);
-  const pathname = url.pathname;
-  let resource = getQueryParam(req, url, 'resource').toLowerCase();
+  try {
+    const url = parseUrl(req);
+    const pathname = url.pathname;
+    let resource = getQueryParam(req, url, 'resource').toLowerCase();
 
-  if (!resource) {
-    if (pathname.startsWith('/api/upload-logo')) {
-      resource = 'upload-logo';
-    } else if (pathname.startsWith('/api/chat-config')) {
-      resource = 'chat-config';
-    } else if (pathname.startsWith('/api/site-updates')) {
-      resource = 'site-updates';
-    } else if (pathname.startsWith('/api/lead-alerts')) {
-      resource = 'lead-alerts';
-    } else {
-      resource = 'site-config';
+    if (!resource) {
+      if (pathname.startsWith('/api/upload-logo')) {
+        resource = 'upload-logo';
+      } else if (pathname.startsWith('/api/chat-config')) {
+        resource = 'chat-config';
+      } else if (pathname.startsWith('/api/site-updates')) {
+        resource = 'site-updates';
+      } else if (pathname.startsWith('/api/lead-alerts')) {
+        resource = 'lead-alerts';
+      } else {
+        resource = 'site-config';
+      }
+    }
+
+    if (resource === 'upload-logo') {
+      return await handleUploadLogo(req, res);
+    }
+    if (resource === 'chat-config') {
+      return await handleChatConfig(req, res);
+    }
+    if (resource === 'site-updates') {
+      return await handleSiteUpdates(req, res);
+    }
+    if (resource === 'lead-alerts') {
+      let action = getQueryParam(req, url, 'action').toLowerCase();
+      if (!action) {
+        action = pathname.includes('/test') ? 'test' : 'config';
+      }
+      if (action === 'test') {
+        return await handleLeadAlertsTest(req, res);
+      }
+      return await handleLeadAlertsConfig(req, res);
+    }
+
+    let key = getQueryParam(req, url, 'key');
+    if (!key) {
+      const match = pathname.match(/^\/api\/site-config\/([^/?#]+)/);
+      if (match) key = decodeURIComponent(match[1]);
+    }
+    return await handleSiteConfigKey(req, res, key);
+  } catch {
+    if (!res.headersSent) {
+      return res.status(500).json({
+        success: false,
+        error: 'Something went wrong, please try again in a moment.',
+      });
     }
   }
-
-  if (resource === 'upload-logo') {
-    return handleUploadLogo(req, res);
-  }
-  if (resource === 'chat-config') {
-    return handleChatConfig(req, res);
-  }
-  if (resource === 'site-updates') {
-    return handleSiteUpdates(req, res);
-  }
-  if (resource === 'lead-alerts') {
-    let action = getQueryParam(req, url, 'action').toLowerCase();
-    if (!action) {
-      action = pathname.includes('/test') ? 'test' : 'config';
-    }
-    if (action === 'test') {
-      return handleLeadAlertsTest(req, res);
-    }
-    return handleLeadAlertsConfig(req, res);
-  }
-
-  let key = getQueryParam(req, url, 'key');
-  if (!key) {
-    const match = pathname.match(/^\/api\/site-config\/([^/?#]+)/);
-    if (match) key = decodeURIComponent(match[1]);
-  }
-  return handleSiteConfigKey(req, res, key);
 }

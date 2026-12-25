@@ -31,6 +31,7 @@ import CustomCheckbox from '../ui/CustomCheckbox';
 import CustomSelect from '../CustomSelect';
 import CustomSwitch from '../ui/CustomSwitch';
 import FormField from '../ui/FormField';
+import { safeParseJsonResponse } from '../../utils/friendlyError';
 
 const STEPS = [
   { num: 1, title: 'Business Overview', icon: Building2 },
@@ -178,9 +179,10 @@ export default function ClientDiscoveryQuestionnaire() {
         body: JSON.stringify(formData)
       });
 
-      const result = await res.json();
+      const parsed = await safeParseJsonResponse<any>(res);
+      const result = parsed.data;
 
-      if (!res.ok || !result.success) {
+      if (!parsed.ok || !result?.success) {
         // Still generate client-side fallback if server fails
         const fallbackRef = `SMX-DISC-${Math.floor(100000 + Math.random() * 900000)}`;
         setSubmissionResult({
@@ -188,7 +190,7 @@ export default function ClientDiscoveryQuestionnaire() {
           submittedAt: new Date().toLocaleString(),
           success: true
         });
-        showToast('Discovery questionnaire recorded locally with reference number.', 'success');
+        showToast('Discovery questionnaire saved locally with your reference number.', 'success');
       } else {
         setSubmissionResult({
           referenceId: result.referenceId,

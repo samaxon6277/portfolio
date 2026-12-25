@@ -4,6 +4,8 @@ export type AllowedSiteConfigKey =
   | 'brand'
   | 'announcement'
   | 'pricing'
+  | 'services'
+  | 'portfolio'
   | 'chat_config'
   | 'lead_alert_config'
   | 'website_settings';

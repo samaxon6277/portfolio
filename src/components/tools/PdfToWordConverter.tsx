@@ -48,7 +48,7 @@ export default function PdfToWordConverter() {
 
     try {
       const buffer = await selectedFile.arrayBuffer();
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
       const pdf = await loadingTask.promise;
       const numPages = pdf.numPages;
 

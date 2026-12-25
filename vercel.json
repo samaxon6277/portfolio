@@ -143,6 +143,14 @@
       "destination": "/api/tools?toolAction=speed-check"
     },
     {
+      "source": "/api/tools-generate-business-names",
+      "destination": "/api/tools?toolAction=generate-business-names"
+    },
+    {
+      "source": "/api/tools/generate-business-names",
+      "destination": "/api/tools?toolAction=generate-business-names"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

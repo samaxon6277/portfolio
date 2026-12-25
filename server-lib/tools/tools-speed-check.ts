@@ -1,5 +1,5 @@
-// Vercel Serverless Function: /api/tools-speed-check
-// High-Precision TTFB, Asset Overhead & Core Web Vitals Diagnostic
+// Helper module (outside /api): /api/tools/speed-check
+// Returns the exact SpeedCheckReport contract expected by WebsiteSpeedChecker.tsx
 
 function isPrivateOrLocalIp(hostname: string): boolean {
   if (!hostname) return true;
@@ -11,6 +11,15 @@ function isPrivateOrLocalIp(hostname: string): boolean {
   if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(lower)) return true;
   if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(lower)) return true;
   return false;
+}
+
+function getGradeAndVerdict(score: number): { grade: string; verdict: string } {
+  if (score >= 90) return { grade: 'A+', verdict: 'Lightning Fast' };
+  if (score >= 82) return { grade: 'A', verdict: 'Fast & Healthy' };
+  if (score >= 70) return { grade: 'B', verdict: 'Good — Room to Tune' };
+  if (score >= 58) return { grade: 'C', verdict: 'Moderate Bottlenecks' };
+  if (score >= 45) return { grade: 'D', verdict: 'Needs Speed Tuning' };
+  return { grade: 'F', verdict: 'Slow — High Drop-Off Risk' };
 }
 
 export default async function handler(req: any, res: any) {
@@ -29,8 +38,8 @@ export default async function handler(req: any, res: any) {
       rawUrl = req.query?.url;
     }
 
-    if (!rawUrl || typeof rawUrl !== 'string') {
-      return res.status(400).json({ success: false, error: 'Target URL is required for speed check.' });
+    if (!rawUrl || typeof rawUrl !== 'string' || !rawUrl.trim()) {
+      return res.status(400).json({ success: false, error: 'Please enter a website URL to test.' });
     }
 
     let targetUrl = rawUrl.trim();
@@ -42,187 +51,210 @@ export default async function handler(req: any, res: any) {
     try {
       parsedUrl = new URL(targetUrl);
     } catch {
-      return res.status(400).json({ success: false, error: 'Invalid URL format provided.' });
+      return res.status(400).json({ success: false, error: 'Please enter a valid website address, like example.com.' });
     }
 
     if (isPrivateOrLocalIp(parsedUrl.hostname)) {
-      return res.status(400).json({ success: false, error: 'Cannot test speed of private or loopback hostnames.' });
+      return res.status(400).json({ success: false, error: 'We can only test public website addresses.' });
     }
 
     const browserHeaders = {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
       'Accept-Encoding': 'gzip, deflate, br',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': 'no-cache',
     };
 
     const startTimestamp = Date.now();
-    let response: any = null;
+    let response: Response | null = null;
     let html = '';
     let fetchError = '';
+    let ttfbMs = 0;
 
     const controller = new AbortController();
-    const timerId = setTimeout(() => controller.abort(), 9500);
+    const timerId = setTimeout(() => controller.abort(), 9000);
 
     try {
       response = await fetch(targetUrl, {
         signal: controller.signal,
         headers: browserHeaders,
-        redirect: 'follow'
+        redirect: 'follow',
       });
-      clearTimeout(timerId);
+      ttfbMs = Math.max(25, Date.now() - startTimestamp);
       html = await response.text();
+      clearTimeout(timerId);
     } catch (e: any) {
       clearTimeout(timerId);
-      fetchError = e?.name === 'AbortError' ? 'Speed test timed out.' : (e?.message || 'Connection failed');
+      fetchError = e?.name === 'AbortError'
+        ? 'The website took too long to respond.'
+        : 'We could not connect to that website right now.';
     }
 
-    const totalLatencyMs = Date.now() - startTimestamp;
+    const totalLoadMs = Math.max(ttfbMs + 10, Date.now() - startTimestamp);
 
     if (fetchError || !response) {
-      return res.status(200).json({
-        success: true,
+      return res.status(502).json({
+        success: false,
         reachable: false,
-        error: fetchError || 'Website restricted speed test or timed out.',
-        url: targetUrl,
-        hostname: parsedUrl.hostname,
-        scores: { performance: 45, ttfb: 40, payload: 55, renderBlocking: 45 },
-        grade: 'D',
-        metrics: {
-          ttfbMs: 1200,
-          totalLatencyMs: Math.max(1200, totalLatencyMs),
-          simulatedFcpMs: 2100,
-          simulatedLcpMs: 3400,
-          simulatedCls: 0.18,
-          inpRisk: 'Moderate',
-          htmlSizeKb: 65,
-          compression: 'none',
-          compressionSavingsKb: 45
-        },
-        resources: { scriptsCount: 12, renderBlockingScriptsCount: 4, stylesheetsCount: 5, imagesCount: 15, imagesMissingDimensions: 6 },
-        animationJank: { risk: 'Moderate', nonCompositedProperties: ['width', 'height'], keyframesCount: 4, hasReducedMotion: false },
-        benchmarks: { yourSiteSec: 3.4, industryAverageSec: 1.8, samaxonSec: 0.35 },
-        optimizations: [
-          { title: 'Enable Modern Brotli Compression', estimatedMsSaved: 380, description: 'Assets sent uncompressed increase mobile download times.' },
-          { title: 'Defer 4 Render-Blocking Head Scripts', estimatedMsSaved: 480, description: 'Synchronous scripts in <head> block DOM construction.' }
-        ]
+        error: `${fetchError} Please double-check the URL and try again.`,
       });
     }
 
+    const contentDownloadMs = Math.max(5, totalLoadMs - ttfbMs);
     const headers = response.headers;
     const compression = (headers.get('content-encoding') || 'none').toLowerCase();
+    const cacheControl = headers.get('cache-control') || 'not set';
+    const server = headers.get('server') || 'hidden';
+
     const rawByteLength = Buffer.byteLength(html, 'utf8');
     const htmlSizeKb = Math.round((rawByteLength / 1024) * 10) / 10;
-    const compressionSavingsKb = compression === 'none' ? Math.round(htmlSizeKb * 0.65 * 10) / 10 : 0;
-    const ttfbMs = Math.min(totalLatencyMs, Math.max(45, Math.round(totalLatencyMs * 0.45)));
 
-    const scriptMatches = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>|<script\b[^>]*>/gi) || [];
-    const scriptsCount = scriptMatches.length;
+    const scriptMatches = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>/gi) || [];
+    const totalScripts = scriptMatches.length;
+    const externalScripts = scriptMatches.filter((s) => /\bsrc=/i.test(s)).length;
+    const inlineScripts = Math.max(0, totalScripts - externalScripts);
+    const asyncOrDeferScripts = scriptMatches.filter((s) => /\b(defer|async|type=["']module["'])\b/i.test(s)).length;
 
     const headBlock = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || [])[1] || '';
-    const headScripts = headBlock.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>|<script\b[^>]*>/gi) || [];
-    const renderBlockingScriptsCount = headScripts.filter(s => {
+    const headScripts = headBlock.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>/gi) || [];
+    const renderBlockingScripts = headScripts.filter((s) => {
       const hasSrc = /\bsrc=/i.test(s);
       const isDeferred = /\b(defer|async|type=["']module["'])\b/i.test(s);
       return hasSrc && !isDeferred;
     }).length;
 
     const stylesheetMatches = html.match(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi) || [];
-    const stylesheetsCount = stylesheetMatches.length;
+    const totalStylesheets = stylesheetMatches.length;
+    const inlineStyleBlocks = (html.match(/<style\b[^>]*>/gi) || []).length;
 
     const imgMatches = html.match(/<img\b[^>]*>/gi) || [];
-    const pictureSourceMatches = html.match(/<source\b[^>]*srcset=/gi) || [];
-    const inlineSvgMatches = html.match(/<svg\b[^>]*>/gi) || [];
-    const imagesCount = imgMatches.length > 0 ? imgMatches.length : pictureSourceMatches.length > 0 ? pictureSourceMatches.length : inlineSvgMatches.length;
-    let imagesMissingDimensions = 0;
-    for (const img of imgMatches) {
-      const hasW = /\bwidth=/i.test(img);
-      const hasH = /\bheight=/i.test(img);
-      if (!hasW || !hasH) imagesMissingDimensions++;
-    }
+    const totalImages = imgMatches.length;
+    const lazyImages = imgMatches.filter((img) => /loading=["']lazy["']/i.test(img)).length;
+    const nextGenImages = imgMatches.filter((img) => /\.(webp|avif|svg)(\?|["'\s>])/i.test(img)).length;
+    const imagesMissingDimensions = imgMatches.filter(
+      (img) => !(/\bwidth=/i.test(img) && /\bheight=/i.test(img))
+    ).length;
 
-    const styleMatches = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || [];
-    const combinedStyles = styleMatches.map(s => s.replace(/<\/?style[^>]*>/gi, '')).join('\n');
-    const keyframesCount = (combinedStyles.match(/@keyframes\s+([a-zA-Z0-9_-]+)/gi) || []).length +
-                           (html.match(/animation:\s*[^;]+/gi) || []).length;
-    
-    const expensiveProps = ['width', 'height', 'top', 'left', 'right', 'bottom', 'margin', 'padding'];
-    const nonCompositedProperties: string[] = [];
-    expensiveProps.forEach(prop => {
-      const reg = new RegExp(`(transition|animation)[^;]*\\b${prop}\\b`, 'i');
-      if (reg.test(combinedStyles) || reg.test(html)) {
-        nonCompositedProperties.push(prop);
-      }
-    });
+    const totalFonts = (html.match(/rel=["']preload["'][^>]+as=["']font["']|fonts\.googleapis\.com/gi) || []).length;
+    const preconnectCount = (html.match(/rel=["']preconnect["']/gi) || []).length;
+    const preloadCount = (html.match(/rel=["']preload["']/gi) || []).length;
+    const iframesCount = (html.match(/<iframe\b/gi) || []).length;
+    const domElementsCount = (html.match(/<[a-z][a-z0-9]*\b/gi) || []).length;
+    const totalRequestsEstimate = 1 + externalScripts + totalStylesheets + totalImages + totalFonts + iframesCount;
 
-    const hasReducedMotion = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/i.test(combinedStyles) ||
-                             /@media[^{]+prefers-reduced-motion/i.test(html);
-    
-    const animationRisk: 'Low' | 'Moderate' | 'High' =
-      nonCompositedProperties.length >= 2 ? 'High' :
-      (nonCompositedProperties.length > 0 || keyframesCount > 6) ? 'Moderate' : 'Low';
-
-    const simulatedFcpMs = Math.round(ttfbMs + (renderBlockingScriptsCount * 140) + (stylesheetsCount * 65));
-    const simulatedLcpMs = Math.round(simulatedFcpMs + Math.min(1800, htmlSizeKb * 6) + (imagesCount > 0 ? 250 : 0));
-    const simulatedCls = Math.round((Math.min(0.35, (imagesMissingDimensions * 0.04) + (animationRisk === 'High' ? 0.08 : 0))) * 100) / 100;
-    const inpRisk: 'Low' | 'Moderate' | 'High' = renderBlockingScriptsCount > 4 ? 'High' : renderBlockingScriptsCount > 1 ? 'Moderate' : 'Low';
+    const estimatedFcpMs = Math.round(ttfbMs + renderBlockingScripts * 160 + totalStylesheets * 70 + 120);
+    const estimatedLcpMs = Math.round(estimatedFcpMs + Math.min(1800, htmlSizeKb * 5.5) + (totalImages > 0 ? 220 : 80));
+    const estimatedDomInteractiveMs = Math.round(ttfbMs + contentDownloadMs + renderBlockingScripts * 120 + Math.min(900, domElementsCount * 0.4));
 
     let perfScore = 100;
-    if (ttfbMs > 800) perfScore -= 25;
-    else if (ttfbMs > 400) perfScore -= 12;
+    if (ttfbMs > 1000) perfScore -= 24;
+    else if (ttfbMs > 500) perfScore -= 12;
+    else if (ttfbMs > 300) perfScore -= 5;
 
-    if (simulatedLcpMs > 2500) perfScore -= 20;
-    else if (simulatedLcpMs > 1500) perfScore -= 10;
+    if (estimatedLcpMs > 3000) perfScore -= 22;
+    else if (estimatedLcpMs > 2000) perfScore -= 12;
+    else if (estimatedLcpMs > 1200) perfScore -= 5;
 
-    if (renderBlockingScriptsCount > 3) perfScore -= 15;
-    else if (renderBlockingScriptsCount > 0) perfScore -= 8;
+    if (renderBlockingScripts > 3) perfScore -= 16;
+    else if (renderBlockingScripts > 0) perfScore -= 8;
 
-    if (compression === 'none') perfScore -= 15;
-    if (imagesMissingDimensions > 3) perfScore -= 10;
-    if (animationRisk === 'High') perfScore -= 8;
+    if (compression === 'none') perfScore -= 12;
+    if (imagesMissingDimensions > 3) perfScore -= 8;
+    if (domElementsCount > 1500) perfScore -= 8;
+    if (htmlSizeKb > 150) perfScore -= 8;
 
-    perfScore = Math.max(25, Math.min(100, perfScore));
-    const grade = perfScore >= 90 ? 'A+' : perfScore >= 80 ? 'A' : perfScore >= 70 ? 'B' : perfScore >= 60 ? 'C' : perfScore >= 50 ? 'D' : 'F';
+    perfScore = Math.max(20, Math.min(100, perfScore));
+    const { grade, verdict } = getGradeAndVerdict(perfScore);
 
-    const optimizations: Array<{ title: string; estimatedMsSaved: number; description: string; priority: 'high' | 'medium' | 'low' }> = [];
+    const recommendations: Array<{
+      severity: 'high' | 'medium' | 'passed';
+      title: string;
+      impact: string;
+      description: string;
+      fix: string;
+    }> = [];
+
+    if (ttfbMs <= 400) {
+      recommendations.push({
+        severity: 'passed',
+        title: `Fast Server Response (${ttfbMs} ms)`,
+        impact: 'Healthy',
+        description: 'Your server started sending the page quickly, helping visitors see content right away.',
+        fix: 'Keep edge caching and CDN routing enabled to stay under 400 ms.',
+      });
+    } else {
+      recommendations.push({
+        severity: ttfbMs > 800 ? 'high' : 'medium',
+        title: `Slow Server Response (${ttfbMs} ms TTFB)`,
+        impact: `Save ~${Math.round(ttfbMs * 0.55)} ms`,
+        description: 'Visitors wait longer before the browser even starts drawing your page.',
+        fix: 'Serve HTML from a global edge CDN cache and trim slow server-side database queries.',
+      });
+    }
+
     if (compression === 'none') {
-      optimizations.push({
-        title: 'Enable Brotli or Gzip Data Compression',
-        estimatedMsSaved: Math.round(htmlSizeKb * 4),
-        description: `Saving ~${compressionSavingsKb} KB by enabling Brotli compression reduces wireless latency.`,
-        priority: 'high'
+      recommendations.push({
+        severity: 'high',
+        title: 'Enable Brotli or Gzip Compression',
+        impact: `Save ~${Math.round(htmlSizeKb * 0.65)} KB`,
+        description: 'This HTML page arrived uncompressed, making mobile downloads heavier than needed.',
+        fix: 'Turn on Brotli (or Gzip) compression on your hosting provider or CDN.',
+      });
+    } else {
+      recommendations.push({
+        severity: 'passed',
+        title: `Compression Enabled (${compression})`,
+        impact: 'Healthy',
+        description: 'The server compresses HTML responses to speed up downloads on mobile networks.',
+        fix: 'No change needed — Brotli/Gzip is working.',
       });
     }
-    if (renderBlockingScriptsCount > 0) {
-      optimizations.push({
-        title: `Defer ${renderBlockingScriptsCount} Render-Blocking <head> Scripts`,
-        estimatedMsSaved: renderBlockingScriptsCount * 140,
-        description: 'Add "defer" or "async" to scripts in <head> so HTML parsing completes without delays.',
-        priority: 'high'
+
+    if (renderBlockingScripts > 0) {
+      recommendations.push({
+        severity: renderBlockingScripts > 2 ? 'high' : 'medium',
+        title: `Defer ${renderBlockingScripts} Render-Blocking Script${renderBlockingScripts === 1 ? '' : 's'}`,
+        impact: `Save ~${renderBlockingScripts * 150} ms`,
+        description: 'Scripts loaded synchronously inside <head> pause the page from rendering.',
+        fix: 'Add the "defer" or "async" attribute to non-critical scripts, or use type="module".',
+      });
+    } else {
+      recommendations.push({
+        severity: 'passed',
+        title: 'No Render-Blocking Scripts in <head>',
+        impact: 'Healthy',
+        description: 'Scripts do not pause initial HTML painting.',
+        fix: 'Keep using deferred or module scripts for fast startup.',
       });
     }
+
     if (imagesMissingDimensions > 0) {
-      optimizations.push({
-        title: `Specify Explicit Width & Height on ${imagesMissingDimensions} Images`,
-        estimatedMsSaved: 120,
-        description: 'Explicit aspect ratios eliminate Cumulative Layout Shift (CLS) as images load.',
-        priority: 'medium'
+      recommendations.push({
+        severity: 'medium',
+        title: `Add Width & Height to ${imagesMissingDimensions} Image${imagesMissingDimensions === 1 ? '' : 's'}`,
+        impact: 'Better Stability',
+        description: 'Missing image dimensions can cause text and buttons to jump while images load.',
+        fix: 'Set explicit width/height attributes or CSS aspect-ratio classes on every <img>.',
       });
     }
-    if (nonCompositedProperties.length > 0) {
-      optimizations.push({
-        title: `Hardware-Accelerate CSS Transitions (${nonCompositedProperties.slice(0, 3).join(', ')})`,
-        estimatedMsSaved: 160,
-        description: 'Switch layout property animations to GPU transforms: translate3d() and opacity.',
-        priority: 'medium'
+
+    if (totalImages > 0 && nextGenImages < totalImages) {
+      recommendations.push({
+        severity: 'medium',
+        title: 'Convert Remaining Images to WebP or AVIF',
+        impact: 'Smaller Payload',
+        description: `${totalImages - nextGenImages} of ${totalImages} images use older formats that load slower on mobile.`,
+        fix: 'Export hero and card images as optimized WebP or AVIF files.',
       });
     }
-    if (ttfbMs > 500) {
-      optimizations.push({
-        title: 'Implement Edge CDN Caching (Cloudflare / Cloud Run CDN)',
-        estimatedMsSaved: Math.round(ttfbMs * 0.6),
-        description: 'Serving static HTML cache directly from edge nodes brings TTFB below 100ms.',
-        priority: 'high'
+
+    if (domElementsCount > 1500) {
+      recommendations.push({
+        severity: 'medium',
+        title: `Large Page Structure (${domElementsCount} Elements)`,
+        impact: 'Smoother Scrolling',
+        description: 'Very large DOM trees take longer for phones to lay out and scroll smoothly.',
+        fix: 'Simplify nested wrapper divs and lazy-render off-screen sections.',
       });
     }
 
@@ -230,48 +262,52 @@ export default async function handler(req: any, res: any) {
       success: true,
       reachable: true,
       url: targetUrl,
+      finalUrl: response.url || targetUrl,
       hostname: parsedUrl.hostname,
       statusCode: response.status,
-      scores: {
-        performance: perfScore,
-        ttfb: ttfbMs < 300 ? 95 : ttfbMs < 600 ? 80 : 55,
-        payload: htmlSizeKb < 50 ? 95 : htmlSizeKb < 150 ? 80 : 55,
-        renderBlocking: renderBlockingScriptsCount === 0 ? 100 : renderBlockingScriptsCount <= 2 ? 75 : 45
-      },
+      timestamp: new Date().toISOString(),
+      performanceScore: perfScore,
       grade,
-      metrics: {
+      verdict,
+      timings: {
         ttfbMs,
-        totalLatencyMs,
-        simulatedFcpMs,
-        simulatedLcpMs,
-        simulatedCls,
-        inpRisk,
+        contentDownloadMs,
+        totalLoadMs,
+        estimatedFcpMs,
+        estimatedLcpMs,
+        estimatedDomInteractiveMs,
+      },
+      payload: {
         htmlSizeKb,
         compression,
-        compressionSavingsKb
+        cacheControl,
+        server,
+        totalRequestsEstimate,
+        domElementsCount,
       },
       resources: {
-        scriptsCount,
-        renderBlockingScriptsCount,
-        stylesheetsCount,
-        imagesCount,
-        imagesMissingDimensions
+        totalScripts,
+        externalScripts,
+        inlineScripts,
+        renderBlockingScripts,
+        asyncOrDeferScripts,
+        totalStylesheets,
+        inlineStyleBlocks,
+        totalImages,
+        lazyImages,
+        nextGenImages,
+        imagesMissingDimensions,
+        totalFonts,
+        preconnectCount,
+        preloadCount,
+        iframesCount,
       },
-      animationJank: {
-        risk: animationRisk,
-        nonCompositedProperties,
-        keyframesCount,
-        hasReducedMotion
-      },
-      benchmarks: {
-        yourSiteSec: Math.round((simulatedLcpMs / 1000) * 100) / 100,
-        industryAverageSec: 1.8,
-        samaxonSec: 0.35
-      },
-      optimizations
+      recommendations,
     });
-
-  } catch (err: any) {
-    return res.status(500).json({ success: false, error: 'Internal system error running speed check.' });
+  } catch {
+    return res.status(500).json({
+      success: false,
+      error: 'Something went wrong while testing this website. Please try again in a moment.',
+    });
   }
 }

@@ -27,6 +27,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { trackToolUsage } from '../../utils/analytics';
+import { safeParseJsonResponse } from '../../utils/friendlyError';
 import { useAnimatedCounter } from '../../utils/motion';
 import RollingNumber from '../ui/RollingNumber';
 import SlidingPillTrack from '../ui/SlidingPillTrack';
@@ -490,8 +491,9 @@ export default function SeoGeoAeoResearchTool() {
         body: JSON.stringify({ url: normalizedUrl }),
       });
 
-      if (res.ok) {
-        const data = await res.json();
+      const parsed = await safeParseJsonResponse<any>(res);
+      if (parsed.ok && parsed.data && parsed.data.success !== false) {
+        const data = parsed.data;
         const synthesized = [
           `title: ${data?.metadata?.title || data?.serpPreview?.title || normalizedUrl}`,
           `meta description: ${

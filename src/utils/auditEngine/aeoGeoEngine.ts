@@ -8,7 +8,7 @@
  * Evaluates real technical capabilities, semantic markup, and crawl accessibility.
  */
 
-import { AeoData, GeoData, AuditFinding, SchemaJsonLdItem, AuditEvaluationCheck } from './types';
+import type { AeoData, GeoData, AuditFinding, SchemaJsonLdItem, AuditEvaluationCheck } from './types.js';
 
 interface AeoGeoInput {
   rawHtml: string;

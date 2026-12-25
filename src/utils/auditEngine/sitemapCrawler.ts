@@ -6,8 +6,8 @@
  * Strictly Real Evidence - Zero Fabricated Data
  */
 
-import { ScannedSubpageHealth } from './types';
-import { isPrivateOrLocalHost } from './urlValidator';
+import type { ScannedSubpageHealth } from './types.js';
+import { isPrivateOrLocalHost } from './urlValidator.js';
 
 export interface SitemapAuditResult {
   checked: boolean;

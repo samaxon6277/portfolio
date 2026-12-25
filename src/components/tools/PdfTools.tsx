@@ -83,7 +83,7 @@ export default function PdfTools() {
       setCurrentFile(file);
 
       setLoadingProgress('Parsing pages and generating previews...');
-      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+      const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
       const pdf = await loadingTask.promise;
       const count = pdf.numPages;
 
@@ -147,7 +147,7 @@ export default function PdfTools() {
           continue;
         }
         const buffer = await file.arrayBuffer();
-        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) });
         const pdf = await loadingTask.promise;
         newItems.push({
           id: `merge-${Date.now()}-${Math.random()}`,
@@ -270,7 +270,7 @@ export default function PdfTools() {
 
     setIsProcessing(true);
     try {
-      const originalPdfDoc = await PDFDocument.load(pdfRawBytes);
+      const originalPdfDoc = await PDFDocument.load(pdfRawBytes.slice(0));
       const newPdfDoc = await PDFDocument.create();
 
       for (const p of exportPages) {
@@ -343,7 +343,7 @@ export default function PdfTools() {
       }
 
       setIsProcessing(true);
-      const originalPdfDoc = await PDFDocument.load(pdfRawBytes);
+      const originalPdfDoc = await PDFDocument.load(pdfRawBytes.slice(0));
       const newPdfDoc = await PDFDocument.create();
 
       for (const idx of targetIndices) {
@@ -407,7 +407,7 @@ export default function PdfTools() {
       const mergedPdf = await PDFDocument.create();
 
       for (const item of mergeFiles) {
-        const doc = await PDFDocument.load(item.pdfBytes);
+        const doc = await PDFDocument.load(item.pdfBytes.slice(0));
         const copiedPages = await mergedPdf.copyPages(doc, doc.getPageIndices());
         copiedPages.forEach(p => mergedPdf.addPage(p));
       }

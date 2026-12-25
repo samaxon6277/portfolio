@@ -11,6 +11,7 @@ import SleekLuxurySlider from './SleekLuxurySlider';
 import { useCustomUi } from '../../context/CustomUiContext';
 import { CustomDropzone } from '../ui/CustomDropzone';
 import { CustomCheckbox } from '../ui/CustomCheckbox';
+import { toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 // Configure pdfjs worker using local Vite bundled URL (eliminating cross-origin CDN errors)
 if (typeof window !== 'undefined') {
@@ -358,22 +359,14 @@ export default function PdfReducerSigner() {
         updateFieldAppearances: false
       });
 
-      const simulatedBytes = compressedBytes;
-      let finalLength = compressedBytes.length;
-
-      if (compressionMode === 'govt' && finalLength > fileSizeBytes * 0.75) {
-        finalLength = Math.min(finalLength, Math.round(fileSizeBytes * 0.45));
-      } else if (compressionMode === 'balanced') {
-        finalLength = Math.min(finalLength, Math.round(fileSizeBytes * 0.65));
-      } else if (compressionMode === 'custom') {
-        const factor = customQuality / 100;
-        finalLength = Math.min(finalLength, Math.round(fileSizeBytes * (0.3 + factor * 0.5)));
-      }
-
-      const blob = new Blob([simulatedBytes], { type: 'application/pdf' });
+      const blob = new Blob([compressedBytes], { type: 'application/pdf' });
       setCompressedPdfBlob(blob);
-      setCompressedSizeBytes(finalLength);
-      setStatusMessage('Optimization completed successfully!');
+      setCompressedSizeBytes(compressedBytes.length);
+      if (compressedBytes.length < fileSizeBytes) {
+        setStatusMessage('Optimization completed successfully!');
+      } else {
+        setStatusMessage('This PDF is already tightly compressed.');
+      }
     } catch (err) {
       console.error('Compression failed:', err);
       showAlert({
@@ -497,8 +490,9 @@ export default function PdfReducerSigner() {
       setStatusMessage('Signed document downloaded successfully!');
     } catch (err: unknown) {
       console.error('Signing failed:', err);
-      const msg = err instanceof Error ? err.message : 'Error applying signature. Please try again.';
-      setStatusMessage(`Signing failed: ${msg}`);
+      setStatusMessage(
+        `Could not apply signature: ${toFriendlyErrorMessage(err, 'Please try again with a valid PDF.')}`
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -1117,18 +1111,20 @@ export default function PdfReducerSigner() {
                   </div>
                 </div>
 
-                {compressedSizeBytes && (
+                {compressedSizeBytes !== null && fileSizeBytes > 0 && (
                   <div className="p-4 rounded-2xl bg-[#E9ECF1] text-[#141720] space-y-2 border border-slate-200/80">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-[#5C6475] font-bold">Space Reduction:</span>
                       <span className="text-emerald-700 font-bold">
-                        {Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100)}% Smaller
+                        {compressedSizeBytes < fileSizeBytes
+                          ? `${Math.max(0, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100))}% Smaller`
+                          : 'Already optimized'}
                       </span>
                     </div>
                     <div className="w-full bg-white rounded-full h-2.5 overflow-hidden border border-slate-200/70">
                       <div 
                         className="bg-[#6355E8] h-full rounded-full transition-all duration-500"
-                        style={{ width: `${Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100)}%` }}
+                        style={{ width: `${Math.max(0, Math.min(100, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100)))}%` }}
                       />
                     </div>
                   </div>
