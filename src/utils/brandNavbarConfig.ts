@@ -1,3 +1,9 @@
+import {
+  readSiteSettingFromSupabase,
+  writeSiteSettingToSupabase,
+  uploadBrandLogoToStorage,
+} from './supabaseSiteConfig';
+
 export interface BrandNavbarConfig {
   logoUrl: string;
   brandName: string;
@@ -48,6 +54,10 @@ function isLegacyOrEmptyLogo(url?: unknown): boolean {
     trimmed === '/assets/brand/samaxon-logo.webp' ||
     trimmed.length <= 4
   );
+}
+
+export function isBase64DataUrl(url?: unknown): boolean {
+  return typeof url === 'string' && url.trim().startsWith('data:');
 }
 
 export function normalizeBrandNavbarConfig(raw?: Partial<BrandNavbarConfig> | null): BrandNavbarConfig {
@@ -156,7 +166,6 @@ export function syncFaviconWithLogo(logoUrl?: string): void {
     return;
   }
   iconLinks.forEach((link) => {
-    // Only override icon hrefs when a custom logo or explicit default is set
     if (!isLegacyOrEmptyLogo(logoUrl) && !href.endsWith('/samaxon-logo.webp?v=5')) {
       link.href = href;
     } else if (link.getAttribute('type') === 'image/png') {
@@ -168,12 +177,12 @@ export function syncFaviconWithLogo(logoUrl?: string): void {
 export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavbarConfig {
   const normalized = normalizeBrandNavbarConfig({
     ...config,
-    updatedAt: new Date().toISOString(),
+    updatedAt: config.updatedAt || new Date().toISOString(),
   });
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      // Mirror logoUrl into samaxon_website_settings so legacy consumers stay aligned
+      // Mirror logoUrl into samaxon_website_settings cache so legacy consumers stay aligned
       try {
         const wsRaw = localStorage.getItem('samaxon_website_settings');
         if (wsRaw) {
@@ -196,23 +205,20 @@ export function setLocalBrandNavbarConfig(config: BrandNavbarConfig): BrandNavba
 }
 
 export async function fetchBrandNavbarConfigFromSupabase(): Promise<BrandNavbarConfig> {
+  const remote = await readSiteSettingFromSupabase<Partial<BrandNavbarConfig>>('brand', {
+    apiPath: '/api/site-config/brand',
+  });
+  if (remote.found && remote.data) {
+    const normalized = normalizeBrandNavbarConfig(remote.data);
+    setLocalBrandNavbarConfig(normalized);
+    return normalized;
+  }
   const local = getBrandNavbarConfig();
   syncFaviconWithLogo(local.logoUrl);
-  try {
-    const res = await fetch('/api/site-config/brand');
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const json = await res.json();
-      if (json && json.data) {
-        const normalized = normalizeBrandNavbarConfig(json.data);
-        setLocalBrandNavbarConfig(normalized);
-        return normalized;
-      }
-    }
-  } catch {
-    // Fallback to localStorage silently (no 404 console noise from missing site_settings table)
-  }
   return local;
 }
+
+export { uploadBrandLogoToStorage };
 
 export async function saveBrandNavbarConfigToSupabase(
   config: BrandNavbarConfig
@@ -223,38 +229,44 @@ export async function saveBrandNavbarConfigToSupabase(
   persistedToSupabase: boolean;
   errorMessage?: string;
 }> {
-  const normalized = setLocalBrandNavbarConfig(config);
+  const normalized = normalizeBrandNavbarConfig({
+    ...config,
+    updatedAt: new Date().toISOString(),
+  });
 
-  try {
-    const res = await fetch('/api/site-config/brand', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(normalized),
-    });
-
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      return {
-        success: true,
-        config: normalized,
-        syncedToCloud: true,
-        persistedToSupabase: true,
-      };
-    }
-
+  if (isBase64DataUrl(normalized.logoUrl)) {
     return {
-      success: true,
+      success: false,
       config: normalized,
       syncedToCloud: false,
       persistedToSupabase: false,
-      errorMessage: 'Saved locally (server config endpoint pending restart).',
-    };
-  } catch (err: any) {
-    return {
-      success: true,
-      config: normalized,
-      syncedToCloud: false,
-      persistedToSupabase: false,
-      errorMessage: err?.message || 'Saved locally (offline fallback active).',
+      errorMessage:
+        'Logo must be uploaded to Supabase Storage (samaxon-media bucket) first so its public URL is saved instead of base64.',
     };
   }
+
+  const result = await writeSiteSettingToSupabase<BrandNavbarConfig>('brand', normalized, {
+    extraField: 'brand',
+    logoUrl: normalized.logoUrl,
+    siteName: normalized.brandName,
+    apiPath: '/api/site-config/brand',
+  });
+
+  if (result.savedToServer) {
+    setLocalBrandNavbarConfig(normalized);
+    return {
+      success: true,
+      config: normalized,
+      syncedToCloud: true,
+      persistedToSupabase: true,
+    };
+  }
+
+  return {
+    success: false,
+    config: normalized,
+    syncedToCloud: false,
+    persistedToSupabase: false,
+    errorMessage: result.errorMessage || 'Could not save Brand & Logo configuration to Supabase.',
+  };
 }

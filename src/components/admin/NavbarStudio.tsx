@@ -25,6 +25,8 @@ import {
   getBrandNavbarConfig,
   fetchBrandNavbarConfigFromSupabase,
   saveBrandNavbarConfigToSupabase,
+  uploadBrandLogoToStorage,
+  isBase64DataUrl,
 } from '../../utils/brandNavbarConfig';
 import CustomDropzone from '../ui/CustomDropzone';
 
@@ -110,26 +112,34 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
     }
   };
 
-  const handleLogoFileSelect = (file: File) => {
+  const handleLogoFileSelect = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
       showToast('Logo image must be under 2MB for instant navbar rendering.', 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const dataUrl = ev.target?.result as string;
-      if (dataUrl) {
-        setConfig((prev) => ({
-          ...prev,
-          logoUrl: dataUrl,
-          offsetX: 0,
-          offsetY: 0,
-          logoZoom: 1,
-        }));
-        showToast('Custom brand logo loaded into live preview. Click "Save & Publish Live" to push to site.');
+    setIsSaving(true);
+    try {
+      const upload = await uploadBrandLogoToStorage(file);
+      if (!upload.success || !upload.publicUrl) {
+        showToast(
+          upload.errorMessage || 'Failed to upload logo to Supabase Storage (samaxon-media).',
+          'error'
+        );
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      setConfig((prev) => ({
+        ...prev,
+        logoUrl: upload.publicUrl!,
+        offsetX: 0,
+        offsetY: 0,
+        logoZoom: 1,
+      }));
+      showToast('Logo uploaded to Supabase Storage! Click "Save & Publish Live" to save across all pages.');
+    } catch (err: any) {
+      showToast(err?.message || 'Logo upload failed.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAutoCenterReset = () => {
@@ -161,15 +171,25 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
   };
 
   const handleSaveAndPublish = async () => {
+    if (isBase64DataUrl(config.logoUrl)) {
+      showToast(
+        'Please upload the logo image again so it stores in Supabase Storage (samaxon-media) instead of browser base64.',
+        'error'
+      );
+      return;
+    }
     setIsSaving(true);
     try {
       const result = await saveBrandNavbarConfigToSupabase(config);
-      setSavedSnapshot(result.config);
-      setConfig(result.config);
       if (result.persistedToSupabase) {
-        showToast('Brand & Navbar configuration published live to Supabase and updated across all pages!');
+        setSavedSnapshot(result.config);
+        setConfig(result.config);
+        showToast('Brand & logo saved to Supabase and published live across all pages!');
       } else {
-        showToast('Brand & Navbar updated live in browser storage (Supabase offline fallback active).');
+        showToast(
+          result.errorMessage || 'Failed to save Brand & Logo configuration to Supabase.',
+          'error'
+        );
       }
     } catch (err: any) {
       showToast(err?.message || 'Failed to publish Brand & Navbar settings.', 'error');

@@ -30,7 +30,9 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
       const data = await supabaseService.getWebsiteAuditLeads();
 
       try {
-        const res = await fetch('/api/admin/audit-leads');
+        const { getAdminAuthHeaders } = await import('../../utils/supabaseSiteConfig');
+        const headers = await getAdminAuthHeaders();
+        const res = await fetch('/api/admin/audit-leads', { headers });
         const json = await res.json();
         if (json.success && Array.isArray(json.leads)) {
           const map = new Map<string, WebsiteAuditLead>();
@@ -95,9 +97,11 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
     try {
       await supabaseService.upsertWebsiteAuditLead(updated);
       try {
+        const { getAdminAuthHeaders } = await import('../../utils/supabaseSiteConfig');
+        const headers = await getAdminAuthHeaders();
         await fetch(`/api/admin/audit-leads/${lead.id}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ status: nextStatus })
         });
       } catch {}
@@ -124,7 +128,9 @@ export default function AuditLeadsTab({ onLeadCountChange }: AuditLeadsTabProps)
         try {
           await supabaseService.deleteWebsiteAuditLead(leadId);
           try {
-            await fetch(`/api/admin/audit-leads/${leadId}`, { method: 'DELETE' });
+            const { getAdminAuthHeaders } = await import('../../utils/supabaseSiteConfig');
+            const headers = await getAdminAuthHeaders();
+            await fetch(`/api/admin/audit-leads/${leadId}`, { method: 'DELETE', headers });
           } catch {}
           setLeads(prev => prev.filter(l => l.id !== leadId));
           if (selectedLead?.id === leadId) setSelectedLead(null);

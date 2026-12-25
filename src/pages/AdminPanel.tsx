@@ -235,6 +235,14 @@ export default function AdminPanel() {
       } catch {}
 
       try {
+        const { fetchWebsiteSettingsFromSupabase } = await import('../utils/websiteSettingsConfig');
+        const remoteWs = await fetchWebsiteSettingsFromSupabase();
+        if (remoteWs) {
+          setWebsiteSettings((prev: any) => ({ ...prev, ...remoteWs }));
+        }
+      } catch {}
+
+      try {
         analytics.computeStatsFromDatabase(
           rawEvents || [],
           rawCrawlers || [],
@@ -614,13 +622,19 @@ export default function AdminPanel() {
     setMediaAssets(nextMedia);
   };
 
-  const handleUpdateWebsiteSettings = (nextSettings: any) => {
+  const handleUpdateWebsiteSettings = async (nextSettings: any) => {
     setWebsiteSettings(nextSettings);
     try {
-      localStorage.setItem('samaxon_website_settings', JSON.stringify(nextSettings));
-      window.dispatchEvent(new Event('samaxon_website_settings_updated'));
-    } catch (e) {
-      logger.warn('Failed to save website settings to localStorage:', e);
+      const { saveWebsiteSettingsToSupabase } = await import('../utils/websiteSettingsConfig');
+      const res = await saveWebsiteSettingsToSupabase(nextSettings);
+      if (!res.savedToServer) {
+        showToast(res.errorMessage || 'Could not save website settings to Supabase.', 'error');
+      } else {
+        showToast('Website settings saved to Supabase.', 'success');
+      }
+    } catch (e: any) {
+      logger.warn('Failed to save website settings to Supabase:', e);
+      showToast(e?.message || 'Failed to save website settings to Supabase.', 'error');
     }
   };
 

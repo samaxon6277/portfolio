@@ -172,11 +172,162 @@ export default function Home() {
   const heroContentOpacity = useTransform(scrollYProgress, [0, 0.9, 1], [1, disableParallax ? 1 : 0.88, disableParallax ? 1 : 0.72]);
   const wordmarkParallaxY = useTransform(scrollYProgress, [0, 1], [0, disableParallax ? 0 : 20]);
 
-  // Pure native compositor scrolling across desktop, tablet & mobile — zero snap jolt, zero wheel hijacking
+  // Unified gentle hero settle — copies the exact phone behaviour onto desktop & tablet
+  // 1. Pure native compositor scrolling during input (ZERO e.preventDefault, ZERO wheel/key hijacking, ZERO harsh CSS snap)
+  // 2. Only after scrolling stops (debounced + scrollend), gently glides to 0 or heroH via native window.scrollTo({ behavior: 'smooth' })
+  // 3. Strictly scoped to 0 < scrollY < heroH so the rest of the page scrolls completely freely
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (prefersReduced || typeof window === 'undefined') return;
+
     document.documentElement.classList.remove('sx-home-snap');
-  }, []);
+
+    let settleTimer = 0;
+    let settleClearTimer = 0;
+    let isTouching = false;
+    let isPointerDown = false;
+    let isSettling = false;
+    let lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    let lastDirection: 'down' | 'up' = 'down';
+    let cachedHeroH = 0;
+
+    const measureHeroHeight = () => {
+      const el = heroWrapRef.current;
+      cachedHeroH = el ? Math.round(el.getBoundingClientRect().height) : window.innerHeight || 0;
+      return cachedHeroH;
+    };
+
+    measureHeroHeight();
+
+    const hasOpenDialog = () => Boolean(document.querySelector('[role="dialog"]'));
+
+    const clearSettleTimers = () => {
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(settleClearTimer);
+    };
+
+    const settleIfHalfway = () => {
+      if (isTouching || isPointerDown || isSettling || hasOpenDialog()) return;
+      const heroH = cachedHeroH || measureHeroHeight();
+      if (heroH <= 0) return;
+
+      const curY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (curY > 6 && curY < heroH - 2) {
+        const ratio = curY / heroH;
+        const target =
+          lastDirection === 'down'
+            ? ratio >= 0.14
+              ? heroH
+              : 0
+            : ratio <= 0.86
+            ? 0
+            : heroH;
+
+        if (Math.abs(target - curY) <= 2) return;
+
+        isSettling = true;
+        window.clearTimeout(settleClearTimer);
+        window.scrollTo({ top: target, behavior: 'smooth' });
+        settleClearTimer = window.setTimeout(() => {
+          isSettling = false;
+          lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        }, 900);
+      }
+    };
+
+    const scheduleSettle = (delayMs: number) => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settleIfHalfway, delayMs);
+    };
+
+    // Passive input listeners — NEVER preventDefault, NEVER fight user momentum or scrollbar drag
+    const handleTouchStart = () => {
+      isTouching = true;
+      isSettling = false;
+      clearSettleTimers();
+    };
+
+    const handleTouchEnd = () => {
+      isTouching = false;
+      scheduleSettle(300);
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      // Track active mouse/scrollbar drag so we never pull the scrollbar while user holds it
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+        isPointerDown = true;
+        isSettling = false;
+        clearSettleTimers();
+      }
+    };
+
+    const handlePointerUp = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      scheduleSettle(180);
+    };
+
+    const handleWheelPassive = () => {
+      // Allow user wheel/trackpad to immediately take over if a gentle settle was gliding
+      if (isSettling) {
+        isSettling = false;
+        window.clearTimeout(settleClearTimer);
+      }
+      scheduleSettle(220);
+    };
+
+    const handleScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y > lastScrollY + 1) lastDirection = 'down';
+      else if (y < lastScrollY - 1) lastDirection = 'up';
+      lastScrollY = y;
+
+      if (isSettling || isTouching || isPointerDown || hasOpenDialog()) return;
+
+      // Exact phone timing (260ms) on touch; matching gentle settle (220ms) on desktop/tablet
+      scheduleSettle(isTouchDevice ? 260 : 220);
+    };
+
+    const handleScrollEnd = () => {
+      window.clearTimeout(settleTimer);
+      if (isSettling) {
+        isSettling = false;
+        window.clearTimeout(settleClearTimer);
+        return;
+      }
+      settleIfHalfway();
+    };
+
+    const handleOrientationOrResize = () => {
+      measureHeroHeight();
+    };
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    window.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp, { passive: true });
+    window.addEventListener('pointercancel', handlePointerUp, { passive: true });
+    window.addEventListener('wheel', handleWheelPassive, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scrollend', handleScrollEnd as EventListener, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationOrResize, { passive: true });
+    window.addEventListener('resize', handleOrientationOrResize, { passive: true });
+
+    return () => {
+      clearSettleTimers();
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('wheel', handleWheelPassive);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scrollend', handleScrollEnd as EventListener);
+      window.removeEventListener('orientationchange', handleOrientationOrResize);
+      window.removeEventListener('resize', handleOrientationOrResize);
+    };
+  }, [prefersReduced, isTouchDevice]);
 
   const capabilityItems = [
     'Hospitality & Resorts',

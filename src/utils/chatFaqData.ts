@@ -431,33 +431,74 @@ export function getLocalChatConfig(): ChatConfig {
 }
 
 export async function fetchChatConfig(): Promise<ChatConfig> {
-  try {
-    const res = await fetch('/api/chat-config');
-    if (res.ok) {
-      const json = await res.json();
-      if (json && json.config && typeof json.config.enabled === 'boolean' && Array.isArray(json.config.faqs)) {
-        try {
-          localStorage.setItem(CHAT_CONFIG_STORAGE_KEY, JSON.stringify(json.config));
-        } catch {}
-        return json.config;
-      }
-    }
-  } catch {}
+  const { readSiteSettingFromSupabase } = await import('./supabaseSiteConfig');
+  const remote = await readSiteSettingFromSupabase<Partial<ChatConfig>>('chat_config', {
+    dedicatedTable: 'chat_config',
+    dedicatedRowId: 'default',
+    apiPath: '/api/chat-config',
+  });
+  if (
+    remote.found &&
+    remote.data &&
+    typeof remote.data.enabled === 'boolean' &&
+    Array.isArray(remote.data.faqs)
+  ) {
+    const merged: ChatConfig = { ...DEFAULT_CHAT_CONFIG, ...remote.data };
+    try {
+      localStorage.setItem(CHAT_CONFIG_STORAGE_KEY, JSON.stringify(merged));
+    } catch {}
+    return merged;
+  }
   return getLocalChatConfig();
 }
 
-export async function saveChatConfig(config: ChatConfig): Promise<ChatConfig> {
+export async function saveChatConfig(config: ChatConfig): Promise<{
+  success: boolean;
+  config: ChatConfig;
+  savedToServer: boolean;
+  errorMessage?: string;
+}> {
+  const { writeSiteSettingToSupabase } = await import('./supabaseSiteConfig');
+  const { supabase, isSupabaseConfigured } = await import('./supabase');
   const next: ChatConfig = { ...config, updatedAt: new Date().toISOString() };
-  try {
-    localStorage.setItem(CHAT_CONFIG_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(CHAT_CONFIG_UPDATED_EVENT));
-  } catch {}
-  try {
-    await fetch('/api/chat-config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(next),
-    });
-  } catch {}
-  return next;
+
+  const result = await writeSiteSettingToSupabase<ChatConfig>('chat_config', next, {
+    dedicatedTable: 'chat_config',
+    dedicatedRowId: 'default',
+    dedicatedTitle: 'Prepared-Answer Chat Config',
+    apiPath: '/api/chat-config',
+  });
+
+  if (result.savedToServer) {
+    try {
+      localStorage.setItem(CHAT_CONFIG_STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(CHAT_CONFIG_UPDATED_EVENT));
+    } catch {}
+    // Mirror FAQ array into samaxon_chat_faqs table as well (best-effort)
+    if (isSupabaseConfigured) {
+      try {
+        await supabase.from('samaxon_chat_faqs').upsert(
+          {
+            id: 'all_faqs',
+            key: 'faqs',
+            title: 'Chat FAQ Entries',
+            value: next.faqs,
+            data: next.faqs,
+            config: { enabled: next.enabled, count: next.faqs.length },
+            is_published: next.enabled,
+            is_active: next.enabled,
+            updated_at: next.updatedAt,
+          },
+          { onConflict: 'id' }
+        );
+      } catch {}
+    }
+  }
+
+  return {
+    success: result.savedToServer,
+    config: next,
+    savedToServer: result.savedToServer,
+    errorMessage: result.errorMessage,
+  };
 }

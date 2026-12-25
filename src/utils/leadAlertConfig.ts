@@ -1,3 +1,8 @@
+import {
+  readSiteSettingFromSupabase,
+  writeSiteSettingToSupabase,
+} from './supabaseSiteConfig';
+
 export interface LeadAlertConfig {
   enabled: boolean;
   destinationEmail: string;
@@ -35,6 +40,14 @@ export const DEFAULT_LEAD_ALERT_CONFIG: LeadAlertConfig = {
   updatedAt: new Date().toISOString(),
 };
 
+const DEFAULT_CHANNELS: LeadAlertChannelStatus = {
+  inAdminRealtime: true,
+  whatsAppOneTap: true,
+  emailResendConfigured: false,
+  telegramConfigured: false,
+  webhookConfigured: false,
+};
+
 export function getLocalLeadAlertConfig(): LeadAlertConfig {
   if (typeof window === 'undefined') return DEFAULT_LEAD_ALERT_CONFIG;
   try {
@@ -51,51 +64,70 @@ export async function fetchLeadAlertConfig(): Promise<{
   config: LeadAlertConfig;
   channels: LeadAlertChannelStatus;
 }> {
+  let channels = { ...DEFAULT_CHANNELS };
+
+  // Prefer server endpoint (exposes env channel availability without leaking secrets)
   try {
     const res = await fetch('/api/lead-alerts/config');
-    if (res.ok) {
+    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
       const json = await res.json();
-      if (json && json.config) {
+      if (json?.channels) {
+        channels = { ...DEFAULT_CHANNELS, ...json.channels };
+      }
+      if (json?.config) {
+        const merged = { ...DEFAULT_LEAD_ALERT_CONFIG, ...json.config };
         try {
-          localStorage.setItem(LEAD_ALERT_STORAGE_KEY, JSON.stringify(json.config));
+          localStorage.setItem(LEAD_ALERT_STORAGE_KEY, JSON.stringify(merged));
         } catch {}
-        return {
-          config: { ...DEFAULT_LEAD_ALERT_CONFIG, ...json.config },
-          channels: json.channels || {
-            inAdminRealtime: true,
-            whatsAppOneTap: true,
-            emailResendConfigured: false,
-            telegramConfigured: false,
-            webhookConfigured: false,
-          },
-        };
+        return { config: merged, channels };
       }
     }
-  } catch {}
-  return {
-    config: getLocalLeadAlertConfig(),
-    channels: {
-      inAdminRealtime: true,
-      whatsAppOneTap: true,
-      emailResendConfigured: false,
-      telegramConfigured: false,
-      webhookConfigured: false,
-    },
-  };
+  } catch {
+    // Fall back to Supabase read below
+  }
+
+  const remote = await readSiteSettingFromSupabase<Partial<LeadAlertConfig>>('lead_alert_config', {
+    dedicatedTable: 'lead_alert_config',
+    dedicatedRowId: 'default',
+    apiPath: '/api/lead-alerts/config',
+  });
+  if (remote.found && remote.data) {
+    const merged = { ...DEFAULT_LEAD_ALERT_CONFIG, ...remote.data };
+    try {
+      localStorage.setItem(LEAD_ALERT_STORAGE_KEY, JSON.stringify(merged));
+    } catch {}
+    return { config: merged, channels };
+  }
+
+  return { config: getLocalLeadAlertConfig(), channels };
 }
 
-export async function saveLeadAlertConfig(config: LeadAlertConfig): Promise<LeadAlertConfig> {
+export async function saveLeadAlertConfig(config: LeadAlertConfig): Promise<{
+  success: boolean;
+  config: LeadAlertConfig;
+  savedToServer: boolean;
+  errorMessage?: string;
+}> {
   const next: LeadAlertConfig = { ...config, updatedAt: new Date().toISOString() };
-  try {
-    localStorage.setItem(LEAD_ALERT_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event(LEAD_ALERT_UPDATED_EVENT));
-  } catch {}
-  try {
-    await fetch('/api/lead-alerts/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(next),
-    });
-  } catch {}
-  return next;
+  const result = await writeSiteSettingToSupabase<LeadAlertConfig>('lead_alert_config', next, {
+    dedicatedTable: 'lead_alert_config',
+    dedicatedRowId: 'default',
+    dedicatedTitle: 'Lead Alert Preferences',
+    apiPath: '/api/lead-alerts/config',
+    skipDirectClient: true,
+  });
+
+  if (result.savedToServer) {
+    try {
+      localStorage.setItem(LEAD_ALERT_STORAGE_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(LEAD_ALERT_UPDATED_EVENT));
+    } catch {}
+  }
+
+  return {
+    success: result.savedToServer,
+    config: next,
+    savedToServer: result.savedToServer,
+    errorMessage: result.errorMessage,
+  };
 }

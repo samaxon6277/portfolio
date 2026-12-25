@@ -40,11 +40,15 @@ export default function LeadAlertsSection() {
     e.preventDefault();
     setSaving(true);
     try {
-      const saved = await saveLeadAlertConfig(config);
-      setConfig(saved);
-      showToast('Lead alert preferences saved.', 'success');
-    } catch {
-      showToast('Saved locally. Server sync unavailable.', 'warning');
+      const res = await saveLeadAlertConfig(config);
+      setConfig(res.config);
+      if (res.savedToServer) {
+        showToast('Lead alert preferences saved to Supabase.', 'success');
+      } else {
+        showToast(res.errorMessage || 'Could not save lead alert preferences to server.', 'error');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Failed saving lead alert preferences.', 'error');
     } finally {
       setSaving(false);
     }

@@ -4,6 +4,11 @@ import { ALL_SERVICES, ServiceItem } from '../data/services';
 import { PricingPlan, Service } from '../types';
 import { supabaseService } from './supabaseService';
 import { DEFAULT_PRICING } from './defaultData';
+import {
+  ConfigSaveResult,
+  readSiteSettingFromSupabase,
+  writeSiteSettingToSupabase,
+} from './supabaseSiteConfig';
 
 export const SERVICES_UPDATED_EVENT = 'samaxon_services_updated';
 export const PRICING_UPDATED_EVENT = 'samaxon_pricing_updated';
@@ -29,7 +34,6 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
 
   for (const srv of adminServices) {
     if (!srv || !srv.id) continue;
-    // Normalize legacy id alias for #11
     const lookupId = srv.id === 'end-to-end-solutions' ? 'digital-solutions' : srv.id;
     const base = defaultById.get(lookupId);
     if (usedIds.has(lookupId)) continue;
@@ -164,18 +168,32 @@ export function savePricingPlansLocal(plans: PricingPlan[]): PricingPlan[] {
   return sorted;
 }
 
-export async function savePricingPlansEverywhere(plans: PricingPlan[]): Promise<PricingPlan[]> {
-  const sorted = savePricingPlansLocal(plans);
-  try {
-    await fetch('/api/site-config/pricing', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(sorted),
-    });
-  } catch {
-    // Local storage remains live
+export async function fetchPricingPlansFromSupabase(): Promise<PricingPlan[]> {
+  const remote = await readSiteSettingFromSupabase<PricingPlan[]>('pricing', {
+    dedicatedTable: 'pricing_plans',
+    dedicatedRowId: 'active_plans',
+    apiPath: '/api/site-config/pricing',
+  });
+  if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+    return savePricingPlansLocal(remote.data);
   }
-  return sorted;
+  return getStoredPricingPlans();
+}
+
+export async function savePricingPlansEverywhere(
+  plans: PricingPlan[]
+): Promise<ConfigSaveResult<PricingPlan[]>> {
+  const sorted = [...plans].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const result = await writeSiteSettingToSupabase<PricingPlan[]>('pricing', sorted, {
+    dedicatedTable: 'pricing_plans',
+    dedicatedRowId: 'active_plans',
+    dedicatedTitle: 'Active Pricing Plans',
+    apiPath: '/api/site-config/pricing',
+  });
+  if (result.savedToServer) {
+    savePricingPlansLocal(sorted);
+  }
+  return result;
 }
 
 export function useLivePricingPlans(): PricingPlan[] {
@@ -185,17 +203,9 @@ export function useLivePricingPlans(): PricingPlan[] {
     let active = true;
 
     const loadRemote = async () => {
-      try {
-        const res = await fetch('/api/site-config/pricing');
-        if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-          const json = await res.json();
-          if (active && Array.isArray(json?.data) && json.data.length > 0) {
-            savePricingPlansLocal(json.data);
-            setPlans(json.data);
-          }
-        }
-      } catch {
-        // Use localStorage / defaults silently
+      const remotePlans = await fetchPricingPlansFromSupabase();
+      if (active && Array.isArray(remotePlans) && remotePlans.length > 0) {
+        setPlans(remotePlans);
       }
     };
 

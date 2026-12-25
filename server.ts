@@ -21,10 +21,26 @@ import { executeWebsiteAudit } from './src/utils/auditEngine/auditCore';
 import { DEFAULT_CHAT_CONFIG } from './src/utils/chatFaqData';
 import { DEFAULT_LEAD_ALERT_CONFIG } from './src/utils/leadAlertConfig';
 
-// Initialize Supabase Client
-const supabaseUrl = process.env.VITE_SUPABASE_URL || 'https://mgvnebqnzxpxjefxndpi.supabase.co';
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_KXdb80l02Z1UKuVwlh-Ubg_63NoP7UW';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Initialize Supabase Client (strictly from env — prefer server-only service role key)
+const supabaseUrl = (
+  process.env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  ''
+).trim();
+const supabaseKey = (
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  ''
+).trim();
+const isServerSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
+const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabaseKey || 'missing-supabase-env-var',
+  { auth: { autoRefreshToken: false, persistSession: false } }
+);
 
 // Persistent local JSON config files (zero hardcoded secrets)
 const CONFIG_DATA_DIR = path.join(process.cwd(), 'data');
@@ -1175,46 +1191,161 @@ async function startServer() {
     };
   }
 
-  // --- Unified Site Config (Brand Logo, Announcement Bar, Pricing Tiers) ---
-  const SITE_CONFIG_FILE = path.join(CONFIG_DATA_DIR, 'site-config.json');
-  const ALLOWED_SITE_CONFIG_KEYS = new Set(['brand', 'announcement', 'pricing']);
+  // --- Unified Site Config (Brand Logo, Announcement Bar, Pricing Tiers, Website Settings) ---
+  const SITE_CONFIG_META = new Map<
+    string,
+    { dedicatedTable?: string; dedicatedRowId?: string; extraField?: 'brand' | 'settings' }
+  >([
+    ['brand', { extraField: 'brand' }],
+    ['announcement', { dedicatedTable: 'samaxon_announcements', dedicatedRowId: 'primary' }],
+    ['pricing', { dedicatedTable: 'pricing_plans', dedicatedRowId: 'active_plans' }],
+    [
+      'website_settings',
+      { dedicatedTable: 'website_settings', dedicatedRowId: 'default', extraField: 'settings' },
+    ],
+    ['chat_config', { dedicatedTable: 'chat_config', dedicatedRowId: 'default' }],
+  ]);
 
-  app.get('/api/site-config/:key', (req, res) => {
+  const extractRowConfig = (row: any) =>
+    row ? row.value ?? row.brand ?? row.settings ?? row.config ?? row.data ?? row.content ?? null : null;
+
+  app.get('/api/site-config/:key', async (req, res) => {
     const key = String(req.params.key || '').trim();
-    if (!ALLOWED_SITE_CONFIG_KEYS.has(key)) {
+    const meta = SITE_CONFIG_META.get(key);
+    if (!meta) {
       return res.status(404).json({ success: false, error: 'Unknown config key' });
     }
-    const store = readJsonFile<Record<string, any>>(SITE_CONFIG_FILE, {});
-    return res.status(200).json({ success: true, key, data: store[key] ?? null });
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({
+        success: false,
+        error: 'Supabase environment variables are not configured on the server.',
+      });
+    }
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('*')
+        .eq('id', key)
+        .maybeSingle();
+      if (error) {
+        return res.status(500).json({ success: false, error: error.message });
+      }
+      let payload = extractRowConfig(data);
+      if (payload === null && meta.dedicatedTable) {
+        const { data: ded } = await supabase
+          .from(meta.dedicatedTable)
+          .select('*')
+          .eq('id', meta.dedicatedRowId || key)
+          .maybeSingle();
+        payload = extractRowConfig(ded);
+      }
+      return res.status(200).json({ success: true, key, data: payload ?? null });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || 'Failed reading site config.' });
+    }
   });
 
-  app.post('/api/site-config/:key', (req, res) => {
+  app.post('/api/site-config/:key', async (req, res) => {
     const key = String(req.params.key || '').trim();
-    if (!ALLOWED_SITE_CONFIG_KEYS.has(key)) {
+    const meta = SITE_CONFIG_META.get(key);
+    if (!meta) {
       return res.status(404).json({ success: false, error: 'Unknown config key' });
+    }
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({
+        success: false,
+        savedToServer: false,
+        error: 'Supabase environment variables are not configured on the server.',
+      });
     }
     const body = req.body;
     if (body === undefined || body === null || (key === 'pricing' && !Array.isArray(body))) {
       return res.status(400).json({ success: false, error: 'Invalid config payload' });
     }
-    const store = readJsonFile<Record<string, any>>(SITE_CONFIG_FILE, {});
-    store[key] = body;
-    writeJsonFile(SITE_CONFIG_FILE, store);
-    return res.status(200).json({ success: true, key, data: store[key] });
-  });
-
-  // --- Prepared-Answer FAQ Chat Config Endpoints ---
-  app.get('/api/chat-config', (_req, res) => {
-    const stored = readJsonFile(CHAT_CONFIG_FILE, DEFAULT_CHAT_CONFIG);
-    const merged = {
-      ...DEFAULT_CHAT_CONFIG,
-      ...stored,
-      faqs: Array.isArray((stored as any).faqs) ? (stored as any).faqs : DEFAULT_CHAT_CONFIG.faqs,
+    if (key === 'brand' && typeof body.logoUrl === 'string' && body.logoUrl.trim().startsWith('data:')) {
+      return res.status(400).json({
+        success: false,
+        savedToServer: false,
+        error: 'Logo must be uploaded to Supabase Storage (samaxon-media) instead of saving base64.',
+      });
+    }
+    const nowIso = new Date().toISOString();
+    const row: Record<string, any> = {
+      id: key,
+      key,
+      value: body,
+      data: body,
+      updated_at: nowIso,
     };
-    return res.status(200).json({ success: true, config: merged });
+    if (meta.extraField === 'brand') {
+      row.brand = body;
+      if (typeof body.logoUrl === 'string') row.logo_url = body.logoUrl;
+      if (typeof body.brandName === 'string') row.site_name = body.brandName;
+    }
+    if (meta.extraField === 'settings') {
+      row.settings = body;
+      if (typeof body.logoUrl === 'string' && !body.logoUrl.startsWith('data:')) row.logo_url = body.logoUrl;
+      if (typeof body.brandName === 'string') row.site_name = body.brandName;
+    }
+    const { error } = await supabase.from('site_settings').upsert(row, { onConflict: 'id' });
+    if (error) {
+      return res.status(500).json({ success: false, savedToServer: false, error: error.message });
+    }
+    if (meta.dedicatedTable) {
+      try {
+        await supabase.from(meta.dedicatedTable).upsert(
+          {
+            id: meta.dedicatedRowId || key,
+            key,
+            title: key,
+            value: body,
+            data: body,
+            config: body,
+            is_published: true,
+            is_active: true,
+            updated_at: nowIso,
+          },
+          { onConflict: 'id' }
+        );
+      } catch {}
+    }
+    return res.status(200).json({ success: true, savedToServer: true, key, data: body });
   });
 
-  app.post('/api/chat-config', (req, res) => {
+  // --- Prepared-Answer FAQ Chat Config Endpoints (Supabase-backed) ---
+  app.get('/api/chat-config', async (_req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({ success: false, error: 'Supabase is not configured on the server.' });
+    }
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('*')
+        .eq('id', 'chat_config')
+        .maybeSingle();
+      if (error) {
+        return res.status(500).json({ success: false, error: error.message });
+      }
+      const stored = extractRowConfig(data) || {};
+      const merged = {
+        ...DEFAULT_CHAT_CONFIG,
+        ...stored,
+        faqs: Array.isArray((stored as any).faqs) ? (stored as any).faqs : DEFAULT_CHAT_CONFIG.faqs,
+      };
+      return res.status(200).json({ success: true, config: merged, data: merged });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || 'Failed reading chat config.' });
+    }
+  });
+
+  app.post('/api/chat-config', async (req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({
+        success: false,
+        savedToServer: false,
+        error: 'Supabase is not configured on the server.',
+      });
+    }
     const body = req.body || {};
     if (typeof body.enabled !== 'boolean' || !Array.isArray(body.faqs)) {
       return res.status(400).json({ success: false, error: 'Invalid chat configuration payload.' });
@@ -1237,6 +1368,7 @@ async function startServer() {
       priority: typeof f.priority === 'number' ? f.priority : 5,
     })).filter((f: any) => f.question && f.answerEn);
 
+    const nowIso = new Date().toISOString();
     const nextConfig = {
       enabled: body.enabled,
       widgetTitle: sanitizeServerInput(body.widgetTitle, 60) || DEFAULT_CHAT_CONFIG.widgetTitle,
@@ -1248,21 +1380,92 @@ async function startServer() {
       fallbackHinglish: sanitizeServerInput(body.fallbackHinglish, 500) || DEFAULT_CHAT_CONFIG.fallbackHinglish,
       fallbackHi: sanitizeServerInput(body.fallbackHi, 500) || DEFAULT_CHAT_CONFIG.fallbackHi,
       faqs: sanitizedFaqs,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     };
 
-    const ok = writeJsonFile(CHAT_CONFIG_FILE, nextConfig);
-    return res.status(ok ? 200 : 500).json({ success: ok, config: nextConfig });
+    const { error } = await supabase.from('site_settings').upsert(
+      {
+        id: 'chat_config',
+        key: 'chat_config',
+        value: nextConfig,
+        data: nextConfig,
+        updated_at: nowIso,
+      },
+      { onConflict: 'id' }
+    );
+    if (error) {
+      return res.status(500).json({ success: false, savedToServer: false, error: error.message });
+    }
+    try {
+      await supabase.from('chat_config').upsert(
+        {
+          id: 'default',
+          key: 'chat_config',
+          title: 'Prepared-Answer Chat Config',
+          value: nextConfig,
+          data: nextConfig,
+          config: nextConfig,
+          is_published: nextConfig.enabled,
+          is_active: nextConfig.enabled,
+          updated_at: nowIso,
+        },
+        { onConflict: 'id' }
+      );
+      await supabase.from('samaxon_chat_faqs').upsert(
+        {
+          id: 'all_faqs',
+          key: 'faqs',
+          title: 'Chat FAQ Entries',
+          value: sanitizedFaqs,
+          data: sanitizedFaqs,
+          config: { enabled: nextConfig.enabled, count: sanitizedFaqs.length },
+          is_published: nextConfig.enabled,
+          is_active: nextConfig.enabled,
+          updated_at: nowIso,
+        },
+        { onConflict: 'id' }
+      );
+    } catch {}
+    return res.status(200).json({ success: true, savedToServer: true, config: nextConfig, data: nextConfig });
   });
 
-  // --- Lead Alert Configuration & Test Dispatch Endpoints ---
-  app.get('/api/lead-alerts/config', (_req, res) => {
-    const config = { ...DEFAULT_LEAD_ALERT_CONFIG, ...readJsonFile(LEAD_ALERT_CONFIG_FILE, DEFAULT_LEAD_ALERT_CONFIG) };
-    return res.status(200).json({ success: true, config, channels: getLeadAlertChannelStatus() });
+  // --- Lead Alert Configuration & Test Dispatch Endpoints (Supabase-backed) ---
+  app.get('/api/lead-alerts/config', async (_req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({ success: false, error: 'Supabase is not configured on the server.' });
+    }
+    try {
+      const { data } = await supabase
+        .from('lead_alert_config')
+        .select('*')
+        .eq('id', 'default')
+        .maybeSingle();
+      let stored = extractRowConfig(data);
+      if (!stored) {
+        const { data: ss } = await supabase
+          .from('site_settings')
+          .select('*')
+          .eq('id', 'lead_alert_config')
+          .maybeSingle();
+        stored = extractRowConfig(ss);
+      }
+      const config = { ...DEFAULT_LEAD_ALERT_CONFIG, ...(stored && typeof stored === 'object' ? stored : {}) };
+      return res.status(200).json({ success: true, config, channels: getLeadAlertChannelStatus() });
+    } catch (err: any) {
+      return res.status(500).json({ success: false, error: err?.message || 'Failed reading lead alert config.' });
+    }
   });
 
-  app.post('/api/lead-alerts/config', (req, res) => {
+  app.post('/api/lead-alerts/config', async (req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({
+        success: false,
+        savedToServer: false,
+        error: 'Supabase is not configured on the server.',
+      });
+    }
     const body = req.body || {};
+    const nowIso = new Date().toISOString();
     const nextConfig = {
       enabled: body.enabled !== false,
       destinationEmail: sanitizeServerInput(body.destinationEmail, 120) || 'samaxonofficial@gmail.com',
@@ -1273,10 +1476,45 @@ async function startServer() {
       notifyOnAudit: body.notifyOnAudit !== false,
       notifyOnService: body.notifyOnService !== false,
       notifyOnPartner: body.notifyOnPartner !== false,
-      updatedAt: new Date().toISOString(),
+      updatedAt: nowIso,
     };
-    const ok = writeJsonFile(LEAD_ALERT_CONFIG_FILE, nextConfig);
-    return res.status(ok ? 200 : 500).json({ success: ok, config: nextConfig, channels: getLeadAlertChannelStatus() });
+    const { error: ssErr } = await supabase.from('site_settings').upsert(
+      {
+        id: 'lead_alert_config',
+        key: 'lead_alert_config',
+        value: nextConfig,
+        data: nextConfig,
+        updated_at: nowIso,
+      },
+      { onConflict: 'id' }
+    );
+    const { error: dedErr } = await supabase.from('lead_alert_config').upsert(
+      {
+        id: 'default',
+        key: 'lead_alert_config',
+        title: 'Lead Alert Preferences',
+        value: nextConfig,
+        data: nextConfig,
+        config: nextConfig,
+        is_published: false,
+        is_active: nextConfig.enabled,
+        updated_at: nowIso,
+      },
+      { onConflict: 'id' }
+    );
+    if (ssErr && dedErr) {
+      return res.status(500).json({
+        success: false,
+        savedToServer: false,
+        error: dedErr.message || ssErr.message,
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      savedToServer: true,
+      config: nextConfig,
+      channels: getLeadAlertChannelStatus(),
+    });
   });
 
   app.post('/api/lead-alerts/test', async (req, res) => {
@@ -1395,48 +1633,62 @@ async function startServer() {
       }
       persistAuditTicketsBackup();
 
-      // Persist reliably in Supabase's existing `client_inquiries` table (since `audit_leads` table is not provisioned)
+      // Persist directly in Supabase `public.audit_leads` table
       let dbPersisted = false;
-      try {
-        const auditMeta = {
-          ticketNumber: safeTicketNumber,
-          clientName: cleanName,
-          businessName: cleanBusiness,
-          websiteUrl: cleanUrl,
-          auditType: cleanAuditType,
-          overallScore: leadRecord.overall_score,
-          securityScore: leadRecord.security_score,
-          seoScore: leadRecord.seo_score,
-          codeScore: leadRecord.code_score,
-          performanceScore: leadRecord.performance_score,
-          criticalIssuesCount: leadRecord.critical_issues_count,
-          warningIssuesCount: leadRecord.warning_issues_count,
-          topIssues: leadRecord.top_issues,
-          missingKeywords: leadRecord.missing_keywords,
-          animationIssues: leadRecord.animation_issues,
-          internalPages: leadRecord.internal_pages,
-          priority: cleanPriority,
-          status: 'new',
-        };
-        const { error: ciErr } = await supabase.from('client_inquiries').upsert({
-          id: safeId,
-          full_name: cleanName,
-          business_name: cleanBusiness,
-          phone: cleanPhone,
-          whatsapp: cleanPhone,
-          email: cleanEmail,
-          city: cleanUrl,
-          service_required: `Website Audit Fix Request (${safeTicketNumber})`,
-          message: cleanNotes || `Audit fix request for ${cleanUrl}`,
-          status: 'new',
-          priority: cleanPriority === 'urgent_48h' ? 'urgent' : cleanPriority === 'high' ? 'high' : 'medium',
-          notes: `Audit Ticket #${safeTicketNumber}\n__AUDIT_META__:${JSON.stringify(auditMeta)}`,
-          created_at: createdAt,
-        });
-        dbPersisted = !ciErr;
-        if (ciErr) console.warn('Supabase client_inquiries audit upsert error:', ciErr.message);
-      } catch (dbErr) {
-        console.warn('Supabase audit persistence fallback active:', dbErr);
+      let dbErrorMessage: string | undefined;
+      if (!isServerSupabaseConfigured) {
+        dbErrorMessage = 'Supabase environment variables are not configured on the server.';
+      } else {
+        try {
+          const auditMeta = {
+            ticketNumber: safeTicketNumber,
+            clientName: cleanName,
+            businessName: cleanBusiness,
+            email: cleanEmail,
+            phone: cleanPhone,
+            websiteUrl: cleanUrl,
+            auditType: cleanAuditType,
+            overallScore: leadRecord.overall_score,
+            securityScore: leadRecord.security_score,
+            seoScore: leadRecord.seo_score,
+            codeScore: leadRecord.code_score,
+            performanceScore: leadRecord.performance_score,
+            criticalIssuesCount: leadRecord.critical_issues_count,
+            warningIssuesCount: leadRecord.warning_issues_count,
+            topIssues: leadRecord.top_issues,
+            missingKeywords: leadRecord.missing_keywords,
+            animationIssues: leadRecord.animation_issues,
+            internalPages: leadRecord.internal_pages,
+            clientNotes: cleanNotes,
+            priority: cleanPriority,
+            status: 'new',
+            createdAt,
+          };
+          const { error: auditErr } = await supabase.from('audit_leads').upsert(
+            {
+              id: safeId,
+              name: cleanName,
+              email: cleanEmail,
+              phone: cleanPhone,
+              website: cleanUrl,
+              company: cleanBusiness || null,
+              message: cleanNotes || `Audit fix request for ${cleanUrl}`,
+              status: 'new',
+              data: auditMeta,
+              created_at: createdAt,
+              updated_at: createdAt,
+            },
+            { onConflict: 'id' }
+          );
+          dbPersisted = !auditErr;
+          if (auditErr) {
+            dbErrorMessage = auditErr.message;
+            console.warn('Supabase audit_leads upsert error:', auditErr.message);
+          }
+        } catch (dbErr: any) {
+          dbErrorMessage = dbErr?.message || 'Database error saving audit lead.';
+          console.warn('Supabase audit_leads exception:', dbErr);
+        }
       }
 
       const alerts = await dispatchLeadAlerts({
@@ -1451,14 +1703,24 @@ async function startServer() {
         notes: cleanNotes || `Priority: ${cleanPriority} | Score: ${leadRecord.overall_score}/100`,
       });
 
+      if (!dbPersisted) {
+        return res.status(503).json({
+          success: false,
+          ticketNumber: safeTicketNumber,
+          leadId: safeId,
+          dbPersisted: false,
+          error: dbErrorMessage || 'Could not save audit lead to Supabase audit_leads table.',
+        });
+      }
+
       return res.status(200).json({
         success: true,
         ticketNumber: safeTicketNumber,
         leadId: safeId,
-        dbPersisted,
+        dbPersisted: true,
         alerts,
         lead: leadRecord,
-        message: 'Your website audit fix request has been received and queued as an active ticket.'
+        message: 'Your website audit fix request has been saved to audit_leads.'
       });
     } catch (err: any) {
       console.error('Unhandled /api/submit-audit-lead exception:', err);
@@ -1468,81 +1730,95 @@ async function startServer() {
 
   // --- Admin API: Get all audit leads (/api/admin/audit-leads) ---
   app.get('/api/admin/audit-leads', async (_req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({ success: false, error: 'Supabase is not configured on the server.' });
+    }
     try {
-      const map = new Map<string, any>();
-      inMemoryAuditLeads.forEach(l => {
-        if (l && l.id && !deletedAuditLeadIds.has(l.id)) map.set(l.id, l);
+      const { data, error } = await supabase
+        .from('audit_leads')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) {
+        return res.status(500).json({ success: false, error: error.message });
+      }
+      const leads = (data || []).map((row: any) => {
+        const meta = row?.data && typeof row.data === 'object' ? row.data : {};
+        return {
+          id: row.id,
+          ticket_number: meta.ticketNumber || `AUDIT-${String(row.id).slice(-6).toUpperCase()}`,
+          client_name: row.name || meta.clientName || 'Prospect',
+          business_name: row.company || meta.businessName || '',
+          email: row.email || meta.email || '',
+          phone: row.phone || meta.phone || '',
+          website_url: row.website || meta.websiteUrl || '',
+          audit_type: meta.auditType || 'Website Audit (SEO, Speed & Security)',
+          overall_score: Number(meta.overallScore) || 0,
+          security_score: Number(meta.securityScore) || 0,
+          seo_score: Number(meta.seoScore) || 0,
+          code_score: Number(meta.codeScore) || 0,
+          performance_score: Number(meta.performanceScore) || 0,
+          critical_issues_count: Number(meta.criticalIssuesCount) || 0,
+          warning_issues_count: Number(meta.warningIssuesCount) || 0,
+          top_issues: Array.isArray(meta.topIssues) ? meta.topIssues : [],
+          missing_keywords: Array.isArray(meta.missingKeywords) ? meta.missingKeywords : [],
+          animation_issues: Array.isArray(meta.animationIssues) ? meta.animationIssues : [],
+          internal_pages: Array.isArray(meta.internalPages) ? meta.internalPages : [],
+          client_notes: row.message || meta.clientNotes || '',
+          priority: meta.priority || 'standard',
+          status: row.status || meta.status || 'new',
+          created_at: row.created_at || meta.createdAt || new Date().toISOString(),
+        };
       });
-      try {
-        const { data, error } = await supabase
-          .from('client_inquiries')
-          .select('*')
-          .like('id', 'audit-%')
-          .order('created_at', { ascending: false });
-        if (!error && Array.isArray(data)) {
-          data.forEach(row => {
-            if (deletedAuditLeadIds.has(row.id)) return;
-            const mapped = mapInquiryRowToAuditTicket(row);
-            if (mapped) {
-              // Preserve latest in-memory status edits when Supabase anon PATCH is blocked by RLS
-              const localOverride = map.get(mapped.id);
-              map.set(mapped.id, localOverride ? { ...mapped, ...localOverride } : mapped);
-            }
-          });
-        }
-      } catch {}
-      const leads = Array.from(map.values()).sort(
-        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      );
       return res.status(200).json({ success: true, leads });
     } catch (err: any) {
-      return res.status(500).json({ success: false, error: 'Failed fetching audit leads.' });
+      return res.status(500).json({ success: false, error: err?.message || 'Failed fetching audit leads.' });
     }
   });
 
   // --- Admin API: Update audit lead status (/api/admin/audit-leads/:id) ---
   app.patch('/api/admin/audit-leads/:id', async (req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({ success: false, error: 'Supabase is not configured on the server.' });
+    }
     try {
       const { id } = req.params;
       const { status, priority, clientNotes } = req.body || {};
-      const found = inMemoryAuditLeads.find(l => l.id === id);
-      if (found) {
-        if (status) found.status = sanitizeServerInput(status, 30);
-        if (priority) found.priority = sanitizeServerInput(priority, 30);
-        if (clientNotes !== undefined) found.client_notes = sanitizeServerInput(clientNotes, 2000);
-        persistAuditTicketsBackup();
+      const updates: Record<string, any> = { updated_at: new Date().toISOString() };
+      if (status) updates.status = sanitizeServerInput(status, 30);
+      if (clientNotes !== undefined) updates.message = sanitizeServerInput(clientNotes, 2000);
+      if (priority) {
+        const { data: existing } = await supabase
+          .from('audit_leads')
+          .select('data')
+          .eq('id', id)
+          .maybeSingle();
+        const prevData = existing?.data && typeof existing.data === 'object' ? existing.data : {};
+        updates.data = { ...prevData, priority: sanitizeServerInput(priority, 30) };
       }
-
-      try {
-        const updates: any = {};
-        if (status) updates.status = sanitizeServerInput(status, 30);
-        if (priority) updates.priority = sanitizeServerInput(priority, 30);
-        await supabase.from('client_inquiries').update(updates).eq('id', id);
-      } catch {}
-
+      const { error } = await supabase.from('audit_leads').update(updates).eq('id', id);
+      if (error) {
+        return res.status(500).json({ success: false, error: error.message });
+      }
       return res.status(200).json({ success: true });
     } catch (err: any) {
-      return res.status(500).json({ success: false, error: 'Failed updating audit lead.' });
+      return res.status(500).json({ success: false, error: err?.message || 'Failed updating audit lead.' });
     }
   });
 
   // --- Admin API: Delete audit lead (/api/admin/audit-leads/:id) ---
   app.delete('/api/admin/audit-leads/:id', async (req, res) => {
+    if (!isServerSupabaseConfigured) {
+      return res.status(503).json({ success: false, error: 'Supabase is not configured on the server.' });
+    }
     try {
       const { id } = req.params;
-      deletedAuditLeadIds.add(id);
-      const idx = inMemoryAuditLeads.findIndex(l => l.id === id);
-      if (idx >= 0) {
-        inMemoryAuditLeads.splice(idx, 1);
-        persistAuditTicketsBackup();
+      const { error } = await supabase.from('audit_leads').delete().eq('id', id);
+      if (error) {
+        return res.status(500).json({ success: false, error: error.message });
       }
-      try {
-        await supabase.from('client_inquiries').delete().eq('id', id);
-      } catch {}
-
       return res.status(200).json({ success: true });
     } catch (err: any) {
-      return res.status(500).json({ success: false, error: 'Failed deleting audit lead.' });
+      return res.status(500).json({ success: false, error: err?.message || 'Failed deleting audit lead.' });
     }
   });
 

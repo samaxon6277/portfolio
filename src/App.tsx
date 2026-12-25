@@ -172,6 +172,7 @@ function MainAppContent() {
 
   useEffect(() => {
     void fetchBrandNavbarConfigFromSupabase();
+    void import('./utils/websiteSettingsConfig').then((m) => m.fetchWebsiteSettingsFromSupabase());
   }, []);
 
   // Isolate Admin Control Panel view with strict Suspense & noindex SEO directive

@@ -1,3 +1,9 @@
+import {
+  ConfigSaveResult,
+  readSiteSettingFromSupabase,
+  writeSiteSettingToSupabase,
+} from './supabaseSiteConfig';
+
 export interface AnnouncementBarConfig {
   enabled: boolean;
   text: string;
@@ -67,7 +73,7 @@ export function getAnnouncementConfig(): AnnouncementBarConfig {
 export function saveAnnouncementConfigLocal(config: AnnouncementBarConfig): AnnouncementBarConfig {
   const next = normalizeAnnouncementConfig({
     ...config,
-    updatedAt: new Date().toISOString(),
+    updatedAt: config.updatedAt || new Date().toISOString(),
   });
   if (typeof window !== 'undefined') {
     try {
@@ -81,35 +87,34 @@ export function saveAnnouncementConfigLocal(config: AnnouncementBarConfig): Anno
 }
 
 export async function fetchAnnouncementConfig(): Promise<AnnouncementBarConfig> {
-  const local = getAnnouncementConfig();
-  try {
-    const res = await fetch('/api/site-config/announcement');
-    if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-      const json = await res.json();
-      if (json && json.data) {
-        const normalized = normalizeAnnouncementConfig(json.data);
-        saveAnnouncementConfigLocal(normalized);
-        return normalized;
-      }
-    }
-  } catch {
-    // Fallback to localStorage silently
+  const remote = await readSiteSettingFromSupabase<Partial<AnnouncementBarConfig>>('announcement', {
+    dedicatedTable: 'samaxon_announcements',
+    dedicatedRowId: 'primary',
+    apiPath: '/api/site-config/announcement',
+  });
+  if (remote.found && remote.data) {
+    const normalized = normalizeAnnouncementConfig(remote.data);
+    saveAnnouncementConfigLocal(normalized);
+    return normalized;
   }
-  return local;
+  return getAnnouncementConfig();
 }
 
 export async function saveAnnouncementConfig(
   config: AnnouncementBarConfig
-): Promise<AnnouncementBarConfig> {
-  const normalized = saveAnnouncementConfigLocal(config);
-  try {
-    await fetch('/api/site-config/announcement', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(normalized),
-    });
-  } catch {
-    // Server fallback not active yet — localStorage remains live
+): Promise<ConfigSaveResult<AnnouncementBarConfig>> {
+  const normalized = normalizeAnnouncementConfig({
+    ...config,
+    updatedAt: new Date().toISOString(),
+  });
+  const result = await writeSiteSettingToSupabase<AnnouncementBarConfig>('announcement', normalized, {
+    dedicatedTable: 'samaxon_announcements',
+    dedicatedRowId: 'primary',
+    dedicatedTitle: 'Primary Announcement Bar',
+    apiPath: '/api/site-config/announcement',
+  });
+  if (result.savedToServer) {
+    saveAnnouncementConfigLocal(normalized);
   }
-  return normalized;
+  return result;
 }

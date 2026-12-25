@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase, isSupabaseConfigured } from './supabase';
 import { logger } from './logger';
 import { Lead, JobApplication, Service, PortfolioProject, Testimonial, BlogPost, MediaAsset, WebsiteAuditLead } from '../types';
 import { PORTFOLIO_DATA } from '../data';
@@ -38,12 +38,7 @@ export function uiRoleToDb(uiRole: AdminRole) {
   }
 }
 
-const checkHasKeys = () => {
-  const env = (import.meta as any).env || {};
-  const url = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || 'https://mgvnebqnzxpxjefxndpi.supabase.co';
-  const key = env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_KXdb80l02Z1UKuVwlh-Ubg_63NoP7UW';
-  return !!(url && key);
-};
+const checkHasKeys = () => isSupabaseConfigured;
 
 const safeUUID = (): string => {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -318,42 +313,27 @@ export const supabaseService = {
     return success;
   },
 
-  // Helper to decode an audit ticket stored in client_inquiries (__AUDIT_META__:...)
-  mapInquiryToAuditLead(inq: any): WebsiteAuditLead | null {
-    const id = String(inq?.id || '');
-    const notes = String(inq?.notes || '');
-    const service = String(inq?.service_required || '');
-    if (
-      !id.startsWith('audit-') &&
-      !notes.includes('__AUDIT_META__:') &&
-      !service.toLowerCase().includes('audit fix request') &&
-      !service.toLowerCase().includes('audit remediation ticket')
-    ) {
-      return null;
-    }
-    let meta: any = {};
-    if (notes.includes('__AUDIT_META__:')) {
-      try {
-        meta = JSON.parse(notes.split('__AUDIT_META__:')[1].trim());
-      } catch {}
-    }
-    const rawStatus = String(meta.status || inq.status || 'new').toLowerCase();
+  // Helper to decode a row from Supabase `audit_leads` table
+  mapAuditLeadRow(row: any): WebsiteAuditLead | null {
+    if (!row || !row.id) return null;
+    const meta = row.data && typeof row.data === 'object' ? row.data : {};
+    const rawStatus = String(row.status || meta.status || 'new').toLowerCase();
     const validStatus = (['new', 'contacted', 'in_progress', 'resolved', 'fixed', 'archived'].includes(rawStatus)
       ? rawStatus
       : 'new') as WebsiteAuditLead['status'];
-    const rawPriority = String(meta.priority || inq.priority || 'standard').toLowerCase();
+    const rawPriority = String(meta.priority || 'standard').toLowerCase();
     const validPriority = (['standard', 'high', 'urgent_48h'].includes(rawPriority)
       ? rawPriority
       : 'standard') as WebsiteAuditLead['priority'];
 
     return {
-      id: inq.id,
-      ticketNumber: meta.ticketNumber || `AUDIT-${String(inq.id).slice(-6).toUpperCase()}`,
-      clientName: inq.full_name || meta.clientName || 'Prospect',
-      businessName: inq.business_name || meta.businessName || undefined,
-      email: inq.email || meta.email || '',
-      phone: inq.phone || inq.whatsapp || meta.phone || '',
-      websiteUrl: meta.websiteUrl || '',
+      id: String(row.id),
+      ticketNumber: meta.ticketNumber || `AUDIT-${String(row.id).slice(-6).toUpperCase()}`,
+      clientName: row.name || meta.clientName || 'Prospect',
+      businessName: row.company || meta.businessName || undefined,
+      email: row.email || meta.email || '',
+      phone: row.phone || meta.phone || '',
+      websiteUrl: row.website || meta.websiteUrl || '',
       auditType: meta.auditType || 'Full SEO, Speed & Security Audit',
       overallScore: Number(meta.overallScore ?? 0),
       securityScore: Number(meta.securityScore ?? 0),
@@ -366,169 +346,161 @@ export const supabaseService = {
       missingKeywords: Array.isArray(meta.missingKeywords) ? meta.missingKeywords : [],
       animationIssues: Array.isArray(meta.animationIssues) ? meta.animationIssues : [],
       internalPages: Array.isArray(meta.internalPages) ? meta.internalPages : [],
-      clientNotes: meta.clientNotes || inq.message || '',
+      clientNotes: row.message || meta.clientNotes || '',
       priority: validPriority,
       status: validStatus,
-      createdAt: inq.created_at || meta.createdAt || new Date().toISOString(),
+      createdAt: row.created_at || meta.createdAt || new Date().toISOString(),
     };
   },
 
-  // 1.1 WEBSITE AUDIT LEADS & BUG REMEDIATION REQUESTS
-  // Stored reliably inside existing Supabase `client_inquiries` table (`id: audit-*`, `__AUDIT_META__:{...}`)
-  // so no non-existent `audit_leads` table 404 ever occurs.
+  // 1.1 WEBSITE AUDIT LEADS & BUG REMEDIATION REQUESTS (directly in `public.audit_leads`)
   async getWebsiteAuditLeads(): Promise<WebsiteAuditLead[]> {
     let supabaseAuditLeads: WebsiteAuditLead[] = [];
 
     if (checkHasKeys()) {
       try {
         const { data, error } = await supabase
-          .from('client_inquiries')
+          .from('audit_leads')
           .select('*')
-          .ilike('id', 'audit-%')
           .order('created_at', { ascending: false });
 
         if (!error && Array.isArray(data)) {
           supabaseAuditLeads = data
-            .map((row: any) => this.mapInquiryToAuditLead(row))
+            .map((row: any) => this.mapAuditLeadRow(row))
             .filter((x: WebsiteAuditLead | null): x is WebsiteAuditLead => Boolean(x));
+          try {
+            localStorage.setItem('samaxon_audit_leads', JSON.stringify(supabaseAuditLeads));
+          } catch {}
+          return supabaseAuditLeads;
+        } else if (error) {
+          logger.warn('Supabase fetch audit_leads failed:', error.message);
         }
       } catch (err) {
-        logger.warn('Supabase fetch audit tickets from client_inquiries failed:', err);
+        logger.warn('Supabase fetch audit_leads exception:', err);
       }
     }
 
-    let localAuditLeads: WebsiteAuditLead[] = [];
+    // Read-cache fallback only when Supabase is unreachable
     try {
       const stored = localStorage.getItem('samaxon_audit_leads');
       if (stored) {
-        localAuditLeads = JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return parsed.sort(
+            (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+          );
+        }
       }
     } catch (e) {
-      console.warn('Failed reading local audit leads:', e);
+      console.warn('Failed reading local audit leads cache:', e);
     }
 
-    let deletedIds = new Set<string>();
-    try {
-      const rawDel = localStorage.getItem('samaxon_deleted_audit_ids_v1');
-      if (rawDel) deletedIds = new Set(JSON.parse(rawDel));
-    } catch {}
-
-    const auditMap = new Map<string, WebsiteAuditLead>();
-    localAuditLeads.forEach(item => {
-      if (item && item.id && !deletedIds.has(item.id)) auditMap.set(item.id, item);
-    });
-    supabaseAuditLeads.forEach(item => {
-      if (item && item.id && !deletedIds.has(item.id)) auditMap.set(item.id, item);
-    });
-
-    return Array.from(auditMap.values()).sort((a, b) => {
-      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-    });
+    return supabaseAuditLeads;
   },
 
   async upsertWebsiteAuditLead(lead: WebsiteAuditLead): Promise<boolean> {
-    let success = true;
-
-    if (checkHasKeys()) {
-      try {
-        const auditMeta = {
-          ticketNumber: lead.ticketNumber,
-          clientName: lead.clientName,
-          businessName: lead.businessName || '',
-          email: lead.email,
-          phone: lead.phone,
-          websiteUrl: lead.websiteUrl,
-          auditType: lead.auditType || 'Full SEO, Speed & Security Audit',
-          overallScore: lead.overallScore,
-          securityScore: lead.securityScore,
-          seoScore: lead.seoScore,
-          codeScore: lead.codeScore,
-          performanceScore: lead.performanceScore,
-          criticalIssuesCount: lead.criticalIssuesCount,
-          warningIssuesCount: lead.warningIssuesCount,
-          topIssues: lead.topIssues || [],
-          missingKeywords: lead.missingKeywords || [],
-          animationIssues: lead.animationIssues || [],
-          internalPages: lead.internalPages || [],
-          clientNotes: lead.clientNotes || '',
-          priority: lead.priority || 'standard',
-          status: lead.status || 'new',
-          createdAt: lead.createdAt || new Date().toISOString(),
-        };
-
-        const row = {
-          id: lead.id,
-          full_name: lead.clientName,
-          business_name: lead.businessName || lead.websiteUrl || 'Audit Request',
-          phone: lead.phone,
-          whatsapp: lead.phone,
-          email: lead.email,
-          service_required: `Website Audit Fix Request (${lead.auditType || 'Full Audit'})`,
-          city: 'Audit Desk',
-          message: lead.clientNotes || `Audit fix ticket #${lead.ticketNumber} for ${lead.websiteUrl}`,
-          status: lead.status || 'new',
-          priority: lead.priority === 'urgent_48h' ? 'urgent' : lead.priority === 'high' ? 'high' : 'medium',
-          notes: `Audit Ticket #${lead.ticketNumber}\n__AUDIT_META__:${JSON.stringify(auditMeta)}`,
-          assigned_to: '',
-          created_at: lead.createdAt || new Date().toISOString(),
-        };
-
-        const { error } = await supabase.from('client_inquiries').upsert(row);
-        if (error) {
-          logger.warn('Supabase upsert audit ticket failed:', error.message);
-          success = false;
-        }
-      } catch {
-        success = false;
-      }
+    if (!checkHasKeys()) {
+      logger.warn('Supabase not configured — cannot persist audit lead to audit_leads table.');
+      return false;
     }
 
+    let success = false;
+    const nowIso = new Date().toISOString();
+    const auditMeta = {
+      ticketNumber: lead.ticketNumber,
+      clientName: lead.clientName,
+      businessName: lead.businessName || '',
+      email: lead.email,
+      phone: lead.phone,
+      websiteUrl: lead.websiteUrl,
+      auditType: lead.auditType || 'Full SEO, Speed & Security Audit',
+      overallScore: Number(lead.overallScore) || 0,
+      securityScore: Number(lead.securityScore) || 0,
+      seoScore: Number(lead.seoScore) || 0,
+      codeScore: Number(lead.codeScore) || 0,
+      performanceScore: Number(lead.performanceScore) || 0,
+      criticalIssuesCount: Number(lead.criticalIssuesCount) || 0,
+      warningIssuesCount: Number(lead.warningIssuesCount) || 0,
+      topIssues: Array.isArray(lead.topIssues) ? lead.topIssues : [],
+      missingKeywords: Array.isArray(lead.missingKeywords) ? lead.missingKeywords : [],
+      animationIssues: Array.isArray(lead.animationIssues) ? lead.animationIssues : [],
+      internalPages: Array.isArray(lead.internalPages) ? lead.internalPages : [],
+      clientNotes: lead.clientNotes || '',
+      priority: lead.priority || 'standard',
+      status: lead.status || 'new',
+      createdAt: lead.createdAt || nowIso,
+    };
+
     try {
-      const stored = localStorage.getItem('samaxon_audit_leads');
-      const list: WebsiteAuditLead[] = stored ? JSON.parse(stored) : [];
-      const idx = list.findIndex(item => item.id === lead.id);
-      if (idx >= 0) {
-        list[idx] = { ...list[idx], ...lead };
+      const row = {
+        id: lead.id,
+        name: lead.clientName,
+        email: lead.email,
+        phone: lead.phone,
+        website: lead.websiteUrl,
+        company: lead.businessName || null,
+        message: lead.clientNotes || `Audit fix ticket #${lead.ticketNumber} for ${lead.websiteUrl}`,
+        status: lead.status || 'new',
+        data: auditMeta,
+        created_at: lead.createdAt || nowIso,
+        updated_at: nowIso,
+      };
+
+      const { error } = await supabase.from('audit_leads').upsert(row, { onConflict: 'id' });
+      if (error) {
+        logger.warn('Supabase upsert audit_leads failed:', error.message);
       } else {
-        list.unshift(lead);
+        success = true;
       }
-      localStorage.setItem('samaxon_audit_leads', JSON.stringify(list));
-      window.dispatchEvent(new Event('samaxon_audit_leads_updated'));
-    } catch (errLocal) {
-      console.warn('Backup local storage audit lead sync failed:', errLocal);
+    } catch (err) {
+      logger.warn('Supabase upsert audit_leads exception:', err);
+    }
+
+    if (success) {
+      try {
+        const stored = localStorage.getItem('samaxon_audit_leads');
+        const list: WebsiteAuditLead[] = stored ? JSON.parse(stored) : [];
+        const idx = list.findIndex((item) => item.id === lead.id);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...lead };
+        } else {
+          list.unshift(lead);
+        }
+        localStorage.setItem('samaxon_audit_leads', JSON.stringify(list));
+        window.dispatchEvent(new Event('samaxon_audit_leads_updated'));
+      } catch (errLocal) {
+        console.warn('Cache sync audit lead failed:', errLocal);
+      }
     }
 
     return success;
   },
 
   async deleteWebsiteAuditLead(id: string): Promise<boolean> {
-    let success = true;
-    if (checkHasKeys()) {
-      try {
-        const { error } = await supabase.from('client_inquiries').delete().eq('id', id);
-        if (error) success = false;
-      } catch {
-        success = false;
+    if (!checkHasKeys()) return false;
+    let success = false;
+    try {
+      const { error } = await supabase.from('audit_leads').delete().eq('id', id);
+      if (error) {
+        logger.warn('Supabase delete audit_leads failed:', error.message);
+      } else {
+        success = true;
       }
+    } catch (err) {
+      logger.warn('Supabase delete audit_leads exception:', err);
     }
 
-    try {
-      const rawDel = localStorage.getItem('samaxon_deleted_audit_ids_v1');
-      const delSet = new Set<string>(rawDel ? JSON.parse(rawDel) : []);
-      delSet.add(id);
-      localStorage.setItem('samaxon_deleted_audit_ids_v1', JSON.stringify(Array.from(delSet)));
-    } catch {}
-
-    try {
-      const stored = localStorage.getItem('samaxon_audit_leads');
-      if (stored) {
-        let list: WebsiteAuditLead[] = JSON.parse(stored);
-        list = list.filter(item => item.id !== id);
-        localStorage.setItem('samaxon_audit_leads', JSON.stringify(list));
-        window.dispatchEvent(new Event('samaxon_audit_leads_updated'));
+    if (success) {
+      try {
+        const stored = localStorage.getItem('samaxon_audit_leads');
+        if (stored) {
+          const list: WebsiteAuditLead[] = JSON.parse(stored).filter((item: any) => item.id !== id);
+          localStorage.setItem('samaxon_audit_leads', JSON.stringify(list));
+          window.dispatchEvent(new Event('samaxon_audit_leads_updated'));
+        }
+      } catch (errLocal) {
+        console.warn('Cache delete audit lead failed:', errLocal);
       }
-    } catch (errLocal) {
-      console.warn('Backup local storage delete audit lead failed:', errLocal);
     }
 
     return success;

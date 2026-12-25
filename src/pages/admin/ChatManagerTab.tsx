@@ -82,11 +82,15 @@ export default function ChatManagerTab() {
     setSaving(true);
     setConfig(next);
     try {
-      const saved = await saveChatConfig(next);
-      setConfig(saved);
-      showToast(toastMsg, 'success');
-    } catch {
-      showToast('Saved locally. Server sync failed.', 'warning');
+      const res = await saveChatConfig(next);
+      setConfig(res.config);
+      if (res.savedToServer) {
+        showToast(`${toastMsg} (Saved to Supabase)`, 'success');
+      } else {
+        showToast(res.errorMessage || 'Could not save chat configuration to Supabase.', 'error');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Failed saving chat configuration to Supabase.', 'error');
     } finally {
       setSaving(false);
     }

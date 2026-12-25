@@ -242,17 +242,10 @@ export default function AuditFixRequest() {
     const dbSaved = await supabaseService.upsertWebsiteAuditLead(leadRecord).catch(() => false);
 
     if (!serverSaved && !dbSaved) {
-      // Still persisted locally in upsertWebsiteAuditLead backup; let user know cleanly if completely offline
-      setSendButtonState('success');
-      setTimeout(() => {
-        setSubmittedTicket({
-          ticketNumber: leadRecord.ticketNumber,
-          leadId: leadRecord.id,
-          websiteUrl: leadRecord.websiteUrl,
-          auditType: leadRecord.auditType || auditType,
-          createdAt: leadRecord.createdAt,
-        });
-      }, 500);
+      setSendButtonState('idle');
+      setSubmitError(
+        'Could not save your audit request to the server right now. Please check your connection or message us on WhatsApp so we can fix it immediately.'
+      );
       return;
     }
 

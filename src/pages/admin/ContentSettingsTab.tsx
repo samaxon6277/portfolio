@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Service, PortfolioProject, Testimonial, BlogPost, PricingPlan } from '../../types';
 import { DEFAULT_PRICING } from '../../utils/defaultData';
-import { getStoredPricingPlans, savePricingPlansEverywhere } from '../../utils/useLiveSiteData';
+import { getStoredPricingPlans, fetchPricingPlansFromSupabase, savePricingPlansEverywhere } from '../../utils/useLiveSiteData';
 import { PageSectionContent, WebsiteSettings } from '../../utils/mockAdminData';
 import { compressImage, cropAndCompressImage } from '../../utils/imageCompressor';
 import CustomSelect from '../../components/CustomSelect';
@@ -86,12 +86,26 @@ export default function ContentSettingsTab({
   const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>([]);
 
   useEffect(() => {
+    let active = true;
     setPricingPlans(getStoredPricingPlans());
+    fetchPricingPlansFromSupabase().then((remote) => {
+      if (active && Array.isArray(remote) && remote.length > 0) {
+        setPricingPlans(remote);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleSavePricingPlans = (updatedPlans: PricingPlan[]) => {
+  const handleSavePricingPlans = async (updatedPlans: PricingPlan[]) => {
     setPricingPlans(updatedPlans);
-    void savePricingPlansEverywhere(updatedPlans);
+    const res = await savePricingPlansEverywhere(updatedPlans);
+    if (res.savedToServer) {
+      showToast('Pricing plans saved to Supabase!', 'success');
+    } else {
+      showToast(res.errorMessage || 'Could not save pricing plans to Supabase.', 'error');
+    }
   };
 
   // States for thumbnail uploading & category tracking

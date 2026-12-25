@@ -890,11 +890,20 @@ export default function SystemSettingsTab({
                 onClick={async () => {
                   const next = { ...announcement, enabled: !announcement.enabled };
                   setAnnouncement(next);
-                  await saveAnnouncementConfig(next);
-                  showToast(
-                    next.enabled ? 'Announcement bar turned ON live!' : 'Announcement bar hidden from live site.',
-                    'success'
-                  );
+                  const res = await saveAnnouncementConfig(next);
+                  if (res.savedToServer) {
+                    showToast(
+                      next.enabled
+                        ? 'Announcement bar turned ON and saved to Supabase!'
+                        : 'Announcement bar hidden and saved to Supabase.',
+                      'success'
+                    );
+                  } else {
+                    showToast(
+                      res.errorMessage || 'Could not save announcement bar to Supabase.',
+                      'error'
+                    );
+                  }
                 }}
                 className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                   announcement.enabled
@@ -1007,8 +1016,15 @@ export default function SystemSettingsTab({
               <button
                 type="button"
                 onClick={async () => {
-                  await saveAnnouncementConfig(announcement);
-                  showToast('Announcement bar saved and synced live!', 'success');
+                  const res = await saveAnnouncementConfig(announcement);
+                  if (res.savedToServer) {
+                    showToast('Announcement bar saved to Supabase and synced live!', 'success');
+                  } else {
+                    showToast(
+                      res.errorMessage || 'Could not save announcement bar to Supabase.',
+                      'error'
+                    );
+                  }
                 }}
                 className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
               >
