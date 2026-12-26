@@ -8,7 +8,8 @@ export type AllowedSiteConfigKey =
   | 'portfolio'
   | 'chat_config'
   | 'lead_alert_config'
-  | 'website_settings';
+  | 'website_settings'
+  | 'tools_visibility';
 
 export interface ConfigSaveResult<T> {
   success: boolean;

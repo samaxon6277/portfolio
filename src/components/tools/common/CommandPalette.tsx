@@ -11,6 +11,7 @@ import {
   CornerDownLeft,
 } from 'lucide-react';
 import { getAllCatalogTools, getAllCategories } from '../../../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolIds } from '../../../utils/toolsConfig';
 import { useScrollLock } from '../../../utils/useScrollLock';
 
 interface CommandPaletteProps {
@@ -30,7 +31,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const allTools = useMemo(() => getAllCatalogTools(), []);
+  const [toolsConfig, setToolsConfig] = useState(() => getToolsConfig());
+  useEffect(() => {
+    const sync = () => setToolsConfig(getToolsConfig());
+    window.addEventListener('samaxon_tools_status_updated', sync);
+    return () => window.removeEventListener('samaxon_tools_status_updated', sync);
+  }, []);
+
+  const allTools = useMemo(() => {
+    const visibleIds = getVisibleToolIds(toolsConfig);
+    return getAllCatalogTools().filter((t) => visibleIds.has(t.id));
+  }, [toolsConfig]);
   const allCategories = useMemo(() => getAllCategories(), []);
 
   const filteredTools = useMemo(() => {
@@ -318,7 +329,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                   <span>to launch</span>
                 </span>
               </div>
-              <span className="text-[#059669] font-bold">100% Client-Side Sandbox</span>
+              <span className="text-[#059669] font-bold">Free · No Sign-Up</span>
             </div>
           </motion.div>
         </div>

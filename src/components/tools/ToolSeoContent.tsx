@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ChevronDown, Sparkles } from 'lucide-react';
 import { getToolSeoContent } from '../../data/toolsSeoContent';
 import { CATALOG_TOOLS } from '../../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolIds } from '../../utils/toolsConfig';
 
 interface ToolSeoContentProps {
   toolId: string;
@@ -14,7 +15,9 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
 
   if (!content) return null;
 
+  const visibleIds = getVisibleToolIds(getToolsConfig());
   const relatedTools = content.relatedToolIds
+    .filter((id) => visibleIds.has(id))
     .map((id) => CATALOG_TOOLS[id])
     .filter(Boolean)
     .slice(0, 4);
@@ -122,7 +125,7 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
               to="/tools"
               className="text-xs font-bold text-[#6355E8] hover:underline inline-flex items-center gap-1"
             >
-              <span>Browse all 29 tools</span>
+              <span>Browse all free tools</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

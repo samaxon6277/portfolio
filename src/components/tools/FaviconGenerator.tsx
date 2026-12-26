@@ -86,43 +86,16 @@ async function generateIcoBlob(canvas16: HTMLCanvasElement, canvas32: HTMLCanvas
 export default function FaviconGenerator() {
   const { showToast } = useCustomUi();
   const [imageSrc, setImageSrc] = useState<string | null>(null);
-  const [appName, setAppName] = useState('SamaXon App');
+  const [appName, setAppName] = useState('');
   const [basePath, setBasePath] = useState('/');
   const [fitMode, setFitMode] = useState<FitMode>('contain');
   const [bgColor, setBgColor] = useState('#ffffff');
   const [paddingPercent, setPaddingPercent] = useState(0);
   const [generatingZip, setGeneratingZip] = useState(false);
   const [generatedBlobs, setGeneratedBlobs] = useState<{ [name: string]: string }>({});
+  const [isNonSquare, setIsNonSquare] = useState(false);
 
   const sourceImgRef = useRef<HTMLImageElement | null>(null);
-
-  // Generate initial demo icon if none uploaded
-  useEffect(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#6355E8';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 512, 512, 96);
-      ctx.fill();
-
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.roundRect(10, 10, 492, 492, 86);
-      ctx.stroke();
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 290px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('S', 256, 265);
-
-      setImageSrc(canvas.toDataURL('image/png'));
-    }
-  }, []);
 
   const handleFileUpload = (file: File) => {
     const reader = new FileReader();
@@ -140,6 +113,7 @@ export default function FaviconGenerator() {
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       sourceImgRef.current = img;
+      setIsNonSquare(Math.abs(img.width - img.height) / Math.max(img.width, img.height) > 0.08);
       const blobs: { [name: string]: string } = {};
 
       ICON_SPECS.forEach(spec => {
@@ -221,7 +195,10 @@ export default function FaviconGenerator() {
   }, [basePath]);
 
   const handleDownloadZip = async () => {
-    if (!imageSrc) return;
+    if (!imageSrc || !sourceImgRef.current) {
+      showToast('Please upload your logo image first before downloading the icon pack.', 'warning');
+      return;
+    }
     setGeneratingZip(true);
 
     try {
@@ -295,7 +272,7 @@ export default function FaviconGenerator() {
     <div className="space-y-8 text-left" id="favicon-generator">
       <ToolHeader
         title="Favicon & App Icon Suite Generator"
-        description="Generate complete multi-platform browser favicons, Apple touch icons, Android PWA manifests, and binary ICO files with live device simulation."
+        description="Generate website favicons, Apple touch icons, Android icons, manifest.json, and ready HTML tags from your uploaded square logo."
         icon={Smartphone}
         categoryName="Branding & Identity"
         categorySlug="branding-identity"
@@ -396,9 +373,22 @@ export default function FaviconGenerator() {
               <DownloadButton
                 onDownload={handleDownloadZip}
                 loading={generatingZip}
-                label="Download ZIP Suite"
+                disabled={!imageSrc}
+                label={imageSrc ? 'Download ZIP Suite' : 'Upload Logo First'}
               />
             </div>
+
+            {!imageSrc && (
+              <div className="p-3.5 rounded-xl bg-[#F6F7FA] border border-[#E3E7EE] text-xs text-[#5B6475]">
+                Upload a PNG, JPG, or SVG logo on the left to preview and download your favicon pack.
+              </div>
+            )}
+
+            {imageSrc && isNonSquare && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                Your image is not square. For best results, choose <strong>Contain</strong> or upload a square (1:1) logo so icons do not stretch or crop awkwardly.
+              </div>
+            )}
 
             {/* Desktop Browser Tab Mockup */}
             <div className="space-y-2">
@@ -411,7 +401,7 @@ export default function FaviconGenerator() {
                     <div className="w-4 h-4 bg-[#E3E7EE] rounded-xs" />
                   )}
                   <span className="text-xs font-sans font-bold text-[#171A24] truncate">
-                    {appName} — SamaXon
+                    {appName || 'Your App Name'}
                   </span>
                 </div>
               </div>

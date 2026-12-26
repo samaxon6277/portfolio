@@ -14,7 +14,10 @@ import {
 import {
   getToolsConfig,
   saveToolStatus,
+  saveBulkToolStatus,
   resetToolsConfig,
+  fetchToolsStatusFromServer,
+  isToolPubliclyVisible,
   ToolItemConfig,
 } from '../../utils/toolsConfig';
 import CustomSwitch from '../../components/ui/CustomSwitch';
@@ -29,6 +32,7 @@ export default function ToolsControlTab() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setTools(list));
     const syncTools = () => setTools(getToolsConfig());
     window.addEventListener('samaxon_tools_status_updated', syncTools);
     return () => window.removeEventListener('samaxon_tools_status_updated', syncTools);
@@ -36,14 +40,22 @@ export default function ToolsControlTab() {
 
   const showNotice = (msg: string) => {
     setSaveMessage(msg);
-    setTimeout(() => setSaveMessage(null), 2600);
+    setTimeout(() => setSaveMessage(null), 3200);
   };
 
-  const handleToggleTool = (tool: ToolItemConfig) => {
+  const handleToggleTool = async (tool: ToolItemConfig) => {
     const nextEnabled = !tool.enabled;
-    const updated = saveToolStatus(tool.id, nextEnabled);
-    setTools(updated);
-    showNotice(`${tool.name} is now ${nextEnabled ? 'LIVE' : 'HIDDEN'}`);
+    const res = await saveToolStatus(tool.id, nextEnabled);
+    setTools(res.tools);
+    if (!res.savedToServer) {
+      showNotice(res.error || 'Updated locally, but could not sync to the server.');
+      return;
+    }
+    if (nextEnabled && tool.requiresApiKey && !tool.apiKeyConfigured) {
+      showNotice(`${tool.name} needs an API key saved below before it can go live.`);
+    } else {
+      showNotice(`${tool.name} is now ${nextEnabled ? 'LIVE' : 'HIDDEN'} for all visitors`);
+    }
   };
 
   const categories = useMemo(() => {
@@ -69,25 +81,33 @@ export default function ToolsControlTab() {
     });
   }, [tools, searchQuery, selectedCategory, statusFilter]);
 
-  const handleBulkToggle = (targetEnabled: boolean, onlyFiltered = false) => {
+  const handleBulkToggle = async (targetEnabled: boolean, onlyFiltered = false) => {
     const list = onlyFiltered ? filteredTools : tools;
-    let latest = tools;
-    list.forEach((tool) => {
-      latest = saveToolStatus(tool.id, targetEnabled);
-    });
-    setTools(latest);
-    showNotice(`${targetEnabled ? 'Enabled' : 'Disabled'} ${list.length} tools`);
+    const res = await saveBulkToolStatus(
+      list.map((t) => t.id),
+      targetEnabled
+    );
+    setTools(res.tools);
+    showNotice(
+      res.savedToServer
+        ? `${targetEnabled ? 'Enabled' : 'Disabled'} ${list.length} tools`
+        : res.error || 'Could not sync bulk change to server.'
+    );
   };
 
-  const handleResetAll = () => {
-    const reset = resetToolsConfig();
-    setTools(reset);
-    showNotice(`All ${reset.length} tools restored to Live`);
+  const handleResetAll = async () => {
+    const res = await resetToolsConfig();
+    setTools(res.tools);
+    showNotice(
+      res.savedToServer
+        ? 'Restored default tool visibility (API-key tools kept paused).'
+        : res.error || 'Could not sync reset to server.'
+    );
   };
 
   const stats = useMemo(() => {
     const total = tools.length;
-    const live = tools.filter((t) => t.enabled).length;
+    const live = tools.filter(isToolPubliclyVisible).length;
     const disabled = total - live;
     return { total, live, disabled };
   }, [tools]);
@@ -249,14 +269,16 @@ export default function ToolsControlTab() {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredTools.map((tool) => {
             const enabled = tool.enabled;
+            const publiclyLive = isToolPubliclyVisible(tool);
+            const blockedByKey = tool.requiresApiKey && !tool.apiKeyConfigured;
 
             return (
               <div
                 key={tool.id}
                 className={`p-5 rounded-2xl border transition-all flex flex-col justify-between gap-4 ${
-                  enabled
+                  publiclyLive
                     ? 's3d-card hover:-translate-y-0.5'
-                    : 'bg-[#E9ECF1]/75 border-white/60 shadow-[var(--shadow-recessed)] opacity-85'
+                    : 'bg-[#E9ECF1]/75 border-white/60 shadow-[var(--shadow-recessed)] opacity-90'
                 }`}
               >
                 <div className="space-y-3">
@@ -270,17 +292,19 @@ export default function ToolsControlTab() {
 
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${
-                        enabled
+                        publiclyLive
                           ? 'bg-[#ECFDF5] text-[#059669] border border-[#10B981]/25'
+                          : blockedByKey
+                          ? 'bg-[#FEF3C7] text-[#B45309] border border-[#F59E0B]/30'
                           : 'bg-[#FEF2F2] text-[#DC2626] border border-[#EF4444]/25'
                       }`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          enabled ? 'bg-[#10B981]' : 'bg-[#EF4444]'
+                          publiclyLive ? 'bg-[#10B981]' : blockedByKey ? 'bg-[#F59E0B]' : 'bg-[#EF4444]'
                         }`}
                       />
-                      {enabled ? 'LIVE' : 'HIDDEN'}
+                      {publiclyLive ? 'LIVE' : blockedByKey ? 'KEY NEEDED' : 'HIDDEN'}
                     </span>
                   </div>
 
@@ -292,6 +316,11 @@ export default function ToolsControlTab() {
                     <p className="text-xs text-[#4A5264] mt-1.5 leading-relaxed">
                       {tool.description}
                     </p>
+                    {blockedByKey && (
+                      <p className="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                        An API key is required in the <strong>API Keys</strong> section below before this tool can go live.
+                      </p>
+                    )}
                   </div>
                 </div>
 

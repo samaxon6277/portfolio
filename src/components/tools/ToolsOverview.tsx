@@ -12,7 +12,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { TOOL_CATEGORIES, getAllCatalogTools } from '../../data/toolsCatalog';
-import { getToolsConfig, ToolItemConfig } from '../../utils/toolsConfig';
+import {
+  getToolsConfig,
+  getVisibleToolIds,
+  fetchToolsStatusFromServer,
+  ToolItemConfig,
+} from '../../utils/toolsConfig';
 import { CategoryCard } from './CategoryCard';
 import { ToolCard } from './common/ToolCard';
 import { CommandPalette } from './common/CommandPalette';
@@ -32,6 +37,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
   const [viewMode, setViewMode] = useState<'tools' | 'categories'>('tools');
 
   useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setToolsConfig(list));
     const handleUpdate = () => {
       setToolsConfig(getToolsConfig());
     };
@@ -51,7 +57,12 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const allTools = useMemo(() => getAllCatalogTools(), []);
+  const visibleIds = useMemo(() => getVisibleToolIds(toolsConfig), [toolsConfig]);
+
+  const allTools = useMemo(
+    () => getAllCatalogTools().filter((tool) => visibleIds.has(tool.id)),
+    [visibleIds]
+  );
 
   const filteredTools = useMemo(() => {
     return allTools.filter((tool) => {
@@ -74,14 +85,10 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
   const toolCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     TOOL_CATEGORIES.forEach((category) => {
-      const count = category.toolIds.filter((toolId) => {
-        const config = toolsConfig.find((t) => t.id === toolId);
-        return config ? config.enabled : true;
-      }).length;
-      counts[category.id] = count;
+      counts[category.id] = category.toolIds.filter((toolId) => visibleIds.has(toolId)).length;
     });
     return counts;
-  }, [toolsConfig]);
+  }, [visibleIds]);
 
   const activeCategoryObj = useMemo(() => {
     if (selectedCategory === 'all') return null;
@@ -165,19 +172,19 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
                 <span className="w-5 h-5 rounded-full bg-white text-[#0B1940] inline-flex items-center justify-center shrink-0">
                   <Sparkles className="w-3 h-3" strokeWidth={2.2} />
                 </span>
-                <span>{`${allTools.length} Free Browser Tools`}</span>
+                <span>{`${allTools.length} Free Online Tools`}</span>
               </span>
               <span className="text-blue-100/80 text-xs hidden sm:inline font-medium">
-                100% Client-Side Privacy · Zero Sign-Up Required
+                No Sign-Up Required · Free to Use
               </span>
             </div>
 
             <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight text-white">
-              Free Web, SEO &amp; Developer Tools
+              Free Web, SEO &amp; Utility Tools
             </h1>
 
             <p className="text-sm sm:text-base text-blue-100/85 leading-relaxed">
-              {'Practical browser utilities for founders, designers, and engineers — image optimizers, PDF suites, technical SEO/GEO/AEO auditors, and developer sandboxes running directly in your browser.'}
+              Practical utilities for founders, designers, and developers — image tools, PDF helpers, SEO and speed checks, and everyday calculators. File tools run locally in your browser; website checks fetch the public page without storing it.
             </p>
           </div>
 
@@ -374,11 +381,10 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
             </div>
             <div className="space-y-1">
               <h3 className="text-sm font-bold font-display text-[#171A24]">
-                100% In-Browser Privacy
+                Honest Privacy Handling
               </h3>
               <p className="text-xs text-[#5B6475] leading-relaxed">
-                Tools run directly in your local browser sandbox. Your tokens, regex expressions,
-                code, and images never touch external third-party servers.
+                File and text tools run directly inside your browser. Tools that inspect a live website address fetch that public page to analyse it; nothing is stored.
               </p>
             </div>
           </div>
@@ -389,11 +395,10 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
             </div>
             <div className="space-y-1">
               <h3 className="text-sm font-bold font-display text-[#171A24]">
-                Zero Upload Latency
+                Fast &amp; Straightforward
               </h3>
               <p className="text-xs text-[#5B6475] leading-relaxed">
-                Instant execution powered by Web Crypto, Canvas, and browser DOM APIs with
-                sub-millisecond responsiveness.
+                Open any tool and start immediately with clear outputs, plain-language error messages, and direct downloads.
               </p>
             </div>
           </div>
@@ -407,7 +412,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
                 No Logins or Paywalls
               </h3>
               <p className="text-xs text-[#4B5565] leading-relaxed">
-                {`Open, unrestricted access to all ${allTools.length} digital instruments — 100% client-side with zero watermarks, no uploads, no tracking, and no accounts required.`}
+                {`Open access to all ${allTools.length} live free tools with no watermarks and no accounts required.`}
               </p>
             </div>
           </div>

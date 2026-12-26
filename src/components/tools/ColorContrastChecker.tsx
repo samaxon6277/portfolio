@@ -132,10 +132,18 @@ export default function ColorContrastChecker() {
     };
   }, [ratio]);
 
-  // Harmony Palettes based on Foreground Color
+  // Harmony Palettes based on Foreground Color (lightness ramp for neutrals so swatches are never identical)
   const harmonies = useMemo(() => {
     const fgRgb = hexToRgb(fgColor);
     const { h, s, l } = rgbToHsl(fgRgb.r, fgRgb.g, fgRgb.b);
+
+    if (s <= 5) {
+      const steps = [15, 30, 50, 70, 88];
+      return steps.map((tone, idx) => ({
+        name: `Neutral Tone ${idx + 1} (${tone}% light)`,
+        hex: hslToHex(0, 0, tone)
+      }));
+    }
 
     return [
       { name: 'Complementary (180°)', hex: hslToHex(h + 180, s, l) },
@@ -165,7 +173,7 @@ export default function ColorContrastChecker() {
         icon={Palette}
         categoryName="Design & UX"
         categorySlug="design-ux"
-        badgeText="100% MATHEMATICAL · WCAG 2.1 COMPLIANT"
+        badgeText="CHECKS WCAG 2.1 CONTRAST RATIOS"
       />
 
       {/* Main Grid Workspace */}
@@ -323,7 +331,7 @@ export default function ColorContrastChecker() {
           <div className="soft-card-elevated p-6 space-y-4">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
               <Palette className="w-4 h-4 text-[#6355E8]" />
-              Harmonized Palette Coordinates
+              Suggested Matching Colors
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -83,11 +83,11 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'func-checkout',
     title: 'Checkout & Payment Processing',
-    description: 'Payment gateway integration functions with valid webhooks, currency formatting, and SSL-secured transactions.',
+    description: 'Online payment checkout works smoothly with clear currency display, confirmation notices, and a secure connection.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Perform end-to-end sandbox transactions and confirm webhook fulfillment receipts.'
+    suggestedFix: 'Run a test payment before launch and verify order confirmation emails arrive properly.'
   },
   {
     id: 'func-errors',
@@ -381,7 +381,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'sec-input',
     title: 'Input Sanitization & XSS Defense',
-    description: 'All user inputs rendered in the UI are properly escaped; no unsanitized dangerouslySetInnerHTML is used.',
+    description: 'Customer-submitted text (names, comments, messages) is safely displayed as plain text so it cannot run unwanted scripts.',
     category: 'Security',
     status: 'not_checked',
     priority: 'critical',
@@ -392,7 +392,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'ops-analytics',
     title: 'Analytics Tracking Verification',
-    description: 'Google Analytics 4, Plausible, or custom telemetry scripts fire page views and key conversion events accurately.',
+    description: 'Website analytics tools track page visits and key inquiry actions accurately.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'high',

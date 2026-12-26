@@ -10,6 +10,11 @@ import seoAuditHandler from '../server-lib/tools/tools-seo-audit.js';
 import seoCatalogHandler from '../server-lib/tools/tools-seo.js';
 import speedCheckHandler from '../server-lib/tools/tools-speed-check.js';
 import generateBusinessNamesHandler from '../server-lib/tools/tools-generate-business-names.js';
+import {
+  handleManageApiKeys,
+  handleProcessImageTool,
+  handleToolsStatus,
+} from '../server-lib/tools/tools-api-proxy.js';
 
 function parseUrl(req: any): URL {
   try {
@@ -31,6 +36,9 @@ function getToolAction(req: any, url: URL): string {
   }
 
   const pathname = url.pathname.toLowerCase();
+  if (pathname.includes('api-keys')) return 'api-keys';
+  if (pathname.includes('process-image')) return 'process-image';
+  if (pathname.endsWith('/status') || pathname.includes('tools-status')) return 'status';
   if (pathname.includes('generate-brief')) return 'generate-brief';
   if (pathname.includes('generate-business-names')) return 'generate-business-names';
   if (pathname.includes('seo-audit')) return 'seo-audit';
@@ -41,7 +49,7 @@ function getToolAction(req: any, url: URL): string {
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -61,6 +69,12 @@ export default async function handler(req: any, res: any) {
         return await seoCatalogHandler(req, res);
       case 'speed-check':
         return await speedCheckHandler(req, res);
+      case 'status':
+        return await handleToolsStatus(req, res);
+      case 'api-keys':
+        return await handleManageApiKeys(req, res);
+      case 'process-image':
+        return await handleProcessImageTool(req, res);
       default:
         return res.status(404).json({
           success: false,

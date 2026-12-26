@@ -22,8 +22,8 @@ const SMART_PRESETS: PresetItem[] = [
   // Official Documents
   { name: 'Indian Passport / Visa', category: 'document', width: 413, height: 531, description: '3.5 × 4.5 cm (300 DPI Official Standard)', badge: 'Govt / Visa' },
   { name: 'US Visa / Passport', category: 'document', width: 600, height: 600, description: '2 × 2 inches (Square 300 DPI)', badge: 'US Embassy' },
-  { name: 'Official Exam Signature', category: 'document', width: 140, height: 60, description: 'UPSC / SSC / Govt Exam signature standard', badge: 'Signature' },
-  { name: 'UPSC / Govt Job Photo', category: 'document', width: 200, height: 230, description: 'Standard recruitment portal photo dimensions', badge: 'Exam Portal' },
+  { name: 'Common Exam Signature', category: 'document', width: 140, height: 60, description: 'Common example size — check your portal notification first', badge: 'Signature' },
+  { name: 'Common Exam Photo', category: 'document', width: 200, height: 230, description: 'Common example size — verify exact dimensions on the form', badge: 'Exam Portal' },
   { name: 'PAN / Aadhaar Card Photo', category: 'document', width: 295, height: 413, description: '2.5 × 3.5 cm high-density scan standard', badge: 'National ID' },
   
   // Social Media
@@ -290,7 +290,7 @@ export default function PhotoResizer() {
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E9F6FE] border border-[#38BDF8]/25 text-[#0284C7] text-[10px] font-mono font-bold uppercase rounded-full">
               <Zap className="w-3.5 h-3.5" />
-              Zero Blur Resampling
+              High-Quality Resampling
             </span>
           </div>
         </div>
@@ -467,7 +467,15 @@ export default function PhotoResizer() {
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <button
                     type="button"
-                    onClick={() => setLockAspectRatio(!lockAspectRatio)}
+                    onClick={() => {
+                      const nextLocked = !lockAspectRatio;
+                      setLockAspectRatio(nextLocked);
+                      if (nextLocked && originalWidth > 0 && originalHeight > 0) {
+                        const natRatio = originalWidth / originalHeight;
+                        setAspectRatio(natRatio);
+                        setTargetHeight(Math.max(1, Math.round(targetWidth / natRatio)));
+                      }
+                    }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-mono font-bold transition-all cursor-pointer ${
                       lockAspectRatio
                         ? 'bg-[#E7F8F0] text-[#0F9F6E] border-[#10B981]/25'
@@ -475,7 +483,7 @@ export default function PhotoResizer() {
                     }`}
                   >
                     {lockAspectRatio ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                    <span>{lockAspectRatio ? 'Ratio Locked' : 'Ratio Free'}</span>
+                    <span>{lockAspectRatio ? 'Ratio Locked (Original)' : 'Ratio Free'}</span>
                   </button>
 
                   <button
@@ -548,6 +556,11 @@ export default function PhotoResizer() {
                   </button>
                 ))}
               </div>
+              {fitMode === 'cover' && (
+                <p className="text-[11px] text-[#5B6475]">
+                  Cover &amp; Crop centers your image and trims edges that do not fit the target size. Check the preview to make sure important details stay inside.
+                </p>
+              )}
             </div>
 
             {/* Rotate & Flip Tools */}

@@ -24,13 +24,13 @@ interface OgMetadata {
 }
 
 const INITIAL_METADATA: OgMetadata = {
-  title: 'SamaXon Digital Solutions | Custom Web, App & AI Automation Studio',
-  description: 'Founder-led digital engineering studio in Delhi-NCR building fast React & TypeScript websites, web apps, and workflow automations with a 48-hour live demo.',
-  url: 'https://samaxon.site',
-  siteName: 'SamaXon Digital',
-  imageUrl: 'https://samaxon.site/og-image.jpg',
+  title: '',
+  description: '',
+  url: '',
+  siteName: '',
+  imageUrl: '',
   cardType: 'summary_large_image',
-  locale: 'en_US',
+  locale: 'en_IN',
   brandColor: '#6355E8'
 };
 
@@ -41,6 +41,7 @@ export default function OpenGraphPreviewDesigner() {
   const [isIngesting, setIsIngesting] = useState(false);
   const [ingestUrl, setIngestUrl] = useState('');
   const [ingestError, setIngestError] = useState('');
+  const [ingestStatus, setIngestStatus] = useState('');
 
   // Canvas ref for generating custom 1200x630 image
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -75,7 +76,7 @@ export default function OpenGraphPreviewDesigner() {
     // Tag Pill
     ctx.fillStyle = '#6355E8';
     ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText((meta.siteName || 'SAMAXON').toUpperCase(), 80, 120);
+    ctx.fillText((meta.siteName || 'YOUR SITE').toUpperCase(), 80, 120);
 
     // Title text wrapping
     ctx.fillStyle = '#181A20';
@@ -119,7 +120,7 @@ export default function OpenGraphPreviewDesigner() {
     // Domain Footer
     ctx.fillStyle = '#6355E8';
     ctx.font = 'bold 22px monospace';
-    ctx.fillText(meta.url.replace(/^https?:\/\//, ''), 80, 560);
+    ctx.fillText((meta.url || 'https://yourwebsite.com').replace(/^https?:\/\//, ''), 80, 560);
   };
 
   useEffect(() => {
@@ -144,6 +145,7 @@ export default function OpenGraphPreviewDesigner() {
     }
 
     setIngestError('');
+    setIngestStatus('');
     setIsIngesting(true);
 
     try {
@@ -165,16 +167,27 @@ export default function OpenGraphPreviewDesigner() {
 
       const data = parsed.data;
       const metaFound = data.meta || data.data?.meta || {};
+      const finalUrl = data.finalUrl || data.data?.finalUrl || target;
+      const foundTitle = metaFound.ogTitle || metaFound.title || '';
+      const foundDesc = metaFound.ogDescription || metaFound.metaDescription || '';
+      const foundImage = metaFound.ogImage || '';
+
       setMeta(prev => ({
         ...prev,
-        title: metaFound.ogTitle || metaFound.title || prev.title,
-        description: metaFound.ogDescription || metaFound.metaDescription || prev.description,
-        url: metaFound.canonicalUrl || target,
-        imageUrl: metaFound.ogImage || prev.imageUrl,
-        siteName: new URL(target).hostname.replace(/^www\./, '')
+        title: foundTitle,
+        description: foundDesc,
+        url: metaFound.canonicalUrl || finalUrl,
+        imageUrl: foundImage,
+        siteName: metaFound.ogSiteName || new URL(finalUrl).hostname.replace(/^www\./, '')
       }));
 
-      showToast('Extracted existing Open Graph tags from website.', 'success');
+      const missingCount = [foundTitle, foundDesc, foundImage].filter(v => !v).length;
+      if (missingCount === 3) {
+        setIngestStatus('Page reached, but no title, description, or social image tags were found on that address.');
+      } else {
+        setIngestStatus(`Loaded tags from ${finalUrl}`);
+      }
+      showToast('Loaded existing tags from the page.', 'success');
     } catch (err: unknown) {
       setIngestError(
         toFriendlyErrorMessage(
@@ -283,6 +296,9 @@ export default function OpenGraphPreviewDesigner() {
         </form>
         {ingestError && (
           <p className="text-xs text-rose-600 font-medium" role="alert">{ingestError}</p>
+        )}
+        {ingestStatus && !ingestError && (
+          <p className="text-xs text-emerald-700 font-medium">{ingestStatus}</p>
         )}
       </div>
 
@@ -397,27 +413,33 @@ export default function OpenGraphPreviewDesigner() {
               <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
                 <div className="rounded-xl overflow-hidden border border-[#E3E6EE] bg-[#F6F7FA]">
                   <div className="aspect-[1.91/1] w-full bg-[#E9ECF1] relative overflow-hidden flex items-center justify-center">
-                    <img 
-                      src={meta.imageUrl} 
-                      alt={meta.title} 
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                    <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-[#181A20]/80 text-white rounded text-[10px] font-mono">
-                      {meta.siteName}
-                    </div>
+                    {meta.imageUrl ? (
+                      <img 
+                        src={meta.imageUrl} 
+                        alt={meta.title || 'Card preview'} 
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <span className="text-xs font-mono text-[#687082]">Add an image URL to preview</span>
+                    )}
+                    {meta.siteName && (
+                      <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-[#181A20]/80 text-white rounded text-[10px] font-mono">
+                        {meta.siteName}
+                      </div>
+                    )}
                   </div>
                   <div className="p-3 bg-white">
                     <span className="text-[11px] text-[#687082] font-mono block truncate">
-                      {meta.url.replace(/^https?:\/\//, '')}
+                      {(meta.url || 'yourwebsite.com').replace(/^https?:\/\//, '')}
                     </span>
                     <h5 className="font-bold text-xs sm:text-sm text-[#181A20] line-clamp-1 mt-0.5">
-                      {meta.title}
+                      {meta.title || 'Your page title'}
                     </h5>
                     <p className="text-[11.5px] text-[#687082] line-clamp-2 mt-0.5">
-                      {meta.description}
+                      {meta.description || 'Your page description appears here.'}
                     </p>
                   </div>
                 </div>
@@ -428,22 +450,26 @@ export default function OpenGraphPreviewDesigner() {
             {activePlatform === 'facebook' && (
               <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
                 <div className="border border-[#E3E6EE] bg-[#F6F7FA] rounded-xl overflow-hidden">
-                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1]">
-                    <img 
-                      src={meta.imageUrl} 
-                      alt={meta.title} 
-                      className="w-full h-full object-cover" 
-                    />
+                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1] flex items-center justify-center">
+                    {meta.imageUrl ? (
+                      <img 
+                        src={meta.imageUrl} 
+                        alt={meta.title || 'Card preview'} 
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <span className="text-xs font-mono text-[#687082]">Add an image URL to preview</span>
+                    )}
                   </div>
                   <div className="p-3 border-t border-[#E3E6EE] bg-white">
                     <span className="text-[10px] font-bold text-[#687082] uppercase tracking-wider block">
-                      {meta.siteName.toUpperCase()}
+                      {(meta.siteName || 'yourwebsite.com').toUpperCase()}
                     </span>
                     <h5 className="font-bold text-sm text-[#181A20] mt-0.5 line-clamp-1">
-                      {meta.title}
+                      {meta.title || 'Your page title'}
                     </h5>
                     <p className="text-xs text-[#687082] line-clamp-2 mt-0.5">
-                      {meta.description}
+                      {meta.description || 'Your page description appears here.'}
                     </p>
                   </div>
                 </div>
@@ -454,19 +480,23 @@ export default function OpenGraphPreviewDesigner() {
             {activePlatform === 'linkedin' && (
               <div className="soft-card-elevated p-4 rounded-2xl space-y-2 animate-fade-in max-w-lg mx-auto">
                 <div className="border border-[#E3E6EE] rounded-lg overflow-hidden bg-white">
-                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1]">
-                    <img 
-                      src={meta.imageUrl} 
-                      alt={meta.title} 
-                      className="w-full h-full object-cover" 
-                    />
+                  <div className="aspect-[1.91/1] w-full bg-[#E9ECF1] flex items-center justify-center">
+                    {meta.imageUrl ? (
+                      <img 
+                        src={meta.imageUrl} 
+                        alt={meta.title || 'Card preview'} 
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <span className="text-xs font-mono text-[#687082]">Add an image URL to preview</span>
+                    )}
                   </div>
                   <div className="p-3">
                     <h5 className="font-bold text-xs sm:text-sm text-[#181A20] line-clamp-1">
-                      {meta.title}
+                      {meta.title || 'Your page title'}
                     </h5>
                     <span className="text-[11px] text-[#687082] font-mono block mt-1">
-                      {meta.url.replace(/^https?:\/\//, '').split('/')[0]} &bull; 1 min read
+                      {(meta.url || 'yourwebsite.com').replace(/^https?:\/\//, '').split('/')[0]}
                     </span>
                   </div>
                 </div>

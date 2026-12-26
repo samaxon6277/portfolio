@@ -1,5 +1,7 @@
 // Studio Digital Tools Configuration and Status Management
-// Curated 29 Power Tools with real-time admin enable/disable synchronization
+// Syncs visibility and server-side API-key readiness flags via /api/tools/status & Supabase.
+// Secret API keys are NEVER sent to or stored in the browser.
+import { getAdminAuthHeaders } from './supabaseSiteConfig';
 
 export type CuratedToolId =
   | 'analyzer'
@@ -32,6 +34,18 @@ export type CuratedToolId =
   | 'json-formatter-validator'
   | 'utm-campaign-url-builder';
 
+export type ApiRequiredToolId = 'bg-remover' | 'upscaler' | 'vectorizer';
+
+export const API_REQUIRED_TOOL_IDS: readonly ApiRequiredToolId[] = [
+  'bg-remover',
+  'upscaler',
+  'vectorizer',
+];
+
+export function isApiRequiredTool(toolId: string): toolId is ApiRequiredToolId {
+  return (API_REQUIRED_TOOL_IDS as readonly string[]).includes(toolId);
+}
+
 export interface ToolItemConfig {
   id: CuratedToolId;
   name: string;
@@ -39,18 +53,19 @@ export interface ToolItemConfig {
   category:
     | 'SEO & Audit'
     | 'Speed & Vitals'
-    | 'AI Planning'
+    | 'Planning'
     | 'Finance & ROI'
     | 'Branding & Identity'
     | 'Image'
     | 'Document'
     | 'Productivity'
-    | 'AI Neural'
     | 'Development & QA'
     | 'Design & UX';
   badge: string;
   description: string;
   enabled: boolean;
+  requiresApiKey?: boolean;
+  apiKeyConfigured?: boolean;
   maintenanceNotice?: string;
   iconName: string;
 }
@@ -59,269 +74,278 @@ export const DEFAULT_TOOLS_CONFIG: ToolItemConfig[] = [
   // 1. Audit & Agency Lead Tools (9)
   {
     id: 'analyzer',
-    name: 'Website Security, Bug & SEO Audit Engine',
+    name: 'Website Security, Bug & SEO Analyzer',
     shortName: 'Website Analyzer',
     category: 'SEO & Audit',
-    badge: 'Flagship Diagnostic',
-    description: 'Enter any website URL to perform a full technical audit: security headers, SSL status, DOM bugs, and side-by-side competitor comparison.',
+    badge: 'Live Check',
+    description: 'Enter a public website address to inspect security headers, SSL status, on-page SEO checks, and image alt attributes.',
     enabled: true,
-    iconName: 'SearchCode'
+    iconName: 'SearchCode',
   },
   {
     id: 'website-seo-audit',
-    name: 'Website SEO Audit Tool (Technical & Meta Scanner)',
+    name: 'Website SEO Audit Tool',
     shortName: 'SEO Audit Tool',
     category: 'SEO & Audit',
-    badge: 'Flagship Tool',
-    description: 'Deep on-page and technical SEO scanner: Google SERP preview, heading structure hierarchy, image alt accessibility, canonical & robots status, and instant copyable fixes.',
+    badge: 'On-Page Check',
+    description: 'Inspect page titles, meta descriptions, headings, image alt text, canonical links, social tags, and live Google-style previews.',
     enabled: true,
-    iconName: 'SearchCode'
+    iconName: 'SearchCode',
   },
   {
     id: 'website-speed-checker',
-    name: 'Website Speed Checker & Core Web Vitals Diagnostic',
+    name: 'Website Speed Checker',
     shortName: 'Speed Checker',
     category: 'Speed & Vitals',
-    badge: 'Lab Benchmark',
-    description: 'High-precision TTFB, simulated Core Web Vitals (LCP, CLS, INP), Brotli compression check, asset payload breakdown, and CSS animation layout jank diagnostic.',
+    badge: 'Google PageSpeed',
+    description: 'Check mobile and desktop scores, Core Web Vitals, and speed improvement opportunities using live Google PageSpeed Insights data.',
     enabled: true,
-    iconName: 'Gauge'
+    iconName: 'Gauge',
   },
   {
     id: 'seo-geo-aeo-research',
-    name: 'SEO, GEO & AEO Deep Research Suite',
-    shortName: 'SEO / GEO / AEO Research',
+    name: 'SEO, GEO & AEO Content Checker',
+    shortName: 'SEO / GEO / AEO Checker',
     category: 'SEO & Audit',
-    badge: 'Deep Intelligence',
-    description: 'Deep technical research evaluating traditional Google Search SEO, Generative AI Engine Optimization (ChatGPT, Perplexity, Claude), and Voice Answer Engine Optimization.',
+    badge: 'Heuristic Checks',
+    description: 'Run practical checklist-based checks on page clarity, headings, FAQ structure, and schema snippets for search and answer engines.',
     enabled: true,
-    iconName: 'Sparkles'
+    iconName: 'Sparkles',
   },
   {
     id: 'roi-calculator',
-    name: 'Website ROI & Business Value Calculator',
+    name: 'Website ROI Calculator',
     shortName: 'ROI Calculator',
     category: 'Finance & ROI',
-    badge: 'Executive Model',
-    description: 'Model exact revenue growth, lead multiplier, conversion rate acceleration, and payback timelines with interactive 3-year scenario projection charts.',
+    badge: 'Estimate Model',
+    description: 'Explore illustrative lead and revenue scenarios based on your own traffic, conversion rate, and average order value inputs.',
     enabled: true,
-    iconName: 'TrendingUp'
+    iconName: 'TrendingUp',
   },
   {
     id: 'website-project-brief',
-    name: 'AI Website Project Brief Generator',
-    shortName: 'Project Brief AI',
-    category: 'AI Planning',
-    badge: 'Gemini Powered',
-    description: 'Generate comprehensive, SaaS-grade website project briefs with complete page sitemaps, tech stack specs, user flows, and milestone timelines tailored to your industry.',
+    name: 'Website Project Brief Builder',
+    shortName: 'Project Brief Builder',
+    category: 'Planning',
+    badge: 'Structured Template',
+    description: 'Turn your goals, pages, features, and timeline into a clean, structured website project brief template ready to share.',
     enabled: true,
-    iconName: 'Sparkles'
+    iconName: 'Sparkles',
   },
   {
     id: 'website-project-scope-builder',
-    name: 'Website Project Scope & Technical Estimator',
+    name: 'Website Project Scope Builder',
     shortName: 'Scope Builder',
-    category: 'AI Planning',
-    badge: 'Agency Work-Matrix',
-    description: 'Interactive agency-grade scoping matrix with deliverable selections, role hour allocations, realistic sprint timelines, and Statement of Work (SOW) exports.',
+    category: 'Planning',
+    badge: 'Planning Matrix',
+    description: 'Select website pages, features, and optional add-ons to build a practical project scope outline with INR budget estimates.',
     enabled: true,
-    iconName: 'Sliders'
+    iconName: 'Sliders',
   },
   {
     id: 'website-launch-readiness',
-    name: 'Website Launch Readiness & Pre-Flight Gate Checker',
+    name: 'Website Launch Readiness Checklist',
     shortName: 'Launch Readiness',
     category: 'Development & QA',
-    badge: 'Pre-Flight Engine',
-    description: 'Comprehensive 6-pillar deployment audit with automated live HTTP probing, blocker grading, launch verdicts, and client sign-off certificate export.',
+    badge: 'Pre-Launch QA',
+    description: 'Track practical pre-launch checks across mobile layout, security, SEO, accessibility, and legal pages in plain language.',
     enabled: true,
-    iconName: 'CheckSquare'
+    iconName: 'CheckSquare',
   },
   {
     id: 'business-name-generator',
-    name: 'AI Business & Brand Name Generator',
-    shortName: 'Business Name AI',
+    name: 'Business & Brand Name Generator',
+    shortName: 'Business Name Generator',
     category: 'Branding & Identity',
-    badge: 'Linguistic AI',
-    description: 'Generate distinctive, trademarkable brand names with linguistic rationales, phonetic guides, domain suggestions, and exportable brand briefs.',
+    badge: 'Name Ideas',
+    description: 'Brainstorm creative business and brand name ideas with taglines and phonetic cues. Domain and trademark availability are not checked.',
     enabled: true,
-    iconName: 'Sparkles'
+    iconName: 'Sparkles',
   },
 
-  // 2. High-Traffic Image & Design Tools (10)
+  // 2. Image & Design Tools (10)
   {
     id: 'compressor',
-    name: 'Ultra-Fast Photo Compressor',
+    name: 'Photo Compressor',
     shortName: 'Photo Compressor',
     category: 'Image',
-    badge: 'Lossless & Web',
-    description: 'Compress high-resolution images down to targeted KB limits (<20KB, <50KB, <100KB) with instant preview, zero server uploads, and batch export.',
+    badge: 'In-Browser',
+    description: 'Compress JPG, PNG, and WebP photos in your browser with target KB options. Keeps your original file when it is already optimized.',
     enabled: true,
-    iconName: 'Minimize2'
+    iconName: 'Minimize2',
   },
   {
     id: 'resizer',
-    name: 'Photo Resizer & Transformer',
+    name: 'Photo Resizer',
     shortName: 'Photo Resizer',
     category: 'Image',
-    badge: '300 DPI Print',
-    description: 'Resize by pixels, cm, mm, inch or percentage with aspect-ratio locking and 300 DPI print fidelity. Includes 1-click official ID standards (Indian Passport, US Visa).',
+    badge: 'Pixels & Print',
+    description: 'Resize images by pixels, cm, mm, inches, or percentage with aspect-ratio lock and common passport and social dimension presets.',
     enabled: true,
-    iconName: 'Crop'
+    iconName: 'Crop',
   },
   {
     id: 'converter',
-    name: 'Universal Batch Image Converter',
+    name: 'Batch Image Converter',
     shortName: 'Image Converter',
     category: 'Image',
     badge: 'Multi-Format',
-    description: 'Convert between PNG, JPG, WEBP, AVIF, BMP, GIF, and ICO favicon standards instantly in-browser. Zero server uploads and 1-click batch ZIP downloads.',
+    description: 'Convert between PNG, JPG, WebP, BMP, and ICO directly in your browser with single or batch ZIP downloads.',
     enabled: true,
-    iconName: 'RefreshCw'
+    iconName: 'RefreshCw',
   },
   {
     id: 'bg-remover',
-    name: 'AI Background Remover Studio',
+    name: 'Background Remover Studio',
     shortName: 'Background Remover',
-    category: 'AI Neural',
-    badge: 'Smart Isolation',
-    description: 'Smart neural segmentation and color matting to isolate portrait, cartoon & product backgrounds with custom color backdrops and manual brush refine.',
-    enabled: true,
-    iconName: 'Wand2'
+    category: 'Image',
+    badge: 'API Required',
+    description: 'Remove image backgrounds using a configured external image-removal service to return a clean transparent cutout.',
+    enabled: false,
+    requiresApiKey: true,
+    apiKeyConfigured: false,
+    maintenanceNotice: 'This tool is currently paused while we connect an external background-removal API key.',
+    iconName: 'Wand2',
   },
   {
     id: 'upscaler',
-    name: 'AI Image 4K Upscaler',
+    name: 'Image Upscaler & Enhancer',
     shortName: 'Image Upscaler',
-    category: 'AI Neural',
-    badge: '4K Ultra',
-    description: 'Enhance low-resolution graphics up to 4K using in-browser super-resolution, bicubic GPU acceleration, and smart unsharp detail enhancement.',
-    enabled: true,
-    iconName: 'Sparkles'
+    category: 'Image',
+    badge: 'API Required',
+    description: 'Enlarge and enhance low-resolution photos using a configured external image-upscaling service.',
+    enabled: false,
+    requiresApiKey: true,
+    apiKeyConfigured: false,
+    maintenanceNotice: 'This tool is currently paused while we connect an external image-upscaling API key.',
+    iconName: 'Sparkles',
   },
   {
     id: 'vectorizer',
     name: 'Raster to SVG Vectorizer',
     shortName: 'SVG Vectorizer',
     category: 'Image',
-    badge: 'Crisp Vector',
-    description: 'Convert raster logos, icons, and artwork into infinitely scalable SVG paths with custom quantization and real-time bezier smoothing.',
-    enabled: true,
-    iconName: 'ImageIcon'
+    badge: 'API Required',
+    description: 'Convert PNG or JPG logos and icons into smooth scalable SVG vector files via a configured vectorization service.',
+    enabled: false,
+    requiresApiKey: true,
+    apiKeyConfigured: false,
+    maintenanceNotice: 'This tool is currently paused while we connect an external SVG vectorization API key.',
+    iconName: 'ImageIcon',
   },
   {
     id: 'svg-optimizer',
-    name: 'SVG Optimizer & Clean Minifier',
+    name: 'SVG Optimizer & Cleaner',
     shortName: 'SVG Optimizer',
     category: 'Development & QA',
-    badge: 'Lossless Vector',
-    description: 'Safely minify and clean vector SVGs, strip metadata, editor comments, empty nodes, round numeric path precision, and copy clean inline SVG.',
+    badge: 'In-Browser',
+    description: 'Clean up SVG files by removing extra metadata, comments, and unnecessary decimal precision directly in your browser.',
     enabled: true,
-    iconName: 'Code2'
+    iconName: 'Code2',
   },
   {
     id: 'favicon-generator',
-    name: 'Favicon & App Icon Suite Generator',
+    name: 'Favicon & App Icon Generator',
     shortName: 'Favicon Suite',
     category: 'Branding & Identity',
-    badge: 'Complete Package',
-    description: 'Upload any logo or image and generate a complete multi-platform icon package: 16x16, 32x32, 48x48, Apple Touch Icon, Android Chrome, manifest.json, and HTML header tags.',
+    badge: 'Icon Package',
+    description: 'Upload a logo to generate 16×16, 32×32, 48×48, Apple Touch, Android Chrome icons, manifest.json, and ready HTML tags.',
     enabled: true,
-    iconName: 'Sparkles'
+    iconName: 'Sparkles',
   },
   {
     id: 'open-graph-preview-designer',
-    name: 'Open Graph Preview Designer & Social Card Generator',
+    name: 'Open Graph Preview Designer',
     shortName: 'Open Graph Designer',
     category: 'Branding & Identity',
     badge: '1200×630 Canvas',
-    description: 'Interactive social card studio rendering live Google SERP, Facebook, Twitter, and LinkedIn previews with real-time HTML5 Canvas 1200×630 banner generation.',
+    description: 'Preview how links appear on Google, Facebook, X, LinkedIn, and WhatsApp, and export a 1200×630 social preview image.',
     enabled: true,
-    iconName: 'Share2'
+    iconName: 'Share2',
   },
   {
     id: 'color-contrast-checker',
-    name: 'Color Contrast Checker & Palette Harmony',
+    name: 'Color Contrast Checker',
     shortName: 'Color Contrast',
     category: 'Design & UX',
-    badge: 'WCAG 2.1 Compliant',
-    description: 'Verify WCAG 2.1 contrast ratios for text and UI components, simulate real-world layout contexts, and generate harmonized color palettes.',
+    badge: 'WCAG 2.1 Check',
+    description: 'Check text and background colors against WCAG 2.1 contrast ratio thresholds and explore practical palette variations.',
     enabled: true,
-    iconName: 'Palette'
+    iconName: 'Palette',
   },
 
-  // 3. High-Traffic PDF & Document Tools (3)
+  // 3. PDF & Document Tools (3)
   {
     id: 'pdf-tools',
-    name: 'PDF Tools (Merge, Split, Rotate & Extract)',
+    name: 'PDF Tools (Merge, Split & Rotate)',
     shortName: 'PDF Tools',
     category: 'Document',
-    badge: '100% In-Browser',
-    description: 'Merge multiple PDFs, split by custom page ranges, rotate pages, reorder visually, and extract page subsets with complete local privacy and zero server uploads.',
+    badge: 'In-Browser',
+    description: 'Merge multiple PDFs, split by page range, rotate pages, and reorder visually directly inside your browser.',
     enabled: true,
-    iconName: 'Layers'
+    iconName: 'Layers',
   },
   {
     id: 'pdf-tool',
-    name: 'PDF Reducer & Digital Signer',
-    shortName: 'PDF Signer',
+    name: 'PDF Reducer & Signature Stamp',
+    shortName: 'PDF Reducer & Stamp',
     category: 'Document',
-    badge: 'Unlimited MB',
-    description: 'Shrink heavy PDFs to government specs (<100KB, <500KB) and draw, type, or affix verified signatures with interactive drag-and-drop placement.',
+    badge: 'In-Browser',
+    description: 'Reduce PDF size safely (keeps original if already optimized) and place a visual signature image or drawn stamp.',
     enabled: true,
-    iconName: 'FileText'
+    iconName: 'FileText',
   },
   {
     id: 'pdf-to-word-converter',
     name: 'PDF to Word Converter',
     shortName: 'PDF to Word',
     category: 'Document',
-    badge: 'DOCX Generator',
-    description: 'Convert text-based PDF documents into fully editable Microsoft Word (.docx) documents with structured headings, paragraphs, and 100% in-browser privacy.',
+    badge: 'DOCX Export',
+    description: 'Extract readable text from text-based PDFs into an editable Word (.docx) document directly in your browser.',
     enabled: true,
-    iconName: 'FileCheck'
+    iconName: 'FileCheck',
   },
 
-  // 4. High-Traffic Business, Marketing & Dev Utilities (7)
+  // 4. Business, Marketing & Utility Tools (7)
   {
     id: 'qr-generator',
-    name: 'Custom Vector QR Code Studio',
+    name: 'QR Code Studio',
     shortName: 'QR Studio',
     category: 'Branding & Identity',
-    badge: 'Vector & Logo',
-    description: 'Generate customizable vector QR codes for URLs, WiFi networks, vCards, UPI payments, and SMS with embedded center logos, corner styles, and SVG/PNG exports.',
+    badge: 'PNG & SVG',
+    description: 'Create custom QR codes for links, Wi-Fi, contacts, UPI payments, and text with colors, logos, and PNG/SVG downloads.',
     enabled: true,
-    iconName: 'QrCode'
+    iconName: 'QrCode',
   },
   {
     id: 'whatsapp-link-generator',
-    name: 'Direct WhatsApp Link & QR Generator',
+    name: 'WhatsApp Link & QR Generator',
     shortName: 'WhatsApp Link & QR',
     category: 'Branding & Identity',
     badge: 'Official wa.me',
-    description: 'Create official WhatsApp click-to-chat links (wa.me) with pre-filled messages, scannable high-resolution QR codes, and embeddable CTA buttons.',
+    description: 'Create official WhatsApp click-to-chat links (wa.me) with pre-filled messages, QR codes, and embeddable buttons.',
     enabled: true,
-    iconName: 'Sparkles'
+    iconName: 'Sparkles',
   },
   {
     id: 'invoice-generator',
-    name: 'Professional GST & Commercial Invoice Generator',
+    name: 'GST Invoice Generator',
     shortName: 'Invoice Studio',
     category: 'Finance & ROI',
     badge: 'Print Ready',
-    description: 'Generate clean, compliant, executive commercial invoices with automatic subtotal, tax/GST calculations, vector print export, and local template saving.',
+    description: 'Create clean GST invoice formats with automatic discount-adjusted tax calculations, custom logo, and print-to-PDF export.',
     enabled: true,
-    iconName: 'FileText'
+    iconName: 'FileText',
   },
   {
     id: 'password-generator',
-    name: 'Password Generator (Random & Memorable Passphrase)',
+    name: 'Password Generator',
     shortName: 'Password Generator',
     category: 'Productivity',
-    badge: 'Crypto Random',
-    description: 'Generate cryptographically secure random passwords and memorable multi-word passphrases with entropy scores and customizable symbol, number, and case rules.',
+    badge: 'In-Browser',
+    description: 'Create strong random passwords and memorable multi-word passphrases generated securely in your browser.',
     enabled: true,
-    iconName: 'KeyRound'
+    iconName: 'KeyRound',
   },
   {
     id: 'word-counter',
@@ -329,97 +353,239 @@ export const DEFAULT_TOOLS_CONFIG: ToolItemConfig[] = [
     shortName: 'Word Counter',
     category: 'Productivity',
     badge: 'Real-Time Stats',
-    description: 'Count words, characters, sentences, paragraphs, reading time, speaking time, and target keyword density with Unicode and multilingual text support.',
+    description: 'Count words, characters, sentences, paragraphs, reading time, speaking time, and keyword frequency in real time.',
     enabled: true,
-    iconName: 'FileText'
+    iconName: 'FileText',
   },
   {
     id: 'json-formatter-validator',
     name: 'JSON Formatter & Validator',
     shortName: 'JSON Formatter',
     category: 'Development & QA',
-    badge: 'RFC 8259 Compliant',
-    description: 'Format, prettify, compact, and validate JSON payloads with visual tree navigation, line/column error diagnostics, and 100% private in-browser parsing.',
+    badge: 'In-Browser',
+    description: 'Format, minify, inspect, and validate JSON data with plain-language error messages directly in your browser.',
     enabled: true,
-    iconName: 'Code2'
+    iconName: 'Code2',
   },
   {
     id: 'utm-campaign-url-builder',
     name: 'UTM Campaign URL Builder',
     shortName: 'UTM URL Builder',
     category: 'SEO & Audit',
-    badge: 'Attribution Engine',
-    description: 'Generate standardized, error-free Google Analytics (GA4) campaign tracking links with parameter collision prevention, fragment preservation, and instant copying.',
+    badge: 'GA4 Tracking',
+    description: 'Create clean Google Analytics campaign tracking links with clear example placeholders and instant copying.',
     enabled: true,
-    iconName: 'Link2'
-  }
+    iconName: 'Link2',
+  },
 ];
 
 const STORAGE_KEY = 'samaxon_tools_status';
+const API_STATUS_KEY = 'samaxon_tools_api_status';
 const SYNC_EVENT = 'samaxon_tools_status_updated';
 
-export function getToolsConfig(): ToolItemConfig[] {
+function readCachedApiKeyStatus(): Record<ApiRequiredToolId, boolean> {
+  const defaults: Record<ApiRequiredToolId, boolean> = {
+    'bg-remover': false,
+    upscaler: false,
+    vectorizer: false,
+  };
   try {
-    const seen = new Set<string>();
-    const uniqueDefaults = DEFAULT_TOOLS_CONFIG.filter(tool => {
-      if (seen.has(tool.id)) return false;
-      seen.add(tool.id);
-      return true;
-    });
-
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return uniqueDefaults;
+    const raw = localStorage.getItem(API_STATUS_KEY);
+    if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return uniqueDefaults;
-
-    return uniqueDefaults.map(defaultTool => {
-      const match = parsed.find((p: any) => p && p.id === defaultTool.id);
-      if (!match) return defaultTool;
-      return {
-        ...defaultTool,
-        enabled: typeof match.enabled === 'boolean' ? match.enabled : defaultTool.enabled,
-        maintenanceNotice: match.maintenanceNotice || defaultTool.maintenanceNotice
-      };
-    });
+    return {
+      'bg-remover': Boolean(parsed?.['bg-remover']),
+      upscaler: Boolean(parsed?.upscaler),
+      vectorizer: Boolean(parsed?.vectorizer),
+    };
   } catch {
-    const seen = new Set<string>();
-    return DEFAULT_TOOLS_CONFIG.filter(tool => {
-      if (seen.has(tool.id)) return false;
-      seen.add(tool.id);
-      return true;
-    });
+    return defaults;
   }
 }
 
-export function saveToolStatus(toolId: string, enabled: boolean, maintenanceNotice?: string): ToolItemConfig[] {
+export function isToolPubliclyVisible(tool: Pick<ToolItemConfig, 'id' | 'enabled' | 'requiresApiKey' | 'apiKeyConfigured'>): boolean {
+  if (!tool.enabled) return false;
+  if (tool.requiresApiKey && !tool.apiKeyConfigured) return false;
+  return true;
+}
+
+export function getToolsConfig(): ToolItemConfig[] {
+  const apiStatus = readCachedApiKeyStatus();
+  let storedMap: Record<string, { enabled?: boolean; maintenanceNotice?: string }> = {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((p: any) => {
+          if (p?.id) storedMap[p.id] = p;
+        });
+      } else if (parsed && typeof parsed === 'object') {
+        storedMap = parsed;
+      }
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+
+  return DEFAULT_TOOLS_CONFIG.map((defaultTool) => {
+    const match = storedMap[defaultTool.id];
+    const enabled =
+      typeof match?.enabled === 'boolean' ? match.enabled : defaultTool.enabled;
+    const apiKeyConfigured = isApiRequiredTool(defaultTool.id)
+      ? Boolean(apiStatus[defaultTool.id])
+      : undefined;
+    return {
+      ...defaultTool,
+      enabled,
+      apiKeyConfigured,
+      maintenanceNotice: match?.maintenanceNotice || defaultTool.maintenanceNotice,
+    };
+  });
+}
+
+export function getVisibleToolIds(configs?: ToolItemConfig[]): Set<string> {
+  const list = configs || getToolsConfig();
+  return new Set(list.filter(isToolPubliclyVisible).map((t) => t.id));
+}
+
+export function getVisibleToolsCount(configs?: ToolItemConfig[]): number {
+  const list = configs || getToolsConfig();
+  return list.filter(isToolPubliclyVisible).length;
+}
+
+function writeLocalCache(
+  visibilityMap: Record<string, { enabled: boolean; maintenanceNotice?: string }>,
+  apiStatus?: Record<ApiRequiredToolId, boolean>
+) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(visibilityMap));
+    if (apiStatus) {
+      localStorage.setItem(API_STATUS_KEY, JSON.stringify(apiStatus));
+    }
+    window.dispatchEvent(new CustomEvent(SYNC_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function fetchToolsStatusFromServer(): Promise<ToolItemConfig[]> {
+  try {
+    const resp = await fetch('/api/tools/status', { cache: 'no-store' });
+    if (!resp.ok) return getToolsConfig();
+    const json = await resp.json();
+    if (!json?.success) return getToolsConfig();
+
+    const serverVis = json.visibility && typeof json.visibility === 'object' ? json.visibility : {};
+    const apiStatus: Record<ApiRequiredToolId, boolean> = {
+      'bg-remover': Boolean(json.apiKeyStatus?.['bg-remover']),
+      upscaler: Boolean(json.apiKeyStatus?.upscaler),
+      vectorizer: Boolean(json.apiKeyStatus?.vectorizer),
+    };
+
+    const mergedMap: Record<string, { enabled: boolean; maintenanceNotice?: string }> = {};
+    DEFAULT_TOOLS_CONFIG.forEach((def) => {
+      const entry = serverVis[def.id];
+      mergedMap[def.id] = {
+        enabled: typeof entry?.enabled === 'boolean' ? entry.enabled : def.enabled,
+        maintenanceNotice:
+          typeof entry?.maintenanceNotice === 'string' && entry.maintenanceNotice.trim()
+            ? entry.maintenanceNotice.trim()
+            : def.maintenanceNotice,
+      };
+    });
+
+    writeLocalCache(mergedMap, apiStatus);
+  } catch {
+    // keep cached/default values silently
+  }
+  return getToolsConfig();
+}
+
+async function persistVisibilityMap(
+  map: Record<string, { enabled: boolean; maintenanceNotice?: string }>
+): Promise<{ savedToServer: boolean; error?: string }> {
+  try {
+    const headers = await getAdminAuthHeaders();
+    const resp = await fetch('/api/site-config/tools_visibility', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(map),
+    });
+    const json = await resp.json().catch(() => ({}));
+    if (!resp.ok || !json?.success) {
+      return {
+        savedToServer: false,
+        error: json?.error || 'Could not save tool visibility to the server.',
+      };
+    }
+    return { savedToServer: true };
+  } catch {
+    return {
+      savedToServer: false,
+      error: 'Could not reach the server to save tool visibility.',
+    };
+  }
+}
+
+function toVisibilityMap(list: ToolItemConfig[]): Record<string, { enabled: boolean; maintenanceNotice?: string }> {
+  const map: Record<string, { enabled: boolean; maintenanceNotice?: string }> = {};
+  list.forEach((item) => {
+    map[item.id] = {
+      enabled: item.enabled,
+      ...(item.maintenanceNotice ? { maintenanceNotice: item.maintenanceNotice } : {}),
+    };
+  });
+  return map;
+}
+
+export async function saveToolStatus(
+  toolId: string,
+  enabled: boolean,
+  maintenanceNotice?: string
+): Promise<{ tools: ToolItemConfig[]; savedToServer: boolean; error?: string }> {
   const current = getToolsConfig();
-  const next = current.map(item => {
+  const next = current.map((item) => {
     if (item.id === toolId) {
       return {
         ...item,
         enabled,
-        maintenanceNotice: maintenanceNotice !== undefined ? maintenanceNotice : item.maintenanceNotice
+        maintenanceNotice:
+          maintenanceNotice !== undefined ? maintenanceNotice : item.maintenanceNotice,
       };
     }
     return item;
   });
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: next }));
-  } catch (e) {
-    console.error('Failed to save tools config:', e);
-  }
-
-  return next;
+  const map = toVisibilityMap(next);
+  writeLocalCache(map);
+  const res = await persistVisibilityMap(map);
+  return { tools: getToolsConfig(), savedToServer: res.savedToServer, error: res.error };
 }
 
-export function resetToolsConfig(): ToolItemConfig[] {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: DEFAULT_TOOLS_CONFIG }));
-  } catch (e) {
-    console.error('Failed to reset tools config:', e);
-  }
-  return DEFAULT_TOOLS_CONFIG;
+export async function saveBulkToolStatus(
+  toolIds: string[],
+  enabled: boolean
+): Promise<{ tools: ToolItemConfig[]; savedToServer: boolean; error?: string }> {
+  const idSet = new Set(toolIds);
+  const current = getToolsConfig();
+  const next = current.map((item) =>
+    idSet.has(item.id) ? { ...item, enabled } : item
+  );
+  const map = toVisibilityMap(next);
+  writeLocalCache(map);
+  const res = await persistVisibilityMap(map);
+  return { tools: getToolsConfig(), savedToServer: res.savedToServer, error: res.error };
+}
+
+export async function resetToolsConfig(): Promise<{
+  tools: ToolItemConfig[];
+  savedToServer: boolean;
+  error?: string;
+}> {
+  // Keeps the 3 API-backed tools OFF by default on reset unless deliberately re-enabled with a key.
+  const map = toVisibilityMap(DEFAULT_TOOLS_CONFIG);
+  writeLocalCache(map);
+  const res = await persistVisibilityMap(map);
+  return { tools: getToolsConfig(), savedToServer: res.savedToServer, error: res.error };
 }

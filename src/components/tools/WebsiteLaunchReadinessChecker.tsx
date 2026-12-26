@@ -238,8 +238,8 @@ export default function WebsiteLaunchReadinessChecker() {
   // Export handlers
   const generateMarkdownReport = () => {
     let md = `# Website Launch Readiness Dossier\n`;
-    md += `**Date:** ${new Date().toLocaleDateString('en-US', { dateStyle: 'full' })}\n`;
-    md += `**Overall Score:** ${metrics.score}% | **Evaluated Items:** ${metrics.total - metrics.notChecked}/${metrics.total}\n`;
+    md += `**Date:** ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}\n`;
+    md += `**Checked Items:** ${metrics.passed} of ${metrics.total} checks passed\n`;
     md += `**Status Breakdown:** Passed: ${metrics.passed} | Failed: ${metrics.failed} | Needs Review: ${metrics.needsReview} | Pending: ${metrics.notChecked}\n\n`;
     md += `---\n\n`;
 
@@ -261,9 +261,9 @@ export default function WebsiteLaunchReadinessChecker() {
         const statusIcon = item.status === 'passed' ? 'PASS' : item.status === 'failed' ? 'FAIL' : item.status === 'needs_review' ? 'REVIEW' : 'UNCHECKED';
         md += `### [${statusIcon}] ${item.title} (Priority: ${item.priority.toUpperCase()})\n`;
         md += `- **Requirement:** ${item.description}\n`;
-        if (item.evidence) md += `- **Technical Evidence:** ${item.evidence}\n`;
-        if (item.notes) md += `- **Auditor Notes:** ${item.notes}\n`;
-        md += `- **Remediation Fix:** ${item.suggestedFix}\n\n`;
+        if (item.evidence) md += `- **Check Details:** ${item.evidence}\n`;
+        if (item.notes) md += `- **Notes:** ${item.notes}\n`;
+        md += `- **Suggested Fix:** ${item.suggestedFix}\n\n`;
       });
     });
 
@@ -457,14 +457,21 @@ export default function WebsiteLaunchReadinessChecker() {
       {/* Metrics Dashboard */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-4 rounded-2xl soft-card-elevated space-y-1">
-          <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">Readiness Score</span>
+          <span className="text-[11px] text-[#5A6275] font-bold uppercase tracking-wider">Passed Checks</span>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-display text-[#151821]">{metrics.score}%</span>
-            <span className="text-[10px] font-mono text-[#6355E8] font-bold">Passing</span>
+            <span className="text-2xl font-bold font-display text-[#151821]">
+              {metrics.passed} of {metrics.total}
+            </span>
           </div>
           <div className="w-full h-1.5 bg-[#E9ECF1] rounded-full overflow-hidden">
-            <div className="h-full bg-[#6355E8] transition-all duration-300" style={{ width: `${metrics.score}%` }} />
+            <div
+              className="h-full bg-[#6355E8] transition-all duration-300"
+              style={{ width: `${metrics.total > 0 ? Math.round((metrics.passed / metrics.total) * 100) : 0}%` }}
+            />
           </div>
+          <span className="text-[10px] text-[#6B7280] block">
+            {metrics.total - metrics.notChecked} reviewed so far
+          </span>
         </div>
 
         <div className="p-4 rounded-2xl soft-card-elevated space-y-1">

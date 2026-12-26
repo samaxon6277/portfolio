@@ -45,6 +45,7 @@ const ALLOWED_KEYS = new Map<
   ['chat_config', { dedicatedTable: 'chat_config', dedicatedRowId: 'default' }],
   ['services', {}],
   ['portfolio', {}],
+  ['tools_visibility', {}],
 ]);
 
 function parseUrl(req: any): URL {

@@ -266,7 +266,7 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
       { name: 'Verify availability separately', text: 'Check domain availability and trademark records before registering any chosen name.' },
     ],
     whyUsePoints: [
-      'Filters out well-known existing brand names to keep suggestions fresher.',
+      'Always check trademark and domain availability before choosing your final brand name.',
       'Includes honest notice that domain availability is not verified automatically.',
       'Lets you save favorite candidates and export a JSON shortlist free.',
     ],

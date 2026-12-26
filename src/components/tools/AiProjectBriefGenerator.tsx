@@ -106,16 +106,16 @@ const AESTHETICS = [
 ];
 
 export default function AiProjectBriefGenerator() {
-  // Form State
+  // Form State — starts neutral with no pre-selected industry niche
   const [businessName, setBusinessName] = useState('');
-  const [industry, setIndustry] = useState(INDUSTRIES[0]);
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([GOAL_OPTIONS[0], GOAL_OPTIONS[1], GOAL_OPTIONS[2]]);
+  const [industry, setIndustry] = useState('');
+  const [projectType, setProjectType] = useState('');
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
   const [targetAudience, setTargetAudience] = useState('');
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([FEATURE_OPTIONS[0], FEATURE_OPTIONS[1], FEATURE_OPTIONS[4]]);
+  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [designAesthetic, setDesignAesthetic] = useState(AESTHETICS[0]);
-  const [timeline, setTimeline] = useState('Under 48 Hours Rapid Prototype');
-  const [budgetRange, setBudgetRange] = useState('Professional Growth Tier');
+  const [timeline, setTimeline] = useState('');
+  const [budgetRange, setBudgetRange] = useState('');
   const [referenceWebsites, setReferenceWebsites] = useState('');
   const [specialRequirements] = useState('');
 
@@ -156,10 +156,10 @@ export default function AiProjectBriefGenerator() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           businessName,
-          industry,
-          projectType,
+          industry: industry || 'General Business',
+          projectType: projectType || 'Business Website',
           projectGoals: selectedGoals,
-          targetAudience: targetAudience || 'Corporate Decision Makers and High-Intent Inquirers',
+          targetAudience: targetAudience || 'Prospective customers and website visitors',
           keyFeatures: selectedFeatures,
           designAesthetic,
           referenceWebsites,
@@ -217,13 +217,13 @@ export default function AiProjectBriefGenerator() {
         <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/70 text-[#6355E8] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
-            AI Specification & Architecture Engine
+            Structured Brief Template
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#141720]">
-            AI Website Project Brief Generator
+            Website Project Brief Builder
           </h2>
           <p className="text-[#5C6475] text-sm sm:text-base leading-relaxed">
-            Generate an executive-ready, enterprise-grade digital specification document complete with user personas, full sitemap, technical stack recommendations, milestone timelines, and high-conversion UX architecture.
+            Turn your answers into a clean, ready-to-share website brief template covering goals, suggested pages, features, design notes, and milestone stages.
           </p>
         </div>
 
@@ -242,7 +242,7 @@ export default function AiProjectBriefGenerator() {
               <input
                 type="text"
                 required
-                placeholder="e.g. Obsidian Luxury Estates"
+                placeholder="e.g. Your Business Name"
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 className="soft-input w-full px-4 py-3 text-[#141720] text-sm font-medium"
@@ -477,7 +477,7 @@ export default function AiProjectBriefGenerator() {
               <div className="flex items-center gap-2.5">
                 <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#6355E8]">Project Specification Brief</span>
-                <span className="text-xs text-[#8C94A6]">• Generated {new Date(data.generatedAt).toLocaleDateString()}</span>
+                <span className="text-xs text-[#8C94A6]">• Generated {new Date(data.generatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-[#141720]">
                 {data.businessName}

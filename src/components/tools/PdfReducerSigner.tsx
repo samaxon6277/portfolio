@@ -57,7 +57,7 @@ export default function PdfReducerSigner() {
 
   // Signer States
   const [signatureMode, setSignatureMode] = useState<'draw' | 'type' | 'upload'>('draw');
-  const [typedName, setTypedName] = useState<string>('Alex Vance');
+  const [typedName, setTypedName] = useState<string>('');
   const [typedFont, setTypedFont] = useState<'cursive' | 'script' | 'calligraphy'>('cursive');
   const [penColor, setPenColor] = useState<string>('#141720');
   const [penWidth] = useState<number>(3);
@@ -518,7 +518,7 @@ export default function PdfReducerSigner() {
             PDF Reducer & Digital Signer
           </h2>
           <p className="text-xs sm:text-sm text-[#5C6475]">
-            Shrink heavy PDFs down to official portal limits (&lt;1MB/500KB) and affix verified digital signatures with audit stamps.
+            Reduce PDF file size safely (keeps your original if already optimized) and place a visual signature stamp on any page.
           </p>
         </div>
 
@@ -794,7 +794,7 @@ export default function PdfReducerSigner() {
                   <CustomCheckbox
                     checked={includeVerificationHash}
                     onChange={setIncludeVerificationHash}
-                    label="Include Cryptographic Seal Hash (Audit Trail)"
+                    label="Add Visual Reference Stamp (Date & Label)"
                   />
                 </div>
 
@@ -927,7 +927,7 @@ export default function PdfReducerSigner() {
                       <div className="mt-1 text-[8px] font-mono text-[#5C6475] leading-tight">
                         {includeDateStamp && <div>Signed by: {typedName || 'Client'}</div>}
                         {includeVerificationHash && (
-                          <div className="text-[#6355E8] font-bold">Verified via SamaXon</div>
+                          <div className="text-[#6355E8] font-bold">Visual Signature Stamp</div>
                         )}
                       </div>
                     )}

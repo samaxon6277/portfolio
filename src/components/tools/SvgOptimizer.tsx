@@ -201,7 +201,7 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
 
 export default function SvgOptimizer() {
   const { showToast } = useCustomUi();
-  const [svgInput, setSvgInput] = useState<string>(SAMPLE_SVG);
+  const [svgInput, setSvgInput] = useState<string>('');
   const [options, setOptions] = useState<OptimizerOptions>(DEFAULT_OPTIONS);
   const [activeView, setActiveView] = useState<'preview' | 'code'>('preview');
   const [dragOver, setDragOver] = useState(false);
@@ -213,8 +213,9 @@ export default function SvgOptimizer() {
 
   const originalBytes = useMemo(() => new Blob([svgInput]).size, [svgInput]);
   const optimizedBytes = useMemo(() => new Blob([optimized]).size, [optimized]);
-  const savedBytes = Math.max(0, originalBytes - optimizedBytes);
-  const percentSaved = originalBytes > 0 ? ((savedBytes / originalBytes) * 100).toFixed(1) : '0';
+  const byteDelta = originalBytes - optimizedBytes;
+  const savedBytes = Math.max(0, byteDelta);
+  const percentSaved = originalBytes > 0 && savedBytes > 0 ? ((savedBytes / originalBytes) * 100).toFixed(1) : '0';
 
   const handleFileUpload = (file: File) => {
     if (!file.name.endsWith('.svg') && file.type !== 'image/svg+xml') {
@@ -276,15 +277,15 @@ export default function SvgOptimizer() {
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Bytes Saved</span>
-          <p className="font-mono font-bold text-sm sm:text-base text-[#0F9F6E]">
-            {savedBytes > 0 ? `-${savedBytes.toLocaleString()} B` : '0 B'}
+          <p className={`font-mono font-bold text-sm sm:text-base ${savedBytes > 0 ? 'text-[#0F9F6E]' : byteDelta < 0 ? 'text-amber-600' : 'text-[#5B6475]'}`}>
+            {originalBytes === 0 ? '0 B' : savedBytes > 0 ? `-${savedBytes.toLocaleString()} B` : byteDelta < 0 ? `Larger (+${Math.abs(byteDelta).toLocaleString()} B)` : '0 B (Already compact)'}
           </p>
         </div>
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Reduction Ratio</span>
           <p className="font-mono font-bold text-sm sm:text-base text-[#6355E8]">
-            {percentSaved}% Saved
+            {byteDelta < 0 ? 'Already optimized' : `${percentSaved}% Saved`}
           </p>
         </div>
       </div>
@@ -453,17 +454,23 @@ export default function SvgOptimizer() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Original Document</span>
-                    <div 
-                      className="min-h-[220px] bg-[#F6F7FA] border border-[#E3E7EE] rounded-2xl p-4 flex items-center justify-center overflow-hidden"
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svgInput, { USE_PROFILES: { svg: true, svgFilters: true } }) }}
-                    />
+                    <div className="min-h-[220px] bg-[#F6F7FA] border border-[#E3E7EE] rounded-2xl p-4 flex items-center justify-center overflow-hidden">
+                      {svgInput.trim() ? (
+                        <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svgInput, { USE_PROFILES: { svg: true, svgFilters: true } }) }} />
+                      ) : (
+                        <span className="text-xs font-mono text-[#8C95A6] text-center">Upload an .svg file or paste SVG code to preview</span>
+                      )}
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <span className="text-[11px] font-mono text-[#0F9F6E] uppercase font-bold">Optimized Vector</span>
-                    <div 
-                      className="min-h-[220px] bg-[#F6F7FA] border border-[#10B981]/30 rounded-2xl p-4 flex items-center justify-center overflow-hidden"
-                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(optimized, { USE_PROFILES: { svg: true, svgFilters: true } }) }}
-                    />
+                    <div className="min-h-[220px] bg-[#F6F7FA] border border-[#10B981]/30 rounded-2xl p-4 flex items-center justify-center overflow-hidden">
+                      {optimized.trim() ? (
+                        <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(optimized, { USE_PROFILES: { svg: true, svgFilters: true } }) }} />
+                      ) : (
+                        <span className="text-xs font-mono text-[#8C95A6] text-center">Optimized preview appears here</span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

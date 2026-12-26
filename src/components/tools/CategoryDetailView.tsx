@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,6 +15,11 @@ import {
   generateCategoryBreadcrumbSchema,
   generateCategoryCollectionSchema,
 } from '../../data/toolsCatalog';
+import {
+  getToolsConfig,
+  getVisibleToolIds,
+  fetchToolsStatusFromServer,
+} from '../../utils/toolsConfig';
 import SEO from '../SEO';
 import { ToolCard } from './common/ToolCard';
 import PageHeroBanner from '../ui/PageHeroBanner';
@@ -24,7 +29,20 @@ interface CategoryDetailViewProps {
 }
 
 export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category }) => {
-  const tools = getToolsForCategory(category.id);
+  const [toolsConfig, setToolsConfig] = useState(() => getToolsConfig());
+
+  useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setToolsConfig(list));
+    const sync = () => setToolsConfig(getToolsConfig());
+    window.addEventListener('samaxon_tools_status_updated', sync);
+    return () => window.removeEventListener('samaxon_tools_status_updated', sync);
+  }, []);
+
+  const visibleIds = useMemo(() => getVisibleToolIds(toolsConfig), [toolsConfig]);
+  const tools = useMemo(
+    () => getToolsForCategory(category.id).filter((t) => visibleIds.has(t.id)),
+    [category.id, visibleIds]
+  );
   const allCategories = getAllCategories();
   const otherCategories = allCategories.filter((c) => c.id !== category.id);
 
@@ -84,7 +102,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-xs font-mono font-bold text-emerald-200">
               <Lock className="w-3 h-3" />
-              <span>100% Client-Side Privacy</span>
+              <span>Free · No Sign-Up</span>
             </span>
           </div>
 
@@ -157,7 +175,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
                     {otherCat.name}
                   </h3>
                   <p className="text-xs text-[#8C95A6] mt-0.5">
-                    {otherCat.toolIds.length} Tools Available
+                    {otherCat.toolIds.filter((id) => visibleIds.has(id)).length} Tools Available
                   </p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#6355E8] group-hover:translate-x-0.5 transition-all" />
@@ -166,17 +184,14 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
           </div>
         </section>
 
-        {/* Compact SEO & Educational Footnote */}
+        {/* Compact Privacy Footnote */}
         <footer className="soft-bento-card p-6 sm:p-8 text-xs text-[#5B6475] space-y-2.5">
           <div className="flex items-center gap-2 text-[#6355E8] font-mono font-bold uppercase tracking-wider text-[11px]">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-            <span>Zero Server Footprint &amp; Client-Side Privacy Guarantee</span>
+            <span>How Data Is Handled</span>
           </div>
           <p className="leading-relaxed">
-            All tools in the <strong className="text-[#171A24]">{category.name}</strong> category
-            operate directly inside your browser using modern WebAssembly, Canvas API, and HTML5
-            sandbox architectures. Your files, documents, code payloads, and credentials never leave
-            your device.
+            File and text tools run directly inside your browser. Tools that check a live website URL fetch that public page to analyse it; nothing is stored.
           </p>
         </footer>
       </div>

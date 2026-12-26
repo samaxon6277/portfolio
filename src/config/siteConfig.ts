@@ -245,7 +245,7 @@ export const DEFAULT_HEADER_NAV_ITEMS: NavItemConfig[] = [
   { id: 'home', label: 'Home', path: '/', visible: true },
   { id: 'portfolio', label: 'Work', path: '/projects', visible: true },
   { id: 'services', label: 'Services', path: '/services', visible: true },
-  { id: 'tools', label: 'Tools', path: '/tools', badge: '29 Free', visible: true },
+  { id: 'tools', label: 'Tools', path: '/tools', badge: 'Free', visible: true },
   { id: 'pricing', label: 'Pricing', path: '/pricing', visible: true },
 ];
 

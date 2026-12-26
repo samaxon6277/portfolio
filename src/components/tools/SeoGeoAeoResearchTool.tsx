@@ -177,12 +177,10 @@ function PillarScoreCard({
 export default function SeoGeoAeoResearchTool() {
   const navigate = useNavigate();
   const [inputMode, setInputMode] = useState<'url' | 'content'>('url');
-  const [targetUrl, setTargetUrl] = useState('https://samaxon.site');
-  const [brandName, setBrandName] = useState('SamaXon');
-  const [targetQuery, setTargetQuery] = useState(
-    'best custom web development studio with 48 hour delivery in India'
-  );
-  const [rawContent, setRawContent] = useState(SAMPLE_PRESETS.samaxon.content);
+  const [targetUrl, setTargetUrl] = useState('');
+  const [brandName, setBrandName] = useState('');
+  const [targetQuery, setTargetQuery] = useState('');
+  const [rawContent, setRawContent] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'geo' | 'aeo' | 'seo' | 'generator'>('overview');
@@ -920,7 +918,7 @@ ${report.aiCitationSimulation.extractedKeyEntities.join(', ')}
             </div>
           </div>
 
-          {/* Right 5 Cols: Live Generative AI Response Simulator */}
+          {/* Right 5 Cols: Honest Heuristic Content Signals Summary */}
           <div className="lg:col-span-5 space-y-6">
             <div className="soft-bento-card p-6 sm:p-7 space-y-5">
               <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-4">
@@ -930,74 +928,46 @@ ${report.aiCitationSimulation.extractedKeyEntities.join(', ')}
                   </div>
                   <div>
                     <h3 className="font-display font-bold text-base text-[#171A24]">
-                      AI Answer Engine Simulator
+                      Heuristic Content Signals
                     </h3>
-                    <span className="text-[11px] font-mono text-[#5B6475]">
-                      How ChatGPT / Perplexity Synthesizes Your Page
+                    <span className="text-[11px] text-[#5B6475]">
+                      Rule-based check only — does not query any live AI service
                     </span>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#6355E8]/10 text-[#6355E8]">
-                  Confidence: {report.aiCitationSimulation.chatgptCitationConfidence}
-                </span>
               </div>
 
-              {/* Prompt Query Bubble */}
-              <div className="soft-card-elevated p-3.5 space-y-1">
-                <span className="text-[10px] font-mono uppercase text-[#8C95A6] block font-semibold">
-                  Simulated User Prompt:
+              <div className="p-4 rounded-2xl bg-[#6355E8]/[0.06] border border-[#6355E8]/20 space-y-2">
+                <span className="text-[11px] font-bold text-[#6355E8] block">
+                  How this tool evaluates content
                 </span>
-                <p className="text-xs font-mono text-[#171A24]">"{targetQuery}"</p>
-              </div>
-
-              {/* Synthesized Answer */}
-              <div className="p-4 rounded-2xl bg-[#6355E8]/[0.06] border border-[#6355E8]/20 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] font-bold">
-                    Synthesized AI Citation Output
-                  </span>
-                  <span className="text-[10px] font-mono text-[#059669] font-semibold">
-                    [Source: {brandName}]
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#171A24] leading-relaxed">
-                  {report.aiCitationSimulation.perplexitySummary}
+                <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
+                  Scores above are calculated locally using practical readability, heading, question-and-answer, metadata, and structured-data rules. They do not represent actual rankings or citations from ChatGPT, Perplexity, or Google.
                 </p>
-              </div>
-
-              {/* Extracted Entities */}
-              <div className="space-y-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#5B6475] font-bold block">
-                  Recognized Knowledge Graph Entities:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {report.aiCitationSimulation.extractedKeyEntities.map((ent, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 rounded-lg bg-white border border-slate-900/[0.06] text-[11px] font-mono font-semibold text-[#171A24]"
-                    >
-                      {ent}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               {/* Extracted Quantitative Claims */}
               <div className="space-y-2 pt-2 border-t border-slate-900/[0.06]">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#5B6475] font-bold block">
-                  Extracted Verifiable Claims (RAG Signals):
+                <span className="text-[11px] uppercase tracking-wider text-[#5B6475] font-bold block">
+                  Numbers &amp; Claims Found in Text
                 </span>
-                <ul className="space-y-1.5">
-                  {report.aiCitationSimulation.extractedFactualClaims.map((claim, i) => (
-                    <li
-                      key={i}
-                      className="text-xs text-[#5B6475] flex items-start gap-2 leading-relaxed"
-                    >
-                      <span className="text-[#6355E8] font-mono font-bold">•</span>
-                      <span>{claim}</span>
-                    </li>
-                  ))}
-                </ul>
+                {report.aiCitationSimulation.extractedFactualClaims.length === 0 ? (
+                  <p className="text-xs text-[#6B7280]">
+                    No clear numeric claims detected yet. Add specific facts, timelines, or pricing details to strengthen your page.
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {report.aiCitationSimulation.extractedFactualClaims.map((claim, i) => (
+                      <li
+                        key={i}
+                        className="text-xs text-[#5B6475] flex items-start gap-2 leading-relaxed"
+                      >
+                        <span className="text-[#6355E8] font-bold">•</span>
+                        <span>{claim}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           </div>

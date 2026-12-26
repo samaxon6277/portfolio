@@ -160,7 +160,7 @@ export default function PdfTools() {
       }
 
       setMergeFiles(prev => [...prev, ...newItems]);
-      showToast(`Added ${newItems.length} file(s) to merge list.`, 'success');
+      showToast(`Added ${newItems.length} ${newItems.length === 1 ? 'file' : 'files'} to merge list.`, 'success');
     } catch (err) {
       showToast('Error reading PDF files for merge.', 'error');
     } finally {

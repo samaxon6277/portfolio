@@ -151,6 +151,18 @@
       "destination": "/api/tools?toolAction=generate-business-names"
     },
     {
+      "source": "/api/tools/status",
+      "destination": "/api/tools?toolAction=status"
+    },
+    {
+      "source": "/api/tools/api-keys",
+      "destination": "/api/tools?toolAction=api-keys"
+    },
+    {
+      "source": "/api/tools/process-image",
+      "destination": "/api/tools?toolAction=process-image"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

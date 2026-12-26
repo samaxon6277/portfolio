@@ -7,6 +7,7 @@ import {
 import SleekLuxurySlider from './SleekLuxurySlider';
 import CustomDropzone from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 export default function AiBackgroundRemover() {
   const { showAlert } = useCustomUi();
@@ -61,12 +62,79 @@ export default function AiBackgroundRemover() {
     const img = new Image();
     img.onload = () => {
       setImgDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-      executeSegmentation(img, sensitivity, featherRadius);
+      runServerRemoval(file);
     };
     img.src = url;
   };
 
-  // Perform Client-Side Background Segmentation
+  const runServerRemoval = async (fileToProcess: File) => {
+    setIsProcessing(true);
+    setStatusTone('info');
+    setProcessStatus('Removing background securely...');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.readAsDataURL(fileToProcess);
+      });
+
+      const res = await fetch('/api/tools/process-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toolId: 'bg-remover', imageDataUrl: dataUrl }),
+      });
+
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'Background removal is currently unavailable. Please try again shortly.'
+      );
+      if (!parsed.ok || !parsed.data?.success || !parsed.data?.dataUrl) {
+        setProcessedImageUrl(null);
+        setStatusTone('error');
+        setProcessStatus(parsed.error || 'Background removal is currently unavailable. Please try again shortly.');
+        return;
+      }
+
+      const outImg = new Image();
+      outImg.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = outImg.naturalWidth;
+        c.height = outImg.naturalHeight;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(outImg, 0, 0);
+          hiddenOriginalCanvasRef.current = c;
+          const m = document.createElement('canvas');
+          m.width = outImg.naturalWidth;
+          m.height = outImg.naturalHeight;
+          const mCtx = m.getContext('2d');
+          if (mCtx) {
+            mCtx.fillStyle = '#FFFFFF';
+            mCtx.fillRect(0, 0, m.width, m.height);
+            hiddenMaskCanvasRef.current = m;
+          }
+        }
+        setProcessedImageUrl(parsed.data.dataUrl);
+        setStatusTone('success');
+        setProcessStatus('Background removed. Download your transparent PNG or fine-tune edges with the brush.');
+      };
+      outImg.onerror = () => {
+        setProcessedImageUrl(parsed.data.dataUrl);
+        setStatusTone('success');
+        setProcessStatus('Background removed. Download your transparent PNG.');
+      };
+      outImg.src = parsed.data.dataUrl;
+    } catch (err) {
+      setProcessedImageUrl(null);
+      setStatusTone('error');
+      setProcessStatus(toFriendlyErrorMessage(err, 'Could not remove the background right now. Please try again.'));
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Optional local touch-up fallback helper retained for manual sensitivity slider adjustments
   const executeSegmentation = (
     img: HTMLImageElement, 
     sensThreshold: number,
@@ -74,7 +142,7 @@ export default function AiBackgroundRemover() {
   ) => {
     setIsProcessing(true);
     setStatusTone('info');
-    setProcessStatus('Analyzing background edges & subject boundaries...');
+    setProcessStatus('Refining subject boundaries...');
 
     setTimeout(() => {
       try {
@@ -463,17 +531,17 @@ export default function AiBackgroundRemover() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
               <Sparkles className="w-3 h-3" />
-              SMR Neural Canvas
+              Image Cutout Tool
             </span>
             <span className="text-xs font-mono text-[#8C95A6]">
-              100% In-Browser · Zero Server Uploads · High Precision Alpha
+              Transparent PNG Output · Images are not saved after processing
             </span>
           </div>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
-            AI Background Remover Studio
+            Background Remover
           </h2>
           <p className="text-xs sm:text-sm text-[#5B6475]">
-            Instantly isolate portraits, products, and objects with hair-level feathering and customizable studio backdrops.
+            Remove image backgrounds using the connected processing service and download a transparent PNG.
           </p>
         </div>
 
@@ -505,18 +573,18 @@ export default function AiBackgroundRemover() {
             }}
             accept="image/png,image/jpeg,image/webp"
             label="Select Portrait, Product, or Graphic"
-            sublabel="Supports PNG, JPG, WEBP photos up to 4K resolution. Segments subject directly in your browser with zero latency."
+            sublabel="Supports PNG, JPG, and WebP photos up to 8 MB. Processed via the connected service and not stored afterward."
           />
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-              Client-Side Privacy
+              Not Stored After Processing
             </span>
             <span>·</span>
-            <span>Hair & Edge Refinement</span>
+            <span>Manual Brush Touch-Up</span>
             <span>·</span>
-            <span>Transparent Alpha Export</span>
+            <span>Transparent PNG Export</span>
           </div>
         </div>
       ) : (
@@ -847,7 +915,7 @@ export default function AiBackgroundRemover() {
                 <span>{processStatus || 'Ready to export'}</span>
               </span>
               <span className="text-[#6355E8] font-bold">
-                100% Private Browser Processing
+                Not stored after processing
               </span>
             </div>
           </div>

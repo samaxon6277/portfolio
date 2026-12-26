@@ -6,6 +6,7 @@ import {
 import SleekLuxurySlider from './SleekLuxurySlider';
 import CustomDropzone from '../ui/CustomDropzone';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 export default function AiImageUpscaler() {
   const { showAlert } = useCustomUi();
@@ -52,9 +53,56 @@ export default function AiImageUpscaler() {
     const img = new Image();
     img.onload = () => {
       setOrigDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-      runUpscale(img, scaleFactor, sharpness, denoiseLevel);
+      runServerUpscale(uploadedFile, img.naturalWidth, img.naturalHeight, scaleFactor);
     };
     img.src = url;
+  };
+
+  const runServerUpscale = async (uploadedFile: File, origW: number, origH: number, scale: number) => {
+    setIsProcessing(true);
+    setProgressStatus(`Upscaling image (${scale}×)...`);
+    const targetW = Math.min(4096, origW * scale);
+    const targetH = Math.min(4096, origH * scale);
+    setTargetDimensions({ width: targetW, height: targetH });
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.readAsDataURL(uploadedFile);
+      });
+
+      const res = await fetch('/api/tools/process-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          toolId: 'upscaler',
+          imageDataUrl: dataUrl,
+          options: { targetWidth: targetW, targetHeight: targetH },
+        }),
+      });
+
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'Image upscaling is currently unavailable. Please try again shortly.'
+      );
+      if (!parsed.ok || !parsed.data?.success || !parsed.data?.dataUrl) {
+        setUpscaledUrl(null);
+        setProgressStatus(parsed.error || 'Image upscaling is currently unavailable. Please try again shortly.');
+        return;
+      }
+
+      setUpscaledUrl(parsed.data.dataUrl);
+      const commaIdx = String(parsed.data.dataUrl).indexOf(',');
+      const b64Len = commaIdx >= 0 ? String(parsed.data.dataUrl).length - commaIdx - 1 : 0;
+      setUpscaledFileSize(Math.round((b64Len * 3) / 4));
+      setProgressStatus(`Upscaled to ${targetW} × ${targetH} px.`);
+    } catch (err) {
+      setUpscaledUrl(null);
+      setProgressStatus(toFriendlyErrorMessage(err, 'Could not upscale this image right now. Please try again.'));
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   // Execute Neural-style Super Resolution Pipeline
@@ -155,17 +203,17 @@ export default function AiImageUpscaler() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
               <Sparkles className="w-3 h-3" />
-              SMR Super-Resolution
+              Image Upscaler
             </span>
             <span className="text-xs font-mono text-[#8C95A6]">
-              4K Ultra-HD Upscaler · Edge Sharpening · Zero Server Latency
+              Connected Processing Service · Not saved after processing
             </span>
           </div>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
-            AI Image 4K Upscaler & Enhancer
+            Image Upscaler
           </h2>
           <p className="text-xs sm:text-sm text-[#5B6475]">
-            Enhance low-resolution photos, graphics, and artwork up to 4K resolution with micro-texture restoration.
+            Enlarge low-resolution photos and graphics using the connected upscaling service.
           </p>
         </div>
 
@@ -197,18 +245,18 @@ export default function AiImageUpscaler() {
             }}
             accept="image/png,image/jpeg,image/webp"
             label="Select Image to Upscale to 4K"
-            sublabel="Accepts low-res icons, avatars, photos, and digital art. Upscales 2x, 4x, or 8x with crystal-clear edges."
+            sublabel="Supports PNG, JPG, and WebP photos up to 8 MB. Processed via the connected service and not stored afterward."
           />
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-              Zero Server Uploads
+              Not Stored After Processing
             </span>
             <span>·</span>
-            <span>4K Super-Resolution</span>
+            <span>2× / 4× / 8× Sizing</span>
             <span>·</span>
-            <span>Unsharp Mask Clarity</span>
+            <span>PNG, JPG &amp; WebP Export</span>
           </div>
         </div>
       ) : (
@@ -439,7 +487,7 @@ export default function AiImageUpscaler() {
                 <span>{progressStatus || 'Ready for 4K export'}</span>
               </span>
               <span className="text-[#6355E8] font-bold">
-                100% Client-Side GPU Resampling
+                Not stored after processing
               </span>
             </div>
           </div>

@@ -32,7 +32,7 @@ export default function InvoiceGenerator() {
   const { showToast, showConfirm } = useCustomUi();
 
   // Invoice Metadata
-  const [invoiceNumber, setInvoiceNumber] = useState('INV-2026-084');
+  const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date();
@@ -56,9 +56,9 @@ export default function InvoiceGenerator() {
   const [items, setItems] = useState<InvoiceLineItem[]>([
     {
       id: '1',
-      description: 'Service or product description',
+      description: '',
       quantity: 1,
-      unitPrice: 10000,
+      unitPrice: 0,
       taxPercent: 18
     }
   ]);
@@ -113,9 +113,9 @@ export default function InvoiceGenerator() {
   const handleAddItem = () => {
     const newItem: InvoiceLineItem = {
       id: String(Date.now()),
-      description: 'Consultation / Development Service',
+      description: '',
       quantity: 1,
-      unitPrice: 5000,
+      unitPrice: 0,
       taxPercent: 18
     };
     setItems([...items, newItem]);
@@ -259,7 +259,7 @@ export default function InvoiceGenerator() {
           </h2>
 
           <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Generate clean, compliant, executive commercial invoices with automatic subtotal and GST/tax calculations. Download as vector PDF, print directly, or save reusable corporate templates.
+            Generate clean GST invoice formats with automatic subtotal, discount, and tax calculations. Print directly or save as PDF from your browser.
           </p>
         </div>
       </div>

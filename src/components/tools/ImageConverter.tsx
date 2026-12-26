@@ -291,7 +291,7 @@ export default function ImageConverter() {
           <div className="text-left">
             <h2 className="font-display font-bold text-lg text-[#171A24]">Universal Batch Image Converter</h2>
             <p className="text-xs text-[#5B6475]">
-              Convert PNG, JPG, WEBP, AVIF, BMP, GIF & SVG to any modern standard with zero compression lag.
+              Convert between PNG, JPG, WebP, BMP, and ICO directly in your browser. For ICO icons, square images look best.
             </p>
           </div>
         </div>
@@ -311,7 +311,7 @@ export default function ImageConverter() {
           multiple
           accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.svg,.ico"
           label="Drag & Drop Photos Here, or Click to Browse"
-          sublabel="Supports PNG, JPG, WEBP, AVIF, BMP, GIF, SVG, ICO. Unlimited batch processing."
+          sublabel="Supports PNG, JPG, WebP, BMP, and ICO. Square images recommended for ICO output."
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -466,6 +466,11 @@ export default function ImageConverter() {
                         <span>Original: {formatBytes(item.originalSize)}</span>
                         {item.width > 0 && <span>· {item.width}×{item.height}px</span>}
                       </div>
+                      {item.targetFormat === 'image/x-icon' && item.width > 0 && item.height > 0 && item.width !== item.height && (
+                        <p className="text-[11px] text-amber-700 font-medium pt-0.5">
+                          Not square ({item.width}×{item.height}px) — ICO favicons look best as 1:1 square images.
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -556,7 +561,7 @@ export default function ImageConverter() {
           <span className="px-2.5 py-0.5 bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold rounded-lg">
             WEBP Standard
           </span>
-          <h4 className="font-bold text-sm text-[#171A24]">Google WEBP 2.0</h4>
+          <h4 className="font-bold text-sm text-[#171A24]">WebP Format</h4>
           <p className="text-xs text-[#5B6475] leading-relaxed">
             Delivers up to 35% smaller file sizes than JPEG while supporting transparent alpha channel. Perfect for SEO scores.
           </p>

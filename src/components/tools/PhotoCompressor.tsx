@@ -493,7 +493,7 @@ export default function PhotoCompressor() {
                   label="Image Quality Level"
                   unit="%"
                   minLabel="5% (Max Reduction)"
-                  maxLabel="100% (Lossless)"
+                  maxLabel="100% (Max Quality)"
                 />
               </div>
             ) : (
@@ -504,15 +504,18 @@ export default function PhotoCompressor() {
                   <div className="flex items-center gap-1.5">
                     <input
                       type="number"
-                      min="10"
+                      min="1"
                       max="10000"
                       value={targetKb}
-                      onChange={(e) => setTargetKb(Math.max(10, Number(e.target.value)))}
+                      onChange={(e) => setTargetKb(Math.max(1, Number(e.target.value) || 1))}
                       className="w-20 px-2.5 py-1.5 soft-input rounded-xl text-xs font-mono font-bold text-right text-[#171A24]"
                     />
                     <span className="text-xs font-mono font-bold text-[#5B6475]">KB</span>
                   </div>
                 </div>
+                <p className="text-[11px] text-[#5B6475]">
+                  Browser compression will try its best to reach your target size. Very small images may already be compact and will be kept as-is.
+                </p>
 
                 {/* Popular Quick Target Presets */}
                 <div className="space-y-1.5 pt-1">
@@ -571,6 +574,11 @@ export default function PhotoCompressor() {
                   </button>
                 ))}
               </div>
+              {outputFormat === 'image/jpeg' && images.some(img => img.file.type === 'image/png' || /\.png$/i.test(img.name)) && (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                  JPEG does not support transparency. Any transparent areas in your PNG will become solid white.
+                </p>
+              )}
             </div>
 
             {/* Max Resolution / Dimension limiter */}
@@ -857,7 +865,7 @@ export default function PhotoCompressor() {
             100% Client-Side Private
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Your photos never leave your device. All compression happens directly inside your web browser’s GPU canvas.
+            Your photos stay on your device. Compression runs directly inside your browser using standard image controls. Note: saving a transparent PNG as JPEG replaces transparent areas with a solid background.
           </p>
         </div>
 

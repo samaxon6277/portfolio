@@ -14,7 +14,13 @@ import SEO from '../components/SEO';
 import ToolsOverview from '../components/tools/ToolsOverview';
 import { CategoryDetailView } from '../components/tools/CategoryDetailView';
 import { getCategoryBySlug, getCategoryForTool, isRemovedToolSlug } from '../data/toolsCatalog';
-import { getToolsConfig, ToolItemConfig, CuratedToolId } from '../utils/toolsConfig';
+import {
+  getToolsConfig,
+  fetchToolsStatusFromServer,
+  isToolPubliclyVisible,
+  ToolItemConfig,
+  CuratedToolId,
+} from '../utils/toolsConfig';
 import { resetScrollToTop, resizeSmoothScroll } from '../utils/motion';
 import {
   getToolSeoMetadata,
@@ -107,6 +113,7 @@ export default function Tools() {
   const switchMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setToolsConfig(list));
     const handleUpdate = () => {
       setToolsConfig(getToolsConfig());
     };
@@ -327,6 +334,20 @@ export default function Tools() {
 
   const toolCategory = activeTab !== 'overview' ? getCategoryForTool(activeTab) : null;
 
+  const visibleToolsList = toolsConfig.filter(isToolPubliclyVisible);
+  const serverFetchToolIds = new Set<string>([
+    'analyzer',
+    'website-seo-audit',
+    'website-speed-checker',
+    'seo-geo-aeo-research',
+    'website-launch-readiness',
+    'open-graph-preview-designer',
+    'bg-remover',
+    'upscaler',
+    'vectorizer',
+  ]);
+  const isServerFetchTool = activeTab !== 'overview' && serverFetchToolIds.has(activeTab);
+
   const breadcrumbBar = (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <nav
@@ -370,7 +391,11 @@ export default function Tools() {
         <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.12] border border-white/[0.18] text-xs font-semibold text-white/95">
           <span className="w-2 h-2 rounded-full bg-[#34D399]" aria-hidden="true" />
           <ShieldCheck className="w-3.5 h-3.5 text-[#34D399]" strokeWidth={1.85} />
-          <span>100% Client-Side Privacy</span>
+          <span>
+            {isServerFetchTool
+              ? 'Page fetched to analyse; nothing is stored'
+              : 'Runs in your browser'}
+          </span>
         </span>
       </div>
     </div>
@@ -459,7 +484,7 @@ export default function Tools() {
                   className="rounded-full bg-white text-[#0B1940] hover:bg-blue-50 px-4 py-2.5 text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors shadow-[0_8px_20px_-6px_rgba(6,19,46,0.35)]"
                 >
                   <LayoutGrid className="w-3.5 h-3.5 text-[#0C2560]" strokeWidth={1.85} />
-                  <span>Switch Tool ({toolsConfig.length})</span>
+                  <span>Switch Tool ({visibleToolsList.length})</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#0C2560]/70 transition-transform duration-200 ${
                       switchMenuOpen ? 'rotate-180 text-[#0C2560]' : ''
@@ -473,10 +498,10 @@ export default function Tools() {
                     className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-72 max-w-[calc(100vw-2.5rem)] bg-white border border-slate-900/[0.08] rounded-[20px] shadow-[0_24px_48px_-12px_rgba(23,26,36,0.16)] py-2 z-50 text-left"
                   >
                     <div className="px-3.5 py-2 border-b border-slate-900/[0.06] text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-bold">
-                      Select a Studio Tool
+                      Select a Tool
                     </div>
                     <div data-lenis-prevent className="max-h-80 overflow-y-auto custom-scrollbar">
-                      {toolsConfig.map((t) => (
+                      {visibleToolsList.map((t) => (
                         <button
                           key={t.id}
                           type="button"
@@ -488,16 +513,10 @@ export default function Tools() {
                           }`}
                         >
                           <span className="truncate pr-2">{t.name}</span>
-                          {t.enabled ? (
-                            <span
-                              className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
-                              aria-label="Online"
-                            />
-                          ) : (
-                            <span className="text-[9px] px-1.5 py-0.5 bg-[#F59E0B]/15 text-[#D97706] rounded font-bold shrink-0">
-                              Maintenance
-                            </span>
-                          )}
+                          <span
+                            className="w-2 h-2 rounded-full bg-[#10B981] shrink-0"
+                            aria-label="Live"
+                          />
                         </button>
                       ))}
                     </div>
@@ -511,22 +530,24 @@ export default function Tools() {
             {/* Active View Content */}
             <div>
 
-          {/* Maintenance Guard for Individual Tools */}
-          {currentToolConfig && !currentToolConfig.enabled ? (
+          {/* Maintenance Guard for Individual Tools (also enforces API-key requirement) */}
+          {currentToolConfig && !isToolPubliclyVisible(currentToolConfig) ? (
             <div className="soft-bento-card p-8 sm:p-12 text-center space-y-5 max-w-xl mx-auto">
               <div className="w-16 h-16 rounded-2xl bg-[#F59E0B]/10 text-[#D97706] border border-[#F59E0B]/25 flex items-center justify-center mx-auto">
                 <AlertTriangle className="w-8 h-8" />
               </div>
               <div className="space-y-2">
                 <span className="px-3 py-1 bg-[#F59E0B]/10 text-[#D97706] text-[10px] font-mono uppercase font-bold rounded-full">
-                  Under Scheduled Maintenance
+                  Currently Paused
                 </span>
-                <h3 className="font-display font-bold text-2xl text-[#171A24]">
+                <h2 className="font-display font-bold text-2xl text-[#171A24]">
                   {currentToolConfig.name} is Temporarily Offline
-                </h3>
+                </h2>
                 <p className="text-sm text-[#5B6475] leading-relaxed">
-                  {currentToolConfig.maintenanceNotice ||
-                    'Our engineers are currently updating the client-side engine for this tool. It will be restored shortly.'}
+                  {currentToolConfig.requiresApiKey && !currentToolConfig.apiKeyConfigured
+                    ? 'This tool requires an external processing API key before it can run. Please check back later.'
+                    : currentToolConfig.maintenanceNotice ||
+                      'This tool is temporarily paused for maintenance and will be back shortly.'}
                 </p>
               </div>
 

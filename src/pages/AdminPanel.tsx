@@ -51,6 +51,7 @@ const CareersTab = lazy(() => import('./admin/CareersTab'));
 const ContentSettingsTab = lazy(() => import('./admin/ContentSettingsTab'));
 const SystemSettingsTab = lazy(() => import('./admin/SystemSettingsTab'));
 const ToolsControlTab = lazy(() => import('./admin/ToolsControlTab'));
+const ToolsApiKeysSection = lazy(() => import('./admin/ToolsApiKeysSection'));
 const UpdatesTab = lazy(() => import('./admin/UpdatesTab'));
 const AuditLeadsTab = lazy(() => import('../components/admin/AuditLeadsTab'));
 const NavbarStudio = lazy(() => import('../components/admin/NavbarStudio'));
@@ -1463,6 +1464,7 @@ export default function AdminPanel() {
                   {['tools-updates', 'tools', 'updates'].includes(activeTab) && (
                     <div className="space-y-8">
                       <ToolsControlTab />
+                      <ToolsApiKeysSection />
                       <UpdatesTab />
                     </div>
                   )}

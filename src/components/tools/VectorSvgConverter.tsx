@@ -6,7 +6,9 @@ import {
 } from 'lucide-react';
 import SleekLuxurySlider from './SleekLuxurySlider';
 import CustomDropzone from '../ui/CustomDropzone';
+import DOMPurify from 'dompurify';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
 
 export default function VectorSvgConverter() {
   const { showAlert } = useCustomUi();
@@ -47,9 +49,51 @@ export default function VectorSvgConverter() {
     const img = new Image();
     img.onload = () => {
       setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-      runVectorization(img, mode, colorLevels, threshold, curveSmoothing, minNoiseFilter);
+      runServerVectorize(uploadedFile);
     };
     img.src = url;
+  };
+
+  const runServerVectorize = async (uploadedFile: File) => {
+    setIsVectorizing(true);
+    setStatusMessage('Converting image to SVG...');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+        reader.readAsDataURL(uploadedFile);
+      });
+
+      const res = await fetch('/api/tools/process-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toolId: 'vectorizer', imageDataUrl: dataUrl }),
+      });
+
+      const parsed = await safeParseJsonResponse<any>(
+        res,
+        'Vector conversion is currently unavailable. Please try again shortly.'
+      );
+      if (!parsed.ok || !parsed.data?.success || !parsed.data?.svg) {
+        setSvgOutput(null);
+        setPathCount(0);
+        setStatusMessage(parsed.error || 'Vector conversion is currently unavailable. Please try again shortly.');
+        return;
+      }
+
+      const svgText = String(parsed.data.svg);
+      const count = (svgText.match(/<(path|polygon|circle|rect|ellipse|polyline)\b/gi) || []).length;
+      setPathCount(count);
+      setSvgOutput(svgText);
+      setStatusMessage(`Converted to SVG with ${count} shapes.`);
+    } catch (err) {
+      setSvgOutput(null);
+      setPathCount(0);
+      setStatusMessage(toFriendlyErrorMessage(err, 'Could not convert this image right now. Please try again.'));
+    } finally {
+      setIsVectorizing(false);
+    }
   };
 
   // Client-Side High-Precision Raster to Vector SVG Algorithm
@@ -260,17 +304,17 @@ export default function VectorSvgConverter() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
               <Sparkles className="w-3 h-3" />
-              SMR Vector Engine
+              SVG Vectorizer
             </span>
             <span className="text-xs font-mono text-[#8C95A6]">
-              Zero Pixelation · Scalable Vector Graphics · 100% In-Browser
+              Connected Processing Service · Not saved after processing
             </span>
           </div>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#171A24]">
-            Raster to Scalable Vector SVG Converter
+            Image to SVG Converter
           </h2>
           <p className="text-xs sm:text-sm text-[#5B6475]">
-            Convert raster logos, icons, badges, and artwork into infinitely scalable SVG paths with zero blur or pixelation.
+            Convert logos, icons, and graphics into scalable SVG files using the connected vectorizing service.
           </p>
         </div>
 
@@ -305,16 +349,16 @@ export default function VectorSvgConverter() {
             }}
             accept="image/png,image/jpeg,image/webp"
             label="Select Raster Graphic or Logo to Vectorize"
-            sublabel="Traces PNG, JPG, and WEBP icons, company logos, stamps, and sketches into clean SVG vector paths."
+            sublabel="Supports PNG, JPG, and WebP images up to 8 MB. Processed via the connected service and not stored afterward."
           />
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5B6475]">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-              Zero Server Uploads
+              Not Stored After Processing
             </span>
             <span>·</span>
-            <span>Scalable Vector Paths</span>
+            <span>Scalable SVG Export</span>
             <span>·</span>
             <span>Copyable SVG Markup</span>
           </div>
@@ -488,7 +532,7 @@ export default function VectorSvgConverter() {
                 {svgOutput ? (
                   <div
                     className="max-w-full max-h-full flex items-center justify-center filter drop-shadow-sm"
-                    dangerouslySetInnerHTML={{ __html: svgOutput }}
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svgOutput, { USE_PROFILES: { svg: true, svgFilters: true } }) }}
                   />
                 ) : (
                   <div className="text-xs font-mono text-[#8C95A6]">
@@ -511,7 +555,7 @@ export default function VectorSvgConverter() {
                 <span>{statusMessage || 'Vectorization completed'}</span>
               </span>
               <span className="text-[#6355E8] font-bold">
-                100% Client-Side Pure Vector Paths
+                Not stored after processing
               </span>
             </div>
           </div>

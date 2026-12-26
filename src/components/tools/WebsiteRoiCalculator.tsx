@@ -102,13 +102,13 @@ export default function WebsiteRoiCalculator() {
   const [model, setModel] = useState<BusinessModel>('leadgen');
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
 
-  // Core Inputs
-  const [monthlyVisitors, setMonthlyVisitors] = useState<number>(4500);
-  const [currentConvRate, setCurrentConvRate] = useState<number>(2.2);
-  const [avgValue, setAvgValue] = useState<number>(45000);
-  const [projectCost, setProjectCost] = useState<number>(120000);
-  const [expectedUpliftPercent, setExpectedUpliftPercent] = useState<number>(75);
-  const [monthlyMaintenance, setMonthlyMaintenance] = useState<number>(5000);
+  // Core Inputs — realistic small-business defaults
+  const [monthlyVisitors, setMonthlyVisitors] = useState<number>(1200);
+  const [currentConvRate, setCurrentConvRate] = useState<number>(1.5);
+  const [avgValue, setAvgValue] = useState<number>(5000);
+  const [projectCost, setProjectCost] = useState<number>(35000);
+  const [expectedUpliftPercent, setExpectedUpliftPercent] = useState<number>(25);
+  const [monthlyMaintenance, setMonthlyMaintenance] = useState<number>(0);
   const [timeHorizonMonths, setTimeHorizonMonths] = useState<number>(12);
 
   // Active scenario tab
@@ -145,7 +145,7 @@ export default function WebsiteRoiCalculator() {
       setAvgValue(preset.defaultAvgValue);
       setProjectCost(preset.defaultCost);
       setExpectedUpliftPercent(preset.defaultUplift);
-      setMonthlyMaintenance(5000);
+      setMonthlyMaintenance(0);
       setTimeHorizonMonths(12);
     }
     showToast('Calculator assumptions reset to standard baseline.', 'info');
@@ -307,7 +307,7 @@ Generated via SamaXon Website ROI Calculator (https://samaxon.com/tools/website-
           </h2>
 
           <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Quantify the precise revenue impact of improving your website’s conversion architecture. Compare conservative, target, and high-performance trajectories with automated break-even modeling.
+            Explore illustrative lead and revenue scenarios based on your own inputs. Actual results vary depending on your market, offer, and traffic quality.
           </p>
         </div>
       </div>

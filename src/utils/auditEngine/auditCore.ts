@@ -2901,6 +2901,12 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
     findings.some(f => f.status === 'fail' || f.status === 'warn');
   const overallScore = hasAnyDeduction ? Math.min(99, rawWeightedOverall) : rawWeightedOverall;
 
+  // Include image alt / dimension findings in the dedicated Images category score
+  const rawImgScore = calculateScore(imgFindings);
+  const imagesAltPenalty = imagesWithoutAltCount > 0 ? Math.min(35, imagesWithoutAltCount * 8) : 0;
+  const imagesDimPenalty = imagesMissingDimensions > 0 ? Math.min(20, imagesMissingDimensions * 4) : 0;
+  const imagesScore = Math.max(10, Math.min(100, rawImgScore - imagesAltPenalty - imagesDimPenalty));
+
   // Category statistics
   function getCategoryStats(cat: AuditCategory) {
     const list = findings.filter(f => f.category === cat);
@@ -2909,7 +2915,7 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
       cat === 'performance' ? performanceScore :
       cat === 'accessibility' ? accessibilityScore :
       cat === 'javascript' ? calculateScore(jsFindings) :
-      cat === 'images' ? calculateScore(imgFindings) :
+      cat === 'images' ? imagesScore :
       cat === 'fonts' ? calculateScore(fontFindings) :
       cat === 'network' ? calculateScore(netFindings) :
       codeScore;

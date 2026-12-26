@@ -1,5 +1,6 @@
 // Helper module (outside /api): /api/tools/speed-check
-// Returns the exact SpeedCheckReport contract expected by WebsiteSpeedChecker.tsx
+// Calls the official Google PageSpeed Insights v5 API for both Mobile and Desktop.
+// Never returns estimated or fabricated numbers — returns a clear human error if unavailable.
 
 function isPrivateOrLocalIp(hostname: string): boolean {
   if (!hostname) return true;
@@ -13,13 +14,297 @@ function isPrivateOrLocalIp(hostname: string): boolean {
   return false;
 }
 
-function getGradeAndVerdict(score: number): { grade: string; verdict: string } {
-  if (score >= 90) return { grade: 'A+', verdict: 'Lightning Fast' };
-  if (score >= 82) return { grade: 'A', verdict: 'Fast & Healthy' };
-  if (score >= 70) return { grade: 'B', verdict: 'Good — Room to Tune' };
-  if (score >= 58) return { grade: 'C', verdict: 'Moderate Bottlenecks' };
-  if (score >= 45) return { grade: 'D', verdict: 'Needs Speed Tuning' };
-  return { grade: 'F', verdict: 'Slow — High Drop-Off Risk' };
+export interface PsiMetric {
+  key: string;
+  label: string;
+  displayValue: string;
+  numericValue: number | null;
+  score: number | null; // 0..1 from Lighthouse
+  rating: 'good' | 'needs-improvement' | 'poor' | 'unknown';
+  source: 'lab' | 'field';
+  target: string;
+}
+
+export interface PsiOpportunity {
+  id: string;
+  title: string;
+  description: string;
+  displayValue: string;
+  score: number | null;
+  savingsMs: number | null;
+  savingsBytes: number | null;
+  severity: 'high' | 'medium' | 'passed';
+}
+
+export interface PsiStrategyResult {
+  strategy: 'mobile' | 'desktop';
+  fetchedAt: string;
+  finalUrl: string;
+  scores: {
+    performance: number | null;
+    accessibility: number | null;
+    bestPractices: number | null;
+    seo: number | null;
+  };
+  fieldDataAvailable: boolean;
+  fieldOverallCategory: string | null;
+  fieldMetrics: PsiMetric[];
+  labMetrics: PsiMetric[];
+  opportunities: PsiOpportunity[];
+  passedAuditsCount: number;
+  totalBytes: number | null;
+  domNodes: number | null;
+}
+
+function scoreToRating(score: number | null): 'good' | 'needs-improvement' | 'poor' | 'unknown' {
+  if (score === null || !Number.isFinite(score)) return 'unknown';
+  if (score >= 0.9) return 'good';
+  if (score >= 0.5) return 'needs-improvement';
+  return 'poor';
+}
+
+function fieldCategoryToRating(category?: string): 'good' | 'needs-improvement' | 'poor' | 'unknown' {
+  const c = String(category || '').toUpperCase();
+  if (c === 'FAST' || c === 'GOOD') return 'good';
+  if (c === 'AVERAGE' || c === 'NEEDS_IMPROVEMENT') return 'needs-improvement';
+  if (c === 'SLOW' || c === 'POOR') return 'poor';
+  return 'unknown';
+}
+
+function stripMarkdownLinks(text: string): string {
+  return String(text || '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
+function formatMsOrSec(ms: number | null): string {
+  if (ms === null || !Number.isFinite(ms)) return '—';
+  if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
+  return `${Math.round(ms)} ms`;
+}
+
+function parsePsiStrategy(json: any, strategy: 'mobile' | 'desktop'): PsiStrategyResult {
+  const lh = json?.lighthouseResult || {};
+  const cats = lh?.categories || {};
+  const audits = lh?.audits || {};
+  const loadingExp = json?.loadingExperience || {};
+  const expMetrics = loadingExp?.metrics || {};
+
+  const toScore100 = (cat: any): number | null => {
+    const raw = cat?.score;
+    return typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw * 100) : null;
+  };
+
+  const getLabMetric = (
+    auditId: string,
+    label: string,
+    target: string,
+    customFormatter?: (num: number | null, display?: string) => string
+  ): PsiMetric => {
+    const a = audits[auditId];
+    const numeric = typeof a?.numericValue === 'number' && Number.isFinite(a.numericValue) ? a.numericValue : null;
+    const score = typeof a?.score === 'number' && Number.isFinite(a.score) ? a.score : null;
+    const displayValue = customFormatter
+      ? customFormatter(numeric, a?.displayValue)
+      : a?.displayValue || (numeric !== null ? formatMsOrSec(numeric) : '—');
+    return {
+      key: auditId,
+      label,
+      displayValue,
+      numericValue: numeric,
+      score,
+      rating: scoreToRating(score),
+      source: 'lab',
+      target,
+    };
+  };
+
+  const labMetrics: PsiMetric[] = [
+    getLabMetric('largest-contentful-paint', 'Largest Contentful Paint (LCP)', 'Good: ≤ 2.5 s'),
+    getLabMetric('first-contentful-paint', 'First Contentful Paint (FCP)', 'Good: ≤ 1.8 s'),
+    getLabMetric('cumulative-layout-shift', 'Cumulative Layout Shift (CLS)', 'Good: ≤ 0.1', (num, disp) =>
+      disp || (num !== null ? num.toFixed(3) : '—')
+    ),
+    getLabMetric('total-blocking-time', 'Total Blocking Time (TBT)', 'Good: ≤ 200 ms'),
+    getLabMetric('speed-index', 'Speed Index', 'Good: ≤ 3.4 s'),
+    getLabMetric('server-response-time', 'Server Response Time (TTFB)', 'Good: ≤ 600 ms', (num, disp) =>
+      num !== null ? formatMsOrSec(num) : (disp || '—')
+    ),
+  ];
+
+  // Add real-user CrUX field metrics when Google has enough traffic data for this URL
+  const fieldMetrics: PsiMetric[] = [];
+  const pushField = (
+    expKey: string,
+    label: string,
+    target: string,
+    formatter: (percentile: number) => string
+  ) => {
+    const m = expMetrics[expKey];
+    if (!m || typeof m.percentile !== 'number') return;
+    fieldMetrics.push({
+      key: expKey,
+      label,
+      displayValue: formatter(m.percentile),
+      numericValue: m.percentile,
+      score: null,
+      rating: fieldCategoryToRating(m.category),
+      source: 'field',
+      target,
+    });
+  };
+
+  pushField('LARGEST_CONTENTFUL_PAINT_MS', 'LCP (Real Users)', 'Good: ≤ 2.5 s', (p) => formatMsOrSec(p));
+  pushField('INTERACTION_TO_NEXT_PAINT', 'INP (Real Users)', 'Good: ≤ 200 ms', (p) => formatMsOrSec(p));
+  pushField('CUMULATIVE_LAYOUT_SHIFT_SCORE', 'CLS (Real Users)', 'Good: ≤ 0.1', (p) => (p / 100).toFixed(2));
+  pushField('FIRST_CONTENTFUL_PAINT_MS', 'FCP (Real Users)', 'Good: ≤ 1.8 s', (p) => formatMsOrSec(p));
+  pushField('EXPERIMENTAL_TIME_TO_FIRST_BYTE', 'TTFB (Real Users)', 'Good: ≤ 800 ms', (p) => formatMsOrSec(p));
+
+  // Extract genuine Lighthouse opportunities & high-impact diagnostics
+  const opportunities: PsiOpportunity[] = [];
+  let passedAuditsCount = 0;
+
+  for (const [id, auditRaw] of Object.entries(audits)) {
+    const audit = auditRaw as any;
+    if (!audit || typeof audit !== 'object') continue;
+    if (audit.scoreDisplayMode === 'notApplicable' || audit.scoreDisplayMode === 'manual') continue;
+    if (audit.score === 1) {
+      passedAuditsCount += 1;
+      continue;
+    }
+
+    const details = audit.details;
+    const isOpportunity = details?.type === 'opportunity';
+    const savingsMs = typeof details?.overallSavingsMs === 'number' ? Math.round(details.overallSavingsMs) : null;
+    const savingsBytes = typeof details?.overallSavingsBytes === 'number' ? Math.round(details.overallSavingsBytes) : null;
+
+    if (
+      typeof audit.score === 'number' &&
+      audit.score < 0.9 &&
+      (isOpportunity || (savingsMs && savingsMs >= 100) || (savingsBytes && savingsBytes >= 25000))
+    ) {
+      opportunities.push({
+        id,
+        title: String(audit.title || id),
+        description: stripMarkdownLinks(audit.description || ''),
+        displayValue: String(audit.displayValue || ''),
+        score: audit.score,
+        savingsMs,
+        savingsBytes,
+        severity: audit.score < 0.5 ? 'high' : 'medium',
+      });
+    }
+  }
+
+  opportunities.sort((a, b) => {
+    const msDiff = (b.savingsMs || 0) - (a.savingsMs || 0);
+    if (msDiff !== 0) return msDiff;
+    return (b.savingsBytes || 0) - (a.savingsBytes || 0);
+  });
+
+  const totalBytesRaw = audits['total-byte-weight']?.numericValue;
+  const domNodesRaw = audits['dom-size']?.numericValue;
+
+  return {
+    strategy,
+    fetchedAt: lh?.fetchTime || new Date().toISOString(),
+    finalUrl: lh?.finalUrl || json?.id || '',
+    scores: {
+      performance: toScore100(cats.performance),
+      accessibility: toScore100(cats.accessibility),
+      bestPractices: toScore100(cats['best-practices']),
+      seo: toScore100(cats.seo),
+    },
+    fieldDataAvailable: fieldMetrics.length > 0,
+    fieldOverallCategory: loadingExp?.overall_category || null,
+    fieldMetrics,
+    labMetrics,
+    opportunities: opportunities.slice(0, 10),
+    passedAuditsCount,
+    totalBytes: typeof totalBytesRaw === 'number' && Number.isFinite(totalBytesRaw) ? Math.round(totalBytesRaw) : null,
+    domNodes: typeof domNodesRaw === 'number' && Number.isFinite(domNodesRaw) ? Math.round(domNodesRaw) : null,
+  };
+}
+
+async function fetchPsiStrategy(
+  targetUrl: string,
+  strategy: 'mobile' | 'desktop',
+  apiKey: string
+): Promise<{ ok: true; data: PsiStrategyResult } | { ok: false; error: string; status: number }> {
+  const params = new URLSearchParams();
+  params.set('url', targetUrl);
+  params.set('strategy', strategy);
+  params.append('category', 'performance');
+  params.append('category', 'accessibility');
+  params.append('category', 'best-practices');
+  params.append('category', 'seo');
+  if (apiKey) {
+    params.set('key', apiKey);
+  }
+
+  const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 24000);
+
+  try {
+    const resp = await fetch(endpoint, { signal: controller.signal });
+    clearTimeout(timer);
+
+    if (!resp.ok) {
+      let apiMsg = '';
+      try {
+        const errJson = await resp.json();
+        apiMsg = String(errJson?.error?.message || '');
+      } catch {
+        // ignore parse error
+      }
+
+      if (resp.status === 429) {
+        return {
+          ok: false,
+          status: 429,
+          error: 'Google PageSpeed Insights is busy right now. Please wait a minute and try again.',
+        };
+      }
+      if (resp.status === 400 || /not.*accessible|failed_document_request|invalid/i.test(apiMsg)) {
+        return {
+          ok: false,
+          status: 400,
+          error: 'Google PageSpeed Insights could not open this website address. Please check that the page is live and public.',
+        };
+      }
+      if (resp.status === 403 || /api key/i.test(apiMsg)) {
+        return {
+          ok: false,
+          status: 503,
+          error: 'The Google PageSpeed Insights service is temporarily unavailable. Please try again later.',
+        };
+      }
+      return {
+        ok: false,
+        status: 502,
+        error: `Google PageSpeed Insights could not complete the ${strategy} check right now. Please try again in a moment.`,
+      };
+    }
+
+    const json = await resp.json();
+    return { ok: true, data: parsePsiStrategy(json, strategy) };
+  } catch (e: any) {
+    clearTimeout(timer);
+    if (e?.name === 'AbortError') {
+      return {
+        ok: false,
+        status: 504,
+        error: `The ${strategy} speed check took too long to finish. Please try again.`,
+      };
+    }
+    return {
+      ok: false,
+      status: 502,
+      error: `We could not reach Google PageSpeed Insights for the ${strategy} check. Please try again shortly.`,
+    };
+  }
 }
 
 export default async function handler(req: any, res: any) {
@@ -51,263 +336,73 @@ export default async function handler(req: any, res: any) {
     try {
       parsedUrl = new URL(targetUrl);
     } catch {
-      return res.status(400).json({ success: false, error: 'Please enter a valid website address, like example.com.' });
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a valid website address, like example.com.',
+      });
+    }
+
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a web address starting with http:// or https://.',
+      });
     }
 
     if (isPrivateOrLocalIp(parsedUrl.hostname)) {
-      return res.status(400).json({ success: false, error: 'We can only test public website addresses.' });
-    }
-
-    const browserHeaders = {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-      'Accept-Encoding': 'gzip, deflate, br',
-      'Cache-Control': 'no-cache',
-    };
-
-    const startTimestamp = Date.now();
-    let response: Response | null = null;
-    let html = '';
-    let fetchError = '';
-    let ttfbMs = 0;
-
-    const controller = new AbortController();
-    const timerId = setTimeout(() => controller.abort(), 9000);
-
-    try {
-      response = await fetch(targetUrl, {
-        signal: controller.signal,
-        headers: browserHeaders,
-        redirect: 'follow',
-      });
-      ttfbMs = Math.max(25, Date.now() - startTimestamp);
-      html = await response.text();
-      clearTimeout(timerId);
-    } catch (e: any) {
-      clearTimeout(timerId);
-      fetchError = e?.name === 'AbortError'
-        ? 'The website took too long to respond.'
-        : 'We could not connect to that website right now.';
-    }
-
-    const totalLoadMs = Math.max(ttfbMs + 10, Date.now() - startTimestamp);
-
-    if (fetchError || !response) {
-      return res.status(502).json({
+      return res.status(400).json({
         success: false,
-        reachable: false,
-        error: `${fetchError} Please double-check the URL and try again.`,
+        error: 'We can only test public website addresses.',
       });
     }
 
-    const contentDownloadMs = Math.max(5, totalLoadMs - ttfbMs);
-    const headers = response.headers;
-    const compression = (headers.get('content-encoding') || 'none').toLowerCase();
-    const cacheControl = headers.get('cache-control') || 'not set';
-    const server = headers.get('server') || 'hidden';
-
-    const rawByteLength = Buffer.byteLength(html, 'utf8');
-    const htmlSizeKb = Math.round((rawByteLength / 1024) * 10) / 10;
-
-    const scriptMatches = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>/gi) || [];
-    const totalScripts = scriptMatches.length;
-    const externalScripts = scriptMatches.filter((s) => /\bsrc=/i.test(s)).length;
-    const inlineScripts = Math.max(0, totalScripts - externalScripts);
-    const asyncOrDeferScripts = scriptMatches.filter((s) => /\b(defer|async|type=["']module["'])\b/i.test(s)).length;
-
-    const headBlock = (html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i) || [])[1] || '';
-    const headScripts = headBlock.match(/<script\b[^>]*>([\s\S]*?)<\/script>|<script\b[^>]*\/>/gi) || [];
-    const renderBlockingScripts = headScripts.filter((s) => {
-      const hasSrc = /\bsrc=/i.test(s);
-      const isDeferred = /\b(defer|async|type=["']module["'])\b/i.test(s);
-      return hasSrc && !isDeferred;
-    }).length;
-
-    const stylesheetMatches = html.match(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi) || [];
-    const totalStylesheets = stylesheetMatches.length;
-    const inlineStyleBlocks = (html.match(/<style\b[^>]*>/gi) || []).length;
-
-    const imgMatches = html.match(/<img\b[^>]*>/gi) || [];
-    const totalImages = imgMatches.length;
-    const lazyImages = imgMatches.filter((img) => /loading=["']lazy["']/i.test(img)).length;
-    const nextGenImages = imgMatches.filter((img) => /\.(webp|avif|svg)(\?|["'\s>])/i.test(img)).length;
-    const imagesMissingDimensions = imgMatches.filter(
-      (img) => !(/\bwidth=/i.test(img) && /\bheight=/i.test(img))
-    ).length;
-
-    const totalFonts = (html.match(/rel=["']preload["'][^>]+as=["']font["']|fonts\.googleapis\.com/gi) || []).length;
-    const preconnectCount = (html.match(/rel=["']preconnect["']/gi) || []).length;
-    const preloadCount = (html.match(/rel=["']preload["']/gi) || []).length;
-    const iframesCount = (html.match(/<iframe\b/gi) || []).length;
-    const domElementsCount = (html.match(/<[a-z][a-z0-9]*\b/gi) || []).length;
-    const totalRequestsEstimate = 1 + externalScripts + totalStylesheets + totalImages + totalFonts + iframesCount;
-
-    const estimatedFcpMs = Math.round(ttfbMs + renderBlockingScripts * 160 + totalStylesheets * 70 + 120);
-    const estimatedLcpMs = Math.round(estimatedFcpMs + Math.min(1800, htmlSizeKb * 5.5) + (totalImages > 0 ? 220 : 80));
-    const estimatedDomInteractiveMs = Math.round(ttfbMs + contentDownloadMs + renderBlockingScripts * 120 + Math.min(900, domElementsCount * 0.4));
-
-    let perfScore = 100;
-    if (ttfbMs > 1000) perfScore -= 24;
-    else if (ttfbMs > 500) perfScore -= 12;
-    else if (ttfbMs > 300) perfScore -= 5;
-
-    if (estimatedLcpMs > 3000) perfScore -= 22;
-    else if (estimatedLcpMs > 2000) perfScore -= 12;
-    else if (estimatedLcpMs > 1200) perfScore -= 5;
-
-    if (renderBlockingScripts > 3) perfScore -= 16;
-    else if (renderBlockingScripts > 0) perfScore -= 8;
-
-    if (compression === 'none') perfScore -= 12;
-    if (imagesMissingDimensions > 3) perfScore -= 8;
-    if (domElementsCount > 1500) perfScore -= 8;
-    if (htmlSizeKb > 150) perfScore -= 8;
-
-    perfScore = Math.max(20, Math.min(100, perfScore));
-    const { grade, verdict } = getGradeAndVerdict(perfScore);
-
-    const recommendations: Array<{
-      severity: 'high' | 'medium' | 'passed';
-      title: string;
-      impact: string;
-      description: string;
-      fix: string;
-    }> = [];
-
-    if (ttfbMs <= 400) {
-      recommendations.push({
-        severity: 'passed',
-        title: `Fast Server Response (${ttfbMs} ms)`,
-        impact: 'Healthy',
-        description: 'Your server started sending the page quickly, helping visitors see content right away.',
-        fix: 'Keep edge caching and CDN routing enabled to stay under 400 ms.',
-      });
-    } else {
-      recommendations.push({
-        severity: ttfbMs > 800 ? 'high' : 'medium',
-        title: `Slow Server Response (${ttfbMs} ms TTFB)`,
-        impact: `Save ~${Math.round(ttfbMs * 0.55)} ms`,
-        description: 'Visitors wait longer before the browser even starts drawing your page.',
-        fix: 'Serve HTML from a global edge CDN cache and trim slow server-side database queries.',
+    const apiKey = String(process.env.PAGESPEED_API_KEY || '').trim();
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'Google PageSpeed Insights is not configured on the server yet. Please try again later.',
       });
     }
 
-    if (compression === 'none') {
-      recommendations.push({
-        severity: 'high',
-        title: 'Enable Brotli or Gzip Compression',
-        impact: `Save ~${Math.round(htmlSizeKb * 0.65)} KB`,
-        description: 'This HTML page arrived uncompressed, making mobile downloads heavier than needed.',
-        fix: 'Turn on Brotli (or Gzip) compression on your hosting provider or CDN.',
-      });
-    } else {
-      recommendations.push({
-        severity: 'passed',
-        title: `Compression Enabled (${compression})`,
-        impact: 'Healthy',
-        description: 'The server compresses HTML responses to speed up downloads on mobile networks.',
-        fix: 'No change needed — Brotli/Gzip is working.',
+    const [mobileRes, desktopRes] = await Promise.all([
+      fetchPsiStrategy(targetUrl, 'mobile', apiKey),
+      fetchPsiStrategy(targetUrl, 'desktop', apiKey),
+    ]);
+
+    if (!mobileRes.ok && !desktopRes.ok) {
+      const mErr = mobileRes as { ok: false; error: string; status: number };
+      return res.status(mErr.status || 502).json({
+        success: false,
+        error: mErr.error || 'Google PageSpeed Insights could not test this website right now. Please try again.',
       });
     }
 
-    if (renderBlockingScripts > 0) {
-      recommendations.push({
-        severity: renderBlockingScripts > 2 ? 'high' : 'medium',
-        title: `Defer ${renderBlockingScripts} Render-Blocking Script${renderBlockingScripts === 1 ? '' : 's'}`,
-        impact: `Save ~${renderBlockingScripts * 150} ms`,
-        description: 'Scripts loaded synchronously inside <head> pause the page from rendering.',
-        fix: 'Add the "defer" or "async" attribute to non-critical scripts, or use type="module".',
-      });
-    } else {
-      recommendations.push({
-        severity: 'passed',
-        title: 'No Render-Blocking Scripts in <head>',
-        impact: 'Healthy',
-        description: 'Scripts do not pause initial HTML painting.',
-        fix: 'Keep using deferred or module scripts for fast startup.',
-      });
+    const mobile = mobileRes.ok ? mobileRes.data : null;
+    const desktop = desktopRes.ok ? desktopRes.data : null;
+    const finalUrl = mobile?.finalUrl || desktop?.finalUrl || targetUrl;
+    const partialWarnings: string[] = [];
+    if (!mobileRes.ok) {
+      partialWarnings.push(`Mobile check unavailable: ${(mobileRes as { ok: false; error: string }).error}`);
     }
-
-    if (imagesMissingDimensions > 0) {
-      recommendations.push({
-        severity: 'medium',
-        title: `Add Width & Height to ${imagesMissingDimensions} Image${imagesMissingDimensions === 1 ? '' : 's'}`,
-        impact: 'Better Stability',
-        description: 'Missing image dimensions can cause text and buttons to jump while images load.',
-        fix: 'Set explicit width/height attributes or CSS aspect-ratio classes on every <img>.',
-      });
-    }
-
-    if (totalImages > 0 && nextGenImages < totalImages) {
-      recommendations.push({
-        severity: 'medium',
-        title: 'Convert Remaining Images to WebP or AVIF',
-        impact: 'Smaller Payload',
-        description: `${totalImages - nextGenImages} of ${totalImages} images use older formats that load slower on mobile.`,
-        fix: 'Export hero and card images as optimized WebP or AVIF files.',
-      });
-    }
-
-    if (domElementsCount > 1500) {
-      recommendations.push({
-        severity: 'medium',
-        title: `Large Page Structure (${domElementsCount} Elements)`,
-        impact: 'Smoother Scrolling',
-        description: 'Very large DOM trees take longer for phones to lay out and scroll smoothly.',
-        fix: 'Simplify nested wrapper divs and lazy-render off-screen sections.',
-      });
+    if (!desktopRes.ok) {
+      partialWarnings.push(`Desktop check unavailable: ${(desktopRes as { ok: false; error: string }).error}`);
     }
 
     return res.status(200).json({
       success: true,
-      reachable: true,
+      source: 'google-pagespeed-insights',
       url: targetUrl,
-      finalUrl: response.url || targetUrl,
+      finalUrl,
       hostname: parsedUrl.hostname,
-      statusCode: response.status,
       timestamp: new Date().toISOString(),
-      performanceScore: perfScore,
-      grade,
-      verdict,
-      timings: {
-        ttfbMs,
-        contentDownloadMs,
-        totalLoadMs,
-        estimatedFcpMs,
-        estimatedLcpMs,
-        estimatedDomInteractiveMs,
-      },
-      payload: {
-        htmlSizeKb,
-        compression,
-        cacheControl,
-        server,
-        totalRequestsEstimate,
-        domElementsCount,
-      },
-      resources: {
-        totalScripts,
-        externalScripts,
-        inlineScripts,
-        renderBlockingScripts,
-        asyncOrDeferScripts,
-        totalStylesheets,
-        inlineStyleBlocks,
-        totalImages,
-        lazyImages,
-        nextGenImages,
-        imagesMissingDimensions,
-        totalFonts,
-        preconnectCount,
-        preloadCount,
-        iframesCount,
-      },
-      recommendations,
+      mobile,
+      desktop,
+      partialWarnings,
     });
   } catch {
     return res.status(500).json({
       success: false,
-      error: 'Something went wrong while testing this website. Please try again in a moment.',
+      error: 'Something went wrong while running the speed check. Please try again in a moment.',
     });
   }
 }

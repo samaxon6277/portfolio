@@ -379,7 +379,7 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
               Brand Architecture & Naming Studio
             </CustomBadge>
             <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
-              AI Linguistic Synthesizer
+              Brand Name Idea Generator
             </span>
           </div>
 

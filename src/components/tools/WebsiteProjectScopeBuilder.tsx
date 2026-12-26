@@ -69,15 +69,15 @@ const INITIAL_DATA: ScopeFormData = {
   projectType: 'New website',
   mainObjective: 'Inbound Qualified Lead Generation',
   targetAudience: '',
-  timelinePreference: '48-Hour Rapid Delivery',
-  budgetRange: '$2,000 – $5,000',
+  timelinePreference: '1–2 Weeks',
+  budgetRange: '₹25,000 – ₹75,000',
 
   pageCount: '5–10 Pages',
-  selectedPages: ['Homepage / Hero Experience', 'About / Pedigree', 'Core Services & Offerings', 'Portfolio / Case Studies', 'Contact & Ingestion'],
+  selectedPages: ['Homepage / Hero Experience', 'About / Pedigree', 'Core Services & Offerings', 'Contact & Ingestion'],
   customPages: '',
 
-  selectedFeatures: ['Instant Lead Dispatch (WhatsApp / Email)', 'Mobile-First Responsive Layout', 'Core Web Vitals Optimization', 'High-Contrast Luxury Styling'],
-  selectedIntegrations: ['Google Analytics 4', 'WhatsApp Business Link', 'Custom Lead Routing Webhook'],
+  selectedFeatures: [],
+  selectedIntegrations: [],
   hasEcommerce: false,
   hasBooking: false,
   hasAdminPanel: false,
@@ -257,7 +257,7 @@ export default function WebsiteProjectScopeBuilder() {
     md += `**Engagement Type:** ${formData.projectType}\n`;
     md += `**Target Completion Timeline:** ${formData.timelinePreference}\n`;
     md += `**Target Investment Framework:** ${formData.budgetRange}\n`;
-    md += `**Date of Execution:** ${new Date().toLocaleDateString('en-US', { dateStyle: 'long' })}\n\n`;
+    md += `**Date of Execution:** ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}\n\n`;
     md += `---\n\n`;
 
     md += `## 1. Executive Summary & Core Business Objectives\n`;
@@ -408,7 +408,7 @@ export default function WebsiteProjectScopeBuilder() {
             Website Project Scope Builder
           </h2>
           <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
-            Translate client requirements into an ironclad Statement of Work (SOW) detailing deliverable hierarchies, feature specifications, third-party integrations, asset obligations, and boundary exclusions.
+            Organize your project requirements into a clear, shareable scope document listing deliverables, features, integrations, and timeline notes.
           </p>
         </div>
       </div>
@@ -448,14 +448,36 @@ export default function WebsiteProjectScopeBuilder() {
             />
           </div>
 
-          <div className="p-6 sm:p-10 rounded-3xl soft-bento-card text-[#151821] leading-relaxed space-y-6">
-            <div className="prose prose-sm max-w-none font-sans space-y-4">
-              <pre
-                data-lenis-prevent
-                className="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-[#151821] soft-input p-6 rounded-2xl overflow-y-auto max-h-[600px]"
-              >
-                {generatedScopeMarkdown}
-              </pre>
+          <div className="p-6 sm:p-10 rounded-3xl soft-bento-card text-[#151821] leading-relaxed space-y-4">
+            <div data-lenis-prevent className="space-y-2.5 soft-input p-6 rounded-2xl overflow-y-auto max-h-[600px] text-xs sm:text-sm">
+              {generatedScopeMarkdown.split('\n').map((line, i) => {
+                const trimmed = line.trim();
+                if (!trimmed) return <div key={i} className="h-1.5" />;
+                if (trimmed === '---') return <hr key={i} className="border-slate-200 my-3" />;
+                if (trimmed.startsWith('# ')) {
+                  return <h3 key={i} className="font-display text-lg font-bold text-[#151821] pt-1">{trimmed.slice(2)}</h3>;
+                }
+                if (trimmed.startsWith('## ')) {
+                  return <h4 key={i} className="font-display text-sm sm:text-base font-bold text-[#6355E8] pt-3">{trimmed.slice(3)}</h4>;
+                }
+                if (trimmed.startsWith('### ')) {
+                  return <h5 key={i} className="font-bold text-xs sm:text-sm text-[#151821] pt-2">{trimmed.slice(4)}</h5>;
+                }
+                const renderInline = (text: string) =>
+                  text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, idx) => {
+                    if (part.startsWith('**') && part.endsWith('**')) {
+                      return <strong key={idx} className="font-semibold text-[#151821]">{part.slice(2, -2)}</strong>;
+                    }
+                    if (part.startsWith('*') && part.endsWith('*')) {
+                      return <em key={idx} className="italic text-[#5A6275]">{part.slice(1, -1)}</em>;
+                    }
+                    return <span key={idx}>{part}</span>;
+                  });
+                if (trimmed.startsWith('- ')) {
+                  return <div key={i} className="pl-4 relative before:content-['•'] before:absolute before:left-1 before:text-[#6355E8]">{renderInline(trimmed.slice(2))}</div>;
+                }
+                return <p key={i} className="text-[#151821]">{renderInline(trimmed)}</p>;
+              })}
             </div>
           </div>
 
@@ -582,10 +604,10 @@ export default function WebsiteProjectScopeBuilder() {
                   value={formData.budgetRange}
                   onChange={(val) => setFormData({ ...formData, budgetRange: val })}
                   options={[
-                    { value: 'Under $2,000', label: 'Under $2,000 (Essential Launchpad)' },
-                    { value: '$2,000 – $5,000', label: '$2,000 – $5,000 (Professional Growth)' },
-                    { value: '$5,000 – $12,000', label: '$5,000 – $12,000 (Enterprise Custom)' },
-                    { value: '$12,000+', label: '$12,000+ (Comprehensive Platform)' }
+                    { value: 'Under ₹25,000', label: 'Under ₹25,000 (Starter)' },
+                    { value: '₹25,000 – ₹75,000', label: '₹25,000 – ₹75,000 (Standard Business)' },
+                    { value: '₹75,000 – ₹2,00,000', label: '₹75,000 – ₹2,00,000 (Custom Growth)' },
+                    { value: '₹2,00,000+', label: '₹2,00,000+ (Large Platform)' }
                   ]}
                 />
               </div>
