@@ -32,10 +32,12 @@ const COUNTRY_CODES: CountryCode[] = [
   { name: 'Custom Dial Code', code: 'XX', dial: '' }
 ];
 
+const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === 'IN') || COUNTRY_CODES[0];
+
 export default function WhatsAppLinkGenerator() {
-  const [selectedCountry, setSelectedCountry] = useState<CountryCode>(COUNTRY_CODES[0]);
+  const [selectedCountry, setSelectedCountry] = useState<CountryCode>(DEFAULT_COUNTRY);
   const [customDial, setCustomDial] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('5551234567');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [message, setMessage] = useState('Hello! I would like to inquire about SamaXon Digital Solutions services.');
   const [buttonText, setButtonText] = useState('Chat on WhatsApp');
   const [buttonTheme, setButtonTheme] = useState<'whatsapp' | 'dark' | 'gold' | 'outline'>('whatsapp');
@@ -48,6 +50,7 @@ export default function WhatsAppLinkGenerator() {
     let local = phoneNumber.replace(/\D/g, '');
     // Strip leading zero if present
     if (local.startsWith('0')) local = local.slice(1);
+    if (!local) return '';
     return `${dial}${local}`;
   }, [selectedCountry, customDial, phoneNumber]);
 
@@ -119,7 +122,9 @@ export default function WhatsAppLinkGenerator() {
             </h3>
             <ResetButton
               onReset={() => {
-                setPhoneNumber('5551234567');
+                setSelectedCountry(DEFAULT_COUNTRY);
+                setCustomDial('');
+                setPhoneNumber('');
                 setMessage('Hello! I would like to inquire about SamaXon Digital Solutions services.');
               }}
               label="Reset"
@@ -165,14 +170,20 @@ export default function WhatsAppLinkGenerator() {
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="Local phone number"
-                    className="w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F]"
+                    placeholder={selectedCountry.code === 'IN' ? 'e.g. 98765 43210' : 'e.g. local phone number'}
+                    className="w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F] placeholder:text-[#9AA3B5]"
                   />
                 </div>
               </div>
-              <span className="text-[11px] font-mono text-[#5A6275]">
-                Normalized International E.164 target: +{normalizedFullNumber}
-              </span>
+              {normalizedFullNumber ? (
+                <span className="text-[11px] font-mono text-[#5A6275]">
+                  Formatted international number: +{normalizedFullNumber}
+                </span>
+              ) : (
+                <span className="text-[11px] font-mono text-[#8A94A6]">
+                  Enter a mobile number to generate your WhatsApp link and QR code.
+                </span>
+              )}
             </div>
 
             {/* Pre-filled Message */}
@@ -244,7 +255,14 @@ export default function WhatsAppLinkGenerator() {
             </div>
 
             <div className="p-4 soft-card-elevated rounded-2xl inline-block">
-              <canvas ref={qrCanvasRef} className="rounded-lg" />
+              {generatedLink ? (
+                <canvas ref={qrCanvasRef} className="rounded-lg" />
+              ) : (
+                <div className="w-[240px] h-[240px] rounded-lg bg-[#F6F7FA] border border-dashed border-slate-300 flex flex-col items-center justify-center p-4 text-center text-xs text-[#8A94A6]">
+                  <QrCode className="w-8 h-8 mb-2 text-[#C4CAD6]" />
+                  <span>Enter a phone number to preview your scannable QR code.</span>
+                </div>
+              )}
             </div>
 
             <p className="text-[11px] font-mono text-[#5A6275] max-w-xs">
@@ -258,21 +276,23 @@ export default function WhatsAppLinkGenerator() {
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
                 Official Direct Link
               </span>
-              <div className="flex items-center gap-2">
-                <CopyButton textToCopy={generatedLink} label="Copy Link" />
-                <a
-                  href={generatedLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-xl soft-pill-secondary text-[#14171F] text-xs font-mono inline-flex items-center gap-1"
-                  aria-label="Test link in new tab"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              {generatedLink && (
+                <div className="flex items-center gap-2">
+                  <CopyButton textToCopy={generatedLink} label="Copy Link" />
+                  <a
+                    href={generatedLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-xl soft-pill-secondary text-[#14171F] text-xs font-mono inline-flex items-center gap-1"
+                    aria-label="Test link in new tab"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
-            <div className="p-3 soft-input text-[#6355E8] font-mono text-xs rounded-xl break-all font-bold">
-              {generatedLink}
+            <div className={`p-3 soft-input font-mono text-xs rounded-xl break-all ${generatedLink ? 'text-[#6355E8] font-bold' : 'text-[#8A94A6] italic'}`}>
+              {generatedLink || 'Your https://wa.me/... link will appear here once you enter a phone number.'}
             </div>
           </div>
 

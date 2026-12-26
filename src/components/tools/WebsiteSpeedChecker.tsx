@@ -131,7 +131,7 @@ function SpeedScoreRing({
           <RollingNumber value={score} animateOnMount durationMs={720} staggerMs={45} />
         </span>
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] mt-1 font-bold">
-          Grade {grade}
+          Est. Grade {grade}
         </span>
       </div>
     </div>
@@ -240,15 +240,16 @@ export default function WebsiteSpeedChecker() {
   const handleCopyReport = () => {
     if (!data) return;
     const lines = [
-      `# SamaXon Website Speed & Core Web Vitals Report — ${data.hostname}`,
+      `# SamaXon Website Speed Estimate Report — ${data.hostname}`,
       `URL: ${data.finalUrl}`,
-      `Performance Score: ${data.performanceScore}/100 (Grade ${data.grade} — ${data.verdict})`,
+      `Estimated Speed Score: ${data.performanceScore}/100 (Grade ${data.grade} — ${data.verdict})`,
+      `Note: Score is an estimate based on server response (TTFB), HTML payload size, and page structure — not measured Google PageSpeed Insights or real-user Core Web Vitals data.`,
       ``,
       `## Timing Metrics`,
-      `- Server TTFB: ${data.timings.ttfbMs} ms`,
-      `- Total HTML Transfer: ${data.timings.totalLoadMs} ms`,
-      `- Estimated First Contentful Paint (FCP): ${data.timings.estimatedFcpMs} ms`,
-      `- Estimated Largest Contentful Paint (LCP): ${data.timings.estimatedLcpMs} ms`,
+      `- Server TTFB (measured): ${data.timings.ttfbMs} ms`,
+      `- Total HTML Transfer (measured): ${data.timings.totalLoadMs} ms`,
+      `- Estimated First Contentful Paint (Est. FCP): ${data.timings.estimatedFcpMs} ms`,
+      `- Estimated Largest Contentful Paint (Est. LCP): ${data.timings.estimatedLcpMs} ms`,
       `- Estimated DOM Interactive: ${data.timings.estimatedDomInteractiveMs} ms`,
       ``,
       `## Payload & Resource Breakdown`,
@@ -284,14 +285,13 @@ export default function WebsiteSpeedChecker() {
         <div className="max-w-3xl mx-auto text-center space-y-4 relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
             <Gauge className="w-3.5 h-3.5 text-[#6355E8]" />
-            <span>Real-Time Server TTFB &amp; Core Web Vitals Analyzer</span>
+            <span>Server Response &amp; Estimated Speed Checker</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#171A24] tracking-tight">
-            Website Speed &amp; Performance Bottleneck Checker
+            Website Speed &amp; Performance Estimate
           </h2>
           <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Measure real server response latency (TTFB), Brotli/Gzip compression, render-blocking scripts,
-            DOM tree weight, and visual asset optimization in seconds.
+            Measure real server response time (TTFB), compression, page weight, and structure to get an estimated speed score in seconds — not a Google PageSpeed or real-user Core Web Vitals test.
           </p>
 
           <form onSubmit={(e) => handleSpeedTest(e)} className="pt-3 flex flex-col sm:flex-row gap-3">
@@ -468,6 +468,11 @@ export default function WebsiteSpeedChecker() {
                   <span>Export JSON</span>
                 </button>
               </div>
+            </div>
+
+            {/* Estimate Disclaimer */}
+            <div className="mt-4 px-4 py-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 text-xs text-[#434B5D] leading-relaxed">
+              <strong className="text-[#171A24]">Estimated Score:</strong> This speed score and the Est. timings below are calculated from your server response time (TTFB), HTML payload size, and page structure — not measured Google PageSpeed Insights or real-user Core Web Vitals data.
             </div>
 
             {/* 4 Core Timing Metrics Cards */}

@@ -55,6 +55,24 @@ const INDUSTRY_PRESETS: Record<string, { label: string; defaultKeywords: string[
   }
 };
 
+const FAMOUS_BRAND_BLOCKLIST = new Set([
+  'apple', 'google', 'amazon', 'meta', 'facebook', 'instagram', 'whatsapp', 'netflix', 'tesla',
+  'microsoft', 'nvidia', 'openai', 'adobe', 'stripe', 'shopify', 'notion', 'figma', 'slack',
+  'zoom', 'spotify', 'uber', 'airbnb', 'nike', 'adidas', 'gucci', 'prada', 'chanel', 'hermes',
+  'rolex', 'cartier', 'dior', 'tiffany', 'louisvuitton', 'oracle', 'salesforce', 'ibm', 'intel',
+  'samsung', 'sony', 'toyota', 'bmw', 'mercedes', 'porsche', 'ferrari', 'zara', 'uniqlo',
+  'flipkart', 'zomato', 'swiggy', 'paytm', 'razorpay', 'infosys', 'wipro', 'tcs', 'reliance',
+  'tata', 'airtel', 'jio', 'nykaa', 'meesho', 'ola', 'cred', 'groww', 'zerodha', 'canva',
+  'velora', 'aura', 'apex', 'vanguard', 'zenith', 'lumina', 'nova', 'solaris', 'nexus',
+  'vertex', 'prisma', 'aurora', 'veritas', 'equinox', 'monolith', 'horizon', 'summit'
+]);
+
+function isBlockedBrandName(name: string): boolean {
+  const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!normalized) return true;
+  return FAMOUS_BRAND_BLOCKLIST.has(normalized);
+}
+
 function generateClientFallbackNames(params: {
   industry: string;
   keywords: string;
@@ -145,7 +163,7 @@ function generateClientFallbackNames(params: {
       .trim();
 
     const key = candidate.toLowerCase();
-    if (!candidate || seen.has(key) || candidate.length < 3) continue;
+    if (!candidate || seen.has(key) || candidate.length < 3 || isBlockedBrandName(candidate)) continue;
     seen.add(key);
 
     const slug = candidate.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -328,9 +346,9 @@ Tagline: ${item.tagline}
 Phonetic: ${item.pronunciation}
 Vibe / Archetype: ${item.vibe.join(', ')}
 Linguistic Rationale: ${item.rationale}
-Suggested Domains: ${item.domains.join(', ')}
+Suggested Domains (not checked for availability): ${item.domains.join(', ')}
 
-Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-name-generator)`;
+Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business-name-generator)`;
 
     navigator.clipboard.writeText(text);
     showToast(`Brand dossier for "${item.name}" copied to clipboard!`, 'success');
@@ -370,8 +388,14 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
           </h2>
 
           <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Generate prestigious, trademarkable brand names engineered with phonetics, domain availability strategies, and psychological positioning for modern enterprises.
+            Generate distinctive brand name ideas with phonetics, suggested domain extensions, and positioning notes for new businesses.
           </p>
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
+            <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span>
+              <strong>Note:</strong> Domain availability and trademark status are <strong>not</strong> checked here. Always verify before registering a domain or business name.
+            </span>
+          </div>
         </div>
       </div>
 
@@ -639,10 +663,10 @@ Curated via SamaXon Business Name Generator (https://samaxon.com/tools/business-
                       {item.rationale}
                     </p>
 
-                    {/* Domain Availability Recommendations */}
+                    {/* Suggested Domain Extensions (Not Checked) */}
                     <div className="space-y-1.5 pt-2 border-t border-slate-200/70">
                       <span className="text-[9px] font-mono uppercase text-[#8C94A6] font-bold block">
-                        Recommended Domain Extensions:
+                        Suggested Extensions (Availability Not Checked):
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {item.domains.map(dom => (

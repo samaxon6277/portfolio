@@ -115,7 +115,7 @@ export default function PdfTools() {
 
       setPages(newPages);
       setSplitRangeText(`1-${Math.min(count, 3)}`);
-      showToast(`Loaded ${count} pages from ${file.name}.`, 'success');
+      showToast(`Loaded ${count} ${count === 1 ? 'page' : 'pages'} from ${file.name}.`, 'success');
     } catch (err: any) {
       console.error(err);
       if (err?.name === 'PasswordException') {
@@ -367,7 +367,7 @@ export default function PdfTools() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`Split PDF (${targetIndices.length} pages) downloaded.`, 'success');
+      showToast(`Split PDF (${targetIndices.length} ${targetIndices.length === 1 ? 'page' : 'pages'}) downloaded.`, 'success');
     } catch (err: any) {
       setSplitError(err.message || 'Invalid page range specification.');
     } finally {
@@ -541,7 +541,7 @@ export default function PdfTools() {
                     {currentFile.name}
                   </h3>
                   <p className="text-xs text-[#5C6475] font-mono">
-                    {pages.length} pages · {(currentFile.size / (1024 * 1024)).toFixed(2)} MB
+                    {pages.length} {pages.length === 1 ? 'page' : 'pages'} · {(currentFile.size / (1024 * 1024)).toFixed(2)} MB
                   </p>
                 </div>
 
@@ -683,7 +683,7 @@ export default function PdfTools() {
               {/* Primary Download Button */}
               <div className="pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-[#5C6475] font-mono">
-                  {pages.length} total pages ready for export.
+                  {pages.length} total {pages.length === 1 ? 'page' : 'pages'} ready for export.
                 </p>
                 <button
                   type="button"
@@ -732,7 +732,7 @@ export default function PdfTools() {
                       <div className="truncate">
                         <p className="font-bold text-[#141720] truncate">{item.name}</p>
                         <p className="text-[10px] text-[#5C6475] font-mono">
-                          {item.pageCount} pages · {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
+                          {item.pageCount} {item.pageCount === 1 ? 'page' : 'pages'} · {(item.sizeBytes / (1024 * 1024)).toFixed(2)} MB
                         </p>
                       </div>
                     </div>
@@ -804,7 +804,7 @@ export default function PdfTools() {
               <div>
                 <h3 className="text-base font-bold text-[#141720]">{currentFile.name}</h3>
                 <p className="text-xs text-[#5C6475] font-mono">
-                  Document has {pages.length} total pages.
+                  Document has {pages.length} total {pages.length === 1 ? 'page' : 'pages'}.
                 </p>
               </div>
 

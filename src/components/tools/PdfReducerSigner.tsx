@@ -188,7 +188,7 @@ export default function PdfReducerSigner() {
       }
 
       setStatusMessage('');
-      showToast(`Loaded "${uploadedFile.name}" (${count} pages)`);
+      showToast(`Loaded "${uploadedFile.name}" (${count} ${count === 1 ? 'page' : 'pages'})`);
     } catch (err) {
       console.error('Error loading PDF:', err);
       showAlert({
@@ -359,13 +359,16 @@ export default function PdfReducerSigner() {
         updateFieldAppearances: false
       });
 
-      const blob = new Blob([compressedBytes], { type: 'application/pdf' });
-      setCompressedPdfBlob(blob);
-      setCompressedSizeBytes(compressedBytes.length);
       if (compressedBytes.length < fileSizeBytes) {
+        const blob = new Blob([compressedBytes], { type: 'application/pdf' });
+        setCompressedPdfBlob(blob);
+        setCompressedSizeBytes(compressedBytes.length);
         setStatusMessage('Optimization completed successfully!');
       } else {
-        setStatusMessage('This PDF is already tightly compressed.');
+        const originalBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+        setCompressedPdfBlob(originalBlob);
+        setCompressedSizeBytes(fileSizeBytes);
+        setStatusMessage('Already optimized — keeping your original PDF so it does not grow larger.');
       }
     } catch (err) {
       console.error('Compression failed:', err);
@@ -1101,11 +1104,25 @@ export default function PdfReducerSigner() {
                     </span>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
-                    <span className="text-[10px] font-mono uppercase font-bold text-emerald-800 block">
-                      Estimated / New Size
+                  <div className={`p-4 rounded-2xl border space-y-1 ${
+                    compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes
+                      ? 'bg-[#F6F7FA] border-slate-200/80'
+                      : 'bg-emerald-50/70 border-emerald-200/80'
+                  }`}>
+                    <span className={`text-[10px] font-mono uppercase font-bold block ${
+                      compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes
+                        ? 'text-[#5C6475]'
+                        : 'text-emerald-800'
+                    }`}>
+                      {compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes
+                        ? 'Kept Original Size'
+                        : 'Optimized Size'}
                     </span>
-                    <span className="text-xl sm:text-2xl font-mono font-bold text-emerald-700">
+                    <span className={`text-xl sm:text-2xl font-mono font-bold ${
+                      compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes
+                        ? 'text-[#141720]'
+                        : 'text-emerald-700'
+                    }`}>
                       {compressedSizeBytes ? formatFileSize(compressedSizeBytes) : 'Pending'}
                     </span>
                   </div>
@@ -1115,9 +1132,11 @@ export default function PdfReducerSigner() {
                   <div className="p-4 rounded-2xl bg-[#E9ECF1] text-[#141720] space-y-2 border border-slate-200/80">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-[#5C6475] font-bold">Space Reduction:</span>
-                      <span className="text-emerald-700 font-bold">
+                      <span className={`font-bold ${
+                        compressedSizeBytes < fileSizeBytes ? 'text-emerald-700' : 'text-[#5C6475]'
+                      }`}>
                         {compressedSizeBytes < fileSizeBytes
-                          ? `${Math.max(0, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100))}% Smaller`
+                          ? `${Math.max(1, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100))}% Smaller`
                           : 'Already optimized'}
                       </span>
                     </div>
@@ -1127,6 +1146,11 @@ export default function PdfReducerSigner() {
                         style={{ width: `${Math.max(0, Math.min(100, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100)))}%` }}
                       />
                     </div>
+                    {compressedSizeBytes >= fileSizeBytes && (
+                      <p className="text-[11px] text-[#5C6475] pt-1">
+                        This PDF could not be reduced further without losing quality. Keeping your original file.
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -1134,10 +1158,11 @@ export default function PdfReducerSigner() {
                   <button
                     type="button"
                     onClick={() => {
+                      const isOriginal = compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes;
                       const url = URL.createObjectURL(compressedPdfBlob);
                       const link = document.createElement('a');
                       link.href = url;
-                      link.download = file.name.replace(/\.pdf$/i, '') + '-reduced.pdf';
+                      link.download = file.name.replace(/\.pdf$/i, '') + (isOriginal ? '-original.pdf' : '-reduced.pdf');
                       document.body.appendChild(link);
                       link.click();
                       document.body.removeChild(link);
@@ -1146,7 +1171,11 @@ export default function PdfReducerSigner() {
                     className="soft-pill-primary w-full py-4 px-6 font-mono text-xs uppercase font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Reduced PDF ({formatFileSize(compressedSizeBytes || 0)})</span>
+                    <span>
+                      {compressedSizeBytes !== null && compressedSizeBytes >= fileSizeBytes
+                        ? `Download Original PDF (${formatFileSize(fileSizeBytes)})`
+                        : `Download Reduced PDF (${formatFileSize(compressedSizeBytes || 0)})`}
+                    </span>
                   </button>
                 )}
 

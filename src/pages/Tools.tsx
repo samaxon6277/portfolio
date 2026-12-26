@@ -22,6 +22,8 @@ import {
   generateToolFaqSchema,
   generateToolHowToSchema,
 } from '../data/toolsSeoKeywords';
+import { getToolSeoContent } from '../data/toolsSeoContent';
+import ToolSeoContent from '../components/tools/ToolSeoContent';
 import { SkeletonToolWorkspace } from '../components/ui/CustomLoadingState';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
@@ -253,11 +255,70 @@ export default function Tools() {
 
   const currentToolConfig = toolsConfig.find((t) => t.id === activeTab);
   const currentToolSeo = getToolSeoMetadata(activeTab);
-  const toolSchemas = [
-    generateToolJsonLdSchema(currentToolSeo),
-    generateToolFaqSchema(currentToolSeo),
-    generateToolHowToSchema(currentToolSeo),
-  ];
+  const currentToolContent = activeTab !== 'overview' ? getToolSeoContent(activeTab) : null;
+  const baseUrl = 'https://samaxon.site';
+
+  const seoTitle = currentToolContent?.pageTitle || currentToolSeo.pageTitle;
+  const seoDescription = currentToolContent?.metaDescription || currentToolSeo.metaDescription;
+  const seoCanonicalPath = activeTab !== 'overview' ? `/tools/${activeTab}` : currentToolSeo.urlPath;
+  const seoKeywords = currentToolContent?.keywords || currentToolSeo.topMetaKeywords;
+  const seoOgImage = activeTab !== 'overview' ? `/assets/tools/${activeTab}.webp` : undefined;
+
+  const toolSchemas = currentToolContent
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          '@id': `${baseUrl}${seoCanonicalPath}#webapp`,
+          name: currentToolContent.name,
+          url: `${baseUrl}${seoCanonicalPath}`,
+          image: `${baseUrl}${seoOgImage}`,
+          applicationCategory: currentToolContent.applicationCategory,
+          operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
+          description: currentToolContent.metaDescription,
+          keywords: currentToolContent.keywords,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'INR',
+            availability: 'https://schema.org/InStock',
+          },
+          creator: {
+            '@type': 'Organization',
+            name: 'SamaXon Digital Solutions',
+            url: baseUrl,
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: currentToolContent.faqs.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: `How to use ${currentToolContent.name}`,
+          description: currentToolContent.metaDescription,
+          step: currentToolContent.howToSteps.map((step, idx) => ({
+            '@type': 'HowToStep',
+            position: idx + 1,
+            name: step.name,
+            text: step.text,
+          })),
+        },
+      ]
+    : [
+        generateToolJsonLdSchema(currentToolSeo),
+        generateToolFaqSchema(currentToolSeo),
+        generateToolHowToSchema(currentToolSeo),
+      ];
 
   const getToolTitle = () => {
     if (currentToolConfig) return currentToolConfig.name;
@@ -318,10 +379,11 @@ export default function Tools() {
   return (
     <div className="min-h-screen bg-[#EEF0F4] pb-8 sm:pb-10 text-left text-[#171A24] overflow-x-clip" id="samaxon-tools-hub">
       <SEO
-        title={currentToolSeo.pageTitle}
-        description={currentToolSeo.metaDescription}
-        canonicalPath={currentToolSeo.urlPath}
-        keywords={currentToolSeo.topMetaKeywords}
+        title={seoTitle}
+        description={seoDescription}
+        canonicalPath={seoCanonicalPath}
+        keywords={seoKeywords}
+        ogImage={seoOgImage}
         schemas={toolSchemas}
       />
 
@@ -522,6 +584,7 @@ export default function Tools() {
               </motion.div>
             </React.Suspense>
           )}
+            <ToolSeoContent toolId={activeTab} />
             </div>
           </div>
         </>

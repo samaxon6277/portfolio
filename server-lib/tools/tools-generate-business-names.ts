@@ -18,6 +18,24 @@ export interface GeneratedBusinessName {
   length: number;
 }
 
+const FAMOUS_BRAND_BLOCKLIST = new Set([
+  'apple', 'google', 'amazon', 'meta', 'facebook', 'instagram', 'whatsapp', 'netflix', 'tesla',
+  'microsoft', 'nvidia', 'openai', 'adobe', 'stripe', 'shopify', 'notion', 'figma', 'slack',
+  'zoom', 'spotify', 'uber', 'airbnb', 'nike', 'adidas', 'gucci', 'prada', 'chanel', 'hermes',
+  'rolex', 'cartier', 'dior', 'tiffany', 'louisvuitton', 'oracle', 'salesforce', 'ibm', 'intel',
+  'samsung', 'sony', 'toyota', 'bmw', 'mercedes', 'porsche', 'ferrari', 'zara', 'uniqlo',
+  'flipkart', 'zomato', 'swiggy', 'paytm', 'razorpay', 'infosys', 'wipro', 'tcs', 'reliance',
+  'tata', 'airtel', 'jio', 'nykaa', 'meesho', 'ola', 'cred', 'groww', 'zerodha', 'canva',
+  'velora', 'aura', 'apex', 'vanguard', 'zenith', 'lumina', 'nova', 'solaris', 'nexus',
+  'vertex', 'prisma', 'aurora', 'veritas', 'equinox', 'monolith', 'horizon', 'summit'
+]);
+
+function isBlockedBrandName(name: string): boolean {
+  const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!normalized) return true;
+  return FAMOUS_BRAND_BLOCKLIST.has(normalized);
+}
+
 const PREFIXES = ['Aur', 'Vel', 'Sol', 'Ver', 'Nov', 'Cael', 'Kyn', 'Alt', 'Mer', 'Val', 'Zyn', 'Lum', 'Orv', 'Cor', 'Syl', 'Nex', 'Evo', 'Aet', 'Lux', 'Arc'];
 const SUFFIXES = ['on', 'is', 'ia', 'or', 'en', 'us', 'ex', 'ara', 'ora', 'iq', 'el', 'is', 'ov', 'an', 'ix'];
 const SECOND_WORDS = ['Vault', 'House', 'Studio', 'Lab', 'Craft', 'Core', 'Forge', 'Line', 'Peak', 'Flow', 'Grid', 'Mark', 'Scale', 'North', 'Works'];
@@ -97,7 +115,7 @@ export function generateLocalBusinessNames(params: {
     }
 
     const key = name.toLowerCase();
-    if (seen.has(key) || name.length < 3) continue;
+    if (seen.has(key) || name.length < 3 || isBlockedBrandName(name)) continue;
     seen.add(key);
 
     results.push({
@@ -149,6 +167,7 @@ export default async function handler(req: any, res: any) {
 - Tone: ${cleanTone}
 - Style: ${cleanStyle}
 - Length Preference: ${cleanLength}
+- Important: Do NOT suggest any well-known, famous, or existing major brand/company names (e.g. Nike, Apple, Aura, Vanguard, Zenith, Stripe, Notion, Zomato, Tata, etc.). Invent fresh, original names only.
 
 Return ONLY a valid JSON array of objects with exact keys:
 name (string), tagline (string), vibe (array of 3 short strings), rationale (1-2 sentences), domains (array of 3 extensions like [".com",".co",".io"]), pronunciation (string), style (string matching "${cleanStyle}"), length (number).`;
@@ -168,7 +187,7 @@ name (string), tagline (string), vibe (array of 3 short strings), rationale (1-2
             const parsed = JSON.parse(rawText);
             if (Array.isArray(parsed) && parsed.length > 0) {
               namesList = parsed
-                .filter((item) => item && typeof item.name === 'string' && item.name.trim())
+                .filter((item) => item && typeof item.name === 'string' && item.name.trim() && !isBlockedBrandName(String(item.name)))
                 .map((item) => {
                   const name = String(item.name).trim();
                   return {

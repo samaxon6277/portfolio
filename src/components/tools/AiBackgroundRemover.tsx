@@ -15,9 +15,10 @@ export default function AiBackgroundRemover() {
   const [processedImageUrl, setProcessedImageUrl] = useState<string | null>(null);
   const [, setIsProcessing] = useState<boolean>(false);
   const [processStatus, setProcessStatus] = useState<string>('');
+  const [statusTone, setStatusTone] = useState<'info' | 'success' | 'warning' | 'error'>('info');
 
   // Segmentation & Algorithm Settings
-  const [sensitivity, setSensitivity] = useState<number>(22);
+  const [sensitivity, setSensitivity] = useState<number>(32);
   const [featherRadius] = useState<number>(2);
 
   // Interactive Brush Tools
@@ -72,7 +73,8 @@ export default function AiBackgroundRemover() {
     feather: number
   ) => {
     setIsProcessing(true);
-    setProcessStatus('Analyzing subject boundaries & color distribution...');
+    setStatusTone('info');
+    setProcessStatus('Analyzing background edges & subject boundaries...');
 
     setTimeout(() => {
       try {
@@ -83,54 +85,85 @@ export default function AiBackgroundRemover() {
         origCanvas.width = width;
         origCanvas.height = height;
         const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
-        if (!origCtx) return;
+        if (!origCtx) {
+          setStatusTone('error');
+          setProcessStatus('Could not start image processing in this browser.');
+          return;
+        }
         origCtx.drawImage(img, 0, 0);
         hiddenOriginalCanvasRef.current = origCanvas;
 
         const origData = origCtx.getImageData(0, 0, width, height);
         const pixels = origData.data;
+        const totalPixels = width * height;
 
-        const bgSamples: Array<{ r: number; g: number; b: number }> = [];
+        // Track already-transparent pixels so we report what WE actually changed
+        let alreadyTransparent = 0;
+        for (let p = 0; p < totalPixels; p++) {
+          if (pixels[p * 4 + 3] < 20) alreadyTransparent++;
+        }
+
+        const bgSamples: Array<{ r: number; g: number; b: number; weight: number }> = [];
         const addSample = (x: number, y: number) => {
-          const idx = (y * width + x) * 4;
+          const cx = Math.max(0, Math.min(width - 1, x));
+          const cy = Math.max(0, Math.min(height - 1, y));
+          const idx = (cy * width + cx) * 4;
           const a = pixels[idx + 3];
-          if (a < 15) return;
+          if (a < 20) return;
           const r = pixels[idx];
           const g = pixels[idx + 1];
           const b = pixels[idx + 2];
-          const exists = bgSamples.some(
-            s => Math.abs(s.r - r) < 10 && Math.abs(s.g - g) < 10 && Math.abs(s.b - b) < 10
+          const match = bgSamples.find(
+            s => Math.abs(s.r - r) < 12 && Math.abs(s.g - g) < 12 && Math.abs(s.b - b) < 12
           );
-          if (!exists && bgSamples.length < 32) {
-            bgSamples.push({ r, g, b });
+          if (match) {
+            match.weight += 1;
+          } else if (bgSamples.length < 48) {
+            bgSamples.push({ r, g, b, weight: 1 });
           }
         };
 
-        addSample(0, 0);
-        addSample(width - 1, 0);
-        addSample(0, height - 1);
-        addSample(width - 1, height - 1);
-
-        const stepX = Math.max(1, Math.floor(width / 16));
-        for (let x = 0; x < width; x += stepX) {
+        // Dense edge + corner ring sampling (robust against noisy/gradient studio backdrops)
+        const patch = Math.max(1, Math.min(6, Math.floor(Math.min(width, height) / 40)));
+        for (let dx = 0; dx <= patch; dx++) {
+          for (let dy = 0; dy <= patch; dy++) {
+            addSample(dx, dy);
+            addSample(width - 1 - dx, dy);
+            addSample(dx, height - 1 - dy);
+            addSample(width - 1 - dx, height - 1 - dy);
+          }
+        }
+        const edgeSamplesX = Math.max(1, Math.floor(width / 32));
+        for (let x = 0; x < width; x += edgeSamplesX) {
           addSample(x, 0);
+          addSample(x, Math.min(2, height - 1));
           addSample(x, height - 1);
+          addSample(x, Math.max(0, height - 3));
         }
-        const stepY = Math.max(1, Math.floor(height / 16));
-        for (let y = 0; y < height; y += stepY) {
+        const edgeSamplesY = Math.max(1, Math.floor(height / 32));
+        for (let y = 0; y < height; y += edgeSamplesY) {
           addSample(0, y);
+          addSample(Math.min(2, width - 1), y);
           addSample(width - 1, y);
+          addSample(Math.max(0, width - 3), y);
         }
+
+        // Dominant background colors (keep strongest clusters so foreground touching edge doesn't pollute everything)
+        bgSamples.sort((a, b) => b.weight - a.weight);
+        const activeSamples = bgSamples.slice(0, 18);
 
         const maskCanvas = document.createElement('canvas');
         maskCanvas.width = width;
         maskCanvas.height = height;
         const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
-        if (!maskCtx) return;
+        if (!maskCtx) {
+          setStatusTone('error');
+          setProcessStatus('Could not create the cutout mask in this browser.');
+          return;
+        }
 
         const maskData = maskCtx.createImageData(width, height);
         const maskPixels = maskData.data;
-
         for (let i = 0; i < maskPixels.length; i += 4) {
           maskPixels[i] = 255;
           maskPixels[i + 1] = 255;
@@ -138,48 +171,49 @@ export default function AiBackgroundRemover() {
           maskPixels[i + 3] = 255;
         }
 
-        const isBg = new Uint8Array(width * height);
-        const queue = new Int32Array(width * height);
+        const isBg = new Uint8Array(totalPixels);
+        const queue = new Int32Array(totalPixels);
         let qHead = 0;
         let qTail = 0;
 
-        const maxDist = Math.max(18, Math.min(75, sensThreshold * 1.15));
+        // Perceptual weighted Euclidean distance threshold (more responsive than raw RGB)
+        const maxDist = Math.max(22, Math.min(115, sensThreshold * 1.45));
         const maxDistSq = maxDist * maxDist;
 
         const isBgColor = (pxIdx: number): boolean => {
+          const pa = pixels[pxIdx + 3];
+          if (pa < 20) return true;
           const pr = pixels[pxIdx];
           const pg = pixels[pxIdx + 1];
           const pb = pixels[pxIdx + 2];
-          const pa = pixels[pxIdx + 3];
-          if (pa < 20) return true;
 
-          for (let s = 0; s < bgSamples.length; s++) {
-            const dr = pr - bgSamples[s].r;
-            const dg = pg - bgSamples[s].g;
-            const db = pb - bgSamples[s].b;
-            if (dr * dr + dg * dg + db * db <= maxDistSq) {
+          for (let s = 0; s < activeSamples.length; s++) {
+            const dr = pr - activeSamples[s].r;
+            const dg = pg - activeSamples[s].g;
+            const db = pb - activeSamples[s].b;
+            const distSq = (2 * dr * dr + 4 * dg * dg + 3 * db * db) / 3;
+            if (distSq <= maxDistSq) {
               return true;
             }
           }
           return false;
         };
 
+        // Seed BFS flood-fill from all 4 borders
         for (let x = 0; x < width; x++) {
-          const topIdx = 0 * width + x;
+          const topIdx = x;
           if (isBgColor(topIdx * 4)) {
             isBg[topIdx] = 1;
             queue[qTail++] = topIdx;
           }
-          const bY = height - 1;
-          const botIdx = bY * width + x;
+          const botIdx = (height - 1) * width + x;
           if (!isBg[botIdx] && isBgColor(botIdx * 4)) {
             isBg[botIdx] = 1;
             queue[qTail++] = botIdx;
           }
         }
-
         for (let y = 1; y < height - 1; y++) {
-          const leftIdx = y * width + 0;
+          const leftIdx = y * width;
           if (!isBg[leftIdx] && isBgColor(leftIdx * 4)) {
             isBg[leftIdx] = 1;
             queue[qTail++] = leftIdx;
@@ -188,6 +222,39 @@ export default function AiBackgroundRemover() {
           if (!isBg[rightIdx] && isBgColor(rightIdx * 4)) {
             isBg[rightIdx] = 1;
             queue[qTail++] = rightIdx;
+          }
+        }
+
+        // Also seed enclosed uniform pockets matching the #1 dominant border color tightly
+        if (activeSamples.length > 0) {
+          const dom = activeSamples[0];
+          const tightSq = Math.max(12, sensThreshold * 0.65) ** 2;
+          const step = Math.max(4, Math.floor(Math.min(width, height) / 48));
+          for (let y = step; y < height - step; y += step) {
+            for (let x = step; x < width - step; x += step) {
+              const p = y * width + x;
+              if (isBg[p]) continue;
+              const idx = p * 4;
+              if (pixels[idx + 3] < 20) continue;
+              const dr = pixels[idx] - dom.r;
+              const dg = pixels[idx + 1] - dom.g;
+              const db = pixels[idx + 2] - dom.b;
+              // Only seed if close to dominant color AND matches at least 1 neighbor (avoids tiny subject specks)
+              if ((2 * dr * dr + 4 * dg * dg + 3 * db * db) / 3 <= tightSq) {
+                const nIdx = (p + 1) * 4;
+                const ndr = pixels[nIdx] - dom.r;
+                const ndg = pixels[nIdx + 1] - dom.g;
+                const ndb = pixels[nIdx + 2] - dom.b;
+                if ((2 * ndr * ndr + 4 * ndg * ndg + 3 * ndb * ndb) / 3 <= tightSq && dom.weight >= 4) {
+                  // Leave interior pockets conservative unless clearly identical to border backdrop
+                  const exactMatch = Math.abs(dr) < 8 && Math.abs(dg) < 8 && Math.abs(db) < 8;
+                  if (exactMatch) {
+                    isBg[p] = 1;
+                    queue[qTail++] = p;
+                  }
+                }
+              }
+            }
           }
         }
 
@@ -226,9 +293,11 @@ export default function AiBackgroundRemover() {
           }
         }
 
-        for (let p = 0; p < width * height; p++) {
+        let removedCount = 0;
+        for (let p = 0; p < totalPixels; p++) {
           if (isBg[p] === 1) {
             const b = p * 4;
+            if (pixels[b + 3] >= 20) removedCount++;
             maskPixels[b] = 0;
             maskPixels[b + 1] = 0;
             maskPixels[b + 2] = 0;
@@ -236,18 +305,18 @@ export default function AiBackgroundRemover() {
           }
         }
 
-        if (feather > 0) {
+        if (feather > 0 && removedCount > 0) {
           for (let y = 1; y < height - 1; y++) {
             for (let x = 1; x < width - 1; x++) {
               const p = y * width + x;
               if (isBg[p] === 0) {
                 if (
-                  isBg[p - 1] === 1 || 
-                  isBg[p + 1] === 1 || 
-                  isBg[p - width] === 1 || 
+                  isBg[p - 1] === 1 ||
+                  isBg[p + 1] === 1 ||
+                  isBg[p - width] === 1 ||
                   isBg[p + width] === 1
                 ) {
-                  maskPixels[p * 4 + 3] = 170;
+                  maskPixels[p * 4 + 3] = 155;
                 }
               }
             }
@@ -258,9 +327,28 @@ export default function AiBackgroundRemover() {
         hiddenMaskCanvasRef.current = maskCanvas;
 
         renderComposite();
-        setProcessStatus('Background isolated with clean sub-pixel edges!');
+
+        const opaquePixels = Math.max(1, totalPixels - alreadyTransparent);
+        const removedPercent = (removedCount / opaquePixels) * 100;
+
+        if (removedPercent < 1) {
+          setStatusTone('warning');
+          setProcessStatus(
+            'Could not automatically separate the background from this image. Try raising Tolerance or use the Erase BG brush manually.'
+          );
+        } else if (removedPercent > 97) {
+          setStatusTone('warning');
+          setProcessStatus(
+            `Almost the entire image (${Math.round(removedPercent)}%) was removed. Lower Tolerance to protect your subject.`
+          );
+        } else {
+          setStatusTone('success');
+          setProcessStatus(`Background removed (${Math.round(removedPercent)}% of image cleared). Use the brushes to fine-tune edges if needed.`);
+        }
       } catch (err) {
         console.error('Segmentation error:', err);
+        setStatusTone('error');
+        setProcessStatus('Could not process this image. Please try another PNG, JPG, or WEBP file.');
       } finally {
         setIsProcessing(false);
       }
@@ -445,7 +533,7 @@ export default function AiBackgroundRemover() {
                 </h4>
                 <button
                   type="button"
-                  onClick={() => handleSensitivityCommit(38)}
+                  onClick={() => handleSensitivityCommit(32)}
                   className="text-[10px] font-mono text-[#8C95A6] hover:text-[#6355E8] flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
@@ -742,13 +830,24 @@ export default function AiBackgroundRemover() {
             </div>
 
             {/* Status Footer */}
-            <div className="p-3.5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] flex flex-wrap items-center justify-between text-xs font-mono text-[#5B6475]">
+            <div
+              className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs font-mono ${
+                statusTone === 'warning'
+                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                  : statusTone === 'error'
+                  ? 'bg-rose-50 border-rose-200 text-rose-700'
+                  : statusTone === 'success'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
+              }`}
+              role={statusTone === 'error' || statusTone === 'warning' ? 'alert' : 'status'}
+            >
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                {statusTone === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />}
                 <span>{processStatus || 'Ready to export'}</span>
               </span>
               <span className="text-[#6355E8] font-bold">
-                100% Client-Side Neural Edge Matting
+                100% Private Browser Processing
               </span>
             </div>
           </div>

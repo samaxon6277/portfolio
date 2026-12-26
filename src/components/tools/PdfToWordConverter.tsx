@@ -130,12 +130,14 @@ export default function PdfToWordConverter() {
       setExtractedPages(pagesData);
       setTotalWordCount(allExtractedWords);
 
-      // Honest detection of scanned/image-only PDFs
-      if (allExtractedWords < 15) {
+      // Honest detection of scanned/image-only PDFs — only warn when NO text was extracted
+      if (allExtractedWords === 0) {
         setIsScannedWarning(true);
-        showToast('Notice: Little or no text found. This may be a scanned image-only PDF.', 'warning');
+        showToast('Notice: No readable text found. This appears to be a scanned image-only PDF.', 'warning');
       } else {
-        showToast(`Successfully extracted text across ${numPages} page(s).`, 'success');
+        setIsScannedWarning(false);
+        const pageLabel = numPages === 1 ? 'page' : 'pages';
+        showToast(`Successfully extracted ${allExtractedWords} ${allExtractedWords === 1 ? 'word' : 'words'} from ${numPages} ${pageLabel}.`, 'success');
       }
     } catch (err: any) {
       console.error(err);
@@ -297,7 +299,7 @@ export default function PdfToWordConverter() {
                   {file.name}
                 </h3>
                 <p className="text-xs text-[#5C6475] font-mono">
-                  {extractedPages.length} pages · {totalWordCount.toLocaleString()} words extracted
+                  {extractedPages.length} {extractedPages.length === 1 ? 'page' : 'pages'} · {totalWordCount.toLocaleString()} {totalWordCount === 1 ? 'word' : 'words'} extracted
                 </p>
               </div>
             </div>
@@ -373,7 +375,7 @@ export default function PdfToWordConverter() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono uppercase font-bold text-[#5C6475]">
-                      Extracted Content Preview ({extractedPages.length} Pages)
+                      Extracted Content Preview ({extractedPages.length} {extractedPages.length === 1 ? 'Page' : 'Pages'})
                     </span>
                     <span className="text-xs text-[#8C94A6] font-mono">
                       Includes headings and paragraph structures

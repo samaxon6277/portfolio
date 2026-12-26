@@ -188,6 +188,7 @@ export default function SeoGeoAeoResearchTool() {
   const [activeTab, setActiveTab] = useState<'overview' | 'geo' | 'aeo' | 'seo' | 'generator'>('overview');
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   const [liveFetchNotice, setLiveFetchNotice] = useState<string | null>(null);
+  const [livePageWordCount, setLivePageWordCount] = useState<number | null>(null);
 
   const [faqItems, setFaqItems] = useState([
     {
@@ -494,47 +495,64 @@ export default function SeoGeoAeoResearchTool() {
       const parsed = await safeParseJsonResponse<any>(res);
       if (parsed.ok && parsed.data && parsed.data.success !== false) {
         const data = parsed.data;
+        const decode = (val: unknown) =>
+          String(val ?? '')
+            .replace(/&amp;/gi, '&')
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#0*39;|&apos;/gi, "'")
+            .replace(/&nbsp;/gi, ' ');
+
+        const pageWordCount = typeof data?.contentMetrics?.wordCount === 'number'
+          ? data.contentMetrics.wordCount
+          : null;
+
         const synthesized = [
-          `title: ${data?.metadata?.title || data?.serpPreview?.title || normalizedUrl}`,
-          `meta description: ${
+          `title: ${decode(data?.metadata?.title || data?.serpPreview?.title || normalizedUrl)}`,
+          `meta description: ${decode(
             data?.metadata?.metaDescription || data?.serpPreview?.description || ''
-          }`,
+          )}`,
           `canonical: ${data?.metadata?.canonical || normalizedUrl}`,
           `schema: ${(data?.socialAndSchema?.schemaTypes || []).join(', ') || 'WebSite'}`,
           '',
-          ...(data?.headings?.h1Texts || []).map((h: string) => `# ${h}`),
-          ...(data?.headings?.h2Texts || []).map((h: string) => `## ${h}`),
-          ...(data?.headings?.h3Texts || []).map((h: string) => `### ${h}`),
+          ...(data?.headings?.h1Texts || []).map((h: string) => `# ${decode(h)}`),
+          ...(data?.headings?.h2Texts || []).map((h: string) => `## ${decode(h)}`),
+          ...(data?.headings?.h3Texts || []).map((h: string) => `### ${decode(h)}`),
           '',
-          `Summary Metrics: ${data?.contentMetrics?.wordCount || 250} words analyzed across ${
-            data?.hostname || normalizedUrl
-          }.`,
+          ...(pageWordCount !== null
+            ? [`Full Page Word Count: ${pageWordCount} words analyzed across ${data?.hostname || normalizedUrl}.`]
+            : []),
           `Top Keywords: ${(data?.contentMetrics?.topKeywords || [])
-            .map((k: any) => `${k.word} (${k.count})`)
+            .map((k: any) => `${decode(k.word)} (${k.count})`)
             .join(', ')}`,
           `Internal Links: ${data?.linksAndMedia?.internalLinksCount || 0}, External Citations: ${
             data?.linksAndMedia?.externalLinksCount || 0
           }.`,
         ].join('\n');
 
+        const summaryWordCount = synthesized.trim().split(/\s+/).filter(Boolean).length;
         setRawContent(synthesized);
+        setLivePageWordCount(pageWordCount);
         if (data?.hostname) {
           const cleanHost = data.hostname.replace(/^www\./, '').split('.')[0];
           setBrandName(cleanHost.charAt(0).toUpperCase() + cleanHost.slice(1));
         }
         setLiveFetchNotice(
-          `Live DOM & metadata extracted from ${normalizedUrl} (${
-            data?.contentMetrics?.wordCount || 0
-          } words, ${(data?.headings?.h2Texts || []).length} H2 headings).`
+          `Loaded structured summary from ${normalizedUrl} (${summaryWordCount} words in inspector below${
+            pageWordCount !== null ? ` · full page has ${pageWordCount} words` : ''
+          } · ${(data?.headings?.h2Texts || []).length} H2 headings).`
         );
       } else {
+        setLivePageWordCount(null);
         setLiveFetchNotice(
-          `Analyzed ${normalizedUrl} using local Tri-Engine heuristic profile. Switch to "Paste Page Copy" to test custom drafts.`
+          `Analyzed ${normalizedUrl} using our local profile. Paste your full page copy below to score the exact word count.`
         );
       }
     } catch {
+      setLivePageWordCount(null);
       setLiveFetchNotice(
-        `Evaluated ${targetUrl} with local Tri-Engine intelligence. You can also inspect or edit the extracted copy directly.`
+        `Could not reach ${targetUrl} right now. Paste your page copy below to evaluate SEO, GEO & AEO readiness directly.`
       );
     } finally {
       setLoading(false);
@@ -547,6 +565,7 @@ export default function SeoGeoAeoResearchTool() {
     setTargetUrl(preset.domain);
     setTargetQuery(preset.targetQuery);
     setRawContent(preset.content);
+    setLivePageWordCount(null);
     setLiveFetchNotice(`Loaded benchmark preset: ${preset.label}`);
     trackToolUsage('seo-geo-aeo-research');
   };
@@ -742,13 +761,16 @@ ${report.aiCitationSimulation.extractedKeyEntities.join(', ')}
                   </span>
                 </label>
                 <span className="text-[11px] font-mono text-[#6355E8] font-bold">
-                  {report.metrics.wordCount} words • {report.metrics.questionHeadingCount} Question
-                  Headings • {report.metrics.statisticFactCount} Quantitative Facts
+                  {report.metrics.wordCount} words in inspector
+                  {livePageWordCount !== null ? ` (full page: ${livePageWordCount} words)` : ''} • {report.metrics.questionHeadingCount} Question Headings • {report.metrics.statisticFactCount} Quantitative Facts
                 </span>
               </div>
               <textarea
                 value={rawContent}
-                onChange={(e) => setRawContent(e.target.value)}
+                onChange={(e) => {
+                  setRawContent(e.target.value);
+                  setLivePageWordCount(null);
+                }}
                 rows={7}
                 className="soft-input w-full p-4 text-xs sm:text-sm font-mono leading-relaxed"
                 placeholder="Paste your page content, headings, FAQs, and key statistics here..."

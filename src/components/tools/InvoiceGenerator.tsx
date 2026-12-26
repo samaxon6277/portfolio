@@ -41,47 +41,33 @@ export default function InvoiceGenerator() {
   });
   const [currencyCode, setCurrencyCode] = useState('INR');
 
-  // Business & Client Details
-  const [fromName, setFromName] = useState('SamaXon Digital Solutions');
-  const [fromEmail, setFromEmail] = useState('billing@samaxon.com');
-  const [fromAddress, setFromAddress] = useState('Level 4, Sector 62, Noida, Delhi NCR 201309');
-  const [fromTaxId, setFromTaxId] = useState('GSTIN: 07AABCS1429B1Z2');
+  // Business & Client Details (empty by default so no fake GSTIN/bank details appear)
+  const [fromName, setFromName] = useState('');
+  const [fromEmail, setFromEmail] = useState('');
+  const [fromAddress, setFromAddress] = useState('');
+  const [fromTaxId, setFromTaxId] = useState('');
 
-  const [toName, setToName] = useState('The Imperial Grand Palace');
-  const [toEmail, setToEmail] = useState('accounts@imperialgrand.com');
-  const [toAddress, setToAddress] = useState('MG Road, Connaught Place, New Delhi 110001');
-  const [toTaxId, setToTaxId] = useState('GSTIN: 07AAACT2345K1Z8');
+  const [toName, setToName] = useState('');
+  const [toEmail, setToEmail] = useState('');
+  const [toAddress, setToAddress] = useState('');
+  const [toTaxId, setToTaxId] = useState('');
 
   // Line Items
   const [items, setItems] = useState<InvoiceLineItem[]>([
     {
       id: '1',
-      description: 'Bespoke Luxury Resort Website (48h Rapid Architecture)',
+      description: 'Service or product description',
       quantity: 1,
-      unitPrice: 85000,
-      taxPercent: 18
-    },
-    {
-      id: '2',
-      description: 'Automated WhatsApp Concierge & Banquet Booking Bot',
-      quantity: 1,
-      unitPrice: 25000,
-      taxPercent: 18
-    },
-    {
-      id: '3',
-      description: 'Core Web Vitals Speed Tuning & Cloud Run Deployment',
-      quantity: 1,
-      unitPrice: 15000,
+      unitPrice: 10000,
       taxPercent: 18
     }
   ]);
 
   // Adjustments
-  const [discountPercent, setDiscountPercent] = useState<number>(5);
+  const [discountPercent, setDiscountPercent] = useState<number>(0);
   const [shippingFee, setShippingFee] = useState<number>(0);
-  const [notes, setNotes] = useState('Payment is due within 15 days of invoice date. Thank you for partnering with SamaXon Digital Solutions.');
-  const [paymentTerms, setPaymentTerms] = useState('Bank: HDFC Bank | A/C: 5020008472910 | IFSC: HDFC0001234 | UPI: samaxon@hdfcbank');
+  const [notes, setNotes] = useState('Payment is due within 15 days of invoice date.');
+  const [paymentTerms, setPaymentTerms] = useState('');
 
   // Optional Logo
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -95,24 +81,29 @@ export default function InvoiceGenerator() {
     return `${currencySymbol}${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
-  // Calculations
+  // Calculations — GST is calculated on the discounted taxable amount
   const calculations = useMemo(() => {
+    const safeDiscount = Math.max(0, Math.min(100, discountPercent || 0));
+    const discountFactor = 1 - safeDiscount / 100;
     let subtotal = 0;
     let totalTax = 0;
 
     items.forEach(item => {
       const lineSubtotal = item.quantity * item.unitPrice;
-      const lineTax = lineSubtotal * (item.taxPercent / 100);
+      const discountedLine = lineSubtotal * discountFactor;
+      const lineTax = discountedLine * (item.taxPercent / 100);
       subtotal += lineSubtotal;
       totalTax += lineTax;
     });
 
-    const discountAmount = subtotal * (discountPercent / 100);
-    const grandTotal = Math.max(0, subtotal - discountAmount + totalTax + shippingFee);
+    const discountAmount = subtotal * (safeDiscount / 100);
+    const taxableAmount = Math.max(0, subtotal - discountAmount);
+    const grandTotal = Math.max(0, taxableAmount + totalTax + (shippingFee || 0));
 
     return {
       subtotal,
       discountAmount,
+      taxableAmount,
       totalTax,
       grandTotal
     };
@@ -204,16 +195,20 @@ export default function InvoiceGenerator() {
     try {
       const p = JSON.parse(saved);
       if (p.invoiceNumber) setInvoiceNumber(p.invoiceNumber);
-      if (p.fromName) setFromName(p.fromName);
-      if (p.fromEmail) setFromEmail(p.fromEmail);
-      if (p.fromAddress) setFromAddress(p.fromAddress);
-      if (p.toName) setToName(p.toName);
-      if (p.toEmail) setToEmail(p.toEmail);
-      if (p.toAddress) setToAddress(p.toAddress);
+      if (typeof p.fromName === 'string') setFromName(p.fromName);
+      if (typeof p.fromEmail === 'string') setFromEmail(p.fromEmail);
+      if (typeof p.fromAddress === 'string') setFromAddress(p.fromAddress);
+      if (typeof p.fromTaxId === 'string') setFromTaxId(p.fromTaxId);
+      if (typeof p.toName === 'string') setToName(p.toName);
+      if (typeof p.toEmail === 'string') setToEmail(p.toEmail);
+      if (typeof p.toAddress === 'string') setToAddress(p.toAddress);
+      if (typeof p.toTaxId === 'string') setToTaxId(p.toTaxId);
+      if (typeof p.discountPercent === 'number') setDiscountPercent(p.discountPercent);
+      if (typeof p.shippingFee === 'number') setShippingFee(p.shippingFee);
       if (p.currencyCode) setCurrencyCode(p.currencyCode);
       if (Array.isArray(p.items)) setItems(p.items);
-      if (p.notes) setNotes(p.notes);
-      if (p.paymentTerms) setPaymentTerms(p.paymentTerms);
+      if (typeof p.notes === 'string') setNotes(p.notes);
+      if (typeof p.paymentTerms === 'string') setPaymentTerms(p.paymentTerms);
       if (p.logoUrl) setLogoUrl(p.logoUrl);
       showToast('Saved invoice template successfully restored.', 'success');
     } catch (e) {
@@ -464,6 +459,46 @@ export default function InvoiceGenerator() {
             </div>
           </div>
 
+          {/* Discount, Shipping & Payment Details */}
+          <div className="space-y-3 pt-2 border-t border-slate-200/70">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720]">
+              Adjustments &amp; Payment Details
+            </h4>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Discount %">
+                <CustomInput
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={discountPercent}
+                  onChange={(e) => setDiscountPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                />
+              </FormField>
+              <FormField label="Shipping / Extra Fee">
+                <CustomInput
+                  type="number"
+                  min="0"
+                  value={shippingFee}
+                  onChange={(e) => setShippingFee(Math.max(0, Number(e.target.value) || 0))}
+                />
+              </FormField>
+            </div>
+            <FormField label="Bank / UPI Details (Optional)">
+              <CustomInput
+                value={paymentTerms}
+                onChange={(e) => setPaymentTerms(e.target.value)}
+                placeholder="e.g. Bank name, account number, IFSC, or UPI ID"
+              />
+            </FormField>
+            <FormField label="Notes / Terms">
+              <CustomInput
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="e.g. Payment due within 15 days."
+              />
+            </FormField>
+          </div>
+
           {/* Optional Brand Logo Upload */}
           <div className="p-3.5 bg-[#F6F7FA] rounded-xl flex items-center justify-between border border-slate-200/80">
             <div>
@@ -524,19 +559,23 @@ export default function InvoiceGenerator() {
                   ) : (
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-[#6355E8] flex items-center justify-center text-white font-black text-xs font-display">
-                        S
+                        {(fromName || 'B').charAt(0).toUpperCase()}
                       </div>
                       <span className="font-display font-black text-lg tracking-tight text-[#141720]">
-                        {fromName}
+                        {fromName || 'Your Business Name'}
                       </span>
                     </div>
                   )}
-                  <p className="text-xs text-[#5C6475] leading-relaxed">
-                    {fromAddress}
-                  </p>
-                  <p className="text-xs text-[#5C6475]">
-                    {fromEmail}
-                  </p>
+                  {fromAddress && (
+                    <p className="text-xs text-[#5C6475] leading-relaxed">
+                      {fromAddress}
+                    </p>
+                  )}
+                  {fromEmail && (
+                    <p className="text-xs text-[#5C6475]">
+                      {fromEmail}
+                    </p>
+                  )}
                   {fromTaxId && (
                     <p className="text-[10.5px] font-mono text-[#6355E8] font-bold">
                       {fromTaxId}
@@ -629,16 +668,29 @@ export default function InvoiceGenerator() {
                   </div>
 
                   {calculations.discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700">
-                      <span>Discount ({discountPercent}%):</span>
-                      <span className="font-mono font-semibold">-{formatAmount(calculations.discountAmount)}</span>
-                    </div>
+                    <>
+                      <div className="flex justify-between text-emerald-700">
+                        <span>Discount ({discountPercent}%):</span>
+                        <span className="font-mono font-semibold">-{formatAmount(calculations.discountAmount)}</span>
+                      </div>
+                      <div className="flex justify-between text-[#5C6475]">
+                        <span>Taxable Amount:</span>
+                        <span className="font-mono text-[#141720] font-semibold">{formatAmount(calculations.taxableAmount)}</span>
+                      </div>
+                    </>
                   )}
 
                   <div className="flex justify-between text-[#5C6475]">
-                    <span>Tax / GST:</span>
+                    <span>Tax / GST{calculations.discountAmount > 0 ? ' (after discount)' : ''}:</span>
                     <span className="font-mono text-[#141720] font-semibold">{formatAmount(calculations.totalTax)}</span>
                   </div>
+
+                  {shippingFee > 0 && (
+                    <div className="flex justify-between text-[#5C6475]">
+                      <span>Shipping / Extra Fee:</span>
+                      <span className="font-mono text-[#141720] font-semibold">{formatAmount(shippingFee)}</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between border-t-2 border-[#141720] pt-2 text-sm font-bold text-[#141720]">
                     <span className="font-display">Total Balance Due:</span>
@@ -658,7 +710,7 @@ export default function InvoiceGenerator() {
                     Payment Instructions & Bank Routing:
                   </span>
                   <p className="font-mono text-[11px] leading-relaxed text-[#141720]">
-                    {paymentTerms}
+                    {paymentTerms || 'Add your bank account or UPI details in the left panel.'}
                   </p>
                 </div>
 
@@ -674,7 +726,7 @@ export default function InvoiceGenerator() {
 
               <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[10px] font-mono text-[#8C94A6] border-t border-slate-100">
                 <span>Authorized Digital Commercial Document</span>
-                <span>Generated via SamaXon Digital Solutions · https://samaxon.com</span>
+                <span>Generated via SamaXon Digital Solutions · https://samaxon.site</span>
               </div>
             </div>
           </div>

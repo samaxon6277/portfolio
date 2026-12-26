@@ -143,43 +143,43 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Wrap container sections in max-w-7xl mx-auto to maintain typographic density.'
+    suggestedFix: 'Limit wide desktop content widths so lines of text stay comfortable to read across large monitors.'
   },
   {
     id: 'resp-overflow',
     title: 'Zero Horizontal Scroll Overflow',
-    description: 'Body element does not introduce accidental horizontal scrollbars or side panning on any page viewport.',
+    description: 'Pages never force visitors to scroll sideways or accidentally pan horizontally on any screen size.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Inspect elements exceeding viewport width using overflow-x: hidden on wrappers or fixing rigid width declarations.'
+    suggestedFix: 'Check for wide images, tables, or buttons that push past the edge of a phone screen and shrink or wrap them.'
   },
   {
     id: 'resp-touch',
     title: 'Touch Target Sizing (Min 44x44px)',
-    description: 'All tap targets, buttons, and navigation icons comply with WCAG 2.5.5 minimum 44px x 44px touch boundaries.',
+    description: 'All tap targets, buttons, and navigation icons are large enough to tap comfortably on phones (at least 44 × 44 pixels).',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Add padding or min-h-[44px] to interactive icons and links.'
+    suggestedFix: 'Add comfortable spacing around small icons and buttons so mobile visitors do not mis-tap.'
   },
   {
     id: 'resp-text',
     title: 'Base Font Legibility & Contrast',
-    description: 'Body typography maintains a minimum of 16px on mobile to avoid automatic iOS browser zooming on form inputs.',
+    description: 'Body text and form fields are at least 16px on mobile so they stay readable and stop phones from auto-zooming on inputs.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Set mobile input font size to at least 16px (text-base).'
+    suggestedFix: 'Keep mobile body and form-field text at least 16px so visitors can read and type without zooming.'
   },
   {
     id: 'resp-images',
     title: 'Responsive Images & Fluid Aspect Ratios',
-    description: 'Images scale proportionally with max-w-full h-auto and explicit width/height attributes to prevent layout shift.',
+    description: 'Images scale smoothly to fit phones, tablets, and desktops without stretching or jumping the layout while loading.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Declare aspect-ratio CSS or explicit HTML dimensions on image containers.'
+    suggestedFix: 'Reserve space for each image before it loads and make sure images resize cleanly with the screen width.'
   },
 
   // C. SEO
@@ -268,12 +268,12 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'perf-lazy',
-    title: 'Native Image & Iframe Lazy Loading',
-    description: 'Below-the-fold images and embedded iframes declare loading="lazy" to reduce initial payload weight.',
+    title: 'Deferred Loading for Below-the-Fold Media',
+    description: 'Images and embedded videos lower down the page wait to load until a visitor scrolls near them, helping the page open faster.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Add loading="lazy" and decoding="async" to all non-hero media elements.'
+    suggestedFix: 'Load off-screen images and embeds on scroll so the top of the page appears immediately.'
   },
   {
     id: 'perf-fonts',
@@ -316,11 +316,11 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'a11y-focus',
     title: 'Visible Focus Ring Indicators',
-    description: 'Focused interactive elements display a clear, high-contrast outline (focus-visible) and never rely on outline: none.',
+    description: 'Buttons and links show a clear outline when visitors move through the page using a keyboard.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Apply focus-visible:ring-2 focus-visible:ring-[#D6B46A] across buttons and links.'
+    suggestedFix: 'Make sure every button and link displays a clear, high-contrast highlight when selected with the Tab key.'
   },
   {
     id: 'a11y-contrast',
@@ -452,7 +452,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     category: 'Legal & Content',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Use new Date().getFullYear() in the footer copyright string.'
+    suggestedFix: 'Configure the footer copyright year to update automatically each year so it never looks outdated.'
   },
   {
     id: 'legal-claims',

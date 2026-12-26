@@ -43,8 +43,8 @@ const ANALYZER_SEO: ToolSeoDefinition = {
   id: 'analyzer',
   name: 'Website Security, Bug, Speed & SEO Health Analyzer',
   shortName: 'Website Analyzer',
-  urlPath: '/analyzer',
-  alternativePaths: ['/website-analyzer', '/tools/analyzer'],
+  urlPath: '/tools/analyzer',
+  alternativePaths: ['/analyzer', '/website-analyzer'],
   pageTitle: 'Free Website Security, Bug, Speed & SEO Health Analyzer | SamaXon Tools',
   metaDescription: 'Inspect any website URL in seconds. Free deep multi-page crawl, security vulnerability audit, SSL certificate check, missing SEO keywords, broken links, and Core Web Vitals performance score.',
   applicationCategory: 'DeveloperApplication',
@@ -1696,13 +1696,6 @@ export function generateToolJsonLdSchema(tool: ToolSeoDefinition) {
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock'
-    },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      bestRating: '5',
-      ratingCount: '3420',
-      reviewCount: '1850'
     },
     creator: {
       '@type': 'Organization',

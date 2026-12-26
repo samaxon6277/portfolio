@@ -14,6 +14,25 @@ function isPrivateOrLocalIp(hostname: string): boolean {
   return false;
 }
 
+function decodeHtmlEntities(input: string): string {
+  if (!input) return '';
+  return input
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*39;|&apos;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, num) => {
+      const code = Number(num);
+      return Number.isFinite(code) && code > 0 ? String.fromCharCode(code) : '';
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isFinite(code) && code > 0 ? String.fromCharCode(code) : '';
+    });
+}
+
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -122,17 +141,17 @@ export default async function handler(req: any, res: any) {
     const xRobotsTag = headers.get('x-robots-tag') || 'none';
 
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    const title = titleMatch ? titleMatch[1].trim().replace(/\s+/g, ' ') : '';
+    const title = titleMatch ? decodeHtmlEntities(titleMatch[1].trim().replace(/\s+/g, ' ')) : '';
 
     const descMatch =
       html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i) ||
       html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["']/i);
-    const metaDescription = descMatch ? descMatch[1].trim() : '';
+    const metaDescription = descMatch ? decodeHtmlEntities(descMatch[1].trim()) : '';
 
     const metaKwMatch =
       html.match(/<meta[^>]+name=["']keywords["'][^>]+content=["']([^"']*)["']/i) ||
       html.match(/<meta[^>]+content=["']([^"']*)["'][^>]+name=["']keywords["']/i);
-    const metaKeywords = metaKwMatch ? metaKwMatch[1].trim() : '';
+    const metaKeywords = metaKwMatch ? decodeHtmlEntities(metaKwMatch[1].trim()) : '';
 
     const canonicalMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']*)["']/i);
     const canonical = canonicalMatch ? canonicalMatch[1].trim() : '';
@@ -150,7 +169,7 @@ export default async function handler(req: any, res: any) {
     const charset = charsetMatch ? charsetMatch[1].trim() : 'utf-8';
 
     const authorMatch = html.match(/<meta[^>]+name=["']author["'][^>]+content=["']([^"']*)["']/i);
-    const author = authorMatch ? authorMatch[1].trim() : '';
+    const author = authorMatch ? decodeHtmlEntities(authorMatch[1].trim()) : '';
 
     const themeColorMatch = html.match(/<meta[^>]+name=["']theme-color["'][^>]+content=["']([^"']*)["']/i);
     const themeColor = themeColorMatch ? themeColorMatch[1].trim() : '';
@@ -163,7 +182,7 @@ export default async function handler(req: any, res: any) {
       const m =
         html.match(new RegExp(`<meta[^>]+${attr}=["']${key}["'][^>]+content=["']([^"']*)["']`, 'i')) ||
         html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+${attr}=["']${key}["']`, 'i'));
-      return m ? m[1].trim() : '';
+      return m ? decodeHtmlEntities(m[1].trim()) : '';
     };
 
     const ogTitle = getMeta('property', 'og:title');
@@ -179,7 +198,7 @@ export default async function handler(req: any, res: any) {
 
     const extractHeadings = (lvl: number) => {
       const re = new RegExp(`<h${lvl}[^>]*>([\\s\\S]*?)<\\/h${lvl}>`, 'gi');
-      return (html.match(re) || []).map((m) => m.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+      return (html.match(re) || []).map((m) => decodeHtmlEntities(m.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())).filter(Boolean);
     };
     const h1Texts = extractHeadings(1);
     const h2Texts = extractHeadings(2);
@@ -332,21 +351,24 @@ export default async function handler(req: any, res: any) {
         recommendation: 'Write a clear 120–160 character summary explaining why to click.',
         fixCode: `<meta name="description" content="Clear summary of what your business offers and why visitors should click." />`,
       });
-    } else if (metaDescription.length < 70 || metaDescription.length > 175) {
+    } else if (metaDescription.length < 120 || metaDescription.length > 160) {
+      const isShort = metaDescription.length < 120;
       onPage -= 10;
       warning.push({
         category: 'onpage',
         severity: 'warning',
-        title: `Meta Description Length (${metaDescription.length} chars)`,
-        description: 'The sweet spot for search snippets is 120–160 characters.',
-        recommendation: 'Refine the description so it displays cleanly on desktop and mobile.',
+        title: `Meta Description ${isShort ? 'Too Short' : 'Too Long'} (${metaDescription.length} chars)`,
+        description: `Ideal meta description length is 120–160 characters. Yours is currently ${metaDescription.length} characters.`,
+        recommendation: isShort
+          ? `Add roughly ${120 - metaDescription.length}–${160 - metaDescription.length} more characters explaining the main benefit to visitors.`
+          : `Trim roughly ${metaDescription.length - 160} characters so Google does not cut off the ending in search results.`,
       });
     } else {
       passed.push({
         category: 'onpage',
         severity: 'passed',
-        title: 'Meta Description Present',
-        description: 'Your snippet length is ready for search results.',
+        title: `Well-Sized Meta Description (${metaDescription.length} chars)`,
+        description: 'Your snippet falls inside the ideal 120–160 character range for search results.',
         recommendation: 'Keep it aligned with the main page offer.',
       });
     }

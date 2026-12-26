@@ -548,7 +548,7 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     iconName: 'KeyRound',
     route: '/tools/password-generator',
     badge: 'Crypto Random',
-    featurePills: ['window.crypto Cryptographic Engine', 'Memorable Multi-Word Passphrases', 'Entropy Bits & Strength Score'],
+    featurePills: ['Generated Securely in Your Browser', 'Memorable Multi-Word Passphrases', 'Entropy Bits & Strength Score'],
     footerBadge: 'Crypto-Secure · Entropy Scored'
   },
   'word-counter': {

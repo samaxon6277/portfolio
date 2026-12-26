@@ -9,6 +9,7 @@ interface SEOProps {
   schemaType?: string;
   schemaData?: Record<string, any>;
   schemas?: any[];
+  ogImage?: string;
   noindex?: boolean;
 }
 
@@ -20,6 +21,7 @@ export default function SEO({
   schemaType = 'ProfessionalService',
   schemaData,
   schemas,
+  ogImage,
   noindex = false
 }: SEOProps) {
   useEffect(() => {
@@ -71,20 +73,29 @@ export default function SEO({
 
     // 5. Open Graph (OG) and Twitter Cards
     const canonicalUrl = `${SITE_CONFIG.baseUrl}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`;
+    const resolvedOgImage = ogImage
+      ? (ogImage.startsWith('http') ? ogImage : `${SITE_CONFIG.baseUrl}${ogImage.startsWith('/') ? ogImage : '/' + ogImage}`)
+      : `${SITE_CONFIG.baseUrl}/og-image.jpg`;
+    const resolvedOgType = resolvedOgImage.toLowerCase().endsWith('.webp')
+      ? 'image/webp'
+      : resolvedOgImage.toLowerCase().endsWith('.png')
+      ? 'image/png'
+      : 'image/jpeg';
+
     const ogTags: Record<string, string> = {
       'og:title': fullTitle,
       'og:description': description,
       'og:type': 'website',
       'og:url': canonicalUrl,
-      'og:image': `${SITE_CONFIG.baseUrl}/og-image.jpg`,
-      'og:image:secure_url': `${SITE_CONFIG.baseUrl}/og-image.jpg`,
-      'og:image:type': 'image/jpeg',
+      'og:image': resolvedOgImage,
+      'og:image:secure_url': resolvedOgImage,
+      'og:image:type': resolvedOgType,
       'og:image:width': '1200',
       'og:image:height': '630',
       'twitter:card': 'summary_large_image',
       'twitter:title': fullTitle,
       'twitter:description': description,
-      'twitter:image': `${SITE_CONFIG.baseUrl}/og-image.jpg`
+      'twitter:image': resolvedOgImage
     };
 
     Object.entries(ogTags).forEach(([property, content]) => {
@@ -184,7 +195,7 @@ export default function SEO({
     }
     canonicalLink.setAttribute('href', canonicalUrl);
 
-  }, [title, description, canonicalPath, keywords, schemaType, schemaData, schemas, noindex]);
+  }, [title, description, canonicalPath, keywords, schemaType, schemaData, schemas, ogImage, noindex]);
 
   return null;
 }

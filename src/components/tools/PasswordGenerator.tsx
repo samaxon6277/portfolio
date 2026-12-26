@@ -327,7 +327,7 @@ export default function PasswordGenerator() {
         </p>
         <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>100% Client-Side: Generated via window.crypto. Passwords are never sent to a server, logged, or saved.</span>
+          <span>100% Private: Generated securely in your browser. Passwords are never sent to a server, logged, or saved.</span>
         </div>
       </div>
 
@@ -710,7 +710,7 @@ export default function PasswordGenerator() {
         <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
             <p className="font-bold text-[#1A1D24]">Are generated passwords sent over the network?</p>
-            <p className="mt-0.5">No. All password generation uses your browser's native window.crypto.getRandomValues API. Zero network requests are made, and nothing is logged or saved.</p>
+            <p className="mt-0.5">No. Every password is generated securely in your browser with strong built-in randomness. Nothing is sent over the network, logged, or saved.</p>
           </div>
           <div>
             <p className="font-bold text-[#1A1D24]">What is entropy?</p>

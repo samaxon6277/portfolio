@@ -23,6 +23,7 @@ interface CompressedImageItem {
   compressedWidth: number;
   compressedHeight: number;
   savingsPercent: number;
+  alreadyOptimized: boolean;
   isProcessing: boolean;
 }
 
@@ -166,8 +167,23 @@ export default function PhotoCompressor() {
             result = await compressImage(img, outputFormat, q, maxDimension);
           }
 
+          if (result.blob.size >= item.originalSize) {
+            resolve({
+              ...item,
+              compressedBlob: item.file,
+              compressedDataUrl: item.originalDataUrl,
+              compressedSize: item.originalSize,
+              compressedWidth: item.originalWidth,
+              compressedHeight: item.originalHeight,
+              savingsPercent: 0,
+              alreadyOptimized: true,
+              isProcessing: false,
+            });
+            return;
+          }
+
           const savings = Math.max(
-            0,
+            1,
             Math.round(((item.originalSize - result.blob.size) / item.originalSize) * 100)
           );
 
@@ -179,6 +195,7 @@ export default function PhotoCompressor() {
             compressedWidth: result.width,
             compressedHeight: result.height,
             savingsPercent: savings,
+            alreadyOptimized: false,
             isProcessing: false,
           });
         } catch (err) {
@@ -246,6 +263,7 @@ export default function PhotoCompressor() {
             compressedWidth: img.naturalWidth,
             compressedHeight: img.naturalHeight,
             savingsPercent: 0,
+            alreadyOptimized: false,
             isProcessing: true,
           };
 
@@ -270,9 +288,12 @@ export default function PhotoCompressor() {
   // Single download
   const handleDownload = (item: CompressedImageItem) => {
     if (!item.compressedBlob) return;
-    const ext = outputFormat === 'image/webp' ? 'webp' : outputFormat === 'image/png' ? 'png' : 'jpg';
+    const ext = item.alreadyOptimized
+      ? (item.name.split('.').pop() || 'jpg')
+      : outputFormat === 'image/webp' ? 'webp' : outputFormat === 'image/png' ? 'png' : 'jpg';
     const baseName = item.name.replace(/\.[^/.]+$/, '');
-    const filename = `${baseName}-compressed-samaxon.${ext}`;
+    const suffix = item.alreadyOptimized ? 'original' : 'compressed-samaxon';
+    const filename = `${baseName}-${suffix}.${ext}`;
 
     const link = document.createElement('a');
     link.href = URL.createObjectURL(item.compressedBlob);
@@ -288,12 +309,14 @@ export default function PhotoCompressor() {
     setIsZipping(true);
     try {
       const zip = new JSZip();
-      const ext = outputFormat === 'image/webp' ? 'webp' : outputFormat === 'image/png' ? 'png' : 'jpg';
+      const targetExt = outputFormat === 'image/webp' ? 'webp' : outputFormat === 'image/png' ? 'png' : 'jpg';
 
       images.forEach((item, index) => {
         if (item.compressedBlob) {
           const baseName = item.name.replace(/\.[^/.]+$/, '');
-          zip.file(`${index + 1}-${baseName}-compressed.${ext}`, item.compressedBlob);
+          const ext = item.alreadyOptimized ? (item.name.split('.').pop() || 'jpg') : targetExt;
+          const suffix = item.alreadyOptimized ? 'original' : 'compressed';
+          zip.file(`${index + 1}-${baseName}-${suffix}.${ext}`, item.compressedBlob);
         }
       });
 
@@ -644,17 +667,31 @@ export default function PhotoCompressor() {
                   {/* Savings Badge */}
                   <div className="flex items-center gap-3">
                     <div className="text-right">
-                      <span className="text-[10px] font-mono uppercase text-[#8C95A6] block">Compressed Size</span>
+                      <span className="text-[10px] font-mono uppercase text-[#8C95A6] block">
+                        {activeItem.alreadyOptimized ? 'Kept Original Size' : 'Compressed Size'}
+                      </span>
                       <span className="text-lg font-display font-black text-[#171A24]">
                         {formatFileSize(activeItem.compressedSize)}
                       </span>
                     </div>
 
-                    <div className="px-3 py-1.5 bg-[#E7F8F0] border border-[#10B981]/25 text-[#0F9F6E] font-mono font-extrabold text-sm rounded-xl">
-                      -{activeItem.savingsPercent}% SAVED
-                    </div>
+                    {activeItem.alreadyOptimized ? (
+                      <div className="px-3 py-1.5 bg-[#F6F7FA] border border-[#DDE2EA] text-[#5B6475] font-mono font-bold text-xs rounded-xl">
+                        Already optimized
+                      </div>
+                    ) : (
+                      <div className="px-3 py-1.5 bg-[#E7F8F0] border border-[#10B981]/25 text-[#0F9F6E] font-mono font-extrabold text-sm rounded-xl">
+                        -{activeItem.savingsPercent}% SAVED
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {activeItem.alreadyOptimized && (
+                  <div className="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                    This image is already smaller than re-encoding it at the current settings. We kept your original file so it does not grow larger.
+                  </div>
+                )}
 
                 {/* View Mode Switcher */}
                 <div className="flex items-center justify-between text-xs">
@@ -783,7 +820,9 @@ export default function PhotoCompressor() {
                     className="w-full sm:flex-1 py-4 soft-pill-primary font-bold uppercase tracking-widest text-xs rounded-2xl flex items-center justify-center gap-2 cursor-pointer font-display"
                   >
                     <Download className="w-4 h-4" />
-                    Download Compressed ({formatFileSize(activeItem.compressedSize)})
+                    {activeItem.alreadyOptimized
+                      ? `Download Original (${formatFileSize(activeItem.originalSize)})`
+                      : `Download Compressed (${formatFileSize(activeItem.compressedSize)})`}
                   </button>
 
                   <button

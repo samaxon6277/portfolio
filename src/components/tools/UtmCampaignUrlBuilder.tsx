@@ -638,8 +638,8 @@ export default function UtmCampaignUrlBuilder() {
                 value={params.websiteUrl}
                 onChange={(e) => handleChange('websiteUrl', e.target.value)}
                 onBlur={() => handleBlur('websiteUrl')}
-                placeholder="https://samaxon.site/pricing"
-                className={`w-full px-4 py-3 text-xs sm:text-sm font-mono soft-input rounded-xl focus:outline-none transition-colors ${
+                placeholder="e.g. https://yourdomain.com/page"
+                className={`w-full px-4 py-3 text-xs sm:text-sm font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors ${
                   touched.websiteUrl && (!params.websiteUrl.trim() || generatedResult.error)
                     ? 'border-rose-300 focus:border-rose-500 bg-rose-50/20'
                     : ''
@@ -679,8 +679,8 @@ export default function UtmCampaignUrlBuilder() {
                 value={params.source}
                 onChange={(e) => handleChange('source', e.target.value)}
                 onBlur={() => handleBlur('source')}
-                placeholder="google, newsletter, linkedin"
-                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors ${
+                placeholder="e.g. google"
+                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors ${
                   touched.source && !params.source.trim()
                     ? 'border-rose-300 focus:border-rose-500 bg-rose-50/20'
                     : ''
@@ -722,8 +722,8 @@ export default function UtmCampaignUrlBuilder() {
                 value={params.medium}
                 onChange={(e) => handleChange('medium', e.target.value)}
                 onBlur={() => handleBlur('medium')}
-                placeholder="cpc, email, social, referral"
-                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors ${
+                placeholder="e.g. cpc"
+                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors ${
                   touched.medium && !params.medium.trim()
                     ? 'border-rose-300 focus:border-rose-500 bg-rose-50/20'
                     : ''
@@ -765,8 +765,8 @@ export default function UtmCampaignUrlBuilder() {
                 value={params.campaign}
                 onChange={(e) => handleChange('campaign', e.target.value)}
                 onBlur={() => handleBlur('campaign')}
-                placeholder="spring_sale, launch_2026, webinar_q1"
-                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors ${
+                placeholder="e.g. summer_sale"
+                className={`w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors ${
                   touched.campaign && !params.campaign.trim()
                     ? 'border-rose-300 focus:border-rose-500 bg-rose-50/20'
                     : ''
@@ -817,7 +817,7 @@ export default function UtmCampaignUrlBuilder() {
                   value={params.id}
                   onChange={(e) => handleChange('id', e.target.value)}
                   placeholder="e.g. 984210 or q1_promo"
-                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors"
                 />
                 <p className="text-[11px] text-[#5C6475] leading-tight">
                   GA4 campaign identifier for importing custom advertising data.
@@ -838,7 +838,7 @@ export default function UtmCampaignUrlBuilder() {
                   value={params.term}
                   onChange={(e) => handleChange('term', e.target.value)}
                   placeholder="e.g. web_agency or seo_audit"
-                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors"
                 />
                 <p className="text-[11px] text-[#5C6475] leading-tight">
                   Identifies paid search keywords or audience targets.
@@ -858,8 +858,8 @@ export default function UtmCampaignUrlBuilder() {
                   type="text"
                   value={params.content}
                   onChange={(e) => handleChange('content', e.target.value)}
-                  placeholder="e.g. hero_cta vs sidebar_link"
-                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl focus:outline-none transition-colors"
+                  placeholder="e.g. hero_cta or sidebar_link"
+                  className="w-full px-3.5 py-2.5 text-xs font-mono soft-input rounded-xl placeholder:text-[#9AA3B5] placeholder:italic focus:outline-none transition-colors"
                 />
                 <p className="text-[11px] text-[#5C6475] leading-tight">
                   Differentiates identical links on the same page for A/B testing.
