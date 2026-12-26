@@ -387,24 +387,24 @@ export default function PhotoCompressor() {
         <div className="soft-bento-card p-6 sm:p-10 space-y-6">
           <CustomDropzone
             onFilesSelected={handleFiles}
-            accept="image/jpeg,image/png,image/webp,image/avif,image/bmp"
+            accept="image/jpeg,image/png,image/webp,image/avif"
             multiple
             label="Drop your photos here or click to browse"
-            sublabel="Supports JPG, PNG, WEBP, and AVIF. Unlimited batch files with zero watermarks."
+            sublabel="Supports JPG, PNG, WebP, and AVIF. Max 25 MB per file (recommended under 25 MB per batch)."
           />
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E7F8F0] border border-[#10B981]/20 text-[#0F9F6E] text-[10px] font-mono font-bold uppercase rounded-full">
               <ShieldCheck className="w-3.5 h-3.5" />
-              100% Client-Side Privacy
+              Runs in Your Browser
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
               <Zap className="w-3.5 h-3.5" />
-              Up to 95% Size Reduction
+              JPG, PNG, WebP &amp; AVIF
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E9F6FE] border border-[#38BDF8]/25 text-[#0284C7] text-[10px] font-mono font-bold uppercase rounded-full">
               <Sliders className="w-3.5 h-3.5" />
-              Target KB Mode Available
+              Max Target KB Mode
             </span>
           </div>
         </div>
@@ -476,7 +476,7 @@ export default function PhotoCompressor() {
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
-                  Exact Target KB
+                  Max Target KB
                 </button>
               </div>
             </div>
@@ -514,13 +514,13 @@ export default function PhotoCompressor() {
                   </div>
                 </div>
                 <p className="text-[11px] text-[#5B6475]">
-                  Browser compression will try its best to reach your target size. Very small images may already be compact and will be kept as-is.
+                  Tries to keep your image <strong>at or under</strong> this size by reducing image quality (and resizing only if needed for JPG/WebP). PNG files cannot lower quality directly. If the result would be larger than your original, we keep the original.
                 </p>
 
-                {/* Popular Quick Target Presets */}
+                {/* Quick Target Presets */}
                 <div className="space-y-1.5 pt-1">
                   <span className="text-[9px] font-mono text-[#8C95A6] uppercase font-bold">
-                    One-Click Official Target Presets:
+                    Common Maximum Size Presets:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {[
@@ -862,30 +862,30 @@ export default function PhotoCompressor() {
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-            100% Client-Side Private
+            Runs in Your Browser
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Your photos stay on your device. Compression runs directly inside your browser using standard image controls. Note: saving a transparent PNG as JPEG replaces transparent areas with a solid background.
+            Your photos stay on your device while compressing. Saving a transparent PNG as JPEG fills transparent areas with white.
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
             <Zap className="w-4 h-4 text-[#6355E8]" />
-            Exact Target KB Engine
+            Maximum Target KB Mode
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Need an image under 50KB or 100KB for government forms or job portals? Our binary search algorithm nails it without blur.
+            Need a photo under 50 KB or 100 KB for a web form? Lowering quality reduces file size (some sharpness may be lost at very small limits).
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
             <Layers className="w-4 h-4 text-[#0284C7]" />
-            Batch Zip Downloads
+            Download as ZIP
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Drop 20 images at once, apply unified compression, and export everything into a single organized ZIP package in seconds.
+            Compress multiple photos together (max 25 MB per file, recommended under 25 MB per batch) and save them in one ZIP file.
           </p>
         </div>
       </div>

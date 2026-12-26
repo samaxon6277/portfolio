@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { SITE_CONFIG } from '../config/siteConfig';
 
 interface SEOProps {
@@ -24,11 +24,17 @@ export default function SEO({
   ogImage,
   noindex = false
 }: SEOProps) {
-  useEffect(() => {
-    // 1. Dynamic document title
-    const fullTitle = title.includes(SITE_CONFIG.name) 
-      ? title 
-      : `${title} | ${SITE_CONFIG.name}`;
+  useLayoutEffect(() => {
+    // 1. Dynamic document title — always include brand exactly once
+    const cleanedTitle = title
+      .replace(/\s*[|—–-]\s*SamaXon(?:\s+(?:Digital\s+Solutions|Digital|Studio))?\s*$/gi, '')
+      .replace(/\s*[|—–-]\s*SamaXon(?:\s+(?:Digital\s+Solutions|Digital|Studio))?\s*$/gi, '')
+      .trim();
+    const fullTitle = cleanedTitle
+      ? cleanedTitle.toLowerCase().includes('samaxon')
+        ? cleanedTitle
+        : `${cleanedTitle} | ${SITE_CONFIG.name}`
+      : SITE_CONFIG.name;
     document.title = fullTitle;
 
     // 2. Meta Description

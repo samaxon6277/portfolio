@@ -79,30 +79,30 @@ const PROJECT_TYPES = [
 ];
 
 const GOAL_OPTIONS = [
-  'Accelerate Inbound Lead Volume',
-  'Elevate Brand Prestige & Credibility',
-  'Automate WhatsApp & CRM Inquiries',
-  'Dominate Google Search (Core SEO)',
-  'Streamline Client Booking & Intake',
-  'Sub-0.4s Instant Page Load Speed'
+  'Increase Inbound Leads & Inquiries',
+  'Strengthen Brand Credibility',
+  'Streamline WhatsApp & Email Inquiries',
+  'Improve Search Visibility (SEO)',
+  'Simplify Client Booking & Intake',
+  'Improve Page Load Speed'
 ];
 
 const FEATURE_OPTIONS = [
-  'Instant WhatsApp Lead Routing',
+  'Direct WhatsApp Inquiry Links',
   'Interactive Pricing / Quote Calculator',
-  'Client Testimonial & Case Study Sliders',
+  'Client Testimonial & Case Study Sections',
   'Multi-Step Contact & Intake Form',
-  'Google Core Web Vitals 95+ Guarantee',
-  'Schema.org JSON-LD Rich Snippets',
-  'Mobile Floating Conversion Dock',
-  'Automated Telegram / Email Alerts'
+  'Fast loading pages (performance optimized)',
+  'Structured data markup for search engines',
+  'Mobile quick-contact bar',
+  'Instant Email / Alert Notifications'
 ];
 
 const AESTHETICS = [
-  'Tactile Soft-3D Bento Light UI',
-  'Minimalist High-Contrast Off-White & Charcoal',
-  'Clean Enterprise SaaS Studio',
-  'Warm Editorial Neutral with Serif Display'
+  'Soft Light Bento Layout',
+  'Minimalist Off-White & Charcoal',
+  'Clean Business SaaS Layout',
+  'Warm Editorial with Serif Headings'
 ];
 
 export default function AiProjectBriefGenerator() {
@@ -113,7 +113,7 @@ export default function AiProjectBriefGenerator() {
   const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
   const [targetAudience, setTargetAudience] = useState('');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-  const [designAesthetic, setDesignAesthetic] = useState(AESTHETICS[0]);
+  const [designAesthetic, setDesignAesthetic] = useState('');
   const [timeline, setTimeline] = useState('');
   const [budgetRange, setBudgetRange] = useState('');
   const [referenceWebsites, setReferenceWebsites] = useState('');
@@ -122,6 +122,7 @@ export default function AiProjectBriefGenerator() {
   // Generation State
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [data, setData] = useState<ApiResponse | null>(null);
 
   // Copy & Action states
@@ -129,24 +130,44 @@ export default function AiProjectBriefGenerator() {
   const [activeTab, setActiveTab] = useState<'architecture' | 'sitemap' | 'features' | 'roadmap' | 'markdown'>('architecture');
 
   const toggleGoal = (g: string) => {
-    setSelectedGoals(prev => 
+    setSelectedGoals(prev =>
       prev.includes(g) ? prev.filter(item => item !== g) : [...prev, g]
     );
+    if (fieldErrors.goals) {
+      setFieldErrors(prev => ({ ...prev, goals: '' }));
+    }
   };
 
   const toggleFeature = (f: string) => {
-    setSelectedFeatures(prev => 
+    setSelectedFeatures(prev =>
       prev.includes(f) ? prev.filter(item => item !== f) : [...prev, f]
     );
   };
 
   const handleGenerateBrief = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const nextErrors: Record<string, string> = {};
     if (!businessName.trim()) {
-      setError('Please enter a business or project name.');
+      nextErrors.businessName = 'Please enter a business or project name.';
+    }
+    if (!industry) {
+      nextErrors.industry = 'Please select an industry.';
+    }
+    if (!projectType) {
+      nextErrors.projectType = 'Please select a project type.';
+    }
+    if (selectedGoals.length === 0) {
+      nextErrors.goals = 'Please select at least one primary goal.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError('Please complete the highlighted required fields before generating your brief.');
       return;
     }
 
+    setFieldErrors({});
     setError(null);
     setLoading(true);
 
@@ -155,14 +176,14 @@ export default function AiProjectBriefGenerator() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          businessName,
-          industry: industry || 'General Business',
-          projectType: projectType || 'Business Website',
+          businessName: businessName.trim(),
+          industry,
+          projectType,
           projectGoals: selectedGoals,
-          targetAudience: targetAudience || 'Prospective customers and website visitors',
+          targetAudience: targetAudience.trim(),
           keyFeatures: selectedFeatures,
           designAesthetic,
-          referenceWebsites,
+          referenceWebsites: referenceWebsites.trim(),
           timeline,
           budgetRange,
           specialRequirements
@@ -230,47 +251,81 @@ export default function AiProjectBriefGenerator() {
         {/* Questionnaire Form */}
         <form 
           id="project-brief-form"
+          noValidate
           onSubmit={handleGenerateBrief} 
           className="space-y-6 pt-2"
         >
           {/* Row 1: Business Name, Industry, Project Scope */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#141720] mb-1.5">
+              <label htmlFor="brief-business-name" className="block text-xs font-bold text-[#141720] mb-1.5">
                 Business / Brand Name *
               </label>
               <input
+                id="brief-business-name"
                 type="text"
-                required
                 placeholder="e.g. Your Business Name"
                 value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                className="soft-input w-full px-4 py-3 text-[#141720] text-sm font-medium"
+                onChange={(e) => {
+                  setBusinessName(e.target.value);
+                  if (fieldErrors.businessName) {
+                    setFieldErrors(prev => ({ ...prev, businessName: '' }));
+                  }
+                }}
+                aria-invalid={Boolean(fieldErrors.businessName)}
+                className={`soft-input w-full px-4 py-3 text-[#141720] text-sm font-medium ${
+                  fieldErrors.businessName ? 'border-rose-400 bg-rose-50/30' : ''
+                }`}
               />
+              {fieldErrors.businessName && (
+                <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+                  {fieldErrors.businessName}
+                </p>
+              )}
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#141720] mb-1.5">
-                Industry Vertical
+                Industry *
               </label>
               <CustomSelect
                 value={industry}
-                onChange={(val) => setIndustry(String(val))}
+                onChange={(val) => {
+                  setIndustry(String(val));
+                  if (fieldErrors.industry) {
+                    setFieldErrors(prev => ({ ...prev, industry: '' }));
+                  }
+                }}
                 options={INDUSTRIES}
                 placeholder="Select Industry"
               />
+              {fieldErrors.industry && (
+                <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+                  {fieldErrors.industry}
+                </p>
+              )}
             </div>
 
             <div>
               <label className="block text-xs font-bold text-[#141720] mb-1.5">
-                Project Scope & Type
+                Project Type *
               </label>
               <CustomSelect
                 value={projectType}
-                onChange={(val) => setProjectType(String(val))}
+                onChange={(val) => {
+                  setProjectType(String(val));
+                  if (fieldErrors.projectType) {
+                    setFieldErrors(prev => ({ ...prev, projectType: '' }));
+                  }
+                }}
                 options={PROJECT_TYPES}
                 placeholder="Select Project Type"
               />
+              {fieldErrors.projectType && (
+                <p className="mt-1 text-xs font-medium text-rose-600" role="alert">
+                  {fieldErrors.projectType}
+                </p>
+              )}
             </div>
           </div>
 
@@ -306,7 +361,7 @@ export default function AiProjectBriefGenerator() {
           {/* Row 3: Strategic Goals (Multi-select Chips) */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[#141720]">
-              Primary Strategic Goals (Select 2–4)
+              Primary Goals * (Select 1 or more)
             </label>
             <div className="flex flex-wrap gap-2">
               {GOAL_OPTIONS.map(g => {
@@ -315,6 +370,7 @@ export default function AiProjectBriefGenerator() {
                   <button
                     key={g}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => toggleGoal(g)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                       isSelected
@@ -328,6 +384,11 @@ export default function AiProjectBriefGenerator() {
                 );
               })}
             </div>
+            {fieldErrors.goals && (
+              <p className="text-xs font-medium text-rose-600" role="alert">
+                {fieldErrors.goals}
+              </p>
+            )}
           </div>
 
           {/* Row 4: Essential Features (Multi-select Chips) */}
@@ -407,7 +468,7 @@ export default function AiProjectBriefGenerator() {
           {/* Row 6: Submit Button */}
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-xs text-[#8C94A6]">
-              Powered by SamaXon Digital Architectural Engine.
+              Your details are sent to our server to build a structured brief template based only on your selections.
             </p>
 
             <button
@@ -419,12 +480,12 @@ export default function AiProjectBriefGenerator() {
               {loading ? (
                 <>
                   <RefreshCw className="w-5 h-5 animate-spin" />
-                  <span>Synthesizing Architecture...</span>
+                  <span>Building Your Brief...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-5 h-5" />
-                  <span>Generate Full Project Brief</span>
+                  <span>Generate Project Brief</span>
                 </>
               )}
             </button>
@@ -432,7 +493,7 @@ export default function AiProjectBriefGenerator() {
         </form>
 
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-800 text-sm">
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-800 text-sm" role="alert">
             <div className="flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
@@ -440,7 +501,7 @@ export default function AiProjectBriefGenerator() {
                 <p className="text-rose-700 mt-0.5">{error}</p>
               </div>
             </div>
-            {businessName.trim() && (
+            {businessName.trim() && industry && projectType && selectedGoals.length > 0 && (
               <button
                 type="button"
                 onClick={(e) => handleGenerateBrief(e as unknown as React.FormEvent)}
@@ -461,9 +522,9 @@ export default function AiProjectBriefGenerator() {
           <div className="inline-block p-4 rounded-2xl bg-indigo-50 border border-indigo-200/70 animate-pulse">
             <Sparkles className="w-8 h-8 text-[#6355E8] animate-spin" />
           </div>
-          <h3 className="text-lg font-bold text-[#141720]">Architecting Enterprise Website Specification...</h3>
+          <h3 className="text-lg font-bold text-[#141720]">Preparing Your Project Brief...</h3>
           <p className="text-sm text-[#5C6475] max-w-md mx-auto">
-            Structuring user personas, conversion journeys, sitemap hierarchy, production tech stack, and 48-hour delivery milestones.
+            Organizing your selected goals, suggested pages, features, and milestone stages.
           </p>
         </div>
       )}
@@ -757,29 +818,29 @@ export default function AiProjectBriefGenerator() {
           {/* Bottom Conversion CTA */}
           <div className="soft-bento-card p-8 sm:p-10 relative overflow-hidden">
             <div className="max-w-3xl space-y-4 relative z-10">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#6355E8]">Ready for Implementation</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#6355E8]">Next Step</span>
               <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#141720]">
-                Turn this specification into a live clickable demo in under 48 hours
+                Want to see this brief turned into a live clickable demo?
               </h3>
               <p className="text-[#5C6475] text-sm sm:text-base leading-relaxed">
-                SamaXon builds and delivers custom high-performance digital platforms with zero upfront friction. We provide an interactive clickable demo within 48 hours.
+                Share your brief with SamaXon to review scope, pricing, and timeline for an interactive preview before committing.
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-4">
                 <a
-                  href={getWhatsAppInquiryUrl(`Hi SamaXon, here is my generated project brief for "${data.businessName}". I want to proceed with your 48-Hour Demo build.`)}
+                  href={getWhatsAppInquiryUrl(`Hi SamaXon, here is my project brief for "${data.businessName}". I would like to discuss a 48-hour demo.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="soft-pill-primary px-8 py-3.5 font-bold flex items-center gap-2 text-sm"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Start 48-Hour Demo on WhatsApp</span>
+                  <span>Discuss on WhatsApp</span>
                 </a>
                 <a
                   href="/contact"
                   className="soft-pill-secondary px-6 py-3.5 font-semibold text-sm flex items-center gap-2"
                 >
-                  <span>Submit Custom Specification Ticket</span>
+                  <span>Request a Quote</span>
                   <ArrowUpRight className="w-4 h-4 text-[#6355E8]" />
                 </a>
               </div>

@@ -264,27 +264,27 @@ async function fetchPsiStrategy(
         return {
           ok: false,
           status: 429,
-          error: 'Google PageSpeed Insights is busy right now. Please wait a minute and try again.',
+          error: 'The speed test service is busy right now. Please wait a minute and try again.',
         };
       }
       if (resp.status === 400 || /not.*accessible|failed_document_request|invalid/i.test(apiMsg)) {
         return {
           ok: false,
           status: 400,
-          error: 'Google PageSpeed Insights could not open this website address. Please check that the page is live and public.',
+          error: 'That domain/address looks wrong, or the site is not reachable. Please check the address and try again.',
         };
       }
       if (resp.status === 403 || /api key/i.test(apiMsg)) {
         return {
           ok: false,
           status: 503,
-          error: 'The Google PageSpeed Insights service is temporarily unavailable. Please try again later.',
+          error: 'The speed test service is temporarily unavailable. Please try again later.',
         };
       }
       return {
         ok: false,
         status: 502,
-        error: `Google PageSpeed Insights could not complete the ${strategy} check right now. Please try again in a moment.`,
+        error: `We could not complete the ${strategy} speed check right now. Please try again in a moment.`,
       };
     }
 
@@ -302,7 +302,7 @@ async function fetchPsiStrategy(
     return {
       ok: false,
       status: 502,
-      error: `We could not reach Google PageSpeed Insights for the ${strategy} check. Please try again shortly.`,
+      error: `We could not reach the speed test service for the ${strategy} check. Please try again shortly.`,
     };
   }
 }
@@ -316,11 +316,18 @@ export default async function handler(req: any, res: any) {
 
   try {
     let rawUrl = '';
+    let requestedStrategy = 'both';
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
       rawUrl = body.url;
+      if (body.strategy === 'mobile' || body.strategy === 'desktop' || body.strategy === 'both') {
+        requestedStrategy = body.strategy;
+      }
     } else {
       rawUrl = req.query?.url;
+      if (req.query?.strategy === 'mobile' || req.query?.strategy === 'desktop' || req.query?.strategy === 'both') {
+        requestedStrategy = req.query.strategy;
+      }
     }
 
     if (!rawUrl || typeof rawUrl !== 'string' || !rawUrl.trim()) {
@@ -360,37 +367,43 @@ export default async function handler(req: any, res: any) {
     if (!apiKey) {
       return res.status(503).json({
         success: false,
-        error: 'Google PageSpeed Insights is not configured on the server yet. Please try again later.',
+        error: 'The speed test service is not configured on the server yet. Please try again later.',
       });
     }
+
+    const runMobile = requestedStrategy === 'both' || requestedStrategy === 'mobile';
+    const runDesktop = requestedStrategy === 'both' || requestedStrategy === 'desktop';
 
     const [mobileRes, desktopRes] = await Promise.all([
-      fetchPsiStrategy(targetUrl, 'mobile', apiKey),
-      fetchPsiStrategy(targetUrl, 'desktop', apiKey),
+      runMobile ? fetchPsiStrategy(targetUrl, 'mobile', apiKey) : Promise.resolve(null),
+      runDesktop ? fetchPsiStrategy(targetUrl, 'desktop', apiKey) : Promise.resolve(null),
     ]);
 
-    if (!mobileRes.ok && !desktopRes.ok) {
-      const mErr = mobileRes as { ok: false; error: string; status: number };
-      return res.status(mErr.status || 502).json({
+    const mobileOk = mobileRes && mobileRes.ok;
+    const desktopOk = desktopRes && desktopRes.ok;
+
+    if (!mobileOk && !desktopOk) {
+      const firstErr = (mobileRes && !mobileRes.ok ? mobileRes : desktopRes && !desktopRes.ok ? desktopRes : null) as { ok: false; error: string; status: number } | null;
+      return res.status(firstErr?.status || 502).json({
         success: false,
-        error: mErr.error || 'Google PageSpeed Insights could not test this website right now. Please try again.',
+        error: firstErr?.error || 'That domain/address looks wrong, or the site is not reachable. Please check the address and try again.',
       });
     }
 
-    const mobile = mobileRes.ok ? mobileRes.data : null;
-    const desktop = desktopRes.ok ? desktopRes.data : null;
+    const mobile = mobileOk ? mobileRes.data : null;
+    const desktop = desktopOk ? desktopRes.data : null;
     const finalUrl = mobile?.finalUrl || desktop?.finalUrl || targetUrl;
     const partialWarnings: string[] = [];
-    if (!mobileRes.ok) {
-      partialWarnings.push(`Mobile check unavailable: ${(mobileRes as { ok: false; error: string }).error}`);
+    if (runMobile && mobileRes && !mobileRes.ok) {
+      partialWarnings.push(`Mobile check unavailable: ${mobileRes.error}`);
     }
-    if (!desktopRes.ok) {
-      partialWarnings.push(`Desktop check unavailable: ${(desktopRes as { ok: false; error: string }).error}`);
+    if (runDesktop && desktopRes && !desktopRes.ok) {
+      partialWarnings.push(`Desktop check unavailable: ${desktopRes.error}`);
     }
 
     return res.status(200).json({
       success: true,
-      source: 'google-pagespeed-insights',
+      source: 'samaxon-speed-test',
       url: targetUrl,
       finalUrl,
       hostname: parsedUrl.hostname,

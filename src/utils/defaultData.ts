@@ -9,7 +9,7 @@ export const DEFAULT_FOUNDER: FounderDetails = {
   designation: 'Founder & Lead Engineer',
   bio: 'Salman is a full-stack engineer and product designer building responsive web applications, custom booking calculators, and business workflow automations for growing Indian businesses.',
   story: 'SamaXon Digital Solutions was started with a practical observation: most small and mid-sized business websites rely on slow page builders, heavy plugins, and generic templates that fail to convert visitors into leads. By writing clean React and TypeScript code and delivering a clickable live demo in 48 hours, SamaXon lets founders evaluate real working software before committing to a long development timeline.',
-  mission: 'To build fast, cleanly designed custom websites, applications, and workflow automations that businesses own completely with zero vendor lock-in.',
+  mission: 'To build fast, cleanly designed custom websites, applications, and workflow automations that businesses own completely with no vendor lock-in.',
   vision: 'To deliver practical, honest digital engineering where founders see real working software in 48 hours instead of weeks of slide decks.',
   message: 'At SamaXon, we focus on clean design, fast mobile performance, and direct lead capture connected to your WhatsApp, email, or CRM. When you work with us, you speak directly with the engineer building your system.',
   experience: [
@@ -18,9 +18,9 @@ export const DEFAULT_FOUNDER: FounderDetails = {
     'WhatsApp, Telegram & CRM Workflow Automation Engineering'
   ],
   achievements: [
-    'Built 51+ free browser-based business, developer, and SEO utilities on samaxon.site',
+    'Built a library of free browser-based business, developer, and SEO utilities on samaxon.site',
     'Engineered 48-hour clickable demo workflow for service businesses and clinics',
-    '100% source code, repository, and domain ownership handoff on every client project'
+    'Full source code, repository, and domain ownership handoff on every client project'
   ],
   socialLinks: {
     linkedin: 'https://www.linkedin.com/in/mohd-samar-97782a458/',
@@ -49,7 +49,7 @@ export const DEFAULT_TEAM: DirectoryTeamMember[] = [
 
 export const DEFAULT_COMPANY: CompanyDetails = {
   overview: 'SamaXon Digital Solutions is a founder-led custom web, app, and AI automation studio based in Delhi-NCR, India. We replace slow, fragile templates with clean, fast React & TypeScript websites, web applications, and automated workflows — starting with a clickable live demo in 48 hours.',
-  mission: 'To build fast, cleanly designed custom websites, applications, and workflow automations that businesses own completely with zero vendor lock-in.',
+  mission: 'To build fast, cleanly designed custom websites, applications, and workflow automations that businesses own completely with no vendor lock-in.',
   vision: 'To deliver practical, honest digital engineering where founders see real working software in 48 hours instead of weeks of slide decks.',
   coreValues: [
     {
@@ -182,17 +182,17 @@ export const DEFAULT_PRICING: PricingPlan[] = [
     id: 'price-starter',
     name: 'Starter Website',
     price: 'From ₹15,000',
-    subtitle: 'High-Speed Conversion Website & Lead Capture',
+    subtitle: 'Fast Business Website & Lead Capture',
     features: [
-      '48-Hour Live Clickable Demo before full build',
-      'Up to 3 Custom Pages (Tactile Soft-3D Light UI)',
-      'Sub-second mobile load & Lighthouse 95+ Core Web Vitals',
-      'Direct WhatsApp & Inquiry Form lead routing',
-      'On-Page Technical SEO, Sitemap & JSON-LD Schema',
-      '100% Source Code & Domain Ownership Handoff'
+      '48-hour clickable preview before kickoff',
+      'Up to 5 custom mobile-first pages',
+      'Optimized for quick mobile loading',
+      'Direct WhatsApp & inquiry form routing',
+      'Search-friendly titles, sitemap & business page data',
+      'Full source code & domain handover'
     ],
     popular: false,
-    deliveryTime: '48h Demo · 1 Week Launch',
+    deliveryTime: '48h Demo · 7–10 Days Launch',
     sortOrder: 1,
     category: 'website'
   },
@@ -200,15 +200,15 @@ export const DEFAULT_PRICING: PricingPlan[] = [
     id: 'price-growth',
     name: 'Growth Business Platform',
     price: 'From ₹35,000',
-    subtitle: 'Multi-Page Platform, Custom Calculators & Admin CMS',
+    subtitle: 'Multi-Page Website, Booking Flows & Content Controls',
     features: [
-      '48-Hour Live Clickable Demo before full build',
-      '5–10 Custom Engineered Pages & Interactive Flows',
-      'Custom Executive Admin Panel (Leads, Content & Analytics)',
-      'Instant WhatsApp, Telegram & Email Lead Alerts',
-      'Complete SEO, AEO & GEO Search Architecture',
-      'Installable Standalone PWA Support',
-      '100% Source Code & Supabase Database Ownership'
+      '48-hour clickable preview before kickoff',
+      '5–10 custom pages & interactive calculators or forms',
+      'Simple admin screen to update leads & content',
+      'Instant WhatsApp, Telegram & email lead alerts',
+      'Technical SEO & structured data for search and AI answers',
+      'Home-screen install support when needed',
+      'Full source code & database account handover'
     ],
     popular: true,
     deliveryTime: '48h Demo · 2–3 Weeks Launch',
@@ -219,14 +219,14 @@ export const DEFAULT_PRICING: PricingPlan[] = [
     id: 'price-custom',
     name: 'Custom Web App & AI System',
     price: 'From ₹80,000',
-    subtitle: 'Full-Stack Web Apps, Portals & Multi-Workflow Automation',
+    subtitle: 'Full-Stack Web Apps, Portals & Workflow Automation',
     features: [
-      '48-Hour Live Architecture & Prototype Direction',
-      'Full-Stack React, TypeScript & Supabase Architecture',
-      'Role-Based Authentication, Client Portals & Dashboards',
-      'Custom Booking Engines, Invoicing & CRM Sync Pipelines',
-      'AI Triage Agents, Webhook Bridges & Bot Ecosystems',
-      'Dedicated Post-Launch Engineering & Scaling Support'
+      '48-hour interactive screen & flow prototype',
+      'Custom web or mobile-ready app with cloud database',
+      'User sign-in, client portals & team dashboards',
+      'Booking flows, invoicing & CRM sync automations',
+      'AI inquiry helpers & messaging bot workflows',
+      '30-day post-launch bug-fix support'
     ],
     popular: false,
     deliveryTime: '48h Demo · 3–6 Weeks Launch',
@@ -238,24 +238,24 @@ export const DEFAULT_PRICING: PricingPlan[] = [
 export const DEFAULT_JOBS: JobListing[] = [
   {
     id: 'job-consultant',
-    title: 'Digital Growth Consultant',
+    title: 'Growth & Outreach Associate',
     department: 'Sales',
     experienceLevel: 'Mid-to-Senior (2+ Years)',
-    salaryRange: '₹40,000 - ₹60,000/mo',
+    salaryRange: '₹40,000 – ₹60,000/mo',
     type: 'Full-time',
     location: 'Remote',
-    description: 'We are seeking an energetic and strategic Digital Growth Consultant to join our team. You will be responsible for understanding client businesses, counseling them on custom web, bot, or automation systems, and closing premium project pipelines.',
+    description: 'Help our founder-led studio connect with local businesses needing custom websites, booking systems, or workflow automation. You will listen to client goals, share proposals, and coordinate follow-ups.',
     requirements: [
-      'Excellent verbal and written communication skills in English and Hindi.',
-      'Strong understanding of digital systems, websites, CRM tools, and business automation pipelines.',
-      'Proven experience in business development, consultative sales, or client relations roles.',
-      'Comfortable communicating with high-ticket clients and business owners directly on WhatsApp, Zoom, or calls.',
-      'Highly organized: managing active leads, scheduling follow-ups, and structuring custom client blueprints.'
+      'Clear written and spoken communication in English and Hindi.',
+      'Practical understanding of websites, lead capture, and simple automation tools.',
+      'Experience in client relations, consulting, or business outreach.',
+      'Comfortable speaking with business owners on WhatsApp, Zoom, or phone.',
+      'Organized with follow-ups and clear written notes.'
     ],
     benefits: [
-      'Competitive base compensation with extremely rewarding commissions per project successfully initiated',
-      '100% remote workspace posture: work from anywhere at your preferred hours',
-      'Direct learning and growth mentorship under our core strategy and engineering leadership'
+      'Monthly base pay plus clear commission per completed project kickoff',
+      'Remote-first work with flexible hours',
+      'Direct collaboration with the studio founder'
     ],
     status: 'Open',
     createdAt: '2026-06-15'

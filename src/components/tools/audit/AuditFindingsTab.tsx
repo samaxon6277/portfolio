@@ -410,9 +410,24 @@ export const AuditFindingsTab: React.FC<AuditFindingsTabProps> = ({
             );
           })
         ) : (
-          <div className="p-12 text-center text-xs text-[#5A6475] soft-bento-card space-y-2">
-            <p className="font-bold text-sm text-[#1A202C]">No findings matched your active filter.</p>
-            <p>Try clearing your search query or switching to "All Categories".</p>
+          <div className="p-10 text-center text-xs text-[#5A6475] soft-bento-card space-y-3">
+            <p className="font-bold text-sm text-[#1A202C]">No findings matched your current search or filter.</p>
+            <p>
+              {searchQuery.trim()
+                ? `No results for "${searchQuery.trim()}". Try a different term or reset filters.`
+                : 'Try switching back to All Categories and All severities.'}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+                setSelectedSeverity('all');
+              }}
+              className="soft-pill-secondary px-4 py-2 text-xs font-bold text-[#1A202C] cursor-pointer"
+            >
+              Clear Search &amp; Filters
+            </button>
           </div>
         )}
       </div>

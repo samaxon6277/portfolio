@@ -37,6 +37,7 @@ export default function ConversionOptimiser() {
     typeof window !== 'undefined' && window.location.pathname === '/' && window.innerWidth < 768
   );
   const [hideOnFooter, setHideOnFooter] = useState<boolean>(false);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -169,6 +170,23 @@ export default function ConversionOptimiser() {
     };
   }, [location.pathname]);
 
+  // Hide Ask Desk when any modal dialog is open so controls are never covered
+  useEffect(() => {
+    const checkModals = () => {
+      const dialogs = Array.from(
+        document.querySelectorAll('[data-modal-dialog], [role="dialog"][aria-modal="true"]')
+      );
+      const hasExternalDialog = dialogs.some(
+        (el) => !containerRef.current?.contains(el)
+      );
+      setModalOpen(hasExternalDialog);
+    };
+    checkModals();
+    const observer = new MutationObserver(checkModals);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
@@ -230,7 +248,7 @@ export default function ConversionOptimiser() {
     navigate(path);
   };
 
-  const isHidden = !isOpen && (hideOnMobileHero || hideOnFooter);
+  const isHidden = modalOpen || (!isOpen && (hideOnMobileHero || hideOnFooter));
   const waUrl = getWhatsAppInquiryUrl('Hello SamaXon, I have a question from the website chat.');
   const phoneHref = `tel:${SITE_CONFIG.phoneWhatsapp.replace(/[^+\d]/g, '')}`;
 

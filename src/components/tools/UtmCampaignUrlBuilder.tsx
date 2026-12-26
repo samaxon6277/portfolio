@@ -184,7 +184,7 @@ export default function UtmCampaignUrlBuilder() {
       content: sanitizeValue(prev.content),
       id: sanitizeValue(prev.id)
     }));
-    showToast('Applied lowercase and space sanitization across all UTM fields', 'success');
+    showToast('Formatted all UTM fields.', 'success');
   };
 
   // Inspect base URL for existing query strings and UTM parameters
@@ -321,6 +321,8 @@ export default function UtmCampaignUrlBuilder() {
     // Construct final URL preserving origin, pathname, new query, and existing hash fragment
     const queryString = searchParams.toString();
     const finalUrl = `${urlObj.origin}${urlObj.pathname}${queryString ? `?${queryString}` : ''}${urlObj.hash}`;
+    const encodePair = (key: string, value: string) =>
+      value ? new URLSearchParams([[key, value]]).toString().slice(key.length + 1) : '';
 
     return {
       url: finalUrl,
@@ -330,12 +332,12 @@ export default function UtmCampaignUrlBuilder() {
       queryString,
       hash: urlObj.hash,
       cleanParams: {
-        source: cleanSource,
-        medium: cleanMedium,
-        campaign: cleanCampaign,
-        term: cleanTerm,
-        content: cleanContent,
-        id: cleanId
+        source: encodePair('utm_source', searchParams.get('utm_source') || ''),
+        medium: encodePair('utm_medium', searchParams.get('utm_medium') || ''),
+        campaign: encodePair('utm_campaign', searchParams.get('utm_campaign') || ''),
+        term: encodePair('utm_term', searchParams.get('utm_term') || ''),
+        content: encodePair('utm_content', searchParams.get('utm_content') || ''),
+        id: encodePair('utm_id', searchParams.get('utm_id') || '')
       }
     };
   }, [params, existingUtmAction, autoLowercase, spaceStyle]);
@@ -382,19 +384,19 @@ export default function UtmCampaignUrlBuilder() {
       `Generated Date:    ${new Date().toLocaleString()}`,
       `Final Campaign URL: ${generatedResult.url}`,
       '',
-      '--- Campaign Breakdown ---',
-      `Website Base:      ${params.websiteUrl}`,
-      `Campaign Source:   ${params.source}`,
-      `Campaign Medium:   ${params.medium}`,
-      `Campaign Name:     ${params.campaign}`,
-      `Campaign Term:     ${params.term || '(none)'}`,
-      `Campaign Content:  ${params.content || '(none)'}`,
-      `Campaign ID:       ${params.id || '(none)'}`,
+      '--- Encoded Values Used in URL ---',
+      `Website Base:      ${generatedResult.baseUrl || params.websiteUrl}`,
+      `Campaign Source:   ${generatedResult.cleanParams?.source || ''}`,
+      `Campaign Medium:   ${generatedResult.cleanParams?.medium || ''}`,
+      `Campaign Name:     ${generatedResult.cleanParams?.campaign || ''}`,
+      `Campaign Term:     ${generatedResult.cleanParams?.term || '(none)'}`,
+      `Campaign Content:  ${generatedResult.cleanParams?.content || '(none)'}`,
+      `Campaign ID:       ${generatedResult.cleanParams?.id || '(none)'}`,
       '',
       '--- Query String Only ---',
       `?${generatedResult.queryString}`,
       '',
-      'Attribution Rules: RFC 3986 Standard · 100% Client-Side via SamaXon Studio'
+      'Built in your browser via SamaXon (https://samaxon.site/tools/utm-campaign-url-builder)'
     ].join('\n');
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -464,9 +466,9 @@ export default function UtmCampaignUrlBuilder() {
           <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             MARKETING & ATTRIBUTION LABS
           </span>
-          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
+          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            100% Client-Side · Local Validation
+            Runs in your browser
           </span>
         </div>
 
@@ -475,7 +477,7 @@ export default function UtmCampaignUrlBuilder() {
         </h2>
 
         <p className="text-sm sm:text-base text-[#5C6475] max-w-3xl leading-relaxed">
-          Input your destination URL, source, medium, and campaign details to generate an RFC 3986 encoded URL with real-time local validation, collision protection, and Google Analytics 4 (GA4) standards.
+          Enter your destination URL, source, medium, and campaign details to build a properly encoded tracking link ready for Google Analytics (GA4) and other analytics tools.
         </p>
       </div>
 
@@ -897,14 +899,28 @@ export default function UtmCampaignUrlBuilder() {
             </div>
 
             <div className={`p-3 rounded-2xl border text-xs font-mono flex items-center gap-2 ${
-              !qualityNotice.hasSpaces 
-                ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' 
-                : 'bg-amber-50/70 border-amber-200 text-amber-800'
+              !params.source.trim() && !params.medium.trim() && !params.campaign.trim()
+                ? 'bg-[#E9ECF1] border-[#D5DAE4] text-[#5C6475]'
+                : !qualityNotice.hasSpaces
+                  ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
+                  : 'bg-amber-50/70 border-amber-200 text-amber-800'
             }`}>
-              <CheckCircle2 className={`w-4 h-4 shrink-0 ${!qualityNotice.hasSpaces ? 'text-emerald-600' : 'text-amber-500'}`} />
+              <CheckCircle2 className={`w-4 h-4 shrink-0 ${
+                !params.source.trim() && !params.medium.trim() && !params.campaign.trim()
+                  ? 'text-[#8E96A8]'
+                  : !qualityNotice.hasSpaces
+                    ? 'text-emerald-600'
+                    : 'text-amber-500'
+              }`} />
               <div className="truncate">
                 <span className="block font-bold">Space Formatting</span>
-                <span className="text-[10px] opacity-80">{!qualityNotice.hasSpaces ? 'Clean Formatting' : 'Spaces Formatted'}</span>
+                <span className="text-[10px] opacity-80">
+                  {!params.source.trim() && !params.medium.trim() && !params.campaign.trim()
+                    ? 'Awaiting Input'
+                    : !qualityNotice.hasSpaces
+                      ? 'No Extra Spaces'
+                      : 'Spaces Replaced'}
+                </span>
               </div>
             </div>
 
@@ -915,8 +931,8 @@ export default function UtmCampaignUrlBuilder() {
             }`}>
               <CheckCircle2 className={`w-4 h-4 shrink-0 ${generatedResult.url ? 'text-emerald-600' : 'text-[#8E96A8]'}`} />
               <div className="truncate">
-                <span className="block font-bold">RFC 3986 Encoding</span>
-                <span className="text-[10px] opacity-80">{generatedResult.url ? 'Properly Escaped' : 'Awaiting Input'}</span>
+                <span className="block font-bold">URL Encoding</span>
+                <span className="text-[10px] opacity-80">{generatedResult.url ? 'Encoded Safely' : 'Awaiting Input'}</span>
               </div>
             </div>
           </div>
@@ -1043,7 +1059,7 @@ export default function UtmCampaignUrlBuilder() {
               <Layers className="w-4 h-4 text-[#6355E8]" />
               Parameter Breakdown & GA4 Attribution Mapping
             </h3>
-            <span className="text-[11px] font-mono text-[#5C6475]">RFC 3986 Standard</span>
+            <span className="text-[11px] font-mono text-[#5C6475]">Exact values used in URL</span>
           </div>
 
           <div className="overflow-x-auto">
@@ -1052,7 +1068,7 @@ export default function UtmCampaignUrlBuilder() {
                 <tr className="border-b border-[#E1E5EC] text-[#5C6475]">
                   <th className="pb-2 font-bold">Parameter</th>
                   <th className="pb-2 font-bold">Key</th>
-                  <th className="pb-2 font-bold">Sanitized Value</th>
+                  <th className="pb-2 font-bold">URL-Encoded Value</th>
                   <th className="pb-2 font-bold">Role in GA4</th>
                 </tr>
               </thead>
@@ -1164,13 +1180,13 @@ export default function UtmCampaignUrlBuilder() {
           <div>
             <p className="font-bold text-[#1A1D24]">Where should URL hash fragments (#anchor) go?</p>
             <p className="mt-1 leading-relaxed">
-              Per RFC 3986 standards, hash fragments must always come at the very end of the URL after the query string. Our builder automatically preserves any existing hash fragment and places it at the end of the constructed link.
+              Hash fragments must always come at the very end of the URL after the query string. Our builder automatically preserves any existing hash fragment and places it at the end of the link.
             </p>
           </div>
           <div>
             <p className="font-bold text-[#1A1D24]">Is my data sent to any external server?</p>
             <p className="mt-1 leading-relaxed">
-              No. All URL validation, parameter construction, and encoding are performed 100% locally in your web browser. None of your marketing links or campaign strategies are ever sent to an external server.
+              No. All link building and encoding run locally in your web browser. None of your campaign links are sent to a server.
             </p>
           </div>
         </div>

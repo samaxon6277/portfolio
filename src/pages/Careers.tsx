@@ -88,10 +88,15 @@ export default function Careers() {
   const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
 
-  const openJobs = jobsList
-    .filter((j) => j.status === 'Open')
-    .filter((j) => activeDept === 'all' || j.department === activeDept);
+  const allOpenJobs = jobsList.filter((j) => j.status === 'Open');
+  const openJobs = allOpenJobs.filter(
+    (j) => activeDept === 'all' || j.department === activeDept
+  );
+  const availableDepts = DEPARTMENTS.filter(
+    (d) => d.value === 'all' || allOpenJobs.some((j) => j.department === d.value)
+  );
 
   const handleSelectRoleToApply = (job: JobListing) => {
     setSelectedJob(job);
@@ -134,29 +139,27 @@ export default function Careers() {
     e.preventDefault();
     setFormError('');
 
-    if (!formData.fullName.trim() || !formData.email.trim() || !formData.phone.trim()) {
-      const msg = 'Please fill in your full name, email address, and WhatsApp/phone number.';
-      setFormError(msg);
-      showToast(msg, 'warning');
-      setSendButtonState('error');
-      setTimeout(() => setSendButtonState('idle'), 2500);
-      return;
-    }
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      const msg = 'Please enter a valid email address (e.g., you@example.com).';
-      setFormError(msg);
-      showToast(msg, 'warning');
+    const errs: Record<string, boolean> = {
+      fullName: !formData.fullName.trim(),
+      email: !formData.email.trim() || !emailRegex.test(formData.email.trim()),
+      phone: !formData.phone.trim(),
+      city: !formData.city.trim(),
+      skills: !formData.skills.trim(),
+      whyJoin: !formData.whyJoin.trim(),
+      portfolioUrl: !formData.portfolioUrl.trim(),
+    };
+    setFieldErrors(errs);
+
+    if (errs.fullName || errs.email || errs.phone) {
+      setFormError('Please fill in your full name, a valid email address, and WhatsApp/phone number.');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 2500);
       return;
     }
 
-    if (!formData.city.trim() || !formData.skills.trim() || !formData.whyJoin.trim()) {
-      const msg = 'Please fill in your city, core stack/skills, and a brief note on your recent project.';
-      setFormError(msg);
-      showToast(msg, 'warning');
+    if (errs.city || errs.skills || errs.whyJoin) {
+      setFormError('Please complete your city, core skills, and a brief note on a recent project.');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 2500);
       return;
@@ -164,9 +167,7 @@ export default function Careers() {
 
     let normalizedPortfolioUrl = formData.portfolioUrl.trim();
     if (!normalizedPortfolioUrl) {
-      const msg = 'Please share your GitHub, Live Portfolio, or Figma URL.';
-      setFormError(msg);
-      showToast(msg, 'warning');
+      setFormError('Please share your GitHub, portfolio, or Figma link.');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 2500);
       return;
@@ -258,7 +259,7 @@ export default function Careers() {
             </h1>
 
             <p className="text-[16px] text-[#C7D7FF] leading-relaxed max-w-2xl">
-              We are a focused team of engineers, product designers, and growth specialists who care deeply about clean typography, sub-second speed, and shipping real working demos in 48 hours.
+              SamaXon is a founder-led studio collaborating with remote specialists on clean typography, fast loading sites, and practical web tools.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -266,7 +267,7 @@ export default function Careers() {
                 href="#open-positions"
                 className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] font-bold px-6 py-3.5 text-[14px] transition-colors"
               >
-                <span>View Open Positions ({openJobs.length})</span>
+                <span>View Open Positions ({allOpenJobs.length})</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={2} />
               </a>
               <a
@@ -332,10 +333,14 @@ export default function Careers() {
               </h2>
             </div>
 
-            {/* Department Filter Pill Bar */}
+            {/* Department Filter Pill Bar (only departments with open roles) */}
             <div className="flex flex-wrap items-center gap-1.5">
-              {DEPARTMENTS.map((dept) => {
+              {availableDepts.map((dept) => {
                 const active = activeDept === dept.value;
+                const count =
+                  dept.value === 'all'
+                    ? allOpenJobs.length
+                    : allOpenJobs.filter((j) => j.department === dept.value).length;
                 return (
                   <button
                     key={dept.value}
@@ -347,7 +352,7 @@ export default function Careers() {
                         : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
                     }`}
                   >
-                    {dept.label}
+                    {`${dept.label} (${count})`}
                   </button>
                 );
               })}
@@ -545,10 +550,11 @@ export default function Careers() {
                     value={formData.fullName}
                     onChange={(e) => {
                       if (formError) setFormError('');
+                      if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: false }));
                       setFormData({ ...formData, fullName: e.target.value });
                     }}
                     placeholder="e.g. Aayush Sharma"
-                    className="soft-input"
+                    className={`soft-input ${fieldErrors.fullName ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                   />
                 </div>
 
@@ -563,10 +569,11 @@ export default function Careers() {
                     value={formData.email}
                     onChange={(e) => {
                       if (formError) setFormError('');
+                      if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: false }));
                       setFormData({ ...formData, email: e.target.value });
                     }}
                     placeholder="you@example.com"
-                    className="soft-input"
+                    className={`soft-input ${fieldErrors.email ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                   />
                 </div>
 
@@ -581,10 +588,11 @@ export default function Careers() {
                     value={formData.phone}
                     onChange={(e) => {
                       if (formError) setFormError('');
+                      if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: false }));
                       setFormData({ ...formData, phone: e.target.value });
                     }}
                     placeholder="+91 98765 43210"
-                    className="soft-input"
+                    className={`soft-input ${fieldErrors.phone ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                   />
                 </div>
 
@@ -597,9 +605,12 @@ export default function Careers() {
                     type="text"
                     required
                     value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    onChange={(e) => {
+                      if (fieldErrors.city) setFieldErrors((p) => ({ ...p, city: false }));
+                      setFormData({ ...formData, city: e.target.value });
+                    }}
                     placeholder="e.g. Noida, Delhi, Bangalore"
-                    className="soft-input"
+                    className={`soft-input ${fieldErrors.city ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                   />
                 </div>
 
@@ -607,15 +618,19 @@ export default function Careers() {
                   <label htmlFor="cand-role" className="text-[13px] font-semibold text-[#171A24] block">
                     Role Applying For *
                   </label>
-                  <input
+                  <select
                     id="cand-role"
-                    type="text"
-                    required
-                    value={formData.positionApplied || selectedJob?.title || ''}
+                    value={formData.positionApplied || selectedJob?.title || (allOpenJobs[0]?.title ?? 'General Application')}
                     onChange={(e) => setFormData({ ...formData, positionApplied: e.target.value })}
-                    placeholder="e.g. Senior React & TypeScript Engineer"
-                    className="soft-input"
-                  />
+                    className="soft-input cursor-pointer"
+                  >
+                    {allOpenJobs.map((j) => (
+                      <option key={j.id} value={j.title}>
+                        {j.title}
+                      </option>
+                    ))}
+                    <option value="General Application">General Application (Future Roles)</option>
+                  </select>
                 </div>
 
                 <div className="space-y-1.5">

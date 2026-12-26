@@ -21,7 +21,8 @@ export const PORTFOLIO_STORAGE_KEY = 'samaxon_portfolio_projects';
 function mapAdminCategoryToLive(cat?: string): ServiceItem['category'] {
   const c = (cat || '').toLowerCase();
   if (c.includes('auto')) return 'Automate';
-  if (c.includes('grow') || c.includes('audit') || c.includes('seo')) return 'Grow & Audit';
+  if (c.includes('audit')) return 'Audit';
+  if (c.includes('seo') || c.includes('map') || c.includes('grow')) return 'SEO & Maps';
   if (c.includes('design')) return 'Design';
   if (c.includes('end')) return 'End-to-End';
   return 'Build';
@@ -221,13 +222,13 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
               domain: `${cleanSlug || 'project'}.demo`,
               heroHeading: p.title,
               heroSub: (p.result || p.problem || 'Custom digital build').slice(0, 88),
-              primaryBadge: p.visualTag || p.statusLabel || 'Project',
+              primaryBadge: p.visualTag || p.statusLabel || 'Concept Demo',
               metrics: [
                 { label: 'Category', value: p.type || 'Custom' },
-                { label: 'Build', value: 'Fast UI' },
-                { label: 'Status', value: p.statusLabel || 'Live' },
+                { label: 'Type', value: 'Concept' },
+                { label: 'Status', value: p.statusLabel || 'Concept Build' },
               ],
-              ctaLabel: 'View Project',
+              ctaLabel: 'Preview Concept',
             },
       };
     });

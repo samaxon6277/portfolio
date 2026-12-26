@@ -85,15 +85,37 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useLayoutEffect(() => {
+    if (hash) {
+      const targetId = hash.replace(/^#/, '');
+      const scrollToTarget = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return true;
+        }
+        return false;
+      };
+      if (!scrollToTarget()) {
+        const raf = window.requestAnimationFrame(() => {
+          if (!scrollToTarget()) {
+            window.setTimeout(scrollToTarget, 120);
+          }
+          resizeSmoothScroll();
+        });
+        return () => window.cancelAnimationFrame(raf);
+      }
+      resizeSmoothScroll();
+      return;
+    }
     resetScrollToTop();
     const raf = window.requestAnimationFrame(() => {
       resetScrollToTop();
       resizeSmoothScroll();
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -275,6 +297,7 @@ function MainAppContent() {
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
             <Route path="/projects" element={<Portfolio />} />
+            <Route path="/work" element={<Navigate to="/projects" replace />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/edge" element={<SamaXonEdge />} />
             <Route path="/control" element={<ClientControl />} />

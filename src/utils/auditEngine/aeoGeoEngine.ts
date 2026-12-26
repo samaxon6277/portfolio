@@ -426,7 +426,7 @@ export function analyzeAeoAndGeo(input: AeoGeoInput): {
       recommendation: 'Add structured FAQPage schema containing common client questions and definitive answers.',
       suggestedFix: {
         language: 'json',
-        code: `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [{\n    "@type": "Question",\n    "name": "What services does SamaXon provide?",\n    "acceptedAnswer": {\n      "@type": "Answer",\n      "text": "SamaXon delivers custom web development, mobile applications, and AI integrations."\n    }\n  }]\n}\n</script>`,
+        code: `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [{\n    "@type": "Question",\n    "name": "What services does Your Brand Name offer?",\n    "acceptedAnswer": {\n      "@type": "Answer",\n      "text": "Replace this with a concise answer describing your main services."\n    }\n  }]\n}\n</script>`,
         description: 'Standard Schema.org FAQPage JSON-LD snippet'
       },
       detectedAt: now,

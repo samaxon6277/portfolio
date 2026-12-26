@@ -118,7 +118,7 @@ export default function PasswordGenerator() {
     }
 
     if (avoidRepeated && length > charPool.length) {
-      setErrorMessage(`Cannot avoid repeated characters: requested length (${length}) exceeds the available character pool size (${charPool.length}).`);
+      setErrorMessage(`Cannot avoid repeated characters with length ${length}: only ${charPool.length} unique characters are available in the selected sets. Reduce length to ${charPool.length} or allow repeated characters.`);
       return null;
     }
 
@@ -228,9 +228,7 @@ export default function PasswordGenerator() {
       else break;
     }
 
-    if (list.length > 0) {
-      setPasswords(list);
-    }
+    setPasswords(list);
   }, [
     mode, length, useUppercase, useLowercase, useNumbers, useSymbols, 
     excludeAmbiguous, avoidRepeated, batchCount, wordCount, separator, 
@@ -325,9 +323,9 @@ export default function PasswordGenerator() {
         <p className="text-sm sm:text-base text-[#5C6475]">
           Generate strong random passwords and memorable passphrases locally in your browser with cryptographically secure randomness.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>100% Private: Generated securely in your browser. Passwords are never sent to a server, logged, or saved.</span>
+        <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Generated locally in your browser. Passwords are never sent to a server, logged, or saved.</span>
         </div>
       </div>
 
@@ -409,11 +407,20 @@ export default function PasswordGenerator() {
 
         {/* Error Notification if settings are impossible */}
         {errorMessage && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-800 text-sm">
+          <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-800 text-sm" role="alert">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold">Invalid Settings</p>
+            <div className="space-y-2">
+              <p className="font-bold">Cannot Generate Password</p>
               <p>{errorMessage}</p>
+              {mode === 'random' && avoidRepeated && (
+                <button
+                  type="button"
+                  onClick={() => setAvoidRepeated(false)}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-100 text-xs font-bold cursor-pointer"
+                >
+                  Allow repeated characters
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -633,7 +640,8 @@ export default function PasswordGenerator() {
           <button
             type="button"
             onClick={handleDownloadTxt}
-            className="w-full sm:w-auto py-3.5 px-5 soft-pill-secondary text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            disabled={passwords.length === 0 || Boolean(errorMessage)}
+            className="w-full sm:w-auto py-3.5 px-5 soft-pill-secondary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
             aria-label="Download plain text file"
           >
             <Download className="w-4 h-4" />
@@ -714,7 +722,7 @@ export default function PasswordGenerator() {
           </div>
           <div>
             <p className="font-bold text-[#1A1D24]">What is entropy?</p>
-            <p className="mt-0.5">Entropy measures password randomness in bits. A password with 60+ bits of entropy is computationally infeasible to brute-force with modern hardware.</p>
+            <p className="mt-0.5">Entropy estimates password randomness in bits. Higher entropy means a larger set of possible guesses — passwords around 60 bits or higher are much harder to guess by brute force, though good length and unique passwords per account still matter most.</p>
           </div>
         </div>
       </div>

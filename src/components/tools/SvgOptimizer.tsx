@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import DOMPurify from 'dompurify';
-import { 
-  FileCode, AlertTriangle, 
+import {
+  FileCode, AlertTriangle,
   Eye, Code2, Sliders, HelpCircle
 } from 'lucide-react';
 import ToolHeader from './common/ToolHeader';
@@ -11,7 +11,6 @@ import CustomSlider from '../ui/CustomSlider';
 import { useCustomUi } from '../../context/CustomUiContext';
 
 interface OptimizerOptions {
-  multipass: boolean;
   removeComments: boolean;
   removeMetadata: boolean;
   removeEditorAttributes: boolean;
@@ -24,47 +23,21 @@ interface OptimizerOptions {
 }
 
 const DEFAULT_OPTIONS: OptimizerOptions = {
-  multipass: true,
   removeComments: true,
   removeMetadata: true,
   removeEditorAttributes: true,
   collapseEmptyGroups: true,
-  roundNumbers: true,
+  roundNumbers: false,
   precision: 2,
   optimizeColors: true,
   removeUselessAttributes: true,
   collapseWhitespace: true
 };
 
-const SAMPLE_SVG = `<?xml version="1.0" encoding="utf-8"?>
-<!-- Generator: Adobe Illustrator 27.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
-     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-     x="0px" y="0px" viewBox="0 0 200.000000 200.000000" enable-background="new 0 0 200 200" xml:space="preserve">
-<metadata>
-  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-    <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/">
-      <dc:format>image/svg+xml</dc:format>
-      <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-    </rdf:Description>
-  </rdf:RDF>
-</metadata>
-<g id="Background_Layer" inkscape:label="Layer 1" data-name="background-group">
-  <g id="nested_empty_wrapper">
-    <!-- Main Decorative Shield -->
-    <path fill="rgb(99, 85, 232)" stroke="#171A24" stroke-width="2.000000" 
-          d="M 100.000000,20.000000 L 170.543210,50.123456 C 170.543210,120.987654 100.000000,175.432109 100.000000,175.432109 C 100.000000,175.432109 29.456790,120.987654 29.456790,50.123456 Z" />
-    <!-- Star Icon in Center -->
-    <polygon fill="#ffffff" points="100.000000,65.000000 110.500000,86.200000 134.000000,89.500000 117.000000,106.000000 121.000000,129.000000 100.000000,118.000000 79.000000,129.000000 83.000000,106.000000 66.000000,89.500000 89.500000,86.200000" />
-  </g>
-</g>
-<g id="Empty_Layer_To_Prune"></g>
-</svg>`;
-
 function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: string; error?: string } {
   try {
     let result = raw.trim();
+    if (!result) return { optimized: '' };
 
     result = result.replace(/<\?xml[^>]*\?>/gi, '');
     result = result.replace(/<!DOCTYPE[^>]*>/gi, '');
@@ -78,16 +51,30 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
       result = result.replace(/<rdf:RDF[\s\S]*?<\/rdf:RDF>/gi, '');
     }
 
+    const trimmedForCheck = result.trim();
+    if (!/<svg[\s>]/i.test(trimmedForCheck)) {
+      return {
+        optimized: '',
+        error: 'This does not look like a valid SVG graphic. Please paste or upload SVG markup starting with <svg>.'
+      };
+    }
+
     const parser = new DOMParser();
-    const doc = parser.parseFromString(result, 'image/svg+xml');
+    const doc = parser.parseFromString(trimmedForCheck, 'image/svg+xml');
     const parserError = doc.querySelector('parsererror');
     if (parserError) {
-      return { optimized: raw, error: parserError.textContent || 'Malformed SVG syntax.' };
+      return {
+        optimized: '',
+        error: 'This SVG could not be read because of invalid markup. Please check for unclosed tags or typos and try again.'
+      };
     }
 
     const svgEl = doc.documentElement;
     if (!svgEl || svgEl.nodeName.toLowerCase() !== 'svg') {
-      return { optimized: raw, error: 'Document does not contain a valid root <svg> element.' };
+      return {
+        optimized: '',
+        error: 'The root element must be <svg>. Please paste or upload a valid SVG file.'
+      };
     }
 
     if (opts.removeUselessAttributes) {
@@ -104,6 +91,7 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
       });
     }
 
+    // Bottom-up traversal so empty/unstyled <g> cleanup works on nested groups too
     const processElement = (el: Element) => {
       const tagName = el.tagName.toLowerCase();
       if (tagName === 'script' || tagName === 'foreignobject') {
@@ -128,9 +116,9 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
           const attr = el.attributes[i];
           const name = attr.name.toLowerCase();
           if (
-            name.startsWith('inkscape:') || 
-            name.startsWith('sodipodi:') || 
-            name.startsWith('xmlns:inkscape') || 
+            name.startsWith('inkscape:') ||
+            name.startsWith('sodipodi:') ||
+            name.startsWith('xmlns:inkscape') ||
             name.startsWith('xmlns:sodipodi') ||
             name === 'data-name'
           ) {
@@ -138,13 +126,6 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
           }
         }
         attrsToRemove.forEach(a => el.removeAttribute(a));
-      }
-
-      if (opts.collapseEmptyGroups && el.tagName.toLowerCase() === 'g') {
-        if (el.children.length === 0 && !el.textContent?.trim()) {
-          el.remove();
-          return;
-        }
       }
 
       if (opts.roundNumbers) {
@@ -168,7 +149,7 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
           if (el.hasAttribute(attrName)) {
             let val = el.getAttribute(attrName) || '';
             val = val.replace(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/gi, (_, r, g, b) => {
-              const hex = ((1 << 24) + (parseInt(r) << 16) + (parseInt(g) << 8) + parseInt(b)).toString(16).slice(1);
+              const hex = ((1 << 24) + (parseInt(r, 10) << 16) + (parseInt(g, 10) << 8) + parseInt(b, 10)).toString(16).slice(1);
               return `#${hex}`;
             });
             val = val.replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, '#$1$2$3');
@@ -177,8 +158,27 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
         });
       }
 
+      // Process children first
       const children = Array.from(el.children);
       children.forEach(child => processElement(child));
+
+      // Now prune empty <g> or unwrap unstyled <g> with no attributes
+      if (opts.collapseEmptyGroups && tagName === 'g' && el.parentNode) {
+        const hasText = Array.from(el.childNodes).some(
+          node => node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim())
+        );
+        if (el.children.length === 0 && !hasText) {
+          el.remove();
+          return;
+        }
+        if (el.attributes.length === 0) {
+          const parent = el.parentNode;
+          while (el.firstChild) {
+            parent.insertBefore(el.firstChild, el);
+          }
+          el.remove();
+        }
+      }
     };
 
     processElement(svgEl);
@@ -194,8 +194,11 @@ function optimizeSvgString(raw: string, opts: OptimizerOptions): { optimized: st
     }
 
     return { optimized: serialized };
-  } catch (err: any) {
-    return { optimized: raw, error: err.message || 'Unexpected optimization error' };
+  } catch {
+    return {
+      optimized: '',
+      error: 'Something went wrong while cleaning this SVG. Please check that it is valid SVG code and try again.'
+    };
   }
 }
 
@@ -211,14 +214,28 @@ export default function SvgOptimizer() {
     return optimizeSvgString(svgInput, options);
   }, [svgInput, options]);
 
-  const originalBytes = useMemo(() => new Blob([svgInput]).size, [svgInput]);
-  const optimizedBytes = useMemo(() => new Blob([optimized]).size, [optimized]);
-  const byteDelta = originalBytes - optimizedBytes;
+  const hasValidOutput = Boolean(optimized.trim()) && !error;
+
+  const originalBytes = useMemo(() => (svgInput.trim() ? new Blob([svgInput]).size : 0), [svgInput]);
+  const optimizedBytes = useMemo(() => (hasValidOutput ? new Blob([optimized]).size : 0), [hasValidOutput, optimized]);
+  const byteDelta = hasValidOutput ? originalBytes - optimizedBytes : 0;
   const savedBytes = Math.max(0, byteDelta);
-  const percentSaved = originalBytes > 0 && savedBytes > 0 ? ((savedBytes / originalBytes) * 100).toFixed(1) : '0';
+  const percentSaved = hasValidOutput && originalBytes > 0 && savedBytes > 0
+    ? ((savedBytes / originalBytes) * 100).toFixed(1)
+    : '0';
+
+  const sanitizedOriginalPreview = useMemo(() => {
+    if (!svgInput.trim() || error) return '';
+    return DOMPurify.sanitize(svgInput, { USE_PROFILES: { svg: true, svgFilters: true } });
+  }, [svgInput, error]);
+
+  const sanitizedOptimizedPreview = useMemo(() => {
+    if (!hasValidOutput) return '';
+    return DOMPurify.sanitize(optimized, { USE_PROFILES: { svg: true, svgFilters: true } });
+  }, [hasValidOutput, optimized]);
 
   const handleFileUpload = (file: File) => {
-    if (!file.name.endsWith('.svg') && file.type !== 'image/svg+xml') {
+    if (!file.name.toLowerCase().endsWith('.svg') && file.type !== 'image/svg+xml') {
       showToast('Please upload a valid .svg vector file.', 'warning');
       return;
     }
@@ -238,7 +255,7 @@ export default function SvgOptimizer() {
   };
 
   const handleDownload = () => {
-    if (!optimized) return;
+    if (!hasValidOutput) return;
     const blob = new Blob([optimized], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -251,12 +268,12 @@ export default function SvgOptimizer() {
   return (
     <div className="space-y-8 text-left" id="svg-optimizer">
       <ToolHeader
-        title="SVG Optimizer & Vector Minifier"
-        description="Minify SVG files in-browser by stripping redundant metadata, editor artifacts, unused namespaces, and unneeded precision without degrading visual quality."
+        title="SVG Optimizer"
+        description="Clean and shrink SVG files in your browser by removing comments, editor metadata, extra whitespace, and unused groups. Coordinate rounding is optional and off by default."
         icon={FileCode}
         categoryName="Development & QA"
         categorySlug="development-qa"
-        badgeText="100% IN-BROWSER · ZERO SERVER UPLOADS"
+        badgeText="RUNS IN BROWSER · FILES NOT UPLOADED"
       />
 
       {/* Top Stats Bar */}
@@ -271,21 +288,29 @@ export default function SvgOptimizer() {
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Optimized Size</span>
           <p className="font-mono font-bold text-sm sm:text-base text-[#171A24]">
-            {optimizedBytes > 0 ? `${optimizedBytes.toLocaleString()} B` : '0 B'}
+            {hasValidOutput ? `${optimizedBytes.toLocaleString()} B` : '—'}
           </p>
         </div>
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Bytes Saved</span>
-          <p className={`font-mono font-bold text-sm sm:text-base ${savedBytes > 0 ? 'text-[#0F9F6E]' : byteDelta < 0 ? 'text-amber-600' : 'text-[#5B6475]'}`}>
-            {originalBytes === 0 ? '0 B' : savedBytes > 0 ? `-${savedBytes.toLocaleString()} B` : byteDelta < 0 ? `Larger (+${Math.abs(byteDelta).toLocaleString()} B)` : '0 B (Already compact)'}
+          <p className={`font-mono font-bold text-sm sm:text-base ${
+            !hasValidOutput ? 'text-[#5B6475]' : savedBytes > 0 ? 'text-[#0F9F6E]' : byteDelta < 0 ? 'text-amber-600' : 'text-[#5B6475]'
+          }`}>
+            {!hasValidOutput
+              ? '—'
+              : savedBytes > 0
+                ? `${savedBytes.toLocaleString()} B saved`
+                : byteDelta < 0
+                  ? `${Math.abs(byteDelta).toLocaleString()} B larger`
+                  : '0 B (already compact)'}
           </p>
         </div>
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Reduction Ratio</span>
           <p className="font-mono font-bold text-sm sm:text-base text-[#6355E8]">
-            {byteDelta < 0 ? 'Already optimized' : `${percentSaved}% Saved`}
+            {!hasValidOutput ? '—' : byteDelta < 0 ? 'Already compact' : `${percentSaved}% saved`}
           </p>
         </div>
       </div>
@@ -302,7 +327,7 @@ export default function SvgOptimizer() {
               </span>
               <div className="flex items-center gap-2">
                 <UploadButton onFileSelect={handleFileUpload} accept=".svg,image/svg+xml" label="Upload SVG" />
-                <ClearButton onClear={() => setSvgInput('')} />
+                <ClearButton onClear={() => setSvgInput('')} disabled={!svgInput} />
               </div>
             </div>
 
@@ -318,14 +343,14 @@ export default function SvgOptimizer() {
               <textarea
                 value={svgInput}
                 onChange={(e) => setSvgInput(e.target.value)}
-                placeholder="Paste raw <svg> code here, or drag & drop an .svg file..."
+                placeholder="Paste SVG code starting with <svg>, or drag and drop an .svg file..."
                 rows={10}
                 spellCheck={false}
                 data-lenis-prevent
                 className="w-full soft-input font-mono text-xs p-3.5 rounded-xl resize-y text-[#171A24] leading-relaxed"
               />
               <p className="text-[11px] font-mono text-[#8C95A6] mt-2">
-                Accepts valid XML/SVG code or drop .svg vector files directly from your desktop.
+                Accepts valid SVG markup or dropped .svg files. Scripts and unsafe attributes are stripped.
               </p>
             </div>
 
@@ -333,7 +358,7 @@ export default function SvgOptimizer() {
               <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2.5 text-xs text-red-800">
                 <AlertTriangle className="w-4 h-4 text-[#EF5B5B] shrink-0 mt-0.5" />
                 <div>
-                  <strong className="font-bold">XML Parse Warning:</strong> {error}
+                  <strong className="font-bold">Invalid SVG:</strong> {error}
                 </div>
               </div>
             )}
@@ -344,9 +369,9 @@ export default function SvgOptimizer() {
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-[#6355E8]" />
-                Optimization Parameters
+                Optimization Options
               </h3>
-              <ResetButton onReset={() => setOptions(DEFAULT_OPTIONS)} label="Reset Rules" />
+              <ResetButton onReset={() => setOptions(DEFAULT_OPTIONS)} label="Reset Options" />
             </div>
 
             <div className="space-y-3 text-xs font-mono">
@@ -354,7 +379,7 @@ export default function SvgOptimizer() {
                 <CustomCheckbox
                   checked={options.removeComments}
                   onChange={(checked) => setOptions(o => ({ ...o, removeComments: checked }))}
-                  label="Strip XML Comments (<!-- -->)"
+                  label="Remove Comments (<!-- -->)"
                 />
               </div>
 
@@ -370,7 +395,7 @@ export default function SvgOptimizer() {
                 <CustomCheckbox
                   checked={options.removeEditorAttributes}
                   onChange={(checked) => setOptions(o => ({ ...o, removeEditorAttributes: checked }))}
-                  label="Strip Illustrator & Inkscape Namespaces"
+                  label="Remove Illustrator & Inkscape Attributes"
                 />
               </div>
 
@@ -378,7 +403,7 @@ export default function SvgOptimizer() {
                 <CustomCheckbox
                   checked={options.collapseEmptyGroups}
                   onChange={(checked) => setOptions(o => ({ ...o, collapseEmptyGroups: checked }))}
-                  label="Prune Empty & Unstyled Groups (<g>)"
+                  label="Remove Empty & Unstyled Groups (<g>)"
                 />
               </div>
 
@@ -386,7 +411,7 @@ export default function SvgOptimizer() {
                 <CustomCheckbox
                   checked={options.optimizeColors}
                   onChange={(checked) => setOptions(o => ({ ...o, optimizeColors: checked }))}
-                  label="Optimize Color Syntax (#ffffff → #fff)"
+                  label="Shorten Color Codes (#ffffff → #fff)"
                 />
               </div>
 
@@ -394,20 +419,31 @@ export default function SvgOptimizer() {
                 <CustomCheckbox
                   checked={options.collapseWhitespace}
                   onChange={(checked) => setOptions(o => ({ ...o, collapseWhitespace: checked }))}
-                  label="Collapse Non-Essential Whitespace"
+                  label="Collapse Extra Whitespace"
                 />
               </div>
 
-              <div className="pt-3 border-t border-[#E3E7EE]">
-                <CustomSlider
-                  label="Numeric Precision (Floats)"
-                  value={options.precision}
-                  min={0}
-                  max={4}
-                  step={1}
-                  unit=" decimals"
-                  onChange={(val) => setOptions(o => ({ ...o, precision: val }))}
+              <div className="p-3 rounded-xl bg-[#F6F7FA] border border-[#E3E7EE] space-y-3">
+                <CustomCheckbox
+                  checked={options.roundNumbers}
+                  onChange={(checked) => setOptions(o => ({ ...o, roundNumbers: checked }))}
+                  label="Round Coordinates (may slightly alter shapes)"
                 />
+                {options.roundNumbers ? (
+                  <CustomSlider
+                    label="Decimal Precision"
+                    value={options.precision}
+                    min={0}
+                    max={4}
+                    step={1}
+                    unit=" decimals"
+                    onChange={(val) => setOptions(o => ({ ...o, precision: val }))}
+                  />
+                ) : (
+                  <p className="text-[11px] font-sans text-[#5B6475]">
+                    Off by default so exact path coordinates stay unchanged.
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -426,7 +462,7 @@ export default function SvgOptimizer() {
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5 inline mr-1" />
-                  Visual Fidelity
+                  Visual Preview
                 </button>
                 <button
                   type="button"
@@ -436,39 +472,51 @@ export default function SvgOptimizer() {
                   }`}
                 >
                   <Code2 className="w-3.5 h-3.5 inline mr-1" />
-                  Minified SVG Code
+                  Optimized Code
                 </button>
               </div>
 
               <div className="flex items-center gap-2">
-                <CopyButton textToCopy={optimized} label="Copy SVG" />
-                <DownloadButton onDownload={handleDownload} label="Download .svg" />
+                <CopyButton textToCopy={optimized} label="Copy SVG" disabled={!hasValidOutput} />
+                <DownloadButton onDownload={handleDownload} label="Download .svg" disabled={!hasValidOutput} />
               </div>
             </div>
 
             {activeView === 'preview' ? (
               <div className="space-y-4">
-                <div className="text-xs font-mono text-[#5B6475]">
-                  Side-by-side rendering ensures zero pixel degradation:
+                <div className="text-xs font-sans text-[#5B6475]">
+                  {options.roundNumbers
+                    ? 'Compare original and optimized previews closely — coordinate rounding can slightly shift fine curves.'
+                    : 'Compare original and cleaned previews side by side. With coordinate rounding off, shape geometry stays unchanged.'}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Original Document</span>
-                    <div className="min-h-[220px] bg-[#F6F7FA] border border-[#E3E7EE] rounded-2xl p-4 flex items-center justify-center overflow-hidden">
-                      {svgInput.trim() ? (
-                        <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svgInput, { USE_PROFILES: { svg: true, svgFilters: true } }) }} />
+                    <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Original Graphic</span>
+                    <div className="h-[220px] bg-[#F6F7FA] border border-[#E3E7EE] rounded-2xl p-4 flex items-center justify-center overflow-hidden">
+                      {error ? (
+                        <span className="text-xs font-sans text-red-700 text-center">Cannot preview invalid SVG markup.</span>
+                      ) : sanitizedOriginalPreview ? (
+                        <div
+                          className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full"
+                          dangerouslySetInnerHTML={{ __html: sanitizedOriginalPreview }}
+                        />
                       ) : (
-                        <span className="text-xs font-mono text-[#8C95A6] text-center">Upload an .svg file or paste SVG code to preview</span>
+                        <span className="text-xs font-sans text-[#8C95A6] text-center">Upload an .svg file or paste SVG code to preview</span>
                       )}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <span className="text-[11px] font-mono text-[#0F9F6E] uppercase font-bold">Optimized Vector</span>
-                    <div className="min-h-[220px] bg-[#F6F7FA] border border-[#10B981]/30 rounded-2xl p-4 flex items-center justify-center overflow-hidden">
-                      {optimized.trim() ? (
-                        <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(optimized, { USE_PROFILES: { svg: true, svgFilters: true } }) }} />
+                    <span className="text-[11px] font-mono text-[#0F9F6E] uppercase font-bold">Optimized Graphic</span>
+                    <div className="h-[220px] bg-[#F6F7FA] border border-[#10B981]/30 rounded-2xl p-4 flex items-center justify-center overflow-hidden">
+                      {error ? (
+                        <span className="text-xs font-sans text-red-700 text-center">Fix the SVG input to see the cleaned output.</span>
+                      ) : sanitizedOptimizedPreview ? (
+                        <div
+                          className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-w-full [&>svg]:max-h-full"
+                          dangerouslySetInnerHTML={{ __html: sanitizedOptimizedPreview }}
+                        />
                       ) : (
-                        <span className="text-xs font-mono text-[#8C95A6] text-center">Optimized preview appears here</span>
+                        <span className="text-xs font-sans text-[#8C95A6] text-center">Optimized preview appears here</span>
                       )}
                     </div>
                   </div>
@@ -478,7 +526,8 @@ export default function SvgOptimizer() {
               <div className="space-y-2">
                 <textarea
                   readOnly
-                  value={optimized}
+                  value={hasValidOutput ? optimized : ''}
+                  placeholder={error ? 'Fix the SVG input to generate optimized code.' : 'Optimized SVG code appears here...'}
                   rows={14}
                   data-lenis-prevent
                   className="w-full soft-input font-mono text-xs p-3.5 rounded-xl resize-y text-[#171A24] leading-relaxed"
@@ -496,7 +545,7 @@ export default function SvgOptimizer() {
           How SamaXon SVG Optimizer Works
         </h3>
         <p className="text-xs text-[#5B6475] leading-relaxed">
-          Vector creation software such as Adobe Illustrator, Figma, and Inkscape routinely embed redundant editor metadata, document comments, proprietary XML namespaces, and overly verbose 6-decimal floating point coordinates. Our in-browser optimizer traverses the SVG Document Object Model (DOM), safely stripping non-rendering metadata and rounding coordinates while preserving 100% path accuracy.
+          Design apps like Illustrator, Figma, and Inkscape often include extra comments, metadata, editor-specific attributes, and empty groups inside exported SVG files. This tool cleans that extra markup directly in your browser and removes unsafe scripts. Coordinate rounding is switched off by default so exact shapes remain intact; turn it on only when you want smaller files and have checked the visual preview.
         </p>
       </div>
     </div>

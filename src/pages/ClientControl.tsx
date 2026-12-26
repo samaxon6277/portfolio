@@ -23,25 +23,25 @@ const SANDBOX_MILESTONES = [
     id: 'm1',
     title: '01. Interactive 48-Hour Live UI Preview',
     dateRange: 'Day 1 – Day 2 · Staging URL Delivered',
-    status: '• Approved',
+    status: '• Example: Approved',
     pillClass: 'soft-pill-indigo',
-    detail: 'Responsive homepage, core service flows, and Tactile Soft-3D design system.',
+    detail: 'Responsive homepage, core service flows, and design direction preview.',
   },
   {
     id: 'm2',
     title: '02. Database, Lead Forms & WhatsApp Routing',
-    dateRange: 'Day 3 – Day 6 · API & Webhook Integration',
-    status: '• In Progress',
+    dateRange: 'Week 1 – Week 2 · Setup & Integration',
+    status: '• Example: In Progress',
     pillClass: 'soft-pill-sky',
-    detail: 'Supabase/PostgreSQL persistence, instant WhatsApp alerts, and spam protection.',
+    detail: 'Cloud database storage, instant WhatsApp alerts, and spam protection.',
   },
   {
     id: 'm3',
-    title: '03. Production Domain, SEO Schema & Handover',
-    dateRange: 'Day 7 – Day 10 · 100% Code Ownership',
-    status: '• Scheduled',
+    title: '03. Production Domain, SEO Setup & Handover',
+    dateRange: 'Typical launch: 7–10d Starter · 2–3w Growth · 3–6w App',
+    status: '• Example: Scheduled',
     pillClass: 'soft-pill-mint',
-    detail: 'Custom domain SSL, JSON-LD structured data, and full GitHub repository transfer.',
+    detail: 'Custom domain SSL, search metadata, and full repository handover.',
   },
 ];
 
@@ -217,17 +217,17 @@ export default function ClientControl() {
 
               {activeTab === 'leads' && (
                 <div className="soft-card p-6 sm:p-7 space-y-5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#8C96A8] block">
-                        Real-Time Inquiry Routing
+                        Sample / Demo Data — Not Real Client Inquiries
                       </span>
                       <h2 className="text-xl font-bold text-[#171A24] mt-0.5">
-                        Captured Website Leads &amp; WhatsApp Sync
+                        Example Lead Inbox Preview
                       </h2>
                     </div>
-                    <span className="soft-pill-mint px-3.5 py-1 rounded-full text-[12px] font-semibold">
-                      • CSV Export Ready
+                    <span className="soft-pill-inset px-3.5 py-1 rounded-full text-[12px] font-semibold text-[#5146D6]">
+                      Sample Data Only
                     </span>
                   </div>
 
@@ -336,10 +336,10 @@ export default function ClientControl() {
               <div className="soft-pill-amber rounded-[22px] p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-[#171A24]/75">
-                    Handover Guarantee
+                    Handover Terms
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-white text-[#171A24] text-[11px] font-bold">
-                    100% Yours
+                    Full Ownership
                   </span>
                 </div>
                 <h3 className="text-lg font-bold text-[#171A24]">

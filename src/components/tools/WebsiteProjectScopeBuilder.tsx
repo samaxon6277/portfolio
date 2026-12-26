@@ -70,10 +70,10 @@ const INITIAL_DATA: ScopeFormData = {
   mainObjective: 'Inbound Qualified Lead Generation',
   targetAudience: '',
   timelinePreference: '1–2 Weeks',
-  budgetRange: '₹25,000 – ₹75,000',
+  budgetRange: '₹25,000 – ₹75,000 (INR)',
 
-  pageCount: '5–10 Pages',
-  selectedPages: ['Homepage / Hero Experience', 'About / Pedigree', 'Core Services & Offerings', 'Contact & Ingestion'],
+  pageCount: 'Match selected pages',
+  selectedPages: ['Homepage', 'About Us', 'Services / Offerings', 'Contact'],
   customPages: '',
 
   selectedFeatures: [],
@@ -90,18 +90,18 @@ const INITIAL_DATA: ScopeFormData = {
 
   bookingType: 'Service Appointments & Consultations',
   bookingStaff: 'Single Staff / Unified Calendar',
-  bookingPayment: 'Free Consultation with Verification',
+  bookingPayment: 'Free Consultation',
 
-  adminRoles: 'Super Admin & Content Editor',
-  adminCapabilities: ['Edit Page Copy & Images', 'View & Export Inbound Leads', 'Manage Blog Articles'],
+  adminRoles: 'Admin & Content Editor',
+  adminCapabilities: ['Edit Page Copy & Images', 'View & Export Inquiries', 'Manage Blog Articles'],
 
   targetLanguages: 'English, Hindi',
-  translationResponsibility: 'Client Provides Verified Translations',
+  translationResponsibility: 'Client Provides Final Translations',
 
-  contentResponsibility: 'Hybrid (Client supplies outline, Agency polishes copy)',
-  assetAvailability: 'Logo & brand colors ready, Photography needed',
-  hostingStatus: 'Domain active, Needs high-performance Cloud Run setup',
-  excludedItems: 'Mobile native app development, ongoing monthly PPC ad management, photography photoshoots.',
+  contentResponsibility: 'Hybrid (Client supplies outline, studio edits copy)',
+  assetAvailability: 'Logo & brand colors ready, photos needed',
+  hostingStatus: 'Domain active, needs HTTPS cloud hosting',
+  excludedItems: 'Native mobile app development, ongoing paid ad management, and photography shoots.',
   specialRequirements: ''
 };
 
@@ -112,46 +112,55 @@ export default function WebsiteProjectScopeBuilder() {
   const [activeView, setActiveView] = useState<'editor' | 'preview'>('editor');
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
+  const clearFieldError = (key: string) => {
+    setValidationErrors(prev => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
   const steps = [
-    { id: 'identity', label: '1. Foundation', description: 'Business & Type' },
-    { id: 'sitemap', label: '2. Architecture', description: 'Pages & Hierarchy' },
-    { id: 'features', label: '3. Features', description: 'Modules & Logic' },
-    { id: 'responsibilities', label: '4. Boundaries', description: 'Assets & Exclusions' },
-    { id: 'review', label: '5. Scope Dossier', description: 'Generated Statement' }
+    { id: 'identity', label: '1. Basics', description: 'Business & Goal' },
+    { id: 'sitemap', label: '2. Pages', description: 'Site Structure' },
+    { id: 'features', label: '3. Features', description: 'Tools & Add-ons' },
+    { id: 'responsibilities', label: '4. Boundaries', description: 'Assets & Limits' },
+    { id: 'review', label: '5. Scope Doc', description: 'Review & Export' }
   ];
 
   const standardPagesList = [
-    'Homepage / Hero Experience',
-    'About / Pedigree',
-    'Core Services & Offerings',
-    'Portfolio / Case Studies',
-    'Pricing & Investment Plans',
-    'Contact & Ingestion',
-    'Blog & Knowledge Base',
-    'Client Reviews / Testimonials',
-    'FAQ / Discovery Information',
-    'Careers / Team Portal',
-    'Privacy Policy & Legal Terms'
+    'Homepage',
+    'About Us',
+    'Services / Offerings',
+    'Work / Case Studies',
+    'Pricing Plans',
+    'Contact',
+    'Blog & Guides',
+    'Client Reviews',
+    'FAQ',
+    'Careers',
+    'Privacy Policy & Terms'
   ];
 
   const standardFeaturesList = [
-    'Instant Lead Dispatch (WhatsApp / Email)',
-    'Mobile-First Responsive Layout',
-    'Core Web Vitals Optimization',
-    'High-Contrast Luxury Styling',
-    'Interactive Cost / ROI Calculator',
-    'Search & Advanced Filters',
-    'Dark / Light Theme Toggle',
-    'Interactive Service Sandbox'
+    'Instant Lead Alerts (WhatsApp / Email)',
+    'Mobile-Friendly Responsive Layout',
+    'Fast Page Load Setup',
+    'Custom Visual Styling',
+    'Interactive Quote / ROI Calculator',
+    'Search & Filters',
+    'Light / Dark Theme Option',
+    'Interactive Service Preview'
   ];
 
   const standardIntegrationsList = [
     'Google Analytics 4',
     'Google Search Console',
     'WhatsApp Business Link',
-    'Telegram Alert Bot',
+    'Telegram Alert Notifications',
     'Stripe / Razorpay Checkout',
-    'Supabase Database Leads',
+    'Database Lead Storage',
     'Custom CRM Webhooks'
   ];
 
@@ -162,6 +171,7 @@ export default function WebsiteProjectScopeBuilder() {
         ? prev.selectedPages.filter(p => p !== page)
         : [...prev.selectedPages, page]
     }));
+    clearFieldError('selectedPages');
   };
 
   const toggleFeatureSelection = (feat: string) => {
@@ -250,93 +260,143 @@ export default function WebsiteProjectScopeBuilder() {
       ...formData.selectedPages,
       ...formData.customPages.split('\n').map(p => p.trim()).filter(Boolean)
     ];
+    const pageSummary =
+      formData.pageCount === 'Match selected pages'
+        ? `${allPages.length} ${allPages.length === 1 ? 'page' : 'pages'}`
+        : `${allPages.length} listed ${allPages.length === 1 ? 'page' : 'pages'} (estimated range: ${formData.pageCount})`;
 
-    let md = `# Statement of Work & Technical Project Scope\n`;
-    md += `**Client / Business:** ${formData.businessName || '[Client Organization]'}\n`;
-    md += `**Industry Domain:** ${formData.businessCategory || '[Industry]'}\n`;
-    md += `**Engagement Type:** ${formData.projectType}\n`;
-    md += `**Target Completion Timeline:** ${formData.timelinePreference}\n`;
-    md += `**Target Investment Framework:** ${formData.budgetRange}\n`;
-    md += `**Date of Execution:** ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}\n\n`;
+    const milestones = formData.timelinePreference.includes('48')
+      ? [
+          '- **Stage 1: Initial Preview & Structure** (0–48 Hours) -> First Review',
+          '- **Stage 2: Revisions & Feature Build** (Days 3–5) -> Second Review',
+          '- **Stage 3: Testing & Launch** (Days 6–7) -> Go-Live Sign-Off'
+        ]
+      : formData.timelinePreference.includes('1–2')
+        ? [
+            '- **Stage 1: Design Preview & Structure** (Days 1–3) -> First Review',
+            '- **Stage 2: Full Build & Selected Integrations** (Days 4–9) -> Second Review',
+            '- **Stage 3: Testing, Fixes & Launch** (Days 10–14) -> Go-Live Sign-Off'
+          ]
+        : formData.timelinePreference.includes('3–4')
+          ? [
+              '- **Stage 1: Planning & Design Direction** (Week 1) -> First Review',
+              '- **Stage 2: Page & Feature Build** (Weeks 2–3) -> Second Review',
+              '- **Stage 3: Testing, Revisions & Launch** (Week 4) -> Go-Live Sign-Off'
+            ]
+          : [
+              '- **Stage 1: Discovery & Design Preview** (Dates to be agreed) -> First Review',
+              '- **Stage 2: Page & Feature Build** (Dates to be agreed) -> Second Review',
+              '- **Stage 3: Testing & Launch** (Dates to be agreed) -> Go-Live Sign-Off'
+            ];
+
+    const discoveryPoints: string[] = [];
+    if (formData.hasEcommerce) {
+      discoveryPoints.push('Confirm payment provider account status and shipping rules.');
+    }
+    if (formData.hasBooking) {
+      discoveryPoints.push('Confirm booking hours, time slots, and calendar rules.');
+    }
+    if (formData.hasMultilingual) {
+      discoveryPoints.push('Confirm which languages launch first and who supplies translations.');
+    }
+    discoveryPoints.push('Confirm domain registrar details to plan launch DNS updates.');
+    discoveryPoints.push('Confirm the email address that should receive contact form inquiries.');
+
+    let md = `# Website Project Scope\n`;
+    md += `**Client / Business:** ${formData.businessName.trim() || '[Not entered yet]'}\n`;
+    md += `**Industry:** ${formData.businessCategory.trim() || '[Not entered yet]'}\n`;
+    md += `**Project Type:** ${formData.projectType}\n`;
+    md += `**Target Timeline:** ${formData.timelinePreference}\n`;
+    md += `**Estimated Budget:** ${formData.budgetRange}\n`;
+    md += `**Date Prepared:** ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}\n\n`;
     md += `---\n\n`;
 
-    md += `## 1. Executive Summary & Core Business Objectives\n`;
-    md += `The primary engagement mandate is to engineer a high-performance, conversion-engineered digital asset for **${formData.businessName || 'the Client'}**. `;
-    md += `The platform is calibrated specifically to achieve: **${formData.mainObjective}**.\n\n`;
-    md += `- **Primary Strategic Objective:** ${formData.mainObjective}\n`;
-    md += `- **Target Audience Persona:** ${formData.targetAudience || 'Modern commercial decision-makers seeking speed and reliability.'}\n\n`;
+    md += `## 1. Summary & Main Goal\n`;
+    md += `This scope outlines a ${formData.projectType.toLowerCase()} for **${formData.businessName.trim() || 'the Client'}** focused on: **${formData.mainObjective}**.\n\n`;
+    md += `- **Main Goal:** ${formData.mainObjective}\n`;
+    md += `- **Target Audience:** ${formData.targetAudience.trim() || 'Not specified yet.'}\n\n`;
 
-    md += `## 2. In-Scope Deliverables & Page Architecture\n`;
-    md += `The scoped deployment consists of approximately **${formData.pageCount}**, structured with responsive accessibility, high-contrast typography, and sub-second page performance:\n\n`;
-    allPages.forEach((page, idx) => {
-      md += `${idx + 1}. **${page}**\n`;
-    });
+    md += `## 2. Included Pages (${allPages.length})\n`;
+    md += `Planned scope: **${pageSummary}**.\n\n`;
+    if (allPages.length > 0) {
+      allPages.forEach((page, idx) => {
+        md += `${idx + 1}. **${page}**\n`;
+      });
+    } else {
+      md += `- No pages selected yet.\n`;
+    }
     md += `\n`;
 
-    md += `## 3. Functional Modules & Technical Specifications\n`;
-    formData.selectedFeatures.forEach(feat => {
-      md += `- **${feat}**: Implemented using modular component architecture, server-side validation, and instant feedback.\n`;
-    });
+    md += `## 3. Selected Features\n`;
+    if (formData.selectedFeatures.length > 0) {
+      formData.selectedFeatures.forEach(feat => {
+        md += `- **${feat}**\n`;
+      });
+    } else {
+      md += `- No extra feature modules selected.\n`;
+    }
     md += `\n`;
 
     if (formData.hasEcommerce) {
-      md += `### E-Commerce Infrastructure Addendum\n`;
-      md += `- **Product Catalog Depth:** ${formData.ecommerceProductsCount}\n`;
-      md += `- **Payment Processing Gateway:** ${formData.ecommercePaymentGateway}\n`;
-      md += `- **Logistics & Shipping Rules:** ${formData.ecommerceShipping}\n`;
-      md += `- **Inventory Control:** ${formData.ecommerceInventory}\n\n`;
+      md += `### Online Store Details\n`;
+      md += `- **Catalog Size:** ${formData.ecommerceProductsCount}\n`;
+      md += `- **Payment Option:** ${formData.ecommercePaymentGateway}\n`;
+      md += `- **Shipping Rules:** ${formData.ecommerceShipping}\n`;
+      md += `- **Inventory Tracking:** ${formData.ecommerceInventory}\n\n`;
     }
 
     if (formData.hasBooking) {
-      md += `### Real-Time Scheduling Engine Addendum\n`;
-      md += `- **Booking Mechanism:** ${formData.bookingType}\n`;
-      md += `- **Staff / Calendar Allocation:** ${formData.bookingStaff}\n`;
-      md += `- **Payment / Reservation Confirmation:** ${formData.bookingPayment}\n\n`;
+      md += `### Booking Details\n`;
+      md += `- **Booking Type:** ${formData.bookingType}\n`;
+      md += `- **Calendar Setup:** ${formData.bookingStaff}\n`;
+      md += `- **Payment Option:** ${formData.bookingPayment}\n\n`;
     }
 
     if (formData.hasAdminPanel) {
-      md += `### Client Administration Portal Addendum\n`;
-      md += `- **Role-Based Access Control:** ${formData.adminRoles}\n`;
-      md += `- **Permitted Administrative Operations:** ${formData.adminCapabilities.join(', ')}\n\n`;
+      md += `### Admin Panel Details\n`;
+      md += `- **User Roles:** ${formData.adminRoles}\n`;
+      md += `- **Included Actions:** ${formData.adminCapabilities.join(', ')}\n\n`;
     }
 
     if (formData.hasMultilingual) {
-      md += `### Multilingual Architecture Addendum\n`;
-      md += `- **Configured Locales:** ${formData.targetLanguages}\n`;
-      md += `- **Translation Responsibility:** ${formData.translationResponsibility}\n\n`;
+      md += `### Multi-Language Details\n`;
+      md += `- **Languages:** ${formData.targetLanguages}\n`;
+      md += `- **Translations:** ${formData.translationResponsibility}\n\n`;
     }
 
-    md += `## 4. Third-Party Integrations & External Webhooks\n`;
-    formData.selectedIntegrations.forEach(integ => {
-      md += `- **${integ}**: Verified credentials and webhook dispatch pipelines configured.\n`;
+    md += `## 4. Selected Integrations\n`;
+    if (formData.selectedIntegrations.length > 0) {
+      formData.selectedIntegrations.forEach(integ => {
+        md += `- **${integ}**\n`;
+      });
+    } else {
+      md += `- No third-party integrations selected.\n`;
+    }
+    md += `\n`;
+
+    md += `## 5. Content, Assets & Hosting\n`;
+    md += `- **Copywriting:** ${formData.contentResponsibility}\n`;
+    md += `- **Brand Assets:** ${formData.assetAvailability}\n`;
+    md += `- **Hosting:** ${formData.hostingStatus}\n\n`;
+
+    md += `## 6. Out of Scope (Not Included)\n`;
+    md += `${formData.excludedItems.trim() || 'None listed yet.'}\n\n`;
+
+    md += `## 7. Client Responsibilities\n`;
+    md += `1. Provide domain access when ready to launch.\n`;
+    md += `2. Share any required third-party account access safely.\n`;
+    md += `3. Assign one point of contact to review and approve milestones.\n\n`;
+
+    md += `## 8. Suggested Milestones\n`;
+    md += `${milestones.join('\n')}\n\n`;
+
+    md += `## 9. Questions to Confirm Before Starting\n`;
+    discoveryPoints.forEach((pt, idx) => {
+      md += `${idx + 1}. ${pt}\n`;
     });
     md += `\n`;
 
-    md += `## 5. Content Responsibilities & Asset Roadmap\n`;
-    md += `- **Copywriting Responsibility:** ${formData.contentResponsibility}\n`;
-    md += `- **Visual Asset Readiness:** ${formData.assetAvailability}\n`;
-    md += `- **Hosting & Infrastructure Environment:** ${formData.hostingStatus}\n\n`;
-
-    md += `## 6. Out-of-Scope Items (Strict Functional Boundaries)\n`;
-    md += `To ensure timeline adherence and transparent delivery standards, the following services are explicitly excluded from this contract unless commissioned via a formal amendment:\n\n`;
-    md += `${formData.excludedItems}\n\n`;
-
-    md += `## 7. Client Responsibilities & Critical Dependencies\n`;
-    md += `1. Provide domain DNS access or nameserver delegation within 24 hours of staging approval.\n`;
-    md += `2. Supply all third-party API keys (payment gateways, CRM webhooks) via secure communication channels.\n`;
-    md += `3. Appoint a single authorized stakeholder with final milestone sign-off authority to avoid review delays.\n\n`;
-
-    md += `## 8. Milestone Suggestions & Approval Checkpoints\n`;
-    md += `- **Sprint 1: Clickable Prototype & Technical Architecture** (0–48 Hours) -> Milestone Checkpoint 1\n`;
-    md += `- **Sprint 2: Module Assembly & Third-Party Integration** (Days 3–5) -> Milestone Checkpoint 2\n`;
-    md += `- **Sprint 3: Core Web Vitals Auditing & Production Launch** (Days 6–7) -> Final Deployment Sign-Off\n\n`;
-
-    md += `## 9. Discovery Call Discussion Points\n`;
-    md += `1. Confirm exact merchant account onboarding status for payment processing.\n`;
-    md += `2. Verify existing domain registrar provider (GoDaddy, Cloudflare, Namecheap) to plan DNS cutover.\n`;
-    md += `3. Finalize transactional email sender address (e.g. hello@${formData.businessName ? formData.businessName.toLowerCase().replace(/[^a-z0-9]/g, '') : 'brand'}.com).\n\n`;
-
-    md += `---\n*Generated by SamaXon Digital Solutions Project Scope Engine. Formal execution requires signature by authorized representatives of both parties.*\n`;
+    md += `---\n*Draft created with SamaXon Project Scope Builder (https://samaxon.site/tools/website-project-scope-builder). Review and confirm all items before signing.*\n`;
     return md;
   }, [formData]);
 
@@ -381,7 +441,7 @@ export default function WebsiteProjectScopeBuilder() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
               <FileText className="w-3.5 h-3.5" />
-              <span>Statement of Work Engineering</span>
+              <span>Scope Builder</span>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -390,7 +450,7 @@ export default function WebsiteProjectScopeBuilder() {
                 className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
                 {activeView === 'editor' ? <Eye className="w-3.5 h-3.5 text-[#6355E8]" /> : <Edit3 className="w-3.5 h-3.5 text-[#6355E8]" />}
-                <span>{activeView === 'editor' ? 'Preview Dossier' : 'Edit Inputs'}</span>
+                <span>{activeView === 'editor' ? 'Preview Scope' : 'Edit Inputs'}</span>
               </button>
               <button
                 type="button"
@@ -431,10 +491,10 @@ export default function WebsiteProjectScopeBuilder() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl soft-card-elevated">
             <div>
               <h3 className="font-display text-base font-bold text-[#151821]">
-                Generated Statement of Work & Technical Scope
+                Website Project Scope Document
               </h3>
               <p className="text-xs text-[#5A6275]">
-                Structured specification ready for client discovery sign-off or agency quotation.
+                Draft built strictly from your entries and selections.
               </p>
             </div>
 
@@ -515,12 +575,15 @@ export default function WebsiteProjectScopeBuilder() {
                   label="Business or Brand Name"
                   required
                   error={validationErrors.businessName}
-                  description="Legal or commercial name of the client organization."
+                  description="Legal or commercial name of the client business."
                 >
                   <input
                     type="text"
                     value={formData.businessName}
-                    onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, businessName: e.target.value });
+                      clearFieldError('businessName');
+                    }}
                     placeholder="e.g. Royal Mirage Luxury Banquets"
                     className="w-full h-11 px-3.5 text-xs soft-input rounded-xl focus:outline-none"
                   />
@@ -530,58 +593,64 @@ export default function WebsiteProjectScopeBuilder() {
                   label="Industry & Sector"
                   required
                   error={validationErrors.businessCategory}
-                  description="Primary business domain."
+                  description="Primary business type."
                 >
                   <input
                     type="text"
                     value={formData.businessCategory}
-                    onChange={(e) => setFormData({ ...formData, businessCategory: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, businessCategory: e.target.value });
+                      clearFieldError('businessCategory');
+                    }}
                     placeholder="e.g. Hospitality & Event Venues"
                     className="w-full h-11 px-3.5 text-xs soft-input rounded-xl focus:outline-none"
                   />
                 </FormField>
 
                 <CustomSelect
-                  label="Engagement / Project Type"
+                  label="Project Type"
                   value={formData.projectType}
                   onChange={(val) => setFormData({ ...formData, projectType: val })}
                   options={[
-                    { value: 'New website', label: 'New Website (Greenfield Architecture)' },
-                    { value: 'Website redesign', label: 'Website Redesign (Modernization & Speed)' },
-                    { value: 'Landing page', label: 'High-Conversion Landing Page' },
-                    { value: 'E-commerce website', label: 'E-Commerce Online Store' },
-                    { value: 'Booking website', label: 'Appointment & Reservation Platform' },
-                    { value: 'Corporate website', label: 'Corporate B2B Authority Portal' },
-                    { value: 'Web application', label: 'Custom Full-Stack Web Application' },
-                    { value: 'CMS website', label: 'Editorial / Media CMS Portal' }
+                    { value: 'New website', label: 'New Website' },
+                    { value: 'Website redesign', label: 'Website Redesign' },
+                    { value: 'Landing page', label: 'Landing Page' },
+                    { value: 'E-commerce website', label: 'Online Store' },
+                    { value: 'Booking website', label: 'Booking & Reservations Website' },
+                    { value: 'Corporate website', label: 'Company Website' },
+                    { value: 'Web application', label: 'Custom Web Application' },
+                    { value: 'CMS website', label: 'Blog / Editable Content Website' }
                   ]}
                 />
 
                 <CustomSelect
-                  label="Primary Conversion Mandate"
+                  label="Main Website Goal"
                   value={formData.mainObjective}
                   onChange={(val) => setFormData({ ...formData, mainObjective: val })}
                   options={[
-                    { value: 'Inbound Qualified Lead Generation', label: 'Inbound Qualified Lead Generation' },
-                    { value: 'Direct Transactional Checkout & Sales', label: 'Direct Transactional Checkout & Sales' },
-                    { value: 'Client Appointment & Table Reservations', label: 'Client Appointment & Table Reservations' },
-                    { value: 'Brand Prestige & Domain Authority', label: 'Brand Prestige & Domain Authority' },
-                    { value: 'Interactive Product Catalog & Quote Requests', label: 'Interactive Product Catalog & Quote Requests' }
+                    { value: 'Inbound Qualified Lead Generation', label: 'Generate Leads & Inquiries' },
+                    { value: 'Direct Checkout & Online Sales', label: 'Sell Products Online' },
+                    { value: 'Client Appointment & Table Reservations', label: 'Take Bookings & Appointments' },
+                    { value: 'Brand Credibility & Information', label: 'Share Company Info & Credibility' },
+                    { value: 'Product Catalog & Quote Requests', label: 'Catalog & Quote Requests' }
                   ]}
                 />
 
                 <div className="md:col-span-2">
                   <FormField
-                    label="Target Customer Profile & Personas"
+                    label="Target Customers"
                     required
                     error={validationErrors.targetAudience}
-                    description="Who is the end user and what are their primary expectations?"
+                    description="Who will visit the site and what do they need?"
                   >
                     <textarea
                       rows={2}
                       value={formData.targetAudience}
-                      onChange={(e) => setFormData({ ...formData, targetAudience: e.target.value })}
-                      placeholder="e.g. High-net-worth wedding planners and corporate event coordinators who demand rapid response and transparent venue specifications."
+                      onChange={(e) => {
+                        setFormData({ ...formData, targetAudience: e.target.value });
+                        clearFieldError('targetAudience');
+                      }}
+                      placeholder="e.g. Families and event planners looking for clear pricing and quick availability."
                       className="w-full p-3 text-xs soft-input rounded-xl focus:outline-none"
                     />
                   </FormField>
@@ -592,22 +661,22 @@ export default function WebsiteProjectScopeBuilder() {
                   value={formData.timelinePreference}
                   onChange={(val) => setFormData({ ...formData, timelinePreference: val })}
                   options={[
-                    { value: '48-Hour Rapid Delivery', label: '48-Hour Rapid Delivery (SamaXon Standard)', badge: 'Express' },
-                    { value: '1–2 Weeks', label: '1–2 Weeks (Standard Sprint)' },
-                    { value: '3–4 Weeks', label: '3–4 Weeks (Extended Multi-Phase)' },
-                    { value: 'Flexible / Discovery First', label: 'Flexible / Discovery Phase First' }
+                    { value: '48-Hour Rapid Delivery', label: '48-Hour Demo & 1 Week Launch', badge: 'Express' },
+                    { value: '1–2 Weeks', label: '1–2 Weeks' },
+                    { value: '3–4 Weeks', label: '3–4 Weeks' },
+                    { value: 'Flexible / Discovery First', label: 'Flexible / Planning First' }
                   ]}
                 />
 
                 <CustomSelect
-                  label="Target Investment Tier"
+                  label="Estimated Budget (INR)"
                   value={formData.budgetRange}
                   onChange={(val) => setFormData({ ...formData, budgetRange: val })}
                   options={[
-                    { value: 'Under ₹25,000', label: 'Under ₹25,000 (Starter)' },
-                    { value: '₹25,000 – ₹75,000', label: '₹25,000 – ₹75,000 (Standard Business)' },
-                    { value: '₹75,000 – ₹2,00,000', label: '₹75,000 – ₹2,00,000 (Custom Growth)' },
-                    { value: '₹2,00,000+', label: '₹2,00,000+ (Large Platform)' }
+                    { value: 'Under ₹25,000 (INR)', label: 'Under ₹25,000 (Starter)' },
+                    { value: '₹25,000 – ₹75,000 (INR)', label: '₹25,000 – ₹75,000 (Standard Business)' },
+                    { value: '₹75,000 – ₹2,00,000 (INR)', label: '₹75,000 – ₹2,00,000 (Custom Growth)' },
+                    { value: '₹2,00,000+ (INR)', label: '₹2,00,000+ (Large Platform)' }
                   ]}
                 />
               </div>
@@ -632,16 +701,17 @@ export default function WebsiteProjectScopeBuilder() {
                   value={formData.pageCount}
                   onChange={(val) => setFormData({ ...formData, pageCount: val })}
                   options={[
-                    { value: '1–3 Pages (Single Page / Micro)', label: '1–3 Pages (High-Conversion Micro)' },
-                    { value: '5–10 Pages (Standard Corporate)', label: '5–10 Pages (Standard Corporate)' },
-                    { value: '10–25 Pages (Comprehensive Portal)', label: '10–25 Pages (Comprehensive Portal)' },
-                    { value: '25+ Pages (Multi-Category Catalog)', label: '25+ Pages (Enterprise Catalog)' }
+                    { value: 'Match selected pages', label: `Match selected pages (${formData.selectedPages.length + formData.customPages.split('\n').map(p => p.trim()).filter(Boolean).length})` },
+                    { value: '1–3 Pages', label: '1–3 Pages' },
+                    { value: '4–10 Pages', label: '4–10 Pages' },
+                    { value: '10–25 Pages', label: '10–25 Pages' },
+                    { value: '25+ Pages', label: '25+ Pages' }
                   ]}
                 />
 
                 <div>
                   <label className="block text-xs font-bold text-[#151821] uppercase tracking-wider mb-2">
-                    Select In-Scope Page Templates
+                    Select Included Pages
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     {standardPagesList.map(page => {
@@ -671,14 +741,17 @@ export default function WebsiteProjectScopeBuilder() {
                 </div>
 
                 <FormField
-                  label="Custom Pages or Niche URLs (One per line)"
-                  description="List any proprietary or niche pages unique to this client."
+                  label="Custom Pages (One per line)"
+                  description="List any extra pages specific to this project."
                 >
                   <textarea
                     rows={3}
                     value={formData.customPages}
-                    onChange={(e) => setFormData({ ...formData, customPages: e.target.value })}
-                    placeholder="e.g. VIP Banquet Booking Portal&#10;Catering Menu Interactive Viewer&#10;Virtual 3D Tour Showcase"
+                    onChange={(e) => {
+                      setFormData({ ...formData, customPages: e.target.value });
+                      clearFieldError('selectedPages');
+                    }}
+                    placeholder="e.g. Booking Page&#10;Menu Page&#10;Photo Gallery"
                     className="w-full p-3 text-xs soft-input rounded-xl focus:outline-none"
                   />
                 </FormField>
@@ -889,35 +962,35 @@ export default function WebsiteProjectScopeBuilder() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <CustomSelect
-                  label="Content & Copywriting Responsibility"
+                  label="Content & Copywriting"
                   value={formData.contentResponsibility}
                   onChange={(val) => setFormData({ ...formData, contentResponsibility: val })}
                   options={[
-                    { value: 'Hybrid (Client supplies outline, Agency polishes copy)', label: 'Hybrid (Client outline + Agency polish)' },
-                    { value: 'Client Provides 100% Final Copy', label: 'Client Provides 100% Final Copy' },
-                    { value: 'Agency Full Copywriting Engagement', label: 'Agency Writes Full Copy from Interviews' }
+                    { value: 'Hybrid (Client supplies outline, studio edits copy)', label: 'Hybrid (Client outline + studio edits)' },
+                    { value: 'Client provides all final copy', label: 'Client provides all final copy' },
+                    { value: 'Studio writes copy from client notes', label: 'Studio writes copy from notes' }
                   ]}
                 />
 
                 <CustomSelect
-                  label="Graphic & Brand Asset Readiness"
+                  label="Brand Assets & Photos"
                   value={formData.assetAvailability}
                   onChange={(val) => setFormData({ ...formData, assetAvailability: val })}
                   options={[
-                    { value: 'Logo & brand colors ready, Photography needed', label: 'Logo ready, Stock photos needed' },
-                    { value: 'Complete Brand Identity Pack (Vector logo, typography, high-res photos)', label: 'Complete brand pack ready' },
-                    { value: 'Needs Logo & Identity Design as well', label: 'Requires brand design from scratch' }
+                    { value: 'Logo & brand colors ready, photos needed', label: 'Logo ready, photos needed' },
+                    { value: 'Complete brand pack ready', label: 'Complete brand pack ready' },
+                    { value: 'Needs logo and brand design too', label: 'Needs logo & design too' }
                   ]}
                 />
 
                 <CustomSelect
-                  label="Hosting & Production Infrastructure"
+                  label="Hosting Setup"
                   value={formData.hostingStatus}
                   onChange={(val) => setFormData({ ...formData, hostingStatus: val })}
                   options={[
-                    { value: 'Domain active, Needs high-performance Cloud Run setup', label: 'Domain active, needs Cloud Run setup' },
-                    { value: 'Client has existing cPanel / VPS hosting', label: 'Client has existing cPanel / VPS' },
-                    { value: 'Brand new project, needs domain & hosting procurement', label: 'Needs domain & hosting procurement' }
+                    { value: 'Domain active, needs HTTPS cloud hosting', label: 'Domain active, needs cloud hosting' },
+                    { value: 'Client has existing hosting', label: 'Client has existing hosting' },
+                    { value: 'New project, needs domain and hosting', label: 'Needs domain & hosting' }
                   ]}
                 />
 

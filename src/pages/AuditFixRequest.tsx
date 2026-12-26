@@ -41,12 +41,13 @@ export default function AuditFixRequest() {
     searchParams.get('url') ||
     '';
   const initialScore =
-    location.state?.score ||
-    auditData?.scores?.overall ||
-    auditData?.overallScore ||
-    auditData?.score ||
-    Number(searchParams.get('score')) ||
-    62;
+    location.state?.score ??
+    auditData?.scores?.overall ??
+    auditData?.overallScore ??
+    auditData?.score ??
+    Number(searchParams.get('score')) ??
+    0;
+  const scoreDevice: string | undefined = location.state?.device;
 
   const stateTopIssues = Array.isArray(location.state?.topIssues) ? location.state.topIssues : [];
   const criticalIssues = auditData?.issues?.critical || [];
@@ -314,15 +315,15 @@ export default function AuditFixRequest() {
                 </div>
                 <div className="text-xs text-[#C7D7FF] flex flex-wrap items-center gap-3 pt-0.5">
                   <span>
-                    Audit Score: <strong className="text-white">{initialScore}/100</strong>
+                    {scoreDevice ? `${scoreDevice} Speed Score` : 'Audit Score'}: <strong className="text-white">{initialScore}/100</strong>
                   </span>
                   <span>&middot;</span>
                   <span className="text-rose-200 font-semibold">
-                    {criticalIssues.length} Critical
+                    {defaultTopIssues.filter((i: any) => i.severity === 'critical').length} Critical
                   </span>
                   <span>&middot;</span>
                   <span className="text-amber-200 font-semibold">
-                    {warningIssues.length} Warnings
+                    {defaultTopIssues.filter((i: any) => i.severity !== 'critical').length} Warnings
                   </span>
                 </div>
               </div>

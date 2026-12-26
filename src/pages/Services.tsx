@@ -116,11 +116,6 @@ export default function Services() {
                             <span className="text-[14.5px] font-bold text-[#5146D6] whitespace-nowrap tabular-nums block">
                               {service.priceLabel}
                             </span>
-                            {service.priceNote && (
-                              <span className="text-[11.5px] text-[#64748B] block">
-                                {service.priceNote}
-                              </span>
-                            )}
                           </div>
                         </div>
 

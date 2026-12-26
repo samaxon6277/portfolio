@@ -1,6 +1,6 @@
 /**
  * Complete SEO metadata, editorial sections, FAQs, how-to steps, and related links
- * for all 29 SamaXon tools.
+ * for all SamaXon tools.
  */
 
 export interface ToolSeoEntry {
@@ -51,11 +51,11 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     id: 'website-seo-audit',
     name: 'Website SEO Audit',
     pageTitle: 'Free Website SEO Audit Tool Online — SamaXon',
-    metaDescription: 'Audit page titles, meta descriptions, headings, image alt tags, and live Google search previews free online with SamaXon’s practical Website SEO Audit.',
+    metaDescription: 'Audit page titles, meta descriptions, headings, image alt tags, and search preview snippets free online with SamaXon’s practical Website SEO Audit.',
     applicationCategory: 'BusinessApplication',
     keywords: 'free website seo audit, on page seo checker, meta tag analyzer, serp preview tool',
     whatIsTool:
-      'The Website SEO Audit tool checks the on-page fundamentals search engines read when ranking a page. It inspects title length, meta descriptions, canonical links, heading structure, Open Graph social tags, robots settings, and missing image alt descriptions, alongside a live search result preview.',
+      'The Website SEO Audit tool checks the on-page fundamentals search engines read when ranking a page. It inspects title length, meta descriptions, canonical links, heading structure, Open Graph social tags, robots settings, and missing image alt descriptions, alongside a search result preview simulator.',
     howToSteps: [
       { name: 'Paste the page URL', text: 'Enter the homepage or specific landing page address you want to inspect.' },
       { name: 'Start the SEO audit', text: 'Click to fetch the live page tags, headings, links, and image attributes.' },
@@ -63,8 +63,8 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
       { name: 'Update your site tags', text: 'Apply the suggested adjustments on your website and re-run the audit to confirm.' },
     ],
     whyUsePoints: [
-      'Consistent 120–160 character meta description guidance that matches its warning logic.',
-      'Clean Google-style preview so you can see truncation risk before indexing.',
+      'Flags short or overlong titles (30–60 chars) and meta descriptions (120–160 chars).',
+      'Includes a search result preview simulator so you can spot truncation risk.',
       'Instant access with no login wall or hidden report fees.',
     ],
     faqs: [
@@ -80,26 +80,26 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     id: 'website-speed-checker',
     name: 'Website Speed Checker',
     pageTitle: 'Free Website Speed Checker Online — SamaXon',
-    metaDescription: 'Measure server response time (TTFB), page weight, compression, and get an estimated speed score free online with SamaXon’s Website Speed Checker tool.',
+    metaDescription: 'Test mobile and desktop website speed, page load metrics (LCP, CLS, TBT, FCP), and actionable optimization tips live with SamaXon’s free Website Speed Checker.',
     applicationCategory: 'DeveloperApplication',
-    keywords: 'free website speed checker, check site speed online, ttfb test, page load estimate tool',
+    keywords: 'free website speed checker, check site speed online, mobile desktop speed test, core web vitals test',
     whatIsTool:
-      'The Website Speed Checker measures your server response time (TTFB), HTML transfer size, compression status, and basic page structure to produce an estimated speed score and estimated load timings. It is clearly labeled as an estimate so you can quickly spot heavy payloads or slow server responses without confusing it with real-user lab data.',
+      'The SamaXon Website Speed Checker runs a live speed test for both mobile and desktop views, measuring real loading metrics including Largest Contentful Paint (LCP), First Contentful Paint (FCP), layout shift (CLS), blocking time (TBT), and server response time (TTFB) alongside practical fix suggestions.',
     howToSteps: [
-      { name: 'Enter a public URL', text: 'Type the address of the webpage whose response speed you want to inspect.' },
-      { name: 'Run the speed check', text: 'Let the tool measure TTFB, HTML weight, compression headers, and DOM counts.' },
-      { name: 'Review estimated metrics', text: 'Check the estimated score, Est. FCP, Est. LCP, and resource breakdown.' },
-      { name: 'Tackle the biggest bottlenecks', text: 'Compress large images, enable Brotli or Gzip, and defer unnecessary scripts.' },
+      { name: 'Enter a public URL', text: 'Type the address of the webpage whose mobile or desktop speed you want to test.' },
+      { name: 'Pick devices to test', text: 'Choose Mobile only, Desktop only, or Both before starting the live test.' },
+      { name: 'Review live speed metrics', text: 'Check each score and metric with clear Good, Needs improvement, or Poor labels.' },
+      { name: 'Tackle the biggest bottlenecks', text: 'Follow the top opportunities such as compressing images, enabling compression, or trimming heavy scripts.' },
     ],
     whyUsePoints: [
-      'Honest labeling that separates measured server response time from estimated timings.',
-      'Highlights practical wins like compression, caching, and render-blocking scripts.',
-      'Fast, free check with copyable summary reports for your team.',
+      'Runs live mobile and desktop measurements rather than rough HTML guesses.',
+      'Shows plain-language status words beside every metric (not colors alone).',
+      'Highlights practical opportunities you can copy or share with your developer.',
     ],
     faqs: [
-      { question: 'Is this score the same as Google PageSpeed Insights?', answer: 'No. It is an estimate calculated from server response time (TTFB), HTML payload size, and page structure — not measured Google PageSpeed or real-user Core Web Vitals data.' },
+      { question: 'Does this run a real speed test or just an estimate?', answer: 'It runs a live automated browser speed test for mobile and desktop views and reports measured loading metrics and real opportunities.' },
       { question: 'What is a good server response time (TTFB)?', answer: 'Under 400 ms is generally a strong target for responsive websites; under 200 ms feels especially snappy.' },
-      { question: 'Why do FCP and LCP say "Est."?', answer: 'Because a server-side check does not run a full real browser on a user device, those timings are helpful estimates rather than field measurements.' },
+      { question: 'Why can mobile and desktop scores be different?', answer: 'Mobile tests simulate a typical phone screen and slower mobile connection, so heavy images and scripts affect mobile scores more noticeably.' },
       { question: 'How can I make a slow website faster?', answer: 'Enable Gzip or Brotli compression, optimize images to WebP, cache static files, and reduce heavy scripts loaded at startup.' },
     ],
     relatedToolIds: ['analyzer', 'website-seo-audit', 'compressor', 'svg-optimizer'],
@@ -283,21 +283,21 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     id: 'compressor',
     name: 'Photo Compressor',
     pageTitle: 'Free Photo Compressor Online (Reduce Image KB) — SamaXon',
-    metaDescription: 'Compress JPG, PNG, and WebP photos privately inside your browser with zero uploads. Keeps your original file safely when already optimized — 100% free.',
+    metaDescription: 'Compress JPG, PNG, WebP, and AVIF photos privately inside your browser. Keeps your original file safely when already optimized.',
     applicationCategory: 'MultimediaApplication',
     keywords: 'free photo compressor, compress image to 50kb, reduce image size online, private jpg webp compressor',
     whatIsTool:
-      'The SamaXon Photo Compressor shrinks JPG, PNG, and WebP images right inside your browser to help pages load faster or meet upload limits like 20 KB, 50 KB, or 100 KB. If re-encoding would make a small file larger, the tool keeps your original image and honestly tells you it is already optimized.',
+      'The SamaXon Photo Compressor shrinks JPG, PNG, WebP, and AVIF images right inside your browser to help pages load faster or meet maximum size limits like 20 KB, 50 KB, or 100 KB. Lowering quality or setting a target KB uses lossy compression for JPG and WebP, and if re-encoding would make a file larger, the tool keeps your original.',
     howToSteps: [
-      { name: 'Upload one or more photos', text: 'Drag and drop JPG, PNG, or WebP files into the compressor.' },
-      { name: 'Pick quality or target KB', text: 'Choose a quality percentage or enter a maximum target size in KB.' },
+      { name: 'Upload one or more photos', text: 'Drag and drop JPG, PNG, WebP, or AVIF files (up to 25 MB per file, 25 MB per batch recommended).' },
+      { name: 'Pick quality or maximum KB', text: 'Choose a quality percentage or enter a maximum target size in KB.' },
       { name: 'Compare before and after', text: 'Use the split slider or side-by-side view to verify sharpness and savings.' },
       { name: 'Download single or ZIP', text: 'Save the smaller image (or original if already optimized) individually or as a ZIP pack.' },
     ],
     whyUsePoints: [
       'Never inflates your file or shows fake negative savings — keeps the original when already optimized.',
-      '100% browser-side processing so personal photos never leave your device.',
-      'Supports batch compression with target KB mode for web and online forms.',
+      'Runs in your browser so photos stay on your device.',
+      'Supports batch compression with maximum KB target mode for web and online forms.',
     ],
     faqs: [
       { question: 'Why does it say "Already optimized"?', answer: 'If re-encoding your image produces a file equal to or larger than the original, the tool keeps your original file instead of inflating it.' },
@@ -318,14 +318,14 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     whatIsTool:
       'The Photo Resizer changes image dimensions in pixels, centimeters, millimeters, or inches with ready-made presets for passport photos, visa sizes, online forms, and social media graphics. Everything processes locally in your browser so personal portraits and documents remain private.',
     howToSteps: [
-      { name: 'Upload your photo', text: 'Select any JPG, PNG, or WebP image from your device.' },
-      { name: 'Choose a preset or size', text: 'Pick an official preset like Passport or enter exact width and height values.' },
-      { name: 'Adjust crop and DPI', text: 'Frame the subject cleanly and pick output quality and resolution.' },
-      { name: 'Download resized image', text: 'Export your accurately sized file instantly with no watermarks.' },
+      { name: 'Upload your photo', text: 'Select a JPG, PNG, WebP, or AVIF image from your device.' },
+      { name: 'Choose a preset or size', text: 'Pick a common dimension preset like Passport (check your portal rules) or enter exact width and height values.' },
+      { name: 'Adjust crop and export format', text: 'Frame the subject cleanly and pick your output format.' },
+      { name: 'Download resized image', text: 'Export your resized file directly from your browser with no watermarks.' },
     ],
     whyUsePoints: [
-      'Handy presets for passport, visa, and recruitment signature dimensions.',
-      'Private in-browser resizing with zero server storage.',
+      'Handy dimension presets for passport, visa, exam forms, and social media (always verify portal rules for background and framing).',
+      'Browser-side resizing — photos stay on your device.',
       'Supports switching cleanly between pixels, cm, mm, and inches.',
     ],
     faqs: [
@@ -341,21 +341,21 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     id: 'converter',
     name: 'Image Converter',
     pageTitle: 'Free Image Converter Online (PNG, JPG, WebP, ICO) — SamaXon',
-    metaDescription: 'Convert PNG, JPG, WebP, AVIF, and ICO images rapidly in your browser with batch ZIP export and zero server uploads. Completely free online by SamaXon.',
+    metaDescription: 'Convert PNG, JPG, WebP, BMP, and ICO images inside your browser with batch ZIP export and clear quality notes. Free online by SamaXon.',
     applicationCategory: 'MultimediaApplication',
     keywords: 'free image converter, webp to png converter, png to jpg online, batch image format converter',
     whatIsTool:
-      'The Image Converter transforms images between PNG, JPG, WebP, AVIF, and icon formats right inside your browser. Batch processing makes it easy to convert several photos at once and download them together in a ZIP file without uploading anything to external servers.',
+      'The Image Converter turns images (JPG, PNG, WebP, AVIF, BMP, GIF, SVG, or ICO inputs) into PNG, JPG, WebP, BMP, or ICO outputs right inside your browser. Converting to JPG or lower-quality WebP is lossy, while PNG and BMP preserve sharp flat graphics without lossy compression.',
     howToSteps: [
       { name: 'Add images to convert', text: 'Drop a single photo or multiple files into the converter workspace.' },
-      { name: 'Select the output format', text: 'Pick PNG, JPG, WebP, AVIF, or ICO depending on where you will use the file.' },
-      { name: 'Convert in your browser', text: 'Run the conversion locally with zero queues or upload delays.' },
-      { name: 'Download individually or as ZIP', text: 'Save each converted file or grab the whole batch at once.' },
+      { name: 'Select the output format', text: 'Pick PNG, JPG, WebP, BMP, or ICO depending on where you will use the file.' },
+      { name: 'Convert in your browser', text: 'Run the conversion locally in your browser without uploading files.' },
+      { name: 'Download individually or as ZIP', text: 'Save each converted file or download the batch together.' },
     ],
     whyUsePoints: [
-      'Converts batches directly in your browser with complete privacy.',
-      'Preserves transparency when converting to PNG or WebP.',
-      'Ideal for switching web assets to modern, lighter formats like WebP.',
+      'Converts batches directly in your browser so files stay on your device.',
+      'Preserves transparency when converting to PNG or WebP (JPG fills transparency with white).',
+      'Explains clearly when a format uses lossy compression.',
     ],
     faqs: [
       { question: 'How do I convert WebP images to JPG or PNG?', answer: 'Upload the WebP files, choose JPG or PNG as the output format, and download the converted files immediately.' },
@@ -490,7 +490,7 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     applicationCategory: 'DesignApplication',
     keywords: 'free favicon generator, png to ico favicon, apple touch icon generator, website icon maker',
     whatIsTool:
-      'The Favicon Generator converts a square logo or monogram into the icon sizes modern browsers, phones, and bookmarks expect — including standard favicon sizes, Apple Touch icons, and copy-ready HTML link tags.',
+      'The Favicon Generator converts a square logo or monogram into the icon sizes modern browsers, phones, and bookmarks expect — including standard favicon sizes, Apple Touch icons, a site.webmanifest file inside the ZIP, and ready-to-paste HTML link tags.',
     howToSteps: [
       { name: 'Upload your logo mark', text: 'Start with a square PNG, SVG, or JPG icon with generous contrast.' },
       { name: 'Check live previews', text: 'Inspect how your icon looks inside a browser tab and mobile shortcut preview.' },
@@ -558,7 +558,7 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     whyUsePoints: [
       'Instant readability checks before shipping buttons, banners, or landing pages.',
       'Clear AA and AAA indicators for normal and large text sizes.',
-      'Works completely offline inside your browser.',
+      'Runs directly inside your browser so your palette checks stay local.',
     ],
     faqs: [
       { question: 'What contrast ratio does WCAG AA require?', answer: 'Normal body text requires at least 4.5:1, while large text (18pt+ or 14pt+ bold) requires at least 3:1.' },
@@ -585,9 +585,9 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
       { name: 'Export clean PDF', text: 'Download your updated PDF immediately with zero watermarks.' },
     ],
     whyUsePoints: [
-      'Your contracts, invoices, and IDs never leave your device.',
-      'No daily file limits, no watermarks, and no forced login.',
-      'Clean singular/plural page counts and crisp visual previews.',
+      'Your contracts, invoices, and IDs stay in your browser.',
+      'No watermarks and no forced login.',
+      'Fast thumbnail previews for reordering and rotating pages.',
     ],
     faqs: [
       { question: 'Are my PDFs uploaded to a server when I merge or split them?', answer: 'No. Everything runs strictly in your browser memory on your computer or phone.' },
@@ -600,29 +600,29 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
 
   'pdf-tool': {
     id: 'pdf-tool',
-    name: 'PDF Reducer & Signer',
-    pageTitle: 'Free PDF Compressor & Digital Signer Online — SamaXon',
-    metaDescription: 'Reduce PDF file size safely or add signatures directly inside your browser. Keeps your original PDF if already optimized — 100% free with zero uploads.',
+    name: 'PDF Reducer & Signature Stamp',
+    pageTitle: 'Free PDF Size Reducer & Signature Stamp Online — SamaXon',
+    metaDescription: 'Reduce PDF file size safely or place a visual signature stamp directly inside your browser. Keeps your original PDF if already optimized.',
     applicationCategory: 'BusinessApplication',
-    keywords: 'compress pdf online free, sign pdf online free, pdf size reducer, private pdf signer',
+    keywords: 'compress pdf online free, add signature stamp to pdf, pdf size reducer, private pdf tool',
     whatIsTool:
-      'The PDF Reducer & Signer lets you optimize PDFs or place drawn, typed, or uploaded signatures on any page directly inside your browser. If a PDF is already compact and re-saving would make it larger, the tool keeps your original file and tells you honestly instead of returning a bigger download.',
+      'The PDF Reducer & Signature Stamp tool lets you shrink PDFs or place a visual drawn, typed, or uploaded signature image on any page directly inside your browser. Note: this places a visual signature stamp, not a cryptographic or legally verified digital certificate.',
     howToSteps: [
-      { name: 'Upload your PDF', text: 'Select the document you want to compress or sign right from your device.' },
-      { name: 'Pick Compress or Sign mode', text: 'Switch between optimizing file size and placing a signature on any page.' },
-      { name: 'Adjust settings or signature', text: 'Draw, type, or upload a signature and drag it into place, or run PDF optimization.' },
-      { name: 'Download your finished PDF', text: 'Save the signed or reduced PDF — or original if already optimized — watermark-free.' },
+      { name: 'Upload your PDF', text: 'Select the document you want to reduce or stamp right from your device (up to 50 MB).' },
+      { name: 'Pick Reduce or Stamp mode', text: 'Switch between reducing file size and placing a visual signature stamp.' },
+      { name: 'Adjust settings or signature', text: 'Draw, type, or upload a signature image and drag it into place, or run PDF optimization.' },
+      { name: 'Download your finished PDF', text: 'Save the stamped or reduced PDF — or original if already compact — watermark-free.' },
     ],
     whyUsePoints: [
-      'Never hands you a larger file labeled "Reduced" — keeps the original when already optimized.',
-      'Private browser-side handling suited for sensitive contracts and forms.',
-      'Supports drawing, typing, or uploading signatures with transparent white-background cleanup.',
+      'Never hands you a larger file labeled "Reduced" — keeps the original when already compact.',
+      'Files stay in your browser and are not uploaded to a server.',
+      'Supports drawing, typing, or uploading visual signature images with light-background cleanup.',
     ],
     faqs: [
       { question: 'Why did it keep my original PDF instead of compressing it?', answer: 'When a PDF is already compact, rewriting it can increase its size. Keeping your original ensures you never end up with a bigger file.' },
-      { question: 'Is it safe to sign private agreements here?', answer: 'Yes. Your PDF and signature stay entirely inside your browser and are never sent to any server.' },
-      { question: 'Can I upload a photo of my handwritten signature?', answer: 'Yes. Upload a photo on white paper and the tool automatically clears the light background.' },
-      { question: 'Are there any watermarks or page caps?', answer: 'No. Downloads stay completely clean and watermark-free.' },
+      { question: 'Is this a cryptographic or legally verified digital signature?', answer: 'No. It places a visual signature image stamp on the PDF page, not a certificate-based cryptographic digital signature.' },
+      { question: 'Can I upload a photo of my handwritten signature?', answer: 'Yes. Upload a photo on white paper and the tool clears the light background so it sits cleanly on the page.' },
+      { question: 'Are there any watermarks added?', answer: 'No. Downloaded PDFs have no watermarks.' },
     ],
     relatedToolIds: ['pdf-tools', 'pdf-to-word-converter', 'invoice-generator', 'password-generator'],
   },
@@ -718,27 +718,27 @@ export const TOOLS_SEO_CONTENT: Record<string, ToolSeoEntry> = {
     id: 'invoice-generator',
     name: 'Invoice Generator',
     pageTitle: 'Free GST Invoice Generator Online (PDF) — SamaXon',
-    metaDescription: 'Create clean GST invoices with discount-adjusted tax, custom logo, and print-to-PDF export free online. Blank starter fields and zero sign-up required.',
+    metaDescription: 'Create clean commercial invoices with discount-adjusted GST amount calculation, custom logo, and print-to-PDF export. Free online by SamaXon.',
     applicationCategory: 'FinanceApplication',
     keywords: 'free gst invoice generator, online invoice maker india, print pdf invoice, invoice template free',
     whatIsTool:
-      'The Invoice Generator builds clean, print-ready commercial invoices with optional logo upload, currency selection, line items, discounts, shipping fees, and automatic GST calculation applied accurately on the discounted taxable amount. Fields start blank rather than pre-filled with fake tax IDs or bank details.',
+      'The Invoice Generator builds clean, print-ready commercial invoices with optional logo upload, currency selection, line items, discounts, shipping fees, and GST amount calculation applied after discount. Note: it does not automatically split CGST/SGST/IGST or validate HSN/SAC codes.',
     howToSteps: [
       { name: 'Enter business and client details', text: 'Add your company name, email, address, optional GSTIN/tax ID, and client billing details.' },
       { name: 'Add line items and tax rates', text: 'List products or services with quantity, unit price, and GST/tax percentage.' },
-      { name: 'Apply discount or shipping', text: 'Set any discount percentage (GST calculates on the discounted taxable amount) and optional fee.' },
+      { name: 'Apply discount or shipping', text: 'Set any discount percentage (GST calculates on the discounted amount) and optional fee.' },
       { name: 'Print or save as PDF', text: 'Add payment notes and logo if desired, then click Print / Save as PDF.' },
     ],
     whyUsePoints: [
-      'Calculates GST accurately on the discounted taxable amount, not pre-discount subtotal.',
+      'Calculates tax/GST accurately after discount, not on the pre-discount subtotal.',
       'No prefilled fake GSTINs or sample bank accounts to accidentally send out.',
       'Free print-to-PDF export with optional browser-saved reusable templates.',
     ],
     faqs: [
-      { question: 'Is GST calculated before or after discount?', answer: 'After discount. The tool applies your discount percentage to each line item before computing GST on the taxable amount.' },
+      { question: 'Is GST calculated before or after discount?', answer: 'After discount. The tool applies your discount percentage to each line item before calculating GST.' },
       { question: 'Can I save my invoice details for next time?', answer: 'Yes. Save and restore your template locally in your browser whenever you return on the same device.' },
       { question: 'Can I add my own company logo?', answer: 'Yes. Upload a PNG or JPG logo to display cleanly at the top of the printed invoice.' },
-      { question: 'Are invoices watermarked?', answer: 'No. Printed PDFs are clean and professional with a small neutral samaxon.site footer line.' },
+      { question: 'Are invoices watermarked?', answer: 'There is no diagonal watermark, only a small footer note stating "Generated via SamaXon Invoice Generator" on the exported document.' },
     ],
     relatedToolIds: ['pdf-tool', 'pdf-tools', 'roi-calculator', 'whatsapp-link-generator'],
   },

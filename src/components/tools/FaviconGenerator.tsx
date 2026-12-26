@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { 
-  Eye, Smartphone, Sliders
+import {
+  Eye, Smartphone, Sliders, AlertTriangle
 } from 'lucide-react';
 import JSZip from 'jszip';
 import ToolHeader from './common/ToolHeader';
@@ -27,7 +27,74 @@ const ICON_SPECS: IconSpec[] = [
   { name: 'android-chrome-512x512.png', size: 512, type: 'image/png', purpose: 'PWA splash screen / store' }
 ];
 
-// Helper to create a true binary .ico file with 16x16 and 32x32 PNG entries
+const HEX_COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+function normalizeBasePath(input: string): string {
+  const trimmed = (input || '/').trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const rawSegments = trimmed.replace(/\\/g, '/').split('/').filter(Boolean);
+  const encodedSegments = rawSegments.map(seg => {
+    try {
+      return encodeURIComponent(decodeURIComponent(seg));
+    } catch {
+      return encodeURIComponent(seg);
+    }
+  });
+  return `/${encodedSegments.join('/')}/`;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function drawFittedImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  size: number,
+  fitMode: FitMode,
+  paddingPercent: number,
+  bgColor: string
+) {
+  ctx.clearRect(0, 0, size, size);
+  if (bgColor && bgColor !== 'transparent' && HEX_COLOR_PATTERN.test(bgColor)) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const p = (size * paddingPercent) / 100;
+  const destW = size - p * 2;
+  const destH = size - p * 2;
+
+  if (fitMode === 'contain') {
+    const scale = Math.min(destW / img.width, destH / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const x = p + (destW - w) / 2;
+    const y = p + (destH - h) / 2;
+    ctx.drawImage(img, x, y, w, h);
+  } else if (fitMode === 'cover') {
+    const scale = Math.max(destW / img.width, destH / img.height);
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const x = p + (destW - w) / 2;
+    const y = p + (destH - h) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p, p, destW, destH);
+    ctx.clip();
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  } else {
+    ctx.drawImage(img, p, p, destW, destH);
+  }
+}
+
+// Helper to create a binary .ico file with 16x16 and 32x32 PNG entries
 async function generateIcoBlob(canvas16: HTMLCanvasElement, canvas32: HTMLCanvasElement): Promise<Blob> {
   const getBlobData = (canvas: HTMLCanvasElement): Promise<Uint8Array> => {
     return new Promise((resolve) => {
@@ -90,12 +157,18 @@ export default function FaviconGenerator() {
   const [basePath, setBasePath] = useState('/');
   const [fitMode, setFitMode] = useState<FitMode>('contain');
   const [bgColor, setBgColor] = useState('#ffffff');
+  const [bgColorInvalid, setBgColorInvalid] = useState(false);
   const [paddingPercent, setPaddingPercent] = useState(0);
   const [generatingZip, setGeneratingZip] = useState(false);
   const [generatedBlobs, setGeneratedBlobs] = useState<{ [name: string]: string }>({});
   const [isNonSquare, setIsNonSquare] = useState(false);
 
   const sourceImgRef = useRef<HTMLImageElement | null>(null);
+
+  const normalizedPath = useMemo(() => normalizeBasePath(basePath), [basePath]);
+  const pathWasAdjusted = basePath.trim() !== '' && basePath.trim() !== normalizedPath;
+  const isBgValid = !bgColorInvalid && (bgColor === 'transparent' || HEX_COLOR_PATTERN.test(bgColor));
+  const hasGeneratedPack = Boolean(imageSrc) && Object.keys(generatedBlobs).length > 0 && isBgValid;
 
   const handleFileUpload = (file: File) => {
     const reader = new FileReader();
@@ -107,7 +180,10 @@ export default function FaviconGenerator() {
 
   // Render icons to canvases whenever settings or image changes
   useEffect(() => {
-    if (!imageSrc) return;
+    if (!imageSrc) {
+      setGeneratedBlobs({});
+      return;
+    }
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -122,81 +198,62 @@ export default function FaviconGenerator() {
         canvas.height = spec.size;
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
-
-        if (bgColor && bgColor !== 'transparent') {
-          ctx.fillStyle = bgColor;
-          ctx.fillRect(0, 0, spec.size, spec.size);
-        }
-
-        const p = (spec.size * paddingPercent) / 100;
-        const destW = spec.size - p * 2;
-        const destH = spec.size - p * 2;
-
-        if (fitMode === 'contain') {
-          const scale = Math.min(destW / img.width, destH / img.height);
-          const w = img.width * scale;
-          const h = img.height * scale;
-          const x = p + (destW - w) / 2;
-          const y = p + (destH - h) / 2;
-          ctx.drawImage(img, x, y, w, h);
-        } else if (fitMode === 'cover') {
-          const scale = Math.max(destW / img.width, destH / img.height);
-          const w = img.width * scale;
-          const h = img.height * scale;
-          const x = p + (destW - w) / 2;
-          const y = p + (destH - h) / 2;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(p, p, destW, destH);
-          ctx.clip();
-          ctx.drawImage(img, x, y, w, h);
-          ctx.restore();
-        } else {
-          ctx.drawImage(img, p, p, destW, destH);
-        }
-
+        drawFittedImage(ctx, img, spec.size, fitMode, paddingPercent, isBgValid ? bgColor : 'transparent');
         blobs[spec.name] = canvas.toDataURL('image/png');
       });
 
       setGeneratedBlobs(blobs);
     };
+    img.onerror = () => {
+      showToast('Could not read that image. Please try a PNG, JPG, or SVG file.', 'error');
+      setImageSrc(null);
+      setGeneratedBlobs({});
+    };
     img.src = imageSrc;
-  }, [imageSrc, fitMode, bgColor, paddingPercent]);
+  }, [imageSrc, fitMode, bgColor, paddingPercent, isBgValid, showToast]);
+
+  const safeManifestColor = bgColor !== 'transparent' && isBgValid ? bgColor : '#ffffff';
 
   const webManifestJson = useMemo(() => {
     return JSON.stringify({
-      name: appName,
-      short_name: appName,
+      name: appName.trim() || 'Website',
+      short_name: appName.trim() || 'Website',
       icons: [
         {
-          src: `${basePath}android-chrome-192x192.png`,
+          src: `${normalizedPath}android-chrome-192x192.png`,
           sizes: '192x192',
           type: 'image/png'
         },
         {
-          src: `${basePath}android-chrome-512x512.png`,
+          src: `${normalizedPath}android-chrome-512x512.png`,
           sizes: '512x512',
           type: 'image/png'
         }
       ],
-      theme_color: bgColor,
-      background_color: bgColor,
+      theme_color: safeManifestColor,
+      background_color: safeManifestColor,
       display: 'standalone'
     }, null, 2);
-  }, [appName, basePath, bgColor]);
+  }, [appName, normalizedPath, safeManifestColor]);
 
   const htmlSnippet = useMemo(() => {
-    return `<!-- Favicon & Touch Icon Suite -->
-<link rel="icon" type="image/x-icon" href="${basePath}favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="${basePath}favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="${basePath}favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="${basePath}apple-touch-icon.png">
-<link rel="manifest" href="${basePath}site.webmanifest">`;
-  }, [basePath]);
+    const safePath = escapeHtml(normalizedPath);
+    const themeLine = bgColor !== 'transparent' && isBgValid
+      ? `\n<meta name="theme-color" content="${escapeHtml(bgColor)}">`
+      : '';
+    return `<!-- Favicon & App Icon Tags -->
+<link rel="icon" type="image/x-icon" href="${safePath}favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="${safePath}favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="${safePath}favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="${safePath}android-chrome-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="${safePath}android-chrome-512x512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="${safePath}apple-touch-icon.png">
+<link rel="manifest" href="${safePath}site.webmanifest">${themeLine}`;
+  }, [normalizedPath, bgColor, isBgValid]);
 
   const handleDownloadZip = async () => {
-    if (!imageSrc || !sourceImgRef.current) {
-      showToast('Please upload your logo image first before downloading the icon pack.', 'warning');
+    if (!hasGeneratedPack || !sourceImgRef.current) {
+      showToast('Please upload a logo and enter a valid background color before downloading.', 'warning');
       return;
     }
     setGeneratingZip(true);
@@ -220,12 +277,7 @@ export default function FaviconGenerator() {
         c.height = spec.size;
         const ctx = c.getContext('2d');
         if (ctx && sourceImgRef.current) {
-          if (bgColor) {
-            ctx.fillStyle = bgColor;
-            ctx.fillRect(0, 0, spec.size, spec.size);
-          }
-          const p = (spec.size * paddingPercent) / 100;
-          ctx.drawImage(sourceImgRef.current, p, p, spec.size - p * 2, spec.size - p * 2);
+          drawFittedImage(ctx, sourceImgRef.current, spec.size, fitMode, paddingPercent, bgColor);
 
           if (spec.size === 16 && ctx16) ctx16.drawImage(c, 0, 0);
           if (spec.size === 32 && ctx32) ctx32.drawImage(c, 0, 0);
@@ -242,14 +294,16 @@ export default function FaviconGenerator() {
 
       zip.file('site.webmanifest', webManifestJson);
 
+      const safeTitle = escapeHtml(appName.trim() || 'Website');
+      const escapedSnippet = escapeHtml(htmlSnippet);
       zip.file('README-INTEGRATION.html', `<!DOCTYPE html>
 <html>
-<head><title>SamaXon Favicon Suite Instructions</title></head>
+<head><meta charset="utf-8"><title>${safeTitle} — Favicon Setup Instructions</title></head>
 <body style="font-family: sans-serif; padding: 20px;">
-  <h2>Installation Guide</h2>
-  <p>1. Copy all generated icon files and <code>site.webmanifest</code> into your website's root directory (or your <code>public/</code> folder).</p>
-  <p>2. Paste the following HTML tags inside the <code>&lt;head&gt;</code> of your pages:</p>
-  <pre style="background: #222; color: #fff; padding: 15px; border-radius: 8px;">${htmlSnippet}</pre>
+  <h2>Installation Guide for ${safeTitle}</h2>
+  <p>1. Copy all generated icon files and <code>site.webmanifest</code> into your website's folder matching <code>${escapeHtml(normalizedPath)}</code> (commonly your <code>public/</code> folder).</p>
+  <p>2. Paste these HTML tags inside the <code>&lt;head&gt;</code> of your pages:</p>
+  <pre style="background: #171A24; color: #fff; padding: 15px; border-radius: 8px; overflow-x: auto;">${escapedSnippet}</pre>
 </body>
 </html>`);
 
@@ -262,7 +316,7 @@ export default function FaviconGenerator() {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('ZIP generation error:', err);
-      showToast('Error generating icon package.', 'error');
+      showToast('Could not generate the icon ZIP package. Please try again.', 'error');
     } finally {
       setGeneratingZip(false);
     }
@@ -272,11 +326,11 @@ export default function FaviconGenerator() {
     <div className="space-y-8 text-left" id="favicon-generator">
       <ToolHeader
         title="Favicon & App Icon Suite Generator"
-        description="Generate website favicons, Apple touch icons, Android icons, manifest.json, and ready HTML tags from your uploaded square logo."
+        description="Generate website favicons (.ico and PNG), Apple touch icons, Android icons, site.webmanifest, and ready HTML tags from your uploaded logo."
         icon={Smartphone}
         categoryName="Branding & Identity"
         categorySlug="branding-identity"
-        badgeText="100% IN-BROWSER · COMPLETE ASSET SUITE"
+        badgeText="RUNS IN BROWSER · FILES NOT UPLOADED"
       />
 
       {/* Main Grid Workspace */}
@@ -286,7 +340,7 @@ export default function FaviconGenerator() {
           <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
               <Sliders className="w-4 h-4 text-[#6355E8]" />
-              Icon Source & Config
+              Icon Source & Settings
             </h3>
             <UploadButton onFileSelect={handleFileUpload} accept="image/*" label="Upload Artwork" />
           </div>
@@ -300,8 +354,12 @@ export default function FaviconGenerator() {
                 type="text"
                 value={appName}
                 onChange={(e) => setAppName(e.target.value)}
+                placeholder="e.g. Your Brand Name"
                 className="w-full px-3.5 py-2.5 soft-input rounded-xl text-xs font-mono text-[#171A24]"
               />
+              <span className="text-[11px] font-sans text-[#8C95A6] block">
+                Special characters like &lt;, &gt;, and &amp; are automatically escaped in the HTML instructions.
+              </span>
             </div>
 
             {/* Base Path */}
@@ -315,15 +373,30 @@ export default function FaviconGenerator() {
                 placeholder="/"
                 className="w-full px-3.5 py-2.5 soft-input rounded-xl text-xs font-mono text-[#171A24]"
               />
-              <span className="text-[10px] font-mono text-[#8C95A6]">e.g. / or /assets/icons/</span>
+              <span className="text-[11px] font-sans text-[#8C95A6] block">
+                {pathWasAdjusted
+                  ? `Formatted URL path: ${normalizedPath}`
+                  : 'For example: / or /assets/icons/'}
+              </span>
             </div>
 
             {/* Background Color */}
-            <CustomColorPicker
-              label="Icon Background Color"
-              value={bgColor}
-              onChange={setBgColor}
-            />
+            <div className="space-y-1.5">
+              <CustomColorPicker
+                label="Icon Background / Theme Color"
+                value={bgColor}
+                onChange={setBgColor}
+                placeholder="#ffffff"
+                allowTransparent
+                onInvalidChange={(invalid) => setBgColorInvalid(invalid)}
+              />
+              {bgColorInvalid && (
+                <p className="text-xs text-rose-700 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  Enter a valid hex color (like #ffffff or #171a24) or type &quot;transparent&quot;.
+                </p>
+              )}
+            </div>
 
             {/* Fit Mode */}
             <div className="space-y-1.5">
@@ -363,24 +436,24 @@ export default function FaviconGenerator() {
 
         {/* Right Column: Previews & Download */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Real Live Device Simulation Previews */}
+          {/* Live Device Previews */}
           <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7EE] pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
                 <Eye className="w-4 h-4 text-[#6355E8]" />
-                Live In-Context Simulation
+                Icon Previews
               </span>
               <DownloadButton
                 onDownload={handleDownloadZip}
                 loading={generatingZip}
-                disabled={!imageSrc}
-                label={imageSrc ? 'Download ZIP Suite' : 'Upload Logo First'}
+                disabled={!hasGeneratedPack}
+                label={!imageSrc ? 'Upload Logo First' : bgColorInvalid ? 'Fix Color First' : 'Download ZIP Pack'}
               />
             </div>
 
             {!imageSrc && (
               <div className="p-3.5 rounded-xl bg-[#F6F7FA] border border-[#E3E7EE] text-xs text-[#5B6475]">
-                Upload a PNG, JPG, or SVG logo on the left to preview and download your favicon pack.
+                Upload a PNG, JPG, or SVG logo on the left to preview your icons, unlock the HTML tags, and download the ZIP pack.
               </div>
             )}
 
@@ -394,13 +467,13 @@ export default function FaviconGenerator() {
             <div className="space-y-2">
               <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Desktop Browser Tab</span>
               <div className="bg-[#E9ECF1] p-2.5 rounded-2xl border border-[#DDE2EA] shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]">
-                <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-xs border border-[#E3E7EE] max-w-xs">
+                <div className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-xs border border-[#E3E7EE] max-w-full">
                   {generatedBlobs['favicon-16x16.png'] ? (
-                    <img src={generatedBlobs['favicon-16x16.png']} alt="Tab Favicon" className="w-4 h-4 rounded-xs" />
+                    <img src={generatedBlobs['favicon-16x16.png']} alt="Tab Favicon" className="w-4 h-4 rounded-xs shrink-0" />
                   ) : (
-                    <div className="w-4 h-4 bg-[#E3E7EE] rounded-xs" />
+                    <div className="w-4 h-4 bg-[#E3E7EE] rounded-xs shrink-0" />
                   )}
-                  <span className="text-xs font-sans font-bold text-[#171A24] truncate">
+                  <span className="text-xs font-sans font-bold text-[#171A24] break-words">
                     {appName || 'Your App Name'}
                   </span>
                 </div>
@@ -408,10 +481,10 @@ export default function FaviconGenerator() {
             </div>
 
             {/* Mobile Devices Mockup Grid */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Apple iOS Home Screen */}
               <div className="bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
-                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">iOS Touch Icon (180x180)</span>
+                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">iOS Touch Icon (180×180)</span>
                 <div className="w-16 h-16 rounded-[14px] overflow-hidden shadow-md border border-[#E3E7EE] my-2 bg-white">
                   {generatedBlobs['apple-touch-icon.png'] ? (
                     <img src={generatedBlobs['apple-touch-icon.png']} alt="iOS Icon" className="w-full h-full object-cover" />
@@ -419,12 +492,12 @@ export default function FaviconGenerator() {
                     <div className="w-full h-full bg-[#E9ECF1]" />
                   )}
                 </div>
-                <span className="text-xs font-sans font-bold text-[#171A24] truncate max-w-[100px]">{appName}</span>
+                <span className="text-xs font-sans font-bold text-[#171A24] break-words max-w-full">{appName || 'Your App'}</span>
               </div>
 
               {/* Android Chrome PWA Icon */}
               <div className="bg-[#F6F7FA] border border-[#E3E7EE] p-4 rounded-2xl space-y-2 text-center flex flex-col items-center">
-                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">Android PWA (192x192)</span>
+                <span className="text-[10px] font-mono text-[#8C95A6] uppercase">Android PWA (192×192)</span>
                 <div className="w-16 h-16 rounded-full overflow-hidden shadow-md border border-[#E3E7EE] my-2 bg-white">
                   {generatedBlobs['android-chrome-192x192.png'] ? (
                     <img src={generatedBlobs['android-chrome-192x192.png']} alt="Android Icon" className="w-full h-full object-cover" />
@@ -432,7 +505,7 @@ export default function FaviconGenerator() {
                     <div className="w-full h-full bg-[#E9ECF1]" />
                   )}
                 </div>
-                <span className="text-xs font-sans font-bold text-[#171A24] truncate max-w-[100px]">{appName}</span>
+                <span className="text-xs font-sans font-bold text-[#171A24] break-words max-w-full">{appName || 'Your App'}</span>
               </div>
             </div>
           </div>
@@ -441,13 +514,21 @@ export default function FaviconGenerator() {
           <div className="soft-card-elevated p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
-                Required HTML &lt;head&gt; Code
+                HTML &lt;head&gt; Tags (with site.webmanifest)
               </span>
-              <CopyButton textToCopy={htmlSnippet} label="Copy HTML" />
+              <CopyButton textToCopy={htmlSnippet} label="Copy HTML" disabled={!hasGeneratedPack} />
             </div>
-            <pre className="p-3.5 bg-[#E9ECF1] border border-[#DDE2EA] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]" data-lenis-prevent>
-              {htmlSnippet}
-            </pre>
+            {hasGeneratedPack ? (
+              <pre className="p-3.5 bg-[#E9ECF1] border border-[#DDE2EA] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed shadow-[inset_0_2px_4px_rgba(23,26,36,0.05)]" data-lenis-prevent>
+                {htmlSnippet}
+              </pre>
+            ) : (
+              <p className="text-xs text-[#5B6475] bg-[#F6F7FA] border border-[#E3E7EE] rounded-xl p-4">
+                {!imageSrc
+                  ? 'Upload your logo first to generate the icon files and unlock the matching HTML tags.'
+                  : 'Enter a valid background color to generate the HTML tags.'}
+              </p>
+            )}
           </div>
         </div>
       </div>

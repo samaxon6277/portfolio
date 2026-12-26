@@ -136,8 +136,11 @@ interface SeoAuditReport {
   technicalSignals: {
     isHttps: boolean;
     hasRobotsTxt: boolean;
+    robotsUrl?: string;
     hasSitemapXml: boolean;
+    sitemapUrl?: string;
     hasHreflang: boolean;
+    hreflangLanguages?: string[];
     compression: string;
     cacheControl: string;
     server: string;
@@ -221,7 +224,14 @@ export default function WebsiteSeoAudit() {
   const handleAudit = async (e: React.FormEvent, targetOverride?: string) => {
     if (e) e.preventDefault();
     const target = (targetOverride ?? url).trim();
-    if (!target) return;
+    if (!target) {
+      setError('Please enter a website address to check (for example, example.com).');
+      return;
+    }
+    if (/\s/.test(target) || !target.includes('.')) {
+      setError('That web address does not look valid. Please enter a full domain like example.com.');
+      return;
+    }
 
     if (targetOverride) setUrl(targetOverride);
 
@@ -356,21 +366,24 @@ export default function WebsiteSeoAudit() {
             Comprehensive Website SEO Audit &amp; SERP Simulator
           </h2>
           <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Inspect on-page meta tags, H1–H6 hierarchy, keyword density, robots.txt, sitemap.xml, JSON-LD Schema.org
-            rich snippets, and live Google Search result previews.
+            Check page titles, descriptions, headings, keyword focus, robots.txt, sitemap.xml, structured data, and a
+            simulated search result preview — based on the page HTML as served before JavaScript runs.
           </p>
 
-          <form onSubmit={(e) => handleAudit(e)} className="pt-3 flex flex-col sm:flex-row gap-3">
+          <form onSubmit={(e) => handleAudit(e)} noValidate className="pt-3 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-grow">
               <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="seo-audit-url-input"
                 type="text"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  if (error) setError('');
+                }}
                 placeholder="Enter website domain or page URL (e.g. samaxon.site)"
                 className="soft-input w-full pl-12 pr-4 py-4 text-sm sm:text-base font-medium"
-                required
+                aria-label="Website URL to check"
               />
             </div>
             <button
@@ -394,11 +407,11 @@ export default function WebsiteSeoAudit() {
           </form>
 
           {/* Sample Domain Triggers */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-[#8C95A6]">
-            <span className="font-mono uppercase tracking-wider text-[10px] font-semibold">
-              Try Sample Domain:
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-[#6B7280]">
+            <span className="text-[11px] font-semibold">
+              Try a sample (public homepage):
             </span>
-            {['samaxon.site', 'stripe.com', 'vercel.com', 'shopify.com'].map((domain) => (
+            {['samaxon.site', 'example.com'].map((domain) => (
               <button
                 key={domain}
                 type="button"
@@ -626,12 +639,12 @@ export default function WebsiteSeoAudit() {
                       <span className="text-xs font-bold uppercase tracking-wider text-[#5B6475]">Title Tag</span>
                       <span
                         className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${
-                          data.metadata.titleLength >= 30 && data.metadata.titleLength <= 65
+                          data.metadata.titleLength >= 30 && data.metadata.titleLength <= 60
                             ? 'bg-[#10B981]/10 text-[#059669]'
                             : 'bg-[#F59E0B]/10 text-[#D97706]'
                         }`}
                       >
-                        {data.metadata.titleLength} chars (Ideal: 50–60)
+                        {data.metadata.titleLength} chars (Target: 30–60)
                       </span>
                     </div>
                     <p className="text-sm font-semibold text-[#171A24] break-words">
@@ -647,13 +660,13 @@ export default function WebsiteSeoAudit() {
                       </span>
                       <span
                         className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full ${
-                          data.metadata.metaDescriptionLength >= 110 &&
-                          data.metadata.metaDescriptionLength <= 165
+                          data.metadata.metaDescriptionLength >= 120 &&
+                          data.metadata.metaDescriptionLength <= 160
                             ? 'bg-[#10B981]/10 text-[#059669]'
                             : 'bg-[#F59E0B]/10 text-[#D97706]'
                         }`}
                       >
-                        {data.metadata.metaDescriptionLength} chars (Ideal: 120–160)
+                        {data.metadata.metaDescriptionLength} chars (Target: 120–160)
                       </span>
                     </div>
                     <p className="text-xs text-[#5B6475] leading-relaxed break-words">
@@ -707,10 +720,13 @@ export default function WebsiteSeoAudit() {
                     <BookOpen className="w-4 h-4 text-[#6355E8]" />
                     <span>Top Extracted Keywords &amp; Density</span>
                   </h4>
-                  <span className="text-xs font-mono text-[#8C95A6]">
-                    {data.contentMetrics.wordCount} total words
+                  <span className="text-xs font-mono text-[#6B7280]">
+                    {data.contentMetrics.wordCount} words in initial HTML
                   </span>
                 </div>
+                <p className="text-[11px] text-[#6B7280] bg-[#F4F6FA] border border-slate-900/[0.06] rounded-xl px-3 py-2">
+                  Note: Counts and headings are measured from the page&apos;s HTML as served by the server, before JavaScript runs. Interactive sites built with React/Next.js may show more text and headings in a real browser.
+                </p>
 
                 {data.contentMetrics.topKeywords.length > 0 ? (
                   <div className="space-y-2.5">
@@ -774,10 +790,10 @@ export default function WebsiteSeoAudit() {
                   <div>
                     <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
                       <Eye className="w-4 h-4 text-[#6355E8]" />
-                      <span>Live Google Search Result (SERP) Simulator</span>
+                      <span>Search Result Preview (Simulator)</span>
                     </h4>
                     <p className="text-xs text-[#5B6475]">
-                      Preview how your page appears to users searching on Google Desktop and Mobile.
+                      Simulated preview of how your title and description may look in search results. Search engines may rewrite or shorten snippets.
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 bg-[#E9ECF1] p-1.5 rounded-2xl">
@@ -1059,12 +1075,12 @@ export default function WebsiteSeoAudit() {
                     {
                       label: 'robots.txt File',
                       status: data.technicalSignals.hasRobotsTxt,
-                      val: data.technicalSignals.hasRobotsTxt ? 'Found (/robots.txt)' : 'Missing',
+                      val: data.technicalSignals.hasRobotsTxt ? `Found (${data.technicalSignals.robotsUrl || '/robots.txt'})` : 'Not found (HTTP 404/unreachable)',
                     },
                     {
                       label: 'XML Sitemap',
                       status: data.technicalSignals.hasSitemapXml,
-                      val: data.technicalSignals.hasSitemapXml ? 'Found (/sitemap.xml)' : 'Not Detected',
+                      val: data.technicalSignals.hasSitemapXml ? `Found (${data.technicalSignals.sitemapUrl || '/sitemap.xml'})` : 'Not found at /sitemap.xml',
                     },
                     {
                       label: 'HSTS Security Header',
@@ -1072,13 +1088,17 @@ export default function WebsiteSeoAudit() {
                       val: data.technicalSignals.hasHsts ? 'Enabled' : 'Not Set',
                     },
                     {
-                      label: 'Hreflang International Tags',
+                      label: 'Language Alternates (hreflang)',
                       status: data.technicalSignals.hasHreflang,
-                      val: data.technicalSignals.hasHreflang ? 'Present' : 'None',
+                      val: data.technicalSignals.hasHreflang
+                        ? (data.technicalSignals.hreflangLanguages && data.technicalSignals.hreflangLanguages.length > 0
+                            ? data.technicalSignals.hreflangLanguages.join(', ')
+                            : 'Present')
+                        : 'None found',
                     },
                     {
                       label: 'HTTP Compression',
-                      status: data.technicalSignals.compression !== 'Uncompressed',
+                      status: data.technicalSignals.compression !== 'Not compressed' && data.technicalSignals.compression !== 'none',
                       val: data.technicalSignals.compression,
                     },
                   ].map((item) => (

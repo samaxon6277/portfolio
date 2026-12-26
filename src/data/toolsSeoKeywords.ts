@@ -6,7 +6,7 @@
  * - High-Volume Core Keywords
  * - Long-tail Search Queries
  * - Transactional & Commercial Intent Keywords
- * - Official Document & Exam Specifications (UPSC, SSC, Passport, Visa, Govt Forms)
+ * - Document & Exam Size Reference Terms (UPSC, SSC, Passport, Visa)
  * - Hinglish & Vernacular Indian Search Terms
  * - Schema.org SoftwareApplication, WebApplication, FAQPage & HowTo Rich Snippets
  */
@@ -115,8 +115,8 @@ const ANALYZER_SEO: ToolSeoDefinition = {
       answer: 'Our Website Analyzer conducts an exhaustive, real-time audit of any URL: HTTP/HTTPS security headers, SSL certificate integrity, full subpage crawling, Core Web Vitals latency, missing meta tags, image alt accessibility, and keyword density.'
     },
     {
-      question: 'Is the website audit 100% free with no sign-up required?',
-      answer: 'Yes. You can test any domain instantly without entering an email, credit card, or creating an account. You receive an immediate technical health report and remediation roadmap.'
+      question: 'Is the website audit free with no sign-up required?',
+      answer: 'Yes. You can test any public web address without entering an email, credit card, or creating an account.'
     },
     {
       question: 'Does the crawler check multiple subpages or only the homepage?',
@@ -138,15 +138,15 @@ const COMPRESSOR_SEO: ToolSeoDefinition = {
   urlPath: '/tools/compressor',
   alternativePaths: ['/image-compressor', '/photo-compressor'],
   pageTitle: 'Free Photo Compressor (Reduce Size to 20KB, 50KB, 100KB) | SamaXon Tools',
-  metaDescription: 'Compress JPG, PNG, WEBP images down to exact KB targets without losing quality. Zero server uploads, 100% private in-browser compression for official government exams, UPSC, SSC, and web.',
+  metaDescription: 'Compress JPG, PNG, WebP, and AVIF images in your browser toward a target KB size or quality level. Files stay on your device during processing.',
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Target specific file size in KB (<20KB, <50KB, <100KB, <200KB)',
-    '100% Client-side privacy: photos never leave your device',
-    'Interactive split-screen side-by-side quality comparison',
-    'Batch compression with 1-click ZIP export',
-    'Supports JPEG, PNG, WEBP, AVIF with custom quality sliders'
+    'Target maximum file size in KB (20KB, 50KB, 100KB, 200KB, or custom)',
+    'Files stay in your browser during compression',
+    'Interactive side-by-side quality comparison',
+    'Batch compression (up to 25 MB per batch) with ZIP export',
+    'Supports JPG, PNG, WebP, and AVIF with custom quality sliders'
   ],
   topMetaKeywords: 'compress image to 20kb, photo compressor online free, reduce image size in kb, compress jpeg to 50kb, image size reducer for ssc form, compress photo for upsc exam, compress png without losing quality, best online photo compressor',
   totalKeywordsCount: 1180,
@@ -172,9 +172,9 @@ const COMPRESSOR_SEO: ToolSeoDefinition = {
     {
       category: 'Web & Developer Optimization',
       keywords: [
-        'compress png without losing transparency', 'lossless image compressor online', 'bulk image compressor free',
-        'optimize images for website speed', 'reduce image payload for web', 'tinypng alternative free unlimited',
-        'compress webp images online', 'client side image compression tool', 'zero upload photo compressor'
+        'compress png without losing transparency', 'browser image compressor online', 'bulk image compressor free',
+        'optimize images for website speed', 'reduce image file size for web', 'tinypng alternative free',
+        'compress webp images online', 'client side image compression tool', 'in-browser photo compressor'
       ]
     },
     {
@@ -189,7 +189,7 @@ const COMPRESSOR_SEO: ToolSeoDefinition = {
   faq: [
     {
       question: 'Will my uploaded photos be stored on your servers?',
-      answer: 'No. The SamaXon Photo Compressor operates 100% inside your web browser using HTML5 Canvas and WebAssembly. Your photos never leave your device, ensuring complete privacy.'
+      answer: 'No. The SamaXon Photo Compressor runs inside your web browser. Your photos are not uploaded to our servers during compression.'
     },
     {
       question: 'How do I compress a photo to exactly 20KB or 50KB for online forms?',
@@ -206,19 +206,19 @@ const COMPRESSOR_SEO: ToolSeoDefinition = {
 // 3. PHOTO RESIZER & PASSPORT / VISA / DPI TOOL
 const RESIZER_SEO: ToolSeoDefinition = {
   id: 'resizer',
-  name: 'Photo Resizer & Transformer (Passport, Visa & 300 DPI)',
+  name: 'Photo Resizer & Transformer (Pixels, cm, mm & Inches)',
   shortName: 'Photo Resizer',
   urlPath: '/tools/resizer',
   alternativePaths: ['/photo-resizer', '/image-resizer'],
-  pageTitle: 'Free Photo Resizer (Passport 3.5x4.5 cm, US Visa 2x2, 300 DPI) | SamaXon Tools',
-  metaDescription: 'Resize photos by exact pixels, cm, mm, or inches with 300 DPI print quality. Official presets for Indian Passport (3.5x4.5cm), US Visa (2x2 inch), SSC/UPSC signature, and Schengen visa.',
+  pageTitle: 'Free Photo Resizer (Pixels, cm, mm, Inches & Presets) | SamaXon Tools',
+  metaDescription: 'Resize JPG, PNG, WebP, and AVIF photos by exact pixels, cm, mm, or inches with common passport, visa, and application dimension presets. Always confirm final portal rules before submitting.',
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Official Passport & Visa standards: Indian Passport, US Visa, Schengen, UK, Canada',
+    'Common passport and visa size presets (confirm background and framing rules with the portal)',
     'Unit switching: Pixels, Centimeters (cm), Millimeters (mm), and Inches',
-    '300 DPI high-resolution print density calibration',
-    'Signature resizer for banking & government recruitment exams (140x60px, 200x230px)',
+    'DPI-based pixel dimension calculation for print layouts',
+    'Common exam signature dimension presets (e.g. 140×60 px, 200×230 px)',
     'Aspect ratio lock and custom crop framing'
   ],
   topMetaKeywords: 'passport photo size maker online, photo resizer 3.5 x 4.5 cm, 300 dpi photo converter, visa photo resizer online, resize image to 200x230 pixels, signature resizer online, resize photo for online form, passport photo cropper free',
@@ -262,11 +262,11 @@ const RESIZER_SEO: ToolSeoDefinition = {
   faq: [
     {
       question: 'What are the dimensions for Indian passport size photo?',
-      answer: 'Standard Indian passport photo dimensions are 3.5 cm in width by 4.5 cm in height (35 mm x 45 mm) at 300 DPI resolution, with light background and 70-80% face coverage.'
+      answer: 'Common Indian passport photo dimensions are 3.5 cm × 4.5 cm (35 mm × 45 mm). Always verify current background, framing, and file-size rules on the official portal before submitting.'
     },
     {
-      question: 'How do I resize an exam signature to 140x60 or 200x230 pixels?',
-      answer: 'Select the "Official Presets" dropdown in the resizer tool, click "Recruitment Signature (140x60)" or "Banking Signature (200x230)", and download with aspect-ratio perfection.'
+      question: 'How do I resize an exam signature to 140×60 or 200×230 pixels?',
+      answer: 'Select a dimension preset in the resizer tool or enter your required pixel width and height, adjust framing, and download your resized image.'
     }
   ],
   howToSteps: [
@@ -284,15 +284,15 @@ const CONVERTER_SEO: ToolSeoDefinition = {
   urlPath: '/tools/converter',
   alternativePaths: ['/image-converter', '/photo-converter'],
   pageTitle: 'Universal Batch Image Converter (PNG, JPG, WEBP, AVIF, ICO) | SamaXon Tools',
-  metaDescription: 'Convert between PNG, JPG, WEBP, AVIF, BMP, GIF, and ICO favicon formats instantly. Fast multi-file batch processing with zero server uploads and 1-click ZIP export.',
+  metaDescription: 'Convert images in your browser between JPG, PNG, WebP, BMP, ICO, and SVG inputs. Supports batch conversion with ZIP export. Note: JPG and WebP lossy settings reduce quality to save space.',
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Convert to WEBP, PNG, JPG, AVIF, ICO, BMP, and GIF',
-    'Batch convert dozens of files simultaneously with ZIP packaging',
-    'Generate 16x16, 32x32, 48x48 multi-resolution ICO favicons',
-    'Preserve alpha transparency in PNG and WEBP outputs',
-    '100% private in-browser canvas conversion'
+    'Output formats: PNG, JPG, WebP, BMP, and ICO',
+    'Batch convert multiple files with ZIP packaging',
+    'Generate multi-resolution ICO favicons',
+    'Preserve transparency in PNG and WebP outputs',
+    'Files stay in your browser during conversion'
   ],
   topMetaKeywords: 'webp to png converter, heic to jpg converter free, png to jpg converter online, svg to png converter, png to ico converter 32x32, avif to jpg online, batch image converter free, convert apple photo to jpeg',
   totalKeywordsCount: 1100,
@@ -415,20 +415,18 @@ const CALCULATOR_SEO: ToolSeoDefinition = {
 // 6. AI BACKGROUND REMOVER STUDIO
 const BG_REMOVER_SEO: ToolSeoDefinition = {
   id: 'bg-remover',
-  name: 'AI Background Remover Studio (Zero Server Uploads)',
+  name: 'AI Background Remover Studio (Currently Under Maintenance)',
   shortName: 'Background Remover',
   urlPath: '/tools/bg-remover',
   alternativePaths: ['/background-remover', '/bg-remover'],
-  pageTitle: 'Free AI Background Remover Studio (Transparent PNG, No Watermark) | SamaXon Tools',
-  metaDescription: 'Remove image backgrounds 100% free with zero watermarks and zero server uploads. Clean edge isolation for portraits, e-commerce products, logos, and passport white backgrounds.',
+  pageTitle: 'AI Background Remover Studio (Maintenance) | SamaXon Tools',
+  metaDescription: 'Remove image backgrounds for portraits, products, and logos. Currently paused for maintenance while the processing service is configured.',
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Neural edge detection and smart color matting in-browser',
-    'One-click Transparent PNG export',
-    'Custom background replacements: Pure White, Studio Colors, or Custom Photo',
-    'Fine-tune manual brush with Erase and Restore controls',
-    '100% Private: no images sent to cloud servers'
+    'Transparent PNG background removal (when enabled)',
+    'Background replacement options for white and solid colors',
+    'Currently paused for maintenance'
   ],
   topMetaKeywords: 'remove background free online, transparent background maker, bg remover hd no watermark, cutout photo online free, white background photo maker for passport, product photo background remover, photo ka background kaise hataye',
   totalKeywordsCount: 1150,
@@ -462,12 +460,12 @@ const BG_REMOVER_SEO: ToolSeoDefinition = {
   ],
   faq: [
     {
-      question: 'Is there any watermark on the exported photos?',
-      answer: 'No. SamaXon Background Remover is 100% watermark-free. You get clean, full-resolution transparent PNG files.'
+      question: 'Is this tool currently available?',
+      answer: 'This tool is currently paused for maintenance until the required processing service is enabled.'
     },
     {
-      question: 'Does this tool upload my personal photos to any remote server?',
-      answer: 'Never. All edge segmentation runs directly inside your device browser using client-side WebAssembly, ensuring complete privacy.'
+      question: 'Where are images processed when this tool is enabled?',
+      answer: 'When enabled, images are sent securely through our server to the configured background removal service and are not stored by SamaXon.'
     }
   ],
   howToSteps: [
@@ -480,20 +478,18 @@ const BG_REMOVER_SEO: ToolSeoDefinition = {
 // 7. AI IMAGE 4K UPSCALER
 const UPSCALER_SEO: ToolSeoDefinition = {
   id: 'upscaler',
-  name: 'AI Image 4K Upscaler & Super-Resolution Enhancer',
+  name: 'AI Image Upscaler (Currently Under Maintenance)',
   shortName: 'Image Upscaler',
   urlPath: '/tools/upscaler',
   alternativePaths: ['/image-upscaler', '/4k-upscaler'],
-  pageTitle: 'Free AI Image 4K Upscaler & Super-Resolution Enhancer | SamaXon Tools',
-  metaDescription: 'Upscale low-resolution photos to 2x, 4x, and Ultra HD 4K without blur. In-browser GPU acceleration, unsharp masking, and edge clarity restoration for old photos and anime art.',
+  pageTitle: 'AI Image Upscaler (Maintenance) | SamaXon Tools',
+  metaDescription: 'Enlarge low-resolution photos with AI super-resolution. Currently paused for maintenance while the processing service is configured.',
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Upscale 2x and 4x up to 4K Ultra High-Definition',
-    'Smart edge-preserving bicubic and Lanczos super-resolution',
-    'Detail sharpening and noise reduction sliders',
-    'Restore clarity to vintage, pixelated, or compressed photos',
-    '100% private in-browser canvas execution'
+    'Upscale photos to higher resolution (when enabled)',
+    'Before-and-after comparison view',
+    'Currently paused for maintenance'
   ],
   topMetaKeywords: 'upscale image 4k free, enhance photo quality online, unblur image free online, ai image resolution enhancer, fix pixelated photo online, enlarge image without losing quality, hd photo converter online, purani photo saaf karne wala tool',
   totalKeywordsCount: 1120,
@@ -532,20 +528,18 @@ const UPSCALER_SEO: ToolSeoDefinition = {
 // 8. RASTER TO SVG VECTORIZER
 const VECTORIZER_SEO: ToolSeoDefinition = {
   id: 'vectorizer',
-  name: 'Raster to SVG Vectorizer (Lossless Infinite Scale)',
+  name: 'Raster to SVG Vectorizer (Currently Under Maintenance)',
   shortName: 'SVG Vectorizer',
   urlPath: '/tools/vectorizer',
   alternativePaths: ['/svg-converter', '/vectorizer'],
-  pageTitle: 'Free Raster to Scalable Vector SVG Converter | SamaXon Tools',
-  metaDescription: 'Convert PNG and JPG logos, illustrations, icons, and sketches into scalable SVG vectors. Trace clean bezier curves for Cricut cutters, laser cutting, and responsive web graphics.',
+  pageTitle: 'Raster to SVG Vectorizer (Maintenance) | SamaXon Tools',
+  metaDescription: 'Convert PNG and JPG logos and icons into scalable SVG vector files. Currently paused for maintenance while the processing service is configured.',
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Vectorize PNG/JPG into infinitely scalable SVG paths',
-    'Optimized for Cricut, Silhouette, CNC laser cutting, and embroidery',
-    'Custom threshold, color quantization, and curve smoothing controls',
-    'Instant SVG code copy and .svg file download',
-    'Runs 100% in-browser with zero uploads'
+    'Convert raster logos and icons into SVG paths (when enabled)',
+    'SVG preview and file download',
+    'Currently paused for maintenance'
   ],
   topMetaKeywords: 'convert jpg to svg vector online, png to svg converter free, vectorize logo online free, raster to vector converter, convert image to vector svg for cricut, high quality svg trace online, vectorize icon free, logo ko svg me convert kare',
   totalKeywordsCount: 1080,
@@ -583,20 +577,20 @@ const VECTORIZER_SEO: ToolSeoDefinition = {
 // 9. PDF REDUCER & DIGITAL SIGNER
 const PDF_TOOL_SEO: ToolSeoDefinition = {
   id: 'pdf-tool',
-  name: 'PDF Reducer & Verified Digital Signer (Unlimited MB)',
-  shortName: 'PDF Signer & Reducer',
+  name: 'PDF Reducer & Signature Stamp',
+  shortName: 'PDF Reducer & Signature Stamp',
   urlPath: '/tools/pdf-tool',
   alternativePaths: ['/pdf-compressor', '/pdf-signer'],
-  pageTitle: 'Free PDF Reducer & Verified Digital Signer (Unlimited MB) | SamaXon Tools',
-  metaDescription: 'Shrink heavy PDF documents to government specs (<100KB, <500KB) and affix legally compliant digital signatures with drag-and-drop placement. 100% private in-browser, no upload limits.',
+  pageTitle: 'Free PDF Reducer & Signature Stamp | SamaXon Tools',
+  metaDescription: 'Reduce PDF file size and place a visual signature stamp on PDF pages in your browser (up to 50 MB). Note: places a visual signature image, not a certificate-based cryptographic digital signature.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Compress heavy multi-page PDFs to under 100KB, 200KB, or 500KB',
-    'Draw, type, or upload custom official digital signatures',
-    'Interactive drag-and-drop signature positioning and page navigation',
-    'No file size caps and zero watermark insertions',
-    '100% Client-side privacy: PDFs never leave your machine'
+    'Reduce PDF file size with browser-based compression',
+    'Draw, type, or upload a visual signature stamp',
+    'Drag-and-drop signature placement across PDF pages',
+    'Supports PDFs up to 50 MB without added watermarks',
+    'Files stay in your browser during processing'
   ],
   topMetaKeywords: 'compress pdf to 100kb online free, reduce pdf size without losing quality, sign pdf document free online without watermark, add digital signature to pdf online, merge pdf free, resize pdf file to 200kb for government upload, pdf file ka size kam kaise kare',
   totalKeywordsCount: 1190,
@@ -630,18 +624,18 @@ const PDF_TOOL_SEO: ToolSeoDefinition = {
   ],
   faq: [
     {
-      question: 'Is it safe to sign sensitive confidential PDFs with this tool?',
-      answer: 'Yes, 100% safe. SamaXon PDF Tool processes documents locally inside your browser memory. Your contracts, bank statements, and signatures are never uploaded to any cloud server.'
+      question: 'Are my PDFs uploaded to a server?',
+      answer: 'No. PDF reduction and signature stamping run inside your browser memory, so your files are not uploaded to our servers.'
     },
     {
-      question: 'How do I compress a PDF to under 100KB or 200KB for government portals?',
-      answer: 'Upload your document, choose the "Government Spec (<100KB or <200KB)" preset, and download your compacted document.'
+      question: 'Is this a cryptographic digital signature?',
+      answer: 'No. It places a visual signature image stamp on the PDF page, not a certificate-based digital signature.'
     }
   ],
   howToSteps: [
-    { name: 'Upload PDF', text: 'Select any PDF document with no file size limit.' },
-    { name: 'Sign or Compress', text: 'Draw your signature and drag onto the page, or apply the compression slider.' },
-    { name: 'Download Signed PDF', text: 'Save your completed, watermarked-free PDF instantly.' }
+    { name: 'Upload PDF', text: 'Select a PDF document up to 50 MB.' },
+    { name: 'Stamp or Reduce', text: 'Place your visual signature stamp on the page, or switch to PDF Reducer to shrink file size.' },
+    { name: 'Download PDF', text: 'Save your updated PDF directly from your browser.' }
   ]
 };
 
@@ -652,20 +646,17 @@ const TOOLS_HUB_SEO: ToolSeoDefinition = {
   shortName: 'Tools',
   urlPath: '/tools',
   alternativePaths: ['/tools'],
-  pageTitle: 'Free Creator & Business Digital Tools Hub (Zero Uploads, 100% Private) | SamaXon Studio',
-  metaDescription: 'Explore our complete suite of 9+ free client-side utilities: Website Analyzer, Photo Compressor, Photo Resizer, Image Converter, Multi-Calculator, Background Remover, 4K Upscaler, Vectorizer, and PDF Signer.',
+  pageTitle: 'Free Web, SEO, PDF, Image & Business Tools | SamaXon Digital Solutions',
+  metaDescription: 'Explore SamaXon browser tools for website audits, speed checks, image compression and resizing, PDF editing, QR codes, invoices, and everyday business workflows.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Website Security, Bug, Speed & Multi-Page SEO Analyzer',
-    'Ultra-Fast Photo Compressor with custom KB targets',
-    'Official Passport, Visa & 300 DPI Photo Resizer',
-    'Universal Multi-Format Batch Image Converter',
-    'Loan EMI, GST, SIP, and Scientific Multi-Calculator',
-    'AI Background Remover with zero watermarks',
-    'AI Image 4K Super-Resolution Upscaler',
-    'Raster to Scalable Vector SVG Converter',
-    'PDF Reducer and Verified Drag-and-Drop Digital Signer'
+    'Website Health, SEO, and Launch Readiness checks',
+    'Live Website Speed Checker for mobile and desktop',
+    'Photo Compressor, Resizer, Batch Image Converter, and SVG Optimizer',
+    'PDF Tools, PDF Reducer & Signature Stamp, and PDF to Word Converter',
+    'QR Code Generator, WhatsApp Link Generator, and Invoice Generator',
+    'Password Generator, Word Counter, JSON Formatter, and UTM Campaign Builder'
   ],
   topMetaKeywords: 'free digital tools online, best online utilities website, client side tools no upload, privacy friendly tools, creator tools suite, free developer tools online, online image pdf tools without login, best free tools website in india, samaxon digital tools',
   totalKeywordsCount: 1500,
@@ -682,18 +673,18 @@ const TOOLS_HUB_SEO: ToolSeoDefinition = {
   ],
   faq: [
     {
-      question: 'Are all tools on SamaXon really 100% free forever?',
-      answer: 'Yes. All 9 utility tools are completely free to use with zero subscriptions, zero hidden fees, zero intrusive ads, and zero watermarks.'
+      question: 'Are these tools free to use?',
+      answer: 'Yes. The active tools in the SamaXon directory are free to use without sign-up.'
     },
     {
-      question: 'Why are client-side tools safer than traditional online converter websites?',
-      answer: 'Traditional websites upload your private photos, signatures, PDFs, and website data to unknown third-party cloud servers. SamaXon tools execute purely in your local browser sandbox using WebAssembly, meaning your data never leaves your computer or phone.'
+      question: 'Do tools send my files or URLs to a server?',
+      answer: 'File, image, PDF, and text tools run inside your browser so your files stay on your device. Tools that inspect a website address send that URL to our server to fetch the page.'
     }
   ],
   howToSteps: [
-    { name: 'Select Any Tool', text: 'Choose from image compression, resizing, background removal, website auditing, calculators, or PDF signing.' },
-    { name: 'Process Locally', text: 'Everything processes instantly inside your browser without queue delays.' },
-    { name: 'Download Clean Files', text: 'Export high-resolution files with zero watermarks.' }
+    { name: 'Select Any Tool', text: 'Browse by category or search for the tool you need.' },
+    { name: 'Run the Tool', text: 'Upload a file, enter text, or submit a public website URL depending on the tool.' },
+    { name: 'Download or Copy Results', text: 'Save your output files or copy reports and snippets right away.' }
   ]
 };
 
@@ -749,12 +740,12 @@ const WEBSITE_SEO_AUDIT_SEO: ToolSeoDefinition = {
       answer: 'It conducts a comprehensive on-page and technical audit: meta title & description lengths, Google SERP desktop/mobile previews, <h1>-<h3> document outline, OpenGraph social cards, image alt tags, canonical status, robots directives, and keyword density.'
     },
     {
-      question: 'Is this audit tool completely free to use?',
-      answer: 'Yes! You can run unlimited SEO audits on any public URL with zero sign-up, zero watermarks, and instant access to copyable fixes.'
+      question: 'Is this audit tool free to use?',
+      answer: 'Yes. You can run SEO audits on any public URL without creating an account and copy suggested fixes directly.'
     },
     {
-      question: 'How does the SERP preview help my rankings?',
-      answer: 'Google truncates titles over 60 characters and descriptions over 160 characters. Our live pixel-width simulator shows you exactly how your page appears in Google search results before Google crawls it.'
+      question: 'How does the search snippet preview help?',
+      answer: 'Search engines typically shorten titles over 60 characters and descriptions over 160 characters. The preview helps you check how your text may be trimmed in search results.'
     }
   ],
   howToSteps: [
@@ -772,17 +763,16 @@ const WEBSITE_SPEED_CHECKER_SEO: ToolSeoDefinition = {
   urlPath: '/tools/website-speed-checker',
   alternativePaths: ['/tools?tab=website-speed-checker'],
   pageTitle: 'Free Website Speed Checker & Core Web Vitals Test | SamaXon Tools',
-  metaDescription: 'Test website load speed, Time to First Byte (TTFB), Core Web Vitals (LCP, CLS, INP), compression status, payload weight, and CSS animation jank with actionable millisecond optimization savings.',
+  metaDescription: 'Measure real mobile and desktop website loading speed, Time to First Byte, Core Web Vitals (LCP, CLS, INP), and prioritized fixes with clear status labels.',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'High-Precision Server Response Time & TTFB Measurement in milliseconds',
-    'Core Web Vitals Lab Simulation (LCP, CLS, INP, FCP indicators)',
-    'Brotli & Gzip Data Compression Status and Bandwidth Savings Estimator',
-    'Render-Blocking Head Scripts & CSS Stylesheet Overhead Scanner',
-    'Image Dimensions & Cumulative Layout Shift (CLS) Risk Detector',
-    'CSS Animation & Layout Jank Diagnostic (CPU reflow vs GPU compositing)',
-    'Speed Comparison: Your Site vs Industry Average (1.8s) vs SamaXon Baseline (0.4s)'
+    'Live mobile and desktop performance scores measured on demand',
+    'Core Web Vitals timing (LCP, CLS, INP, FCP) with plain-language status labels',
+    'Server response time and transfer size breakdowns per device',
+    'Actionable speed recommendations prioritized by estimated time saved',
+    'Real-visitor experience metrics when available for the URL',
+    'Device selector before running tests and progress updates during checks'
   ],
   topMetaKeywords: 'website speed checker, test website speed online, free page speed test, ttfb checker online, core web vitals tester, check website load time, why is my website slow, compress html brotli check, render blocking scripts finder, cumulative layout shift test',
   totalKeywordsCount: 1380,
@@ -811,22 +801,22 @@ const WEBSITE_SPEED_CHECKER_SEO: ToolSeoDefinition = {
   ],
   faq: [
     {
-      question: 'What is Time to First Byte (TTFB) and why is it crucial?',
-      answer: 'TTFB measures how quickly a server responds to the initial network request. Google recommends a TTFB below 200–400ms. A slow TTFB delays all subsequent asset rendering and hurts SEO rankings.'
+      question: 'What is Time to First Byte (TTFB) and why does it matter?',
+      answer: 'TTFB measures how quickly a server sends back the first byte after a request. Faster initial responses help pages start loading sooner.'
     },
     {
-      question: 'How are Core Web Vitals calculated here?',
-      answer: 'Our diagnostic combines live server TTFB, render-blocking synchronous resources in <head>, uncompressed payloads, and images missing explicit width/height dimensions to simulate real-world LCP, CLS, and FCP performance.'
+      question: 'How are these speed scores measured?',
+      answer: 'SamaXon runs a live performance test for the URL you enter on mobile and desktop profiles, reporting measured timings, Core Web Vitals, and specific improvement opportunities.'
     },
     {
-      question: 'What is CSS animation layout jank?',
-      answer: 'Animating geometric properties like width, height, margin, or top triggers expensive continuous CPU browser reflows. High-performance sites use GPU-composited transforms and opacity.'
+      question: 'What is layout shift (CLS)?',
+      answer: 'Layout shift happens when visible text or buttons jump around as images or ads finish loading. Setting explicit width and height on images helps prevent sudden jumps.'
     }
   ],
   howToSteps: [
-    { name: 'Input Website URL', text: 'Enter any URL to test server responsiveness and asset weight.' },
-    { name: 'Execute Speed Test', text: 'Click "Test Performance" to measure real TTFB, payload size, and Core Web Vitals.' },
-    { name: 'Review Millisecond Savings', text: 'Inspect estimated millisecond reductions for enabling Brotli, deferring scripts, and fixing layout shifts.' }
+    { name: 'Input Website URL', text: 'Enter any public website address you want to test.' },
+    { name: 'Choose Device & Run Test', text: 'Select Mobile, Desktop, or Both and start the live speed check.' },
+    { name: 'Review Findings', text: 'Inspect your scores, status labels, and prioritized fixes.' }
   ]
 };
 
@@ -838,11 +828,11 @@ const WEBSITE_PROJECT_BRIEF_SEO: ToolSeoDefinition = {
   urlPath: '/tools/website-project-brief',
   alternativePaths: ['/tools?tab=website-project-brief'],
   pageTitle: 'Free AI Website Project Brief Generator | Professional Scope & Specs | SamaXon',
-  metaDescription: 'Generate an executive, SaaS-grade website project brief in seconds with AI. Outlines complete page sitemaps, technical stack, user journeys, key features, milestone schedules, and budget allocations.',
+  metaDescription: 'Create a structured website project brief from the details you enter and select—covering sitemap, recommended stack, features, and milestone timeline.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'AI-Powered Executive Brief Architecture powered by Gemini models',
+    'Structured brief builder using your entered goals and selections (optional AI polish when available)',
     'Tailored to 15+ Specialized Industries (Hospitality, SaaS, Healthcare, E-Commerce, Corporate)',
     'Complete Recommended Page Sitemap & Information Architecture Tree',
     'Technical Architecture & Stack Matrix (Frontend, Backend, Database, Cloud & Security)',
@@ -887,7 +877,7 @@ const WEBSITE_PROJECT_BRIEF_SEO: ToolSeoDefinition = {
   howToSteps: [
     { name: 'Select Industry & Project Goals', text: 'Choose your business type, primary conversion goal, and target audience.' },
     { name: 'Choose Key Features & Style', text: 'Select essential features (booking, bots, payments) and your preferred design aesthetic.' },
-    { name: 'Generate & Export Brief', text: 'Generate a complete, enterprise-ready project brief with sitemap, tech specs, and milestone timeline.' }
+    { name: 'Generate & Export Brief', text: 'Generate a structured project brief with sitemap, technical notes, and milestone timeline.' }
   ]
 };
 
@@ -933,7 +923,7 @@ const ROI_CALCULATOR_SEO: ToolSeoDefinition = {
   howToSteps: [
     { name: 'Enter Traffic & Revenue Metrics', text: 'Input your monthly visitors, current conversion rate, and average transaction value.' },
     { name: 'Review Growth Modeling', text: 'Inspect projected monthly revenue uplift and payback period.' },
-    { name: 'Export Executive Brief', text: 'Copy the executive financial summary to present to business stakeholders.' }
+    { name: 'Export Summary', text: 'Copy the ROI estimate summary to share with stakeholders.' }
   ]
 };
 
@@ -945,87 +935,86 @@ const QR_GENERATOR_SEO: ToolSeoDefinition = {
   urlPath: '/tools/qr-generator',
   alternativePaths: ['/tools/qr-code', '/tools?tab=qr-generator'],
   pageTitle: 'Free Custom Vector QR Code Generator with Logo | SVG & High-Res PNG | SamaXon Tools',
-  metaDescription: 'Create bespoke branded QR codes for URLs, WiFi networks, vCards, UPI payments, and SMS. Add embedded custom logos, gold gradients, corner styling, and export in crisp vector SVG and 1000px PNG.',
+  metaDescription: 'Create custom QR codes for URLs, Wi-Fi networks, vCards, phone, email, SMS, text, and calendar events. Add colors or a logo and export in SVG or PNG.',
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'URL, WiFi Network, Contact vCard, UPI Payment, and SMS payload generators',
+    'URL, Wi-Fi, Contact vCard, Phone, Email, Text, SMS, and Calendar QR codes',
     'Center brand logo embedding with high error correction (Level H)',
-    'Custom color palette (SamaXon Champagne-Gold, Onyx Black, Obsidian & Royal Navy)',
-    'Infinite resolution SVG vector code export and high-res PNG downloads',
-    '100% Client-Side generation with zero tracking or URL redirects'
+    'Custom color palette controls for foreground and background',
+    'SVG vector and high-resolution PNG downloads',
+    'Generated directly in your browser without tracking redirects'
   ],
-  topMetaKeywords: 'custom qr code generator, qr code with logo free, vector qr code svg, upi qr code generator, wifi qr code generator, luxury qr code generator',
+  topMetaKeywords: 'custom qr code generator, qr code with logo free, vector qr code svg, wifi qr code generator, vcard qr code generator, brand qr code maker',
   totalKeywordsCount: 920,
   keywordCategories: [
     {
       category: 'Branded QR Code Queries',
       keywords: [
-        'custom qr code generator with logo', 'free vector qr code svg', 'upi payment qr code generator',
+        'custom qr code generator with logo', 'free vector qr code svg',
         'wifi qr code creator online', 'vcard qr code generator free', 'high resolution qr code generator'
       ]
     }
   ],
   faq: [
     {
-      question: 'Do these QR codes ever expire or require subscriptions?',
-      answer: 'No. These are static, direct-payload QR codes with zero redirects or subscription lock-in. They work permanently.'
+      question: 'Do these QR codes expire or require subscriptions?',
+      answer: 'No. These are static QR codes that encode your content directly without redirect servers or subscriptions.'
     },
     {
-      question: 'Will scanning still work after embedding a company logo?',
-      answer: 'Yes. Our generator automatically applies Level H (30% redundancy) Reed-Solomon error correction, ensuring 100% reliable scanning even with center logos.'
+      question: 'Will scanning still work after embedding a logo?',
+      answer: 'The generator uses Level H (30% error correction) so QR codes remain resilient with a small center logo, though you should always test-scan your exported code before printing.'
     }
   ],
   howToSteps: [
-    { name: 'Select QR Type & Enter Content', text: 'Choose URL, WiFi, vCard, or UPI and fill in your details.' },
-    { name: 'Customize Palette & Logo', text: 'Select colors and optionally upload your company emblem.' },
-    { name: 'Download Vector Asset', text: 'Export in high-resolution PNG or infinite-scale SVG.' }
+    { name: 'Select QR Type & Enter Content', text: 'Choose URL, Wi-Fi, vCard, Phone, Email, Text, SMS, or Calendar and enter your own details.' },
+    { name: 'Customize Palette & Logo', text: 'Select colors and optionally upload your logo.' },
+    { name: 'Download QR Code', text: 'Export as PNG or SVG and test-scan before sharing or printing.' }
   ]
 };
 
 // 14. AI BUSINESS & BRAND NAME GENERATOR
 const BUSINESS_NAME_GENERATOR_SEO: ToolSeoDefinition = {
   id: 'business-name-generator',
-  name: 'AI Business & Brand Name Generator (Linguistic Architecture)',
+  name: 'Business & Brand Name Generator',
   shortName: 'Business Name Generator',
   urlPath: '/tools/business-name-generator',
   alternativePaths: ['/tools/name-generator', '/tools?tab=business-name-generator'],
-  pageTitle: 'Free AI Business & Brand Name Generator | Linguistic Roots & Domain Ideas | SamaXon Tools',
-  metaDescription: 'Generate prestigious, trademarkable brand names powered by AI and classical linguistic roots. Includes phonetic guides, brand vibe descriptors, domain suggestions, and exportable brand briefs.',
+  pageTitle: 'Free Business & Brand Name Generator | Name Ideas & Domain Suggestions | SamaXon Tools',
+  metaDescription: 'Generate brand name ideas from your keywords using our naming service with a built-in word combiner fallback. Always verify trademark and domain availability before registering.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Industry-specific nomenclature models (Luxury, SaaS, Agency, Hospitality, Real Estate)',
-    'Linguistic roots synthesis: Compound words, classical Latin roots, abstract inventions',
-    'Phonetic pronunciation guide and brand psychological rationale for each candidate',
-    'Recommended domain extensions (.com, .luxury, .ai, .io)',
-    'Favorites portfolio curation persisted locally with JSON export'
+    'Industry and tone options for tailored name brainstorming',
+    'Combines your keywords with prefixes, suffixes, and invented blends',
+    'Domain extension suggestions to check at a registrar',
+    'Favorites list saved in your browser with export'
   ],
-  topMetaKeywords: 'ai business name generator, luxury brand name generator, company name generator free, brand naming tool, startup name generator ai',
+  topMetaKeywords: 'business name generator, brand name generator, company name generator free, brand naming tool, startup name generator',
   totalKeywordsCount: 880,
   keywordCategories: [
     {
       category: 'Company Naming Queries',
       keywords: [
-        'ai business name generator', 'brand name generator luxury', 'creative startup name ideas',
-        'latin root business name generator', 'tech company name generator', 'agency naming generator'
+        'business name generator', 'brand name ideas', 'creative startup name ideas',
+        'company naming tool', 'tech company name generator', 'agency naming generator'
       ]
     }
   ],
   faq: [
     {
-      question: 'Are generated business names free to use commercially?',
-      answer: 'Yes. All generated names are open for you to adopt, register as trademarks, or purchase domain names for.'
+      question: 'Are generated business names cleared for trademark or commercial use?',
+      answer: 'No. These are brainstorming suggestions only. Always check trademark databases, business registries, and domain availability before adopting a name.'
     },
     {
-      question: 'How does the linguistic architecture work?',
-      answer: 'The system blends phonetic harmony, Latin and Greek semantic roots, and brand psychology to construct names that convey authority, memorability, and prestige.'
+      question: 'How are the names generated?',
+      answer: 'The tool sends your keywords to our naming service and falls back to a built-in word combiner in your browser if the service is unavailable.'
     }
   ],
   howToSteps: [
-    { name: 'Select Category & Concepts', text: 'Choose your industry and enter core themes or keywords.' },
-    { name: 'Pick Brand Tone & Style', text: 'Choose between minimalist, prestigious, compound, or abstract roots.' },
-    { name: 'Shortlist & Export', text: 'Save your favorites and copy full brand dossiers.' }
+    { name: 'Enter Keywords & Category', text: 'Type words that describe your business and choose a tone or industry.' },
+    { name: 'Generate Candidates', text: 'Review name suggestions and filter or favorite the ones you like.' },
+    { name: 'Check Availability & Export', text: 'Verify trademark and domain availability, then copy your shortlist summary.' }
   ]
 };
 
@@ -1037,13 +1026,13 @@ const INVOICE_GENERATOR_SEO: ToolSeoDefinition = {
   urlPath: '/tools/invoice-generator',
   alternativePaths: ['/tools/invoice', '/tools?tab=invoice-generator'],
   pageTitle: 'Free Professional Luxury Invoice Generator | Vector PDF & Print Ready | SamaXon Tools',
-  metaDescription: 'Generate clean, compliant, executive commercial invoices with automatic subtotal, tax and GST calculations. Download vector PDF, print directly, or save reusable corporate templates.',
+  metaDescription: 'Create clean commercial invoices with automatic subtotal, discount, and tax/GST amount calculations. Print or save as PDF, and store draft templates in your browser.',
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
-    'Comprehensive multi-currency support (INR ₹, USD $, EUR €, GBP £, AED)',
-    'Automated line item totals, tax/GST percentage, discount, and balance calculation',
-    'Company logo affixing and verified digital format',
+    'Multi-currency support (INR ₹, USD $, EUR €, GBP £, AED)',
+    'Automatic line item totals, discount, tax/GST amount, and balance calculation',
+    'Company logo upload and print-friendly layout',
     'Vector print-to-PDF stylesheet optimization',
     'Local browser template saving and 1-click reload'
   ],
@@ -1061,7 +1050,7 @@ const INVOICE_GENERATOR_SEO: ToolSeoDefinition = {
   faq: [
     {
       question: 'Is my financial and client data stored on external servers?',
-      answer: 'No. All calculations, logo previews, and template storage happen entirely in your local browser sandbox.'
+      answer: 'No. Calculations, logo previews, and saved draft templates stay in your browser.'
     },
     {
       question: 'Can I print or save invoices as PDF?',
@@ -1130,7 +1119,7 @@ const API_REQUEST_BUILDER_SEO: ToolSeoDefinition = {
   urlPath: '/tools/api-request-builder',
   alternativePaths: ['/tools/api-builder', '/api-request-builder', '/tools?tab=api-request-builder'],
   pageTitle: 'Free Online API Request Builder & Tester (cURL, Fetch, Proxy) | SamaXon Tools',
-  metaDescription: 'Interactive REST client for building and executing HTTP requests with custom headers, query params, auth tokens, body payloads, and multi-language code export.',
+  metaDescription: 'Interactive REST client for building and sending HTTP requests with custom headers, query parameters, auth tokens, request bodies, and multi-language code export.',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
   featureList: [
@@ -1165,7 +1154,7 @@ const API_REQUEST_BUILDER_SEO: ToolSeoDefinition = {
   ],
   howToSteps: [
     { name: 'Select Method & Enter URL', text: 'Choose your HTTP method and specify the destination API endpoint.' },
-    { name: 'Configure Headers & Body', text: 'Add authentication tokens, content-type headers, and JSON payloads.' },
+    { name: 'Configure Headers & Body', text: 'Add authentication tokens, content-type headers, and JSON request bodies.' },
     { name: 'Send and Inspect Response', text: 'Review HTTP status code, timing latency, headers, and formatted response body.' }
   ]
 };
@@ -1207,13 +1196,13 @@ const CLIENT_DISCOVERY_QUESTIONNAIRE_SEO: ToolSeoDefinition = {
     },
     {
       question: 'What format is the discovery output provided in?',
-      answer: 'You can copy a clean Markdown summary, download a developer JSON schema, or print an executive dossier.'
+      answer: 'You can copy a clean Markdown summary, download a JSON export, or print your project brief.'
     }
   ],
   howToSteps: [
     { name: 'Complete Business & Audience Steps', text: 'Fill in your business background, commercial goals, and target visitors.' },
     { name: 'Specify Pages and Features', text: 'Select website sitemap pages and dynamic capabilities like booking or e-commerce.' },
-    { name: 'Review and Export Brief', text: 'Evaluate your asset readiness score and download your strategic project dossier.' }
+    { name: 'Review and Export Brief', text: 'Evaluate your readiness score and download your project summary.' }
   ]
 };
 
@@ -1233,7 +1222,7 @@ const LAUNCH_READINESS_SEO: ToolSeoDefinition = {
   totalKeywordsCount: 850,
   keywordCategories: [{ category: 'Deployment', keywords: ['website launch checklist', 'pre launch test', 'site go live review'] }],
   faq: [{ question: 'What is the Launch Readiness Checker?', answer: 'An automated and manual inspection suite evaluating whether your website is safe and optimized to go live.' }],
-  howToSteps: [{ name: 'Enter Target URL', text: 'Input your staging or production domain.' }, { name: 'Audit Pillars', text: 'Verify technical, SEO, legal, and functional checklist items.' }, { name: 'Export Certificate', text: 'Generate a verified sign-off certificate.' }]
+  howToSteps: [{ name: 'Enter Target URL', text: 'Input your staging or production domain.' }, { name: 'Audit Pillars', text: 'Review technical, SEO, legal, and functional checklist items.' }, { name: 'Export Summary', text: 'Download a launch checklist summary.' }]
 };
 
 const PROJECT_SCOPE_SEO: ToolSeoDefinition = {
@@ -1261,10 +1250,10 @@ const DESIGN_SYSTEM_SEO: ToolSeoDefinition = {
   urlPath: '/tools/design-system-generator',
   alternativePaths: ['/tools/design-system', '/design-system'],
   pageTitle: 'Design System & Style Guide Architecture Generator | SamaXon Tools',
-  metaDescription: 'Create multi-brand design tokens, mathematical typography scales, WCAG AA/AAA contrast verified palettes, and export to Tailwind CSS and CSS variables.',
+  metaDescription: 'Create multi-brand design tokens, typography scales, WCAG AA/AAA contrast-checked palettes, and export to Tailwind CSS and CSS variables.',
   applicationCategory: 'DesignApplication',
   operatingSystem: 'All',
-  featureList: ['WCAG verified color shades', 'Mathematical typography scale', 'Component design tokens', '1-click Tailwind config export'],
+  featureList: ['WCAG contrast-checked color shades', 'Typography scale calculator', 'Component design tokens', '1-click Tailwind config export'],
   topMetaKeywords: 'design system generator, tailwind color palette generator, typography scale calculator, design token builder, wcag contrast color tool',
   totalKeywordsCount: 920,
   keywordCategories: [{ category: 'Design Tokens', keywords: ['design system generator', 'tailwind palette tool', 'design tokens export'] }],
@@ -1282,12 +1271,12 @@ const ACCESSIBILITY_AUDITOR_SEO: ToolSeoDefinition = {
   metaDescription: 'Deep accessibility engine auditing image alt coverage, heading order hierarchy, form label bindings, color contrast, touch targets, and ARIA attributes.',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All',
-  featureList: ['WCAG 2.1 AA/AAA compliance engine', 'DOMParser security inert parsing', 'Heading hierarchy depth validator', 'Exportable accessibility compliance dossier'],
+  featureList: ['WCAG 2.1 AA/AAA automated checks', 'Safe HTML parsing', 'Heading hierarchy depth checker', 'Exportable accessibility report'],
   topMetaKeywords: 'accessibility auditor, wcag scanner online, website accessibility checker, test aria labels, check alt tags free, ada website compliance check',
   totalKeywordsCount: 1100,
   keywordCategories: [{ category: 'Accessibility', keywords: ['wcag audit tool', 'website accessibility scanner', 'ada compliance checker'] }],
-  faq: [{ question: 'Does this tool run real WCAG tests?', answer: 'Yes, it fetches the actual webpage and parses its HTML DOM against WCAG 2.1 Success Criteria.' }],
-  howToSteps: [{ name: 'Enter URL or Paste HTML', text: 'Provide your webpage URL or raw markup.' }, { name: 'Run Scan', text: 'Inspect violations grouped by severity.' }, { name: 'Export Dossier', text: 'Download a full WCAG report.' }]
+  faq: [{ question: 'Does this tool run real WCAG checks?', answer: 'Yes, it fetches the webpage HTML and checks common WCAG 2.1 criteria against that markup.' }],
+  howToSteps: [{ name: 'Enter URL or Paste HTML', text: 'Provide your webpage URL or raw markup.' }, { name: 'Run Scan', text: 'Inspect issues grouped by severity.' }, { name: 'Export Report', text: 'Download your accessibility report.' }]
 };
 
 const CONTENT_BRIEF_SEO: ToolSeoDefinition = {
@@ -1372,12 +1361,12 @@ const COMPETITOR_GAP_SEO: ToolSeoDefinition = {
   metaDescription: 'Audit your domain side-by-side against commercial rivals. Uncover content depth deficits, latency gaps, schema markup omissions, and tactical organic advantages.',
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All',
-  featureList: ['Side-by-side multi-domain audit', 'Server latency and speed comparison', 'Content depth and word count disparity matrix', 'Actionable tactical exploitation dossier'],
+  featureList: ['Side-by-side multi-domain audit', 'Server latency and speed comparison', 'Content depth and word count disparity matrix', 'Actionable competitor gap action plan'],
   topMetaKeywords: 'seo competitor gap analyzer, competitor seo audit, content gap analysis, keyword gap tool, domain comparison online',
   totalKeywordsCount: 940,
   keywordCategories: [{ category: 'Competitive Analysis', keywords: ['competitor gap analysis', 'seo comparison tool', 'content gap finder'] }],
-  faq: [{ question: 'How does the Competitor Gap Analyzer work?', answer: 'It crawls both your URL and rival domains simultaneously, evaluating comparative SEO, content depth, and latency metrics.' }],
-  howToSteps: [{ name: 'Enter Domains', text: 'Input your website and competitor URL.' }, { name: 'Execute Scan', text: 'Review side-by-side disparity metrics.' }, { name: 'Export Dossier', text: 'Download actionable strategic advantages.' }]
+  faq: [{ question: 'How does the Competitor Gap Analyzer work?', answer: 'It fetches both your URL and a competitor URL, comparing SEO metadata, content depth, and response metrics side by side.' }],
+  howToSteps: [{ name: 'Enter Domains', text: 'Input your website and competitor URL.' }, { name: 'Execute Scan', text: 'Review side-by-side disparity metrics.' }, { name: 'Export Action Plan', text: 'Download your comparison report.' }]
 };
 
 const PRIVACY_BUILDER_SEO: ToolSeoDefinition = {
@@ -1406,16 +1395,16 @@ const PDF_TOOLS_SEO: ToolSeoDefinition = {
   urlPath: '/tools/pdf-tools',
   alternativePaths: ['/tools/pdf-tool', '/pdf-tools', '/tools?tab=pdf-tools'],
   pageTitle: 'Free Online PDF Tools — Merge, Split, Rotate & Reorder PDFs | SamaXon',
-  metaDescription: 'Organize PDF pages, merge multiple documents, split by page range, rotate orientations, and extract pages directly in your browser with zero server uploads and complete privacy.',
+  metaDescription: 'Organize PDF pages, merge multiple documents, split by page range, rotate orientations, and extract pages in your browser (up to 50 MB). Files stay on your device.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
-  featureList: ['Merge multiple PDF files into one', 'Visual page reordering and deletion', '90-degree page rotation', 'Custom page range splitting', '100% browser-side processing'],
+  featureList: ['Merge multiple PDF files into one', 'Visual page reordering and deletion', '90-degree page rotation', 'Custom page range splitting', 'Browser-side processing (files stay on your device)'],
   topMetaKeywords: 'pdf tools online, merge pdf free, split pdf pages online, rotate pdf browser, reorder pdf pages, safe private pdf editor',
   totalKeywordsCount: 1100,
   keywordCategories: [{ category: 'PDF Manipulation', keywords: ['merge pdf online', 'split pdf free', 'rotate pdf pages', 'reorder pdf pages'] }],
   faq: [
-    { question: 'Are my PDF files uploaded to your servers?', answer: 'No. All PDF operations occur exclusively in your browser memory via WebAssembly and JavaScript.' },
-    { question: 'Is there a page or file size limit?', answer: 'You can upload documents up to 50MB with virtually unlimited pages.' }
+    { question: 'Are my PDF files uploaded to your servers?', answer: 'No. PDF operations run inside your browser memory so your files are not uploaded to our servers.' },
+    { question: 'Is there a file size limit?', answer: 'Documents up to 50 MB per file are supported, depending on your device memory.' }
   ],
   howToSteps: [
     { name: 'Upload PDF Document', text: 'Select or drop your PDF document to load page thumbnails.' },
@@ -1431,11 +1420,11 @@ const PDF_TO_WORD_SEO: ToolSeoDefinition = {
   shortName: 'PDF to Word',
   urlPath: '/tools/pdf-to-word-converter',
   alternativePaths: ['/tools/pdf-to-word', '/pdf-to-word', '/tools?tab=pdf-to-word-converter'],
-  pageTitle: 'Free Online PDF to Word Converter (DOCX) — 100% Private | SamaXon',
-  metaDescription: 'Convert text-based PDF documents into fully editable Microsoft Word (.docx) documents with preserved headings, paragraphs, and page breaks without server uploads.',
+  pageTitle: 'Free Online PDF to Word Converter (DOCX) | SamaXon',
+  metaDescription: 'Convert text-based PDF documents into editable Microsoft Word (.docx) files in your browser. Note: scanned image-only PDFs are not OCR-converted.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
-  featureList: ['Extract text and layout directly from PDF', 'Generate genuine Microsoft Word (.docx) files', 'Preserve headings and paragraph structure', 'Scanned document detection', '100% client-side privacy'],
+  featureList: ['Extract text from digital PDFs', 'Generate editable Microsoft Word (.docx) files', 'Basic heading and paragraph grouping (complex layouts may shift)', 'Scanned document warning (no OCR)', 'Files stay in your browser during conversion'],
   topMetaKeywords: 'pdf to word converter, convert pdf to docx free, pdf to word browser, edit pdf in word, client side pdf to docx converter',
   totalKeywordsCount: 1250,
   keywordCategories: [{ category: 'Document Conversion', keywords: ['pdf to word', 'convert pdf to docx', 'pdf to docx converter online free'] }],
@@ -1458,10 +1447,10 @@ const PASSWORD_GENERATOR_SEO: ToolSeoDefinition = {
   urlPath: '/tools/password-generator',
   alternativePaths: ['/tools/password', '/password-generator', '/tools?tab=password-generator'],
   pageTitle: 'Free Secure Password Generator & Passphrase Creator | SamaXon Tools',
-  metaDescription: 'Generate strong, uncrackable passwords and memorable passphrases with window.crypto randomness, customizable character sets, entropy calculation, and zero server logging.',
+  metaDescription: 'Generate strong passwords and memorable passphrases using your browser cryptographic random generator, with custom character sets and estimated strength bits.',
   applicationCategory: 'SecurityApplication',
   operatingSystem: 'All',
-  featureList: ['window.crypto cryptographically secure pseudo-random generation', 'Random password and memorable passphrase modes', 'Entropy bits calculation and strength indicators', 'Batch password generation', 'Zero transmission or storage'],
+  featureList: ['Browser cryptographic random generation', 'Random password and memorable passphrase modes', 'Estimated entropy bits and strength indicator', 'Batch password generation', 'Generated locally in your browser'],
   topMetaKeywords: 'password generator, strong password creator, memorable passphrase generator, secure password generator online, diceware passphrase generator',
   totalKeywordsCount: 1400,
   keywordCategories: [{ category: 'Cybersecurity Tools', keywords: ['password generator', 'strong password creator', 'passphrase generator online', 'secure random password'] }],
@@ -1513,7 +1502,7 @@ const AGE_CALCULATOR_SEO: ToolSeoDefinition = {
   metaDescription: 'Calculate your exact age in years, months, and days from date of birth. Find total hours lived, leap year milestones, and countdown to your next birthday.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All',
-  featureList: ['Exact age calculation in years, months, and days', 'Total days, weeks, months, and approximate hours lived', 'Upcoming birthday countdown and weekday calculation', 'Leap year and February 29 support', '100% client-side privacy'],
+  featureList: ['Exact age calculation in years, months, and days', 'Total days, weeks, months, and approximate hours lived', 'Upcoming birthday countdown and weekday calculation', 'Leap year and February 29 support', 'Runs in your browser without sending dates to a server'],
   topMetaKeywords: 'age calculator, calculate age from date of birth, how old am i, days until next birthday, exact age in months and days, leap year birthday calculator',
   totalKeywordsCount: 1350,
   keywordCategories: [{ category: 'Date Calculators', keywords: ['age calculator', 'calculate exact age', 'how old am i in days', 'birthday countdown calculator'] }],
@@ -1540,7 +1529,7 @@ const UTM_BUILDER_SEO: ToolSeoDefinition = {
   applicationCategory: 'MarketingApplication',
   operatingSystem: 'All',
   featureList: [
-    'Automated RFC 3986 parameter encoding and URL formatting',
+    'Standard URL parameter encoding and formatting',
     'Supports utm_source, utm_medium, utm_campaign, utm_term, utm_content, and utm_id',
     'Local validation for URL protocols, required parameters, and naming rules',
     'Collision detection for pre-existing query parameters with preserve or replace options',
@@ -1579,8 +1568,8 @@ export const IMAGE_STEGANOGRAPHY_SEO: ToolSeoDefinition = {
     'Embed secret Unicode text messages, notes, emojis, and private seed phrases',
     'Embed secret files including PDF, DOCX, ZIP, JSON, CSV, and code files',
     'Dynamic real-time image storage capacity calculator and warning alerts',
-    'Automatic detection and verification of steganography payloads and corruption',
-    '100% in-browser processing with zero server uploads or credential logging'
+    'Automatic integrity check when extracting hidden data',
+    'Runs in your browser so images and passwords are not uploaded to our servers'
   ],
   topMetaKeywords: 'image steganography tool, hide text in image, hide file inside image, secret message in image, steganography online, encrypted message in image, extract hidden message from image, lsb steganography online',
   totalKeywordsCount: 2200,
@@ -1606,15 +1595,15 @@ export const IMAGE_STEGANOGRAPHY_SEO: ToolSeoDefinition = {
     },
     {
       question: 'Why does SamaXon encrypt data before hiding it?',
-      answer: 'Steganography conceals the existence of the secret, while AES-256-GCM authenticated encryption guarantees confidentiality and tamper detection even if the hidden bits are inspected.'
+      answer: 'Steganography hides the presence of data, while AES-256-GCM encryption helps protect confidentiality and detect tampering if the hidden data is examined.'
     },
     {
       question: 'Why is PNG or BMP required instead of JPEG?',
-      answer: 'Lossless formats like PNG preserve pixel values bit-for-bit. Lossy formats like JPEG apply compression that alters pixel values and permanently destroys hidden steganography data.'
+      answer: 'Lossless formats like PNG preserve pixel values bit-for-bit. Lossy formats like JPEG apply compression that alters pixel values and destroys hidden steganography data.'
     },
     {
       question: 'Are my secret messages, files, or passwords uploaded to a server?',
-      answer: 'No. All key derivation (PBKDF2), encryption (AES-256-GCM), pixel embedding (LSB), and decryption execute strictly within your local browser sandbox.'
+      answer: 'No. Key derivation, encryption, embedding, and decryption run inside your browser without uploading your files.'
     }
   ],
   howToSteps: [

@@ -67,8 +67,8 @@ interface PsiStrategyResult {
   domNodes: number | null;
 }
 
-interface PageSpeedReport {
-  source: 'google-pagespeed-insights';
+interface SpeedTestReport {
+  source: 'samaxon-speed-test' | string;
   url: string;
   finalUrl: string;
   hostname: string;
@@ -98,6 +98,13 @@ function getRatingDot(rating: PsiMetric['rating']) {
   if (rating === 'needs-improvement') return 'bg-[#F59E0B]';
   if (rating === 'poor') return 'bg-[#EF5B5B]';
   return 'bg-[#CBD5E1]';
+}
+
+function getRatingLabel(rating: PsiMetric['rating']) {
+  if (rating === 'good') return { text: 'Good', cls: 'bg-[#10B981]/10 text-[#059669]' };
+  if (rating === 'needs-improvement') return { text: 'Needs improvement', cls: 'bg-[#F59E0B]/10 text-[#D97706]' };
+  if (rating === 'poor') return { text: 'Poor', cls: 'bg-[#EF5B5B]/10 text-[#DC2626]' };
+  return { text: 'Not measured', cls: 'bg-slate-100 text-[#64748B]' };
 }
 
 function ScoreRing({
@@ -161,16 +168,34 @@ function ScoreRing({
 export default function WebsiteSpeedChecker() {
   const navigate = useNavigate();
   const [url, setUrl] = useState('');
+  const [targetDevice, setTargetDevice] = useState<'both' | 'mobile' | 'desktop'>('both');
   const [loading, setLoading] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [error, setError] = useState('');
-  const [data, setData] = useState<PageSpeedReport | null>(null);
+  const [data, setData] = useState<SpeedTestReport | null>(null);
   const [activeStrategy, setActiveStrategy] = useState<'mobile' | 'desktop'>('mobile');
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  React.useEffect(() => {
+    if (!loading) {
+      setElapsedSec(0);
+      return;
+    }
+    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [loading]);
 
   const handleSpeedTest = async (e?: React.FormEvent, targetOverride?: string) => {
     if (e) e.preventDefault();
     const target = (targetOverride ?? url).trim();
-    if (!target) return;
+    if (!target) {
+      setError('Please enter a website address to test (for example, example.com).');
+      return;
+    }
+    if (/\s/.test(target) || !target.includes('.')) {
+      setError('That domain/address looks wrong. Please enter a full website address like example.com.');
+      return;
+    }
 
     if (targetOverride) setUrl(targetOverride);
 
@@ -182,18 +207,18 @@ export default function WebsiteSpeedChecker() {
       const response = await fetch('/api/tools/speed-check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: target }),
+        body: JSON.stringify({ url: target, strategy: targetDevice }),
       });
 
-      const parsed = await safeParseJsonResponse<PageSpeedReport>(
+      const parsed = await safeParseJsonResponse<SpeedTestReport>(
         response,
-        'We could not complete the Google PageSpeed check right now. Please try again in a moment.'
+        'We could not complete the speed check right now. Please try again in a moment.'
       );
 
       if (!parsed.ok || !parsed.data || (!parsed.data.mobile && !parsed.data.desktop)) {
         throw new Error(
           parsed.error ||
-            'We could not get results from Google PageSpeed Insights right now. Please try again.'
+            'That domain/address looks wrong, or the site is not reachable. Please check the address and try again.'
         );
       }
 
@@ -204,7 +229,7 @@ export default function WebsiteSpeedChecker() {
       setError(
         toFriendlyErrorMessage(
           err,
-          'We could not test this website with Google PageSpeed Insights right now. Please check the URL and try again.'
+          'That domain/address looks wrong, or the site is not reachable. Please check the address and try again.'
         )
       );
     } finally {
@@ -221,13 +246,14 @@ export default function WebsiteSpeedChecker() {
       severity: opp.severity === 'high' ? 'critical' : 'warning',
       title: opp.title,
       description: opp.description,
-      recommendation: opp.displayValue || 'Optimise this area to improve load speed.',
+      recommendation: opp.displayValue || 'Optimize this area to improve load speed.',
     }));
     navigate('/audit-fix-request', {
       state: {
         report: data,
         url: data.finalUrl,
         score: currentResult.scores.performance ?? 0,
+        device: activeStrategy === 'mobile' ? 'Mobile' : 'Desktop',
         topIssues,
         preselectedIssue: preselectedTitle,
       },
@@ -236,20 +262,21 @@ export default function WebsiteSpeedChecker() {
 
   const handleCopyReport = () => {
     if (!data || !currentResult) return;
+    const deviceLabel = activeStrategy === 'mobile' ? 'Mobile' : 'Desktop';
     const lines = [
-      `Google PageSpeed Insights Report — ${data.hostname} (${activeStrategy})`,
+      `SamaXon Website Speed Report — ${data.hostname} (${deviceLabel})`,
       `URL: ${data.finalUrl}`,
       `Performance: ${currentResult.scores.performance ?? 'N/A'}/100`,
       `Accessibility: ${currentResult.scores.accessibility ?? 'N/A'}/100`,
       `Best Practices: ${currentResult.scores.bestPractices ?? 'N/A'}/100`,
       `SEO: ${currentResult.scores.seo ?? 'N/A'}/100`,
       '',
-      'Lab Metrics (Lighthouse):',
-      ...currentResult.labMetrics.map((m) => `- ${m.label}: ${m.displayValue}`),
+      'Lab Test Metrics:',
+      ...currentResult.labMetrics.map((m) => `- ${m.label}: ${m.displayValue} (${getRatingLabel(m.rating).text})`),
     ];
     if (currentResult.fieldMetrics.length > 0) {
-      lines.push('', 'Real-User Field Metrics (CrUX):');
-      currentResult.fieldMetrics.forEach((m) => lines.push(`- ${m.label}: ${m.displayValue}`));
+      lines.push('', 'Real-User Field Metrics (28-day):');
+      currentResult.fieldMetrics.forEach((m) => lines.push(`- ${m.label}: ${m.displayValue} (${getRatingLabel(m.rating).text})`));
     }
     navigator.clipboard.writeText(lines.join('\n'));
     setCopiedSummary(true);
@@ -262,7 +289,7 @@ export default function WebsiteSpeedChecker() {
     const dlUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = dlUrl;
-    a.download = `pagespeed-report-${data.hostname}.json`;
+    a.download = `samaxon-speed-report-${data.hostname}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -276,50 +303,76 @@ export default function WebsiteSpeedChecker() {
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-semibold border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
             <Gauge className="w-3.5 h-3.5 text-[#6355E8]" />
-            <span>Powered by Google PageSpeed Insights</span>
+            <span>Live Browser Speed Measurement</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#171A24] tracking-tight">
-            Website Speed Checker
-          </h2>
           <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-            Test any public website with real mobile and desktop scores, Core Web Vitals, and improvement opportunities directly from Google PageSpeed Insights.
+            Test any public website with measured mobile and desktop scores, loading timings, and practical speed improvement opportunities.
           </p>
 
-          <form onSubmit={(e) => handleSpeedTest(e)} className="pt-3 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-grow">
-              <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="speed-checker-url-input"
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="e.g. https://yourdomain.com"
-                className="soft-input w-full pl-12 pr-4 py-4 text-sm sm:text-base font-medium placeholder:text-[#9AA3B5]"
-                required
-              />
+          <form onSubmit={(e) => handleSpeedTest(e)} noValidate className="pt-3 space-y-3">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-grow">
+                <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="speed-checker-url-input"
+                  type="text"
+                  value={url}
+                  onChange={(e) => {
+                    setUrl(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="e.g. https://yourdomain.com"
+                  aria-label="Website URL to test"
+                  className="soft-input w-full pl-12 pr-4 py-4 text-sm sm:text-base font-medium placeholder:text-[#9AA3B5]"
+                />
+              </div>
+              <button
+                id="speed-checker-submit-btn"
+                type="submit"
+                disabled={loading}
+                className="soft-pill-primary px-8 py-4 font-bold text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shrink-0"
+              >
+                {loading ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Testing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4" />
+                    <span>Run Speed Test</span>
+                  </>
+                )}
+              </button>
             </div>
-            <button
-              id="speed-checker-submit-btn"
-              type="submit"
-              disabled={loading}
-              className="soft-pill-primary px-8 py-4 font-bold text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer shrink-0"
-            >
-              {loading ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Testing...</span>
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4" />
-                  <span>Run Speed Test</span>
-                </>
-              )}
-            </button>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <span className="text-xs font-semibold text-[#5B6475]">Test device:</span>
+              {(
+                [
+                  { id: 'both', label: 'Both (Mobile + Desktop)' },
+                  { id: 'mobile', label: 'Mobile only' },
+                  { id: 'desktop', label: 'Desktop only' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setTargetDevice(opt.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    targetDevice === opt.id
+                      ? 'bg-[#171A24] text-white border-[#171A24]'
+                      : 'bg-white text-[#4B5565] border-slate-900/[0.08] hover:border-[#6355E8]/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </form>
 
           <p className="text-xs text-[#6B7280] pt-1">
-            We send the web address to Google PageSpeed Insights to measure it; nothing is saved on our server.
+            We send the web address to our server to run a live speed measurement; we do not save your test results on our server.
           </p>
         </div>
       </div>
@@ -332,10 +385,10 @@ export default function WebsiteSpeedChecker() {
           </div>
           <div className="space-y-1.5">
             <h3 className="text-lg font-display font-bold text-[#171A24]">
-              Running live Google PageSpeed tests for mobile and desktop...
+              Running live speed test ({targetDevice === 'both' ? 'mobile and desktop' : targetDevice})...
             </h3>
             <p className="text-xs text-[#5B6475]">
-              This usually takes 10 to 25 seconds while Google loads and measures the full page.
+              {elapsedSec}s elapsed • Loading and measuring the live page usually takes 10 to 35 seconds.
             </p>
           </div>
         </div>
@@ -350,7 +403,7 @@ export default function WebsiteSpeedChecker() {
             </div>
             <div className="space-y-1">
               <h3 className="font-display font-bold text-sm text-[#171A24]">
-                Could not get Google PageSpeed results
+                We couldn&apos;t open that website
               </h3>
               <p className="text-xs text-[#5B6475] leading-relaxed">{error}</p>
             </div>
@@ -385,16 +438,16 @@ export default function WebsiteSpeedChecker() {
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#171A24] font-semibold border border-slate-900/[0.06]">
-                    Google PageSpeed Insights Data
+                    Measured live by SamaXon&apos;s speed test
                   </span>
                   {currentResult.totalBytes !== null && (
                     <span className="px-3 py-1 rounded-full bg-white text-[#5B6475] font-medium border border-slate-900/[0.06]">
-                      Page size: {formatBytes(currentResult.totalBytes)}
+                      {activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'} page size: {formatBytes(currentResult.totalBytes)}
                     </span>
                   )}
                   {currentResult.domNodes !== null && (
                     <span className="px-3 py-1 rounded-full bg-white text-[#5B6475] font-medium border border-slate-900/[0.06]">
-                      {currentResult.domNodes.toLocaleString()} page elements
+                      {currentResult.domNodes.toLocaleString()} {activeStrategy === 'mobile' ? 'mobile' : 'desktop'} page elements
                     </span>
                   )}
                 </div>
@@ -490,52 +543,64 @@ export default function WebsiteSpeedChecker() {
 
             {currentResult.fieldDataAvailable ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {currentResult.fieldMetrics.map((m) => (
-                  <div key={m.key} className="soft-card-elevated p-4 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#5B6475]">{m.label}</span>
-                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getRatingDot(m.rating)}`} />
+                {currentResult.fieldMetrics.map((m) => {
+                  const ratingInfo = getRatingLabel(m.rating);
+                  return (
+                    <div key={m.key} className="soft-card-elevated p-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#5B6475]">{m.label}</span>
+                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getRatingDot(m.rating)}`} aria-hidden="true" />
+                      </div>
+                      <div className="text-2xl font-display font-bold text-[#171A24]">{m.displayValue}</div>
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${ratingInfo.cls}`}>{ratingInfo.text}</span>
+                        <span className="text-[11px] text-[#6B7280]">{m.target}</span>
+                      </div>
                     </div>
-                    <div className="text-2xl font-display font-bold text-[#171A24]">{m.displayValue}</div>
-                    <div className="text-[11px] text-[#6B7280]">{m.target}</div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="soft-card-elevated p-4 text-xs text-[#5B6475] flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
                 <span>
-                  Google does not yet have enough real-user traffic data for this URL on {activeStrategy}. See the lab test timings below for measurements from Google&apos;s test browser.
+                  There is not yet enough real-user traffic data for this URL on {activeStrategy === 'mobile' ? 'mobile' : 'desktop'}. See the lab test timings below for measurements from our test browser.
                 </span>
               </div>
             )}
           </div>
 
-          {/* Lighthouse Lab Metrics */}
+          {/* Lab Metrics */}
           <div className="soft-bento-card p-6 sm:p-8 space-y-4">
             <div>
               <h3 className="font-display font-bold text-lg text-[#171A24]">
                 Lab Performance Metrics ({activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'})
               </h3>
               <p className="text-xs text-[#5B6475]">
-                Measured directly by Google PageSpeed Insights during this test run.
+                Measured live during this test run. Timings can differ slightly from a raw HTML check because this test loads scripts, images, and fonts inside a real test browser.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {currentResult.labMetrics.map((m) => (
-                <div key={m.key} className="soft-card-elevated p-5 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#5B6475]">{m.label}</span>
-                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getRatingDot(m.rating)}`} />
+              {currentResult.labMetrics.map((m) => {
+                const ratingInfo = getRatingLabel(m.rating);
+                return (
+                  <div key={m.key} className="soft-card-elevated p-5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#5B6475]">{m.label}</span>
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${getRatingDot(m.rating)}`} aria-hidden="true" />
+                    </div>
+                    <div className="text-2xl font-display font-bold text-[#171A24]">{m.displayValue}</div>
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${ratingInfo.cls}`}>{ratingInfo.text}</span>
+                      <span className="text-[11px] text-[#6B7280]">{m.target}</span>
+                    </div>
                   </div>
-                  <div className="text-2xl font-display font-bold text-[#171A24]">{m.displayValue}</div>
-                  <div className="text-[11px] text-[#6B7280]">{m.target}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
-          {/* Real Opportunities from Google PageSpeed */}
+          {/* Speed Improvement Opportunities */}
           <div className="soft-bento-card p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -543,7 +608,7 @@ export default function WebsiteSpeedChecker() {
                   Top Speed Improvement Opportunities
                 </h3>
                 <p className="text-xs text-[#5B6475]">
-                  {currentResult.passedAuditsCount} Google PageSpeed checks passed on {activeStrategy}.
+                  {currentResult.passedAuditsCount} speed &amp; quality checks passed on {activeStrategy === 'mobile' ? 'mobile' : 'desktop'}. Showing {currentResult.opportunities.length} actionable {currentResult.opportunities.length === 1 ? 'opportunity' : 'opportunities'} below (smaller informational items are hidden).
                 </p>
               </div>
               <button
@@ -560,7 +625,7 @@ export default function WebsiteSpeedChecker() {
             {currentResult.opportunities.length === 0 ? (
               <div className="soft-card-elevated p-5 flex items-center gap-3 text-sm text-[#065F46]">
                 <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0" />
-                <span>No major speed issues were flagged by Google PageSpeed Insights on {activeStrategy}.</span>
+                <span>No major speed issues were flagged on {activeStrategy === 'mobile' ? 'mobile' : 'desktop'}.</span>
               </div>
             ) : (
               <div className="space-y-3">
@@ -605,16 +670,16 @@ export default function WebsiteSpeedChecker() {
           <div className="soft-bento-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <h3 className="text-xl font-display font-bold text-[#171A24]">
-                Need help improving these Google PageSpeed scores?
+                Need help improving these speed scores?
               </h3>
               <p className="text-xs sm:text-sm text-[#5B6475]">
-                Share this report with our team and we will outline practical fixes for your site.
+                Share this report with us and we will outline practical fixes for your site.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
                 href={getWhatsAppInquiryUrl(
-                  `Hi SamaXon, I checked ${data.hostname} on Google PageSpeed Insights (${activeStrategy} performance: ${currentResult.scores.performance ?? 'N/A'}/100). Can you help improve its speed?`
+                  `Hi SamaXon, I checked ${data.hostname} with the Website Speed Checker (${activeStrategy === 'mobile' ? 'Mobile' : 'Desktop'} score: ${currentResult.scores.performance ?? 'N/A'}/100). Can you help improve its speed?`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

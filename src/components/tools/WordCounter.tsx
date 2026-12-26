@@ -35,6 +35,7 @@ export default function WordCounter() {
   const [targetKeyword, setTargetKeyword] = useState<string>('');
   const [caseSensitiveKeyword, setCaseSensitiveKeyword] = useState<boolean>(false);
   const [wholeWordKeyword, setWholeWordKeyword] = useState<boolean>(true);
+  const [excludeStopWords, setExcludeStopWords] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
 
   // Core metrics calculation
@@ -124,11 +125,15 @@ export default function WordCounter() {
     const speakingMin = Math.floor(totalSpeakingSeconds / 60);
     const speakingSec = totalSpeakingSeconds % 60;
 
-    // 8. Word Frequency Distribution (Filtering common stop words)
+    // 8. Word Frequency Distribution (optionally filtering common English stop words)
     const frequencyMap = new Map<string, number>();
     for (const w of wordTokens) {
       const lower = w.toLowerCase();
-      if (lower.length > 2 && !STOP_WORDS.has(lower)) {
+      if (excludeStopWords) {
+        if (lower.length > 2 && !STOP_WORDS.has(lower)) {
+          frequencyMap.set(lower, (frequencyMap.get(lower) || 0) + 1);
+        }
+      } else if (lower.length > 0) {
         frequencyMap.set(lower, (frequencyMap.get(lower) || 0) + 1);
       }
     }
@@ -183,7 +188,7 @@ export default function WordCounter() {
       keywordCount,
       keywordDensity
     };
-  }, [text, readingWpm, speakingWpm, targetKeyword, caseSensitiveKeyword, wholeWordKeyword]);
+  }, [text, readingWpm, speakingWpm, targetKeyword, caseSensitiveKeyword, wholeWordKeyword, excludeStopWords]);
 
   // Handle Paste
   const handlePaste = async () => {
@@ -363,9 +368,9 @@ export default function WordCounter() {
         <p className="text-sm sm:text-base text-[#5C6475]">
           Count words, characters, sentences, paragraphs, reading time, speaking time, and keyword frequency in real time.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>100% Client-Side: Your text is analyzed strictly in memory. Nothing is sent to a server, logged, or saved.</span>
+        <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-xl w-fit">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Processed locally in your browser. Your text is not sent to a server or saved.</span>
         </div>
       </div>
 
@@ -448,7 +453,7 @@ export default function WordCounter() {
               type="button"
               onClick={handleCopy}
               disabled={!text.trim()}
-              className="soft-pill-secondary px-3 py-1.5 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-secondary px-3 py-1.5 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -457,7 +462,7 @@ export default function WordCounter() {
               type="button"
               onClick={handleClear}
               disabled={!text.trim()}
-              className="px-3 py-1.5 text-red-700 hover:bg-red-50 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 text-red-700 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear</span>
@@ -516,14 +521,14 @@ export default function WordCounter() {
         {/* Export Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E1E5EC]">
           <div className="text-xs text-[#5C6475] font-mono">
-            Lines: <span className="font-bold text-[#1A1D24]">{stats.lines}</span> · Avg Word: <span className="font-bold text-[#1A1D24]">{stats.avgWordLength}</span> ch · Avg Sentence: <span className="font-bold text-[#1A1D24]">{stats.avgSentenceLength}</span> w
+            Lines: <span className="font-bold text-[#1A1D24]">{stats.lines}</span> · Avg Word: <span className="font-bold text-[#1A1D24]">{stats.avgWordLength}</span> chars · Avg Sentence: <span className="font-bold text-[#1A1D24]">{stats.avgSentenceLength}</span> words
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadTxt}
               disabled={!text.trim()}
-              className="soft-pill-secondary px-4 py-2 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-secondary px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download TXT</span>
@@ -532,7 +537,7 @@ export default function WordCounter() {
               type="button"
               onClick={() => handleExportReport('txt')}
               disabled={!text.trim()}
-              className="soft-pill-primary px-4 py-2 disabled:opacity-50 text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="soft-pill-primary px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Export Report</span>
@@ -597,13 +602,23 @@ export default function WordCounter() {
 
         {/* Top Frequent Meaningful Words */}
         <div className="soft-card-elevated p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-[#6355E8]" />
               <h3 className="text-sm font-bold text-[#1A1D24]">Top Frequent Words</h3>
             </div>
-            <span className="text-[11px] text-[#8E96A8] font-mono">Excludes common stop words</span>
+            <CustomCheckbox
+              id="exclude-stop-words"
+              checked={excludeStopWords}
+              onChange={setExcludeStopWords}
+              label="Hide common words"
+            />
           </div>
+          <p className="text-[11px] text-[#5C6475] leading-relaxed">
+            {excludeStopWords
+              ? 'Common filler words (like "the", "and", "there", "is") and 1–2 letter words are hidden so main topics stand out. Uncheck to include every word.'
+              : 'Showing all words, including common filler words and short words.'}
+          </p>
 
           {stats.topWords.length === 0 ? (
             <div className="p-8 text-center text-xs text-[#8E96A8] border border-dashed border-[#D5DAE4] rounded-xl">
@@ -633,12 +648,12 @@ export default function WordCounter() {
         <h3 className="text-lg font-bold text-[#1A1D24]">Frequently Asked Questions</h3>
         <div className="space-y-3 text-xs text-[#5C6475]">
           <div>
-            <p className="font-bold text-[#1A1D24]">How are words counted?</p>
-            <p className="mt-0.5">Words are counted using Unicode-aware letter and number boundaries. Hyphenated compound words like "state-of-the-art" count as single word tokens. Empty whitespace is never counted as words.</p>
+            <p className="font-bold text-[#1A1D24]">How are words and sentences counted?</p>
+            <p className="mt-0.5">Hyphenated compound words like "state-of-the-art" count as a single word. Sentences split on periods (.), exclamation marks (!), question marks (?), or blank lines — a final piece of text without ending punctuation still counts as one sentence.</p>
           </div>
           <div>
-            <p className="font-bold text-[#1A1D24]">Does Word Counter support Hindi and multilingual scripts?</p>
-            <p className="mt-0.5">Yes. Devanagari (Hindi) and standard Unicode character sets are parsed using native regex Unicode categories (\p&#123;L&#125;).</p>
+            <p className="font-bold text-[#1A1D24]">Does Word Counter support Hindi and other scripts?</p>
+            <p className="mt-0.5">Yes. Devanagari (Hindi) and other international scripts are counted accurately alongside English text.</p>
           </div>
         </div>
       </div>

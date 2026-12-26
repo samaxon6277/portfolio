@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { ArrowUpRight, Globe, Layers, CheckCircle2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Globe, CheckCircle2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ShowcaseProject } from '../data/projects';
 import { useScrollLock } from '../utils/useScrollLock';
@@ -27,8 +27,13 @@ const ACCENT_MAP: Record<ShowcaseProject['accentTheme'], { gradient: string; sof
   }
 };
 
-export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
+export function ProjectMockupFrame({ project, eager = false }: { project: ShowcaseProject; eager?: boolean }) {
   const accent = ACCENT_MAP[project.accentTheme];
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [project.image]);
 
   return (
     <div className="rounded-[18px] bg-[#EEF0F4] p-2.5 sm:p-3 border border-slate-900/[0.06] shadow-[inset_0_2px_5px_rgba(15,23,42,0.05)]">
@@ -40,9 +45,9 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
             <span className="w-2 h-2 rounded-full bg-slate-300" />
             <span className="w-2 h-2 rounded-full bg-slate-300" />
           </div>
-          <div className="px-2.5 py-0.5 rounded-full bg-white border border-slate-900/[0.06] text-[11px] font-medium text-[#4B5565] flex items-center gap-1 min-w-0 max-w-[190px]">
+          <div className="px-2.5 py-0.5 rounded-full bg-white border border-slate-900/[0.06] text-[11px] font-medium text-[#4B5565] flex items-center gap-1 min-w-0">
             <Globe className="w-2.5 h-2.5 shrink-0 text-[#596273]" strokeWidth={1.75} />
-            <span className="break-all line-clamp-1 leading-tight">{project.mockup.domain}</span>
+            <span className="whitespace-nowrap truncate leading-tight">{project.mockup.domain}</span>
           </div>
           <span
             className="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
@@ -52,17 +57,39 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
           </span>
         </div>
 
-        {/* Crisp 16:9 Showcase Image */}
-        {project.image && (
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0F2347]">
+        {/* Crisp 16:9 Showcase Image with graceful visual fallback */}
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0F2347]">
+          {project.image && !imgFailed ? (
             <img
               src={project.image}
               alt={project.imageAlt || project.title}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              onError={() => setImgFailed(true)}
               className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
             />
-          </div>
-        )}
+          ) : (
+            <div
+              role="img"
+              aria-label={project.imageAlt || project.title}
+              className="w-full h-full flex flex-col items-center justify-center gap-2 px-5 text-center text-white select-none"
+              style={{
+                background:
+                  'linear-gradient(155deg, #06132E 0%, #0C2560 45%, #163C8C 78%, #0B1940 100%)',
+              }}
+            >
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF]">
+                {project.sector}
+              </span>
+              <span className="font-display font-bold text-base sm:text-lg leading-snug text-white max-w-xs">
+                {project.title}
+              </span>
+              <span className="text-[11.5px] text-white/75">
+                Interactive concept preview
+              </span>
+            </div>
+          )}
+        </div>
 
         {/* Compact UI Caption & Metrics Strip */}
         <div className="p-3.5 sm:p-4 space-y-3 text-left">
@@ -70,7 +97,7 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
             <div className="text-[14px] sm:text-[14.5px] font-semibold text-[#171A24] leading-snug tracking-[-0.015em]">
               {project.mockup.heroHeading}
             </div>
-            <div className="text-[12px] text-[#4B5565] leading-relaxed line-clamp-2">
+            <div className="text-[12px] text-[#4B5565] leading-relaxed">
               {project.mockup.heroSub}
             </div>
           </div>
@@ -81,10 +108,10 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
                 key={metric.label}
                 className="rounded-xl bg-[#F6F7FA] border border-slate-900/[0.05] px-2 py-1.5 text-left min-w-0"
               >
-                <div className="text-[10.5px] text-[#596273] leading-tight break-words">
+                <div className="text-[10.5px] text-[#596273] leading-tight">
                   {metric.label}
                 </div>
-                <div className="text-[11.5px] font-semibold text-[#171A24] mt-0.5 leading-tight break-words tabular-nums">
+                <div className="text-[11.5px] font-semibold text-[#171A24] mt-0.5 leading-tight tabular-nums">
                   {metric.value}
                 </div>
               </div>
@@ -98,9 +125,8 @@ export function ProjectMockupFrame({ project }: { project: ShowcaseProject }) {
             >
               {project.mockup.ctaLabel}
             </span>
-            <span className="text-[11px] font-medium text-[#596273] flex items-center gap-1 whitespace-nowrap shrink-0">
-              <Layers className="w-3 h-3 shrink-0" strokeWidth={1.75} />
-              <span>Custom UI</span>
+            <span className="text-[11px] font-medium text-[#596273] whitespace-nowrap shrink-0">
+              Illustrative concept
             </span>
           </div>
         </div>
@@ -173,7 +199,8 @@ export function ProjectPreviewModal({
   return (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-50 bg-[#171A24]/40 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 touch-none max-w-[100vw] overflow-hidden"
+      data-modal-dialog="true"
+      className="fixed inset-0 z-[100] bg-[#171A24]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 touch-none max-w-[100vw] overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-preview-title"
@@ -206,7 +233,7 @@ export function ProjectPreviewModal({
           </button>
         </div>
 
-        <ProjectMockupFrame project={project} />
+        <ProjectMockupFrame project={project} eager={true} />
 
         <div className="space-y-3">
           <p className="text-[15px] text-[#4B5565] leading-relaxed">{project.summary}</p>

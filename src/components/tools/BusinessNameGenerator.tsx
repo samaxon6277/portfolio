@@ -85,7 +85,8 @@ function generateClientFallbackNames(params: {
     .map((k) => k.replace(/[^a-zA-Z0-9 ]/g, '').trim())
     .filter(Boolean);
 
-  const seedWords = rawKeywords.length > 0 ? rawKeywords : ['Apex', 'Velor', 'Crest', 'Lumen', 'Nova'];
+  const seedWords = rawKeywords;
+  if (seedWords.length === 0) return [];
 
   const styleRoots: Record<string, { prefixes: string[]; suffixes: string[] }> = {
     'Invented/Abstract': {
@@ -187,9 +188,10 @@ function generateClientFallbackNames(params: {
 export default function BusinessNameGenerator() {
   const { showToast } = useCustomUi();
 
-  // Form Inputs
+  // Form Inputs — opens blank so results always match visitor's own keywords
   const [industry, setIndustry] = useState<string>('Luxury');
-  const [keywords, setKeywords] = useState<string>('Prestige, Sanctuary, Bespoke');
+  const [keywords, setKeywords] = useState<string>('');
+  const [keywordError, setKeywordError] = useState<string | null>(null);
   const [tone, setTone] = useState<string>('Modern & Minimalist');
   const [nameStyle, setNameStyle] = useState<string>('Invented/Abstract');
   const [lengthPreference, setLengthPreference] = useState<string>('any');
@@ -240,13 +242,9 @@ export default function BusinessNameGenerator() {
     saveFavoritesToStorage(next);
   };
 
-  // Switch Industry tag click
+  // Switch Industry tag click (do not overwrite visitor keywords)
   const handleIndustryChange = (indKey: string) => {
     setIndustry(indKey);
-    const preset = INDUSTRY_PRESETS[indKey];
-    if (preset) {
-      setKeywords(preset.defaultKeywords.join(', '));
-    }
   };
 
   // Handle Tag Click to append
@@ -254,11 +252,24 @@ export default function BusinessNameGenerator() {
     const parts = keywords.split(',').map(s => s.trim()).filter(Boolean);
     if (!parts.includes(tag)) {
       setKeywords([...parts, tag].join(', '));
+      setKeywordError(null);
     }
   };
 
   // Generate Names Handler
   const handleGenerate = async () => {
+    const cleanKeywords = keywords
+      .split(',')
+      .map((k) => k.replace(/[^a-zA-Z0-9 ]/g, '').trim())
+      .filter(Boolean);
+
+    if (cleanKeywords.length === 0) {
+      setKeywordError('Please enter at least one keyword or click a suggestion below first.');
+      setNames([]);
+      return;
+    }
+
+    setKeywordError(null);
     setIsLoading(true);
     setActiveTab('all');
 
@@ -268,7 +279,7 @@ export default function BusinessNameGenerator() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           industry: INDUSTRY_PRESETS[industry]?.label || industry,
-          keywords,
+          keywords: cleanKeywords.join(', '),
           tone,
           nameStyle,
           lengthPreference
@@ -277,33 +288,28 @@ export default function BusinessNameGenerator() {
 
       const parsed = await safeParseJsonResponse<{ success?: boolean; names?: BusinessNameItem[]; error?: string }>(
         res,
-        'Could not reach the naming service. Using our built-in generator instead.'
+        'Could not reach the naming service. Using our built-in word combiner instead.'
       );
       if (parsed.ok && parsed.data?.success && Array.isArray(parsed.data.names) && parsed.data.names.length > 0) {
         setNames(parsed.data.names);
-        showToast(`Generated ${parsed.data.names.length} brand names!`, 'success');
+        showToast(`Created ${parsed.data.names.length} name ideas.`, 'success');
       } else {
-        throw new Error(parsed.error || 'Using built-in generator');
+        throw new Error(parsed.error || 'Using built-in word combiner');
       }
     } catch {
       const fallbackNames = generateClientFallbackNames({
         industry: INDUSTRY_PRESETS[industry]?.label || industry,
-        keywords,
+        keywords: cleanKeywords.join(', '),
         tone,
         nameStyle,
         lengthPreference,
       });
       setNames(fallbackNames);
-      showToast(`Generated ${fallbackNames.length} brand names using our built-in generator.`, 'info');
+      showToast(`Created ${fallbackNames.length} name ideas in your browser.`, 'info');
     } finally {
       setIsLoading(false);
     }
   };
-
-  // Trigger initial generation once
-  useEffect(() => {
-    handleGenerate();
-  }, []);
 
   // Filtered names
   const displayedList = useMemo(() => {
@@ -338,20 +344,20 @@ export default function BusinessNameGenerator() {
     showToast(`"${nameStr}" copied to clipboard.`, 'success');
   };
 
-  // Copy Full Brand Dossier
+  // Copy Brand Name Summary
   const handleCopyBrief = (item: BusinessNameItem) => {
-    const text = `BRAND DOSSIER: ${item.name}
+    const text = `BRAND NAME SUMMARY: ${item.name}
 ---------------------------------
 Tagline: ${item.tagline}
-Phonetic: ${item.pronunciation}
-Vibe / Archetype: ${item.vibe.join(', ')}
-Linguistic Rationale: ${item.rationale}
-Suggested Domains (not checked for availability): ${item.domains.join(', ')}
+Pronunciation guide: ${item.pronunciation}
+Style tags: ${item.vibe.join(', ')}
+Notes: ${item.rationale}
+Suggested domains (not checked for availability): ${item.domains.join(', ')}
 
-Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business-name-generator)`;
+Created via SamaXon Business Name Generator (https://samaxon.site/tools/business-name-generator)`;
 
     navigator.clipboard.writeText(text);
-    showToast(`Brand dossier for "${item.name}" copied to clipboard!`, 'success');
+    showToast(`Summary for "${item.name}" copied to clipboard.`, 'success');
   };
 
   // Export Favorites JSON
@@ -366,7 +372,7 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('Saved brand portfolio exported as JSON.', 'success');
+    showToast('Saved names exported as JSON.', 'success');
   };
 
   return (
@@ -376,24 +382,24 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <CustomBadge variant="gold" size="md" icon={<Sparkles className="w-3 h-3" />}>
-              Brand Architecture & Naming Studio
+              Word & Root Name Combiner
             </CustomBadge>
             <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
-              Brand Name Idea Generator
+              Saved favorites stay in your browser
             </span>
           </div>
 
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
-            AI Business & Brand <span className="text-[#6355E8]">Name Generator</span>
+            Business & Brand <span className="text-[#6355E8]">Name Generator</span>
           </h2>
 
           <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Generate distinctive brand name ideas with phonetics, suggested domain extensions, and positioning notes for new businesses.
+            Combine your own keywords with word roots, prefixes, and suffixes to brainstorm business name ideas. Your keywords are sent to our naming service (falling back to our browser word combiner if needed).
           </p>
           <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
             <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
-              <strong>Note:</strong> Domain availability and trademark status are <strong>not</strong> checked here. Always verify before registering a domain or business name.
+              <strong>Important:</strong> Names are generated combinations and may accidentally match or resemble existing businesses. Domain availability and trademark status are <strong>not</strong> checked here — always verify before registering.
             </span>
           </div>
         </div>
@@ -438,12 +444,17 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
           <div className="space-y-2">
             <FormField
               label="Core Keywords & Concepts"
-              description="Comma-separated concepts, emotions, or themes"
+              required
+              error={keywordError || undefined}
+              description="Enter one or more comma-separated words"
             >
               <CustomInput
                 value={keywords}
-                onChange={(e) => setKeywords(e.target.value)}
-                placeholder="e.g. Speed, Sanctuary, Vault"
+                onChange={(e) => {
+                  setKeywords(e.target.value);
+                  if (keywordError && e.target.value.trim()) setKeywordError(null);
+                }}
+                placeholder="e.g. Harbor, Craft, North"
               />
             </FormField>
 
@@ -518,12 +529,12 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
             {isLoading ? (
               <>
                 <RefreshCw className="w-4 h-4 animate-spin" />
-                <span>Synthesizing Brand Identities...</span>
+                <span>Creating Name Ideas...</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>Generate 18+ Brand Names</span>
+                <span>Generate Brand Names</span>
               </>
             )}
           </button>
@@ -562,13 +573,14 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
 
             {/* Quick In-List Search */}
             <div className="relative min-w-[200px] flex-1 max-w-xs">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A6]" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8C94A6] pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by name or keyword..."
-                className="soft-input w-full text-xs pl-8 pr-3 py-1.5"
+                aria-label="Filter generated names by name or keyword"
+                className="soft-input w-full text-xs pl-9 pr-3 py-1.5"
               />
             </div>
 
@@ -588,21 +600,29 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
           {/* Results Grid */}
           {isLoading ? (
             <CustomLoadingState
-              title="Generating Linguistic Brand Identities"
-              stage="Analyzing Latin roots, phonetics & market positioning"
-              subtext="Tailoring nomenclature to your brand's unique market authority..."
+              title="Creating Name Ideas"
+              stage="Combining your keywords with selected roots and styles"
+              subtext="Results will appear here in a moment."
             />
           ) : displayedList.length === 0 ? (
             <CustomEmptyState
               icon={<Sparkles className="w-6 h-6" />}
-              title={activeTab === 'favorites' ? 'No Saved Names Yet' : 'No Matching Brand Names'}
+              title={
+                activeTab === 'favorites'
+                  ? 'No Saved Names Yet'
+                  : names.length === 0
+                    ? 'Enter Keywords to Get Started'
+                    : 'No Matching Brand Names'
+              }
               description={
                 activeTab === 'favorites'
-                  ? 'Click the heart icon on any generated brand card to curate your shortlisted identities.'
-                  : 'Try relaxing your search filter or generate a fresh batch of names.'
+                  ? 'Click the heart icon on any name card to save it here in your browser.'
+                  : names.length === 0
+                    ? 'Add at least one keyword or pick suggested words on the left, then click Generate Brand Names.'
+                    : 'Try clearing your search filter or generate a fresh batch of names.'
               }
-              actionText={activeTab === 'favorites' ? 'View All Names' : 'Regenerate Names'}
-              onAction={activeTab === 'favorites' ? () => setActiveTab('all') : handleGenerate}
+              actionText={activeTab === 'favorites' ? 'View All Names' : names.length === 0 ? undefined : 'Regenerate Names'}
+              onAction={activeTab === 'favorites' ? () => setActiveTab('all') : names.length === 0 ? undefined : handleGenerate}
             />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -696,7 +716,7 @@ Curated via SamaXon Business Name Generator (https://samaxon.site/tools/business
                         onClick={() => handleCopyBrief(item)}
                         className="soft-pill-primary px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
                       >
-                        <span>Full Dossier</span>
+                        <span>Copy Summary</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>

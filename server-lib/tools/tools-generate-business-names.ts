@@ -53,11 +53,11 @@ export function generateLocalBusinessNames(params: {
   const cleanStyle = sanitize(params.nameStyle, 60) || 'Invented/Abstract';
   const lengthPref = sanitize(params.lengthPreference, 20) || 'any';
 
-  const rawRoots = cleanKeywords
+  const roots = cleanKeywords
     .split(',')
     .map((k) => k.trim().replace(/[^a-zA-Z]/g, ''))
     .filter((k) => k.length >= 2);
-  const roots = rawRoots.length > 0 ? rawRoots : ['Prime', 'Nova', 'Craft', 'Pulse', 'Apex', 'Vista', 'Core', 'Loom'];
+  if (roots.length === 0) return [];
 
   const domainExts = cleanIndustry.toLowerCase().includes('tech') || cleanIndustry.toLowerCase().includes('ai')
     ? ['.com', '.ai', '.io']
@@ -151,6 +151,14 @@ export default async function handler(req: any, res: any) {
     const cleanStyle = sanitize(body.nameStyle, 60) || 'Invented/Abstract';
     const cleanLength = sanitize(body.lengthPreference, 30) || 'any';
 
+    const keywordTokens = cleanKeywords
+      .split(',')
+      .map((k) => k.trim().replace(/[^a-zA-Z]/g, ''))
+      .filter((k) => k.length >= 2);
+    if (keywordTokens.length === 0) {
+      return res.status(400).json({ success: false, error: 'Please enter at least one keyword first.' });
+    }
+
     let namesList: GeneratedBusinessName[] = [];
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -163,11 +171,11 @@ export default async function handler(req: any, res: any) {
 
         const prompt = `Generate exactly 18 distinctive, brandable business names matching:
 - Industry: ${cleanIndustry}
-- Keywords: ${cleanKeywords || 'Excellence, Speed, Craft'}
+- Keywords: ${keywordTokens.join(', ')}
 - Tone: ${cleanTone}
 - Style: ${cleanStyle}
 - Length Preference: ${cleanLength}
-- Important: Do NOT suggest any well-known, famous, or existing major brand/company names (e.g. Nike, Apple, Aura, Vanguard, Zenith, Stripe, Notion, Zomato, Tata, etc.). Invent fresh, original names only.
+- Important: Avoid well-known major brands and invent original combinations based on the visitor's keywords.
 
 Return ONLY a valid JSON array of objects with exact keys:
 name (string), tagline (string), vibe (array of 3 short strings), rationale (1-2 sentences), domains (array of 3 extensions like [".com",".co",".io"]), pronunciation (string), style (string matching "${cleanStyle}"), length (number).`;
@@ -225,17 +233,15 @@ name (string), tagline (string), vibe (array of 3 short strings), rationale (1-2
     return res.status(200).json({
       success: true,
       industry: cleanIndustry,
-      keywords: cleanKeywords,
+      keywords: keywordTokens.join(', '),
       tone: cleanTone,
       totalGenerated: namesList.length,
       names: namesList,
     });
   } catch {
-    const fallback = generateLocalBusinessNames({});
-    return res.status(200).json({
-      success: true,
-      totalGenerated: fallback.length,
-      names: fallback,
+    return res.status(500).json({
+      success: false,
+      error: 'Could not generate names right now. Please try again.',
     });
   }
 }

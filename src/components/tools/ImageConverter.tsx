@@ -20,11 +20,11 @@ interface FormatOption {
 }
 
 const SUPPORTED_FORMATS: FormatOption[] = [
-  { value: 'image/webp', ext: 'webp', label: 'WEBP', mime: 'image/webp', supportsTransparency: true, desc: 'Ultra-lightweight modern web standard' },
-  { value: 'image/jpeg', ext: 'jpg', label: 'JPG / JPEG', mime: 'image/jpeg', supportsTransparency: false, desc: 'Universal standard photo format' },
-  { value: 'image/png', ext: 'png', label: 'PNG', mime: 'image/png', supportsTransparency: true, desc: 'Lossless quality with transparent alpha' },
-  { value: 'image/bmp', ext: 'bmp', label: 'BMP', mime: 'image/bmp', supportsTransparency: false, desc: 'Uncompressed raw bitmap fidelity' },
-  { value: 'image/x-icon', ext: 'ico', label: 'ICO (Favicon)', mime: 'image/x-icon', supportsTransparency: true, desc: 'Website favicon icon standard' }
+  { value: 'image/webp', ext: 'webp', label: 'WEBP', mime: 'image/webp', supportsTransparency: true, desc: 'Smaller web format (lossy at lower quality)' },
+  { value: 'image/jpeg', ext: 'jpg', label: 'JPG / JPEG', mime: 'image/jpeg', supportsTransparency: false, desc: 'Standard photo format (lossy; no transparency)' },
+  { value: 'image/png', ext: 'png', label: 'PNG', mime: 'image/png', supportsTransparency: true, desc: 'Sharp graphics with transparency (no lossy quality drop)' },
+  { value: 'image/bmp', ext: 'bmp', label: 'BMP', mime: 'image/bmp', supportsTransparency: false, desc: 'Uncompressed bitmap (large file size)' },
+  { value: 'image/x-icon', ext: 'ico', label: 'ICO (Icon)', mime: 'image/x-icon', supportsTransparency: true, desc: 'Square browser icon export (up to 256×256)' }
 ];
 
 interface ImageItem {
@@ -282,16 +282,19 @@ export default function ImageConverter() {
 
   return (
     <div className="space-y-8" id="image-converter-tool">
-      {/* Privacy Guarantee Header Pill */}
+      {/* Intro Strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5 soft-card-elevated">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-[#EEEBFF] text-[#6355E8] flex items-center justify-center border border-[#6355E8]/15 shadow-xs">
             <RefreshCw className="w-5 h-5" />
           </div>
           <div className="text-left">
-            <h2 className="font-display font-bold text-lg text-[#171A24]">Universal Batch Image Converter</h2>
-            <p className="text-xs text-[#5B6475]">
-              Convert between PNG, JPG, WebP, BMP, and ICO directly in your browser. For ICO icons, square images look best.
+            <p className="text-xs sm:text-sm text-[#5B6475]">
+              <strong className="text-[#171A24]">Input formats:</strong> JPG, PNG, WebP, AVIF, BMP, GIF, SVG, ICO ·{' '}
+              <strong className="text-[#171A24]">Output formats:</strong> WebP, JPG, PNG, BMP, ICO.
+            </p>
+            <p className="text-[11px] text-[#687082] mt-0.5">
+              Converting to JPG or lower-quality WebP reduces file size by discarding some fine detail (lossy). PNG and BMP do not apply lossy compression.
             </p>
           </div>
         </div>
@@ -299,7 +302,7 @@ export default function ImageConverter() {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-3 py-1.5 bg-[#E7F8F0] text-[#0F9F6E] border border-[#10B981]/20 text-xs font-mono font-bold rounded-xl">
             <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
-            100% In-Browser Privacy
+            Runs in Your Browser
           </span>
         </div>
       </div>
@@ -311,13 +314,13 @@ export default function ImageConverter() {
           multiple
           accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.svg,.ico"
           label="Drag & Drop Photos Here, or Click to Browse"
-          sublabel="Supports PNG, JPG, WebP, BMP, and ICO. Square images recommended for ICO output."
+          sublabel="Input: JPG, PNG, WebP, AVIF, BMP, GIF, SVG, ICO · Export: WebP, JPG, PNG, BMP, ICO (max 25 MB per file)."
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] rounded-full shadow-2xs">
             <Zap className="w-3.5 h-3.5 text-[#6355E8]" />
-            Zero Server Upload
+            Files Stay on Your Device
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] rounded-full shadow-2xs">
             <Layers className="w-3.5 h-3.5 text-[#0284C7]" />
@@ -325,7 +328,7 @@ export default function ImageConverter() {
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] rounded-full shadow-2xs">
             <Sliders className="w-3.5 h-3.5 text-[#10B981]" />
-            Custom Quality & BG
+            Quality Control (JPG/WebP)
           </span>
         </div>
       </div>
@@ -559,41 +562,41 @@ export default function ImageConverter() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6 text-left">
         <div className="p-5 soft-card-elevated space-y-2">
           <span className="px-2.5 py-0.5 bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold rounded-lg">
-            WEBP Standard
+            WebP Format
           </span>
-          <h4 className="font-bold text-sm text-[#171A24]">WebP Format</h4>
+          <h4 className="font-bold text-sm text-[#171A24]">Smaller Web Photos</h4>
           <p className="text-xs text-[#5B6475] leading-relaxed">
-            Delivers up to 35% smaller file sizes than JPEG while supporting transparent alpha channel. Perfect for SEO scores.
+            Often smaller than JPEG while supporting transparent backgrounds. Uses lossy compression at lower quality settings.
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-2">
           <span className="px-2.5 py-0.5 bg-[#E7F8F0] text-[#0F9F6E] text-[10px] font-mono uppercase font-bold rounded-lg">
-            PNG Lossless
+            PNG Format
           </span>
-          <h4 className="font-bold text-sm text-[#171A24]">Transparent Alpha</h4>
+          <h4 className="font-bold text-sm text-[#171A24]">Transparent Graphics</h4>
           <p className="text-xs text-[#5B6475] leading-relaxed">
-            Preserves crisp edges for logos, icons, vector graphics, and transparent overlays without compression artifacts.
+            Best for logos, screenshots, and icons needing sharp edges or transparency. Does not apply lossy quality reduction.
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-2">
           <span className="px-2.5 py-0.5 bg-[#E9F6FE] text-[#0284C7] text-[10px] font-mono uppercase font-bold rounded-lg">
-            ICO Favicon
+            ICO Icon
           </span>
-          <h4 className="font-bold text-sm text-[#171A24]">Favicon Generator</h4>
+          <h4 className="font-bold text-sm text-[#171A24]">Browser Icon Export</h4>
           <p className="text-xs text-[#5B6475] leading-relaxed">
-            Converts any square graphic into a valid multi-resolution browser favicon.ico file ready for immediate root deployment.
+            Exports a square PNG-based icon file sized up to 256×256 pixels for browser tabs.
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-2">
           <span className="px-2.5 py-0.5 bg-[#FFF6E5] text-[#D97706] text-[10px] font-mono uppercase font-bold rounded-lg">
-            JPG Universal
+            JPG Format
           </span>
-          <h4 className="font-bold text-sm text-[#171A24]">Universal Web Photo</h4>
+          <h4 className="font-bold text-sm text-[#171A24]">Lossy Photo Standard</h4>
           <p className="text-xs text-[#5B6475] leading-relaxed">
-            The global baseline supported by every browser, device, email client, and print shop in existence.
+            Widely supported for photographs. Lossy compression trims fine detail, and transparent areas turn solid white.
           </p>
         </div>
       </div>

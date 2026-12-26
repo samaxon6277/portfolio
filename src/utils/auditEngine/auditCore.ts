@@ -87,7 +87,7 @@ export function buildUnreachableReport(
   const emptyVitals: CoreWebVitalsData = {
     available: false,
     source: 'unconfigured',
-    message: 'Core Web Vitals metrics require real user traffic or PageSpeed Insights API credentials.',
+    message: 'Core Web Vitals require live speed test measurements or real-user data.',
     fcp: { value: 0, unit: 's', rating: 'poor' },
     lcp: { value: 0, unit: 's', rating: 'poor' },
     cls: { value: 0, unit: '', rating: 'good' },
@@ -552,18 +552,26 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
     if (!rawContent) continue;
     try {
       const parsed = JSON.parse(rawContent);
-      const entityType = parsed['@type'] || (Array.isArray(parsed) ? parsed[0]?.['@type'] : undefined);
-      const entityName = parsed['name'] || (Array.isArray(parsed) ? parsed[0]?.['name'] : undefined);
-      if (entityType) {
-        if (Array.isArray(entityType)) {
-          entityType.forEach(t => detectedSchemaTypes.add(String(t)));
-        } else {
-          detectedSchemaTypes.add(String(entityType));
+      const collectTypes = (node: any, out: Set<string>) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          node.forEach(item => collectTypes(item, out));
+          return;
         }
-      }
+        const t = node['@type'];
+        if (typeof t === 'string') out.add(t);
+        else if (Array.isArray(t)) t.forEach(x => { if (typeof x === 'string') out.add(x); });
+        if (Array.isArray(node['@graph'])) collectTypes(node['@graph'], out);
+      };
+      const blockTypes = new Set<string>();
+      collectTypes(parsed, blockTypes);
+      blockTypes.forEach(t => detectedSchemaTypes.add(t));
+      const firstType = Array.from(blockTypes);
+      const graphFirst = Array.isArray(parsed?.['@graph']) ? parsed['@graph'][0] : undefined;
+      const entityName = parsed?.name || (Array.isArray(parsed) ? parsed[0]?.name : undefined) || graphFirst?.name;
       schemaItems.push({
         raw: rawContent.slice(0, 1000),
-        type: typeof entityType === 'string' ? entityType : Array.isArray(entityType) ? entityType.join(', ') : undefined,
+        type: firstType.length > 0 ? firstType.join(', ') : undefined,
         name: typeof entityName === 'string' ? entityName : undefined,
         isValidJson: true
       });
@@ -609,22 +617,18 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
   const firstPartyDomains = new Set<string>([initialHostname]);
   const thirdPartyDomains = new Set<string>();
 
-  // Check HTML-level legacy script patterns
-  if (/\bdocument\.write\s*\(/i.test(rawHtml)) {
-    legacyIndicatorsFound.push('document.write() injection pattern detected');
-  }
-  if (/<script\b[^>]*\blanguage=["']?javascript["']?/i.test(rawHtml)) {
-    legacyIndicatorsFound.push('Deprecated language="javascript" attribute');
-  }
-  if (/<script\b[^>]*\btype=["']text\/javascript["']/i.test(rawHtml)) {
-    legacyIndicatorsFound.push('Redundant type="text/javascript" in HTML5');
-  }
-  if (/<script\b[^>]*>[\s\S]*?<!--/i.test(rawHtml)) {
-    legacyIndicatorsFound.push('Legacy HTML comment wrapping inside <script>');
-  }
-  if (/ActiveXObject|vbscript/i.test(rawHtml)) {
-    legacyIndicatorsFound.push('Legacy ActiveXObject / VBScript references');
-  }
+  // Check HTML-level legacy script patterns with exact snippet evidence
+  const captureEvidence = (re: RegExp, label: string) => {
+    const m = rawHtml.match(re);
+    if (m) {
+      const snippet = m[0].replace(/\s+/g, ' ').trim().slice(0, 90);
+      legacyIndicatorsFound.push(`${label} — found: "${snippet}"`);
+    }
+  };
+  captureEvidence(/\bdocument\.write\s*\([^)]{0,40}/i, 'document.write() call');
+  captureEvidence(/<script\b[^>]*\blanguage=["']?javascript["']?[^>]*>/i, 'Deprecated language="javascript" attribute');
+  captureEvidence(/<script\b[^>]*>[\s\S]{0,40}<!--/i, 'Old HTML comment inside <script>');
+  captureEvidence(/\b(?:ActiveXObject|vbscript)\b/i, 'Deprecated ActiveXObject / VBScript reference');
 
   for (const s of allScripts) {
     const srcMatch = s.match(/\bsrc=["']([^"']+)["']/i);
@@ -2770,19 +2774,29 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
       !hasHeaderLandmark ? '<header>' : null,
       !hasFooterLandmark ? '<footer>' : null
     ].filter(Boolean).join(', ');
+    const looksLikeClientSpa = /<div\b[^>]*id=["'](?:root|app|__next)["'][^>]*>/i.test(rawHtml);
     addFinding({
       id: 'a11y-semantic-landmarks-missing',
       category: 'accessibility',
-      title: `Missing Semantic HTML5 Landmarks (${missingLandmarks})`,
-      description: 'Initial server HTML lacks one or more primary semantic landmark regions (<main>, <nav>), which help screen readers and search bots navigate page sections.',
-      severity: 'medium',
-      impact: 'Moderate',
-      confidence: 'verified',
-      status: 'warn',
-      metric: 'HTML5 Landmarks',
+      title: looksLikeClientSpa
+        ? `Page landmarks not in initial HTML (${missingLandmarks})`
+        : `Missing page structure tags (${missingLandmarks})`,
+      description: looksLikeClientSpa
+        ? `These structure tags (${missingLandmarks}) were not in the server's first HTML file. This site appears to build its page layout in JavaScript after loading, so your live page may already include them.`
+        : `The page HTML is missing key structure tags (${missingLandmarks}), which help screen readers jump between header, navigation, main content, and footer.`,
+      severity: looksLikeClientSpa ? 'info' : 'medium',
+      impact: looksLikeClientSpa ? 'Low' : 'Moderate',
+      confidence: looksLikeClientSpa ? 'inferred' : 'verified',
+      status: looksLikeClientSpa ? 'info' : 'warn',
+      metric: 'Page Structure Tags',
       currentValue: missingLandmarks,
       expectedValue: '<header>, <nav>, <main>, <footer>',
-      recommendation: 'Include semantic <header>, <nav>, <main>, and <footer> landmarks in the initial server-rendered HTML shell.',
+      evidence: looksLikeClientSpa
+        ? `Not present in initial server HTML (checked ${htmlSizeKb} KB response containing an app mount container).`
+        : `Missing tags in initial HTML: ${missingLandmarks}`,
+      recommendation: looksLikeClientSpa
+        ? 'No change needed if your rendered page already wraps content in <header>, <nav>, <main>, and <footer>.'
+        : 'Wrap your main sections in <header>, <nav>, <main>, and <footer> tags.',
       checkType: 'static-rule',
       availabilityStatus: 'available'
     });

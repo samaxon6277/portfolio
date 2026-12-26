@@ -254,7 +254,7 @@ export default function PdfToWordConverter() {
 
   return (
     <div className="space-y-8 text-left max-w-4xl mx-auto" id="pdf-to-word-tool">
-      {/* 1. Header & Security Guarantee */}
+      {/* 1. Header & Limits */}
       <div className="soft-bento-card p-6 sm:p-8 space-y-3">
         <div className="flex items-center gap-3">
           <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
@@ -265,11 +265,11 @@ export default function PdfToWordConverter() {
           </h2>
         </div>
         <p className="text-sm sm:text-base text-[#5C6475]">
-          Convert text-based PDF documents into editable Microsoft Word (.docx) documents directly in your browser.
+          Extracts selectable text from PDF files into editable Word (.docx) documents. Does not include OCR for scanned image-only PDFs; complex multi-column layouts may need light formatting adjustments in Word.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-xl w-fit">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>100% Client-Side: Document parsing and DOCX construction occur locally in memory. Files are never uploaded.</span>
+        <div className="flex items-center gap-2 text-xs font-sans text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-2 rounded-xl w-fit">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Processed in your browser: files are not uploaded to our servers. Up to 50 MB per file.</span>
         </div>
       </div>
 
@@ -282,7 +282,7 @@ export default function PdfToWordConverter() {
           accept="application/pdf,.pdf"
           multiple={false}
           title="Click or drag & drop a PDF to convert to Word (.docx)"
-          subtitle="Supports text-based PDFs up to 50MB · 100% private in-browser conversion"
+          subtitle="Text-based PDFs only (no OCR for scans) · Up to 50 MB per file · Runs in your browser"
           buttonLabel="Select PDF Document"
         />
       ) : (
@@ -415,21 +415,6 @@ export default function PdfToWordConverter() {
           )}
         </div>
       )}
-
-      {/* 3. Frequently Asked Questions */}
-      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#141720]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-[#5C6475]">
-          <div>
-            <p className="font-bold text-[#141720]">What is the difference between a text PDF and a scanned PDF?</p>
-            <p className="text-[#5C6475] mt-0.5">Text PDFs contain digital text encoded directly within the file (such as documents exported from Microsoft Word, Google Docs, or LaTeX). Scanned PDFs are photographs or bitmap scans saved as a PDF container, which require an OCR engine to reconstruct text.</p>
-          </div>
-          <div>
-            <p className="font-bold text-[#141720]">Are my documents private?</p>
-            <p className="text-[#5C6475] mt-0.5">Yes, 100%. The entire text extraction and DOCX generation takes place in your computer's browser memory. No data is sent over the internet or saved to our servers.</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

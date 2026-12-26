@@ -31,7 +31,7 @@ import {
   Download,
 } from 'lucide-react';
 import { SITE_CONFIG, useLiveWebsiteSettings } from '../config/siteConfig';
-import { getAllCatalogTools } from '../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolsCount, fetchToolsStatusFromServer } from '../utils/toolsConfig';
 import {
   BrandNavbarConfig,
   BRAND_NAVBAR_UPDATED_EVENT,
@@ -50,7 +50,16 @@ export default function Footer({}: FooterProps) {
   const settings = useLiveWebsiteSettings();
   const [brandConfig, setBrandConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
   const { isInstallable, isInstalled, triggerInstall } = usePwaInstall();
-  const totalToolsCount = getAllCatalogTools().length;
+  const [totalToolsCount, setTotalToolsCount] = useState(() =>
+    getVisibleToolsCount(getToolsConfig())
+  );
+
+  useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setTotalToolsCount(getVisibleToolsCount(list)));
+    const syncTools = () => setTotalToolsCount(getVisibleToolsCount(getToolsConfig()));
+    window.addEventListener('samaxon_tools_status_updated', syncTools);
+    return () => window.removeEventListener('samaxon_tools_status_updated', syncTools);
+  }, []);
 
   useEffect(() => {
     const handleUpdate = (e: Event) => {
@@ -132,17 +141,17 @@ export default function Footer({}: FooterProps) {
                   </div>
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#6355E8] transition-colors font-mono"
+                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#6355E8] transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.85} />
                     <span className="truncate">{settings.contactEmail}</span>
                   </a>
                   <a
                     href={`tel:${settings.phoneWhatsapp.replace(/[^0-9+]/g, '')}`}
-                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#171A24] transition-colors font-mono"
+                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#171A24] transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.85} />
-                    <span>{settings.phoneWhatsapp}</span>
+                    <span className="whitespace-nowrap">{settings.phoneWhatsapp.replace(/\s+/g, ' ').trim()}</span>
                   </a>
                 </div>
               </div>
@@ -262,7 +271,7 @@ export default function Footer({}: FooterProps) {
                   className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
                 >
                   <Palette className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
-                  <span>Graphic Designing</span>
+                  <span>Graphic Design</span>
                 </Link>
                 <Link
                   to="/services#digital-solutions"
@@ -294,30 +303,26 @@ export default function Footer({}: FooterProps) {
               <div className="flex flex-col gap-2.5">
                 <Link
                   to="/tools"
-                  className="text-[13px] font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors flex items-center justify-between gap-2 min-h-[36px]"
+                  className="text-[13px] font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors flex items-center gap-1.5 min-h-[36px] whitespace-nowrap"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Wrench className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
-                    <span>{`All ${totalToolsCount} Tools`}</span>
-                  </span>
-                  <span className="text-[11.5px] font-semibold text-[#5146D6]">Free</span>
+                  <Wrench className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
+                  <span>{`All ${totalToolsCount} Tools`}</span>
+                  <span className="text-[11px] font-semibold text-[#5146D6] bg-[#5146D6]/10 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">Free</span>
                 </Link>
                 <Link
                   to="/tools/analyzer"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#5298FA]" strokeWidth={1.75} />
-                  <span>SEO & AEO Audit Suite</span>
+                  <Search className="w-3.5 h-3.5 text-[#5298FA] shrink-0" strokeWidth={1.75} />
+                  <span>Website Analyzer</span>
                 </Link>
                 <Link
                   to="/partner"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center justify-between"
+                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.75} />
-                    <span>Partner Program</span>
-                  </span>
-                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-mono rounded-full font-semibold">
+                  <Users className="w-3.5 h-3.5 text-[#10B981] shrink-0" strokeWidth={1.75} />
+                  <span>Partner Program</span>
+                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] rounded-full font-semibold whitespace-nowrap shrink-0">
                     15–20%
                   </span>
                 </Link>

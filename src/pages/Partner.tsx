@@ -53,17 +53,25 @@ const PARTNER_FAQS = [
 ];
 
 const DEAL_PRESETS = [
-  { label: 'Business Site (₹35k)', value: 35000 },
-  { label: 'Growth App / Store (₹75k)', value: 75000 },
-  { label: 'Custom SaaS / AI (₹1.5L)', value: 150000 },
-  { label: 'Enterprise Build (₹3L)', value: 300000 },
+  { label: 'Starter Site (₹15k)', value: 15000 },
+  { label: 'Growth System (₹35k)', value: 35000 },
+  { label: 'Custom App / AI (₹80k)', value: 80000 },
+  { label: 'Larger Build (₹1.5L)', value: 150000 },
+];
+
+const REFERRAL_CHANNELS = [
+  'Founders & Business Owners in My Network',
+  'Clients From My Agency / Freelance Work',
+  'Local Businesses (Clinics, Hotels, Studios)',
+  'LinkedIn / Social Media Introductions',
+  'Other',
 ];
 
 export default function Partner() {
-  const [referralsPerMonth, setReferralsPerMonth] = useState<number>(3);
-  const [avgProjectValue, setAvgProjectValue] = useState<number>(75000);
+  const [referralsPerMonth, setReferralsPerMonth] = useState<number>(2);
+  const [avgProjectValue, setAvgProjectValue] = useState<number>(35000);
   const [commissionCategory, setCommissionCategory] = useState<'web_app' | 'ai_automation'>('web_app');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Partner Registration Form State
   const [partnerForm, setPartnerForm] = useState({
@@ -77,6 +85,7 @@ export default function Partner() {
   });
   const [sendState, setSendState] = useState<SendButtonState>('idle');
   const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ fullName?: boolean; whatsapp?: boolean; email?: boolean }>({});
   const [partnerRegistered, setPartnerRegistered] = useState<{
     partnerCode: string;
     name: string;
@@ -98,8 +107,14 @@ export default function Partner() {
     e.preventDefault();
     setFormError('');
 
-    if (!partnerForm.fullName.trim() || !partnerForm.whatsapp.trim() || !partnerForm.email.trim()) {
-      setFormError('Please provide your full name, WhatsApp number, and email address.');
+    const missing = {
+      fullName: !partnerForm.fullName.trim(),
+      whatsapp: !partnerForm.whatsapp.trim(),
+      email: !partnerForm.email.trim(),
+    };
+    setFieldErrors(missing);
+    if (missing.fullName || missing.whatsapp || missing.email) {
+      setFormError('Please fill in the highlighted required fields: full name, WhatsApp number, and email address.');
       setSendState('error');
       setTimeout(() => setSendState('idle'), 2800);
       return;
@@ -579,10 +594,12 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       value={partnerForm.fullName}
                       onChange={(e) => {
                         if (formError) setFormError('');
+                        if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: false }));
                         setPartnerForm({ ...partnerForm, fullName: e.target.value });
                       }}
+                      aria-invalid={Boolean(fieldErrors.fullName)}
                       placeholder="e.g. Rohan Verma"
-                      className="soft-input"
+                      className={`soft-input ${fieldErrors.fullName ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                     />
                   </div>
 
@@ -597,10 +614,12 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       value={partnerForm.whatsapp}
                       onChange={(e) => {
                         if (formError) setFormError('');
+                        if (fieldErrors.whatsapp) setFieldErrors((p) => ({ ...p, whatsapp: false }));
                         setPartnerForm({ ...partnerForm, whatsapp: e.target.value });
                       }}
+                      aria-invalid={Boolean(fieldErrors.whatsapp)}
                       placeholder="+91 98765 43210"
-                      className="soft-input"
+                      className={`soft-input ${fieldErrors.whatsapp ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                     />
                   </div>
 
@@ -615,10 +634,12 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                       value={partnerForm.email}
                       onChange={(e) => {
                         if (formError) setFormError('');
+                        if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: false }));
                         setPartnerForm({ ...partnerForm, email: e.target.value });
                       }}
+                      aria-invalid={Boolean(fieldErrors.email)}
                       placeholder="you@company.com"
-                      className="soft-input"
+                      className={`soft-input ${fieldErrors.email ? '!border-rose-400 !ring-2 !ring-rose-200' : ''}`}
                     />
                   </div>
 
@@ -656,16 +677,20 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                     <label htmlFor="partner-channel" className="text-[13px] font-semibold text-[#171A24] block">
                       How Will You Refer Clients?
                     </label>
-                    <input
+                    <select
                       id="partner-channel"
-                      type="text"
                       value={partnerForm.referralChannel}
                       onChange={(e) =>
                         setPartnerForm({ ...partnerForm, referralChannel: e.target.value })
                       }
-                      placeholder="e.g. Direct warm intros, agency overflow"
-                      className="soft-input"
-                    />
+                      className="soft-input cursor-pointer"
+                    >
+                      {REFERRAL_CHANNELS.map((ch) => (
+                        <option key={ch} value={ch}>
+                          {ch}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
@@ -683,7 +708,15 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                   />
                 </div>
 
-                <div className="pt-2">
+                <p className="text-[12px] text-[#5B6475]">
+                  Commission is 15% on website/app builds and 20% on AI/automation projects, paid after the client clears their kickoff invoice. By registering you agree to our{' '}
+                  <Link to="/terms" className="text-[#5146D6] font-semibold hover:underline">
+                    Terms of Service
+                  </Link>
+                  .
+                </p>
+
+                <div className="pt-1">
                   <SendButton
                     type="submit"
                     state={sendState}

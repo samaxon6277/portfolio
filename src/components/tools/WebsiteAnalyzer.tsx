@@ -36,6 +36,7 @@ import {
   saveAuditToHistory,
   getAuditHistory,
   getStoredAuditReport,
+  clearAuditHistory,
   exportAuditAsJson,
 } from '../../utils/auditEngine/auditHistory';
 import { useAnimatedCounter } from '../../utils/motion';
@@ -724,6 +725,7 @@ export default function WebsiteAnalyzer() {
   const [crawlMultiPage, setCrawlMultiPage] = useState(true);
   const [loading, setLoading] = useState(false);
   const [scanStep, setScanStep] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [error, setError] = useState('');
   const [urlError, setUrlError] = useState('');
   const [scanShakeKey, setScanShakeKey] = useState(0);
@@ -767,14 +769,23 @@ export default function WebsiteAnalyzer() {
   }, [history]);
 
   const scanSteps = [
-    'Connecting to target host & inspecting TLS / HTTP security headers...',
-    'Discovering robots.txt, sitemap.xml & multi-page internal architecture...',
-    'Parsing HTML5 DOM tree, semantic landmarks & head metadata...',
-    'Auditing JavaScript bundles, render-blocking scripts & third-party tags...',
-    'Inspecting image formats (WebP/AVIF/SVG), lazy loading & CLS dimensions...',
-    'Verifying broken outbound/inbound links & Core Web Vitals metrics...',
-    'Computing weighted severity scores, impact ratings & executive action plan...',
+    'Connecting to the website and checking HTTPS & security headers...',
+    'Checking robots.txt, sitemap.xml, and internal links...',
+    'Reading the page HTML, headings, and metadata...',
+    'Checking scripts and third-party files...',
+    'Checking images, formats, and missing alt text...',
+    'Checking links and page structure...',
+    'Preparing your summary and fix checklist...',
   ];
+
+  useEffect(() => {
+    if (!loading) {
+      setElapsedSec(0);
+      return;
+    }
+    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [loading]);
 
   const validateAndNormalizeUrl = (raw: string): { normalized: string | null; error?: string } => {
     const cleaned = raw.trim();
@@ -1025,7 +1036,7 @@ export default function WebsiteAnalyzer() {
               Deep Technical, Performance, SEO &amp; Security Audit
             </h2>
             <p className="text-[#4B5565] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-              {'Inspect real HTTP headers, multi-page crawl paths, JavaScript bundles, visual asset optimization (IMG/Picture/SVG), Core Web Vitals, and prioritized engineering remediation plans.'}
+              {'Checks the live server response, security headers, links, scripts, images, and search tags for any public website. Counts reflect the initial HTML served by the site (before client-side scripts run).'}
             </p>
           </div>
 
@@ -1140,12 +1151,12 @@ export default function WebsiteAnalyzer() {
             </div>
           </form>
 
-          {/* Recent Saved Audits (Deduplicated by Unique Domain in Quick Chips; Full History in Compare Modal) */}
+          {/* Recent Saved Audits (stored only in this browser) */}
           {uniqueDomainHistory.length > 0 && !loading && (
             <div className="pt-3 border-t border-slate-900/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C95A6] font-semibold">
-                  Saved Snapshots ({uniqueDomainHistory.length}):
+                  Saved in this browser ({uniqueDomainHistory.length}):
                 </span>
                 {uniqueDomainHistory.slice(0, 4).map((entry) => (
                   <button
@@ -1169,6 +1180,16 @@ export default function WebsiteAnalyzer() {
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  clearAuditHistory();
+                  setHistory([]);
+                }}
+                className="text-[11px] font-semibold text-[#5B6475] hover:text-rose-600 underline underline-offset-2 cursor-pointer"
+              >
+                Clear saved snapshots
+              </button>
             </div>
           )}
         </div>
@@ -1185,7 +1206,7 @@ export default function WebsiteAnalyzer() {
                   {scanSteps[scanStep]}
                 </h3>
                 <p className="text-xs text-[#5B6475]">
-                  Step {scanStep + 1} of {scanSteps.length} • Live HTTP headers, DOM tree &amp; asset graph diagnostic
+                  Stage {scanStep + 1} of {scanSteps.length} • {elapsedSec}s elapsed • Checking live server response and page HTML
                 </p>
               </div>
             </div>
@@ -1257,9 +1278,9 @@ export default function WebsiteAnalyzer() {
                   </h3>
                   <p className="text-xs text-[#5B6475]">
                     Scanned {new Date(report.analyzedAt).toLocaleString()} •{' '}
-                    {report.networkData?.totalDetectedAssets ||
-                      report.performanceData.requestCount}{' '}
-                    Assets • {report.performanceData.domNodeCount} DOM Elements
+                    {report.networkData?.totalDetectedAssets || report.performanceData.requestCount}{' '}
+                    {(report.networkData?.totalDetectedAssets || report.performanceData.requestCount) === 1 ? 'asset' : 'assets'} •{' '}
+                    {report.performanceData.domNodeCount} page {report.performanceData.domNodeCount === 1 ? 'element' : 'elements'} (initial HTML)
                   </p>
                 </div>
               </div>
@@ -1352,9 +1373,9 @@ export default function WebsiteAnalyzer() {
             onChange={(id) => setActiveTab(id)}
             ariaLabel="Website audit sections"
             insetY={8}
-            trackClassName="p-2 rounded-[24px] bg-[#E9ECF1] shadow-[inset_0_2px_5px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+            trackClassName="p-2 rounded-[24px] bg-[#E9ECF1] shadow-[inset_0_2px_5px_rgba(23,26,36,0.06),0_1px_0_rgba(255,255,255,0.85)] flex items-center gap-1.5 overflow-x-auto sx-modal-scroll pb-3"
             pillClassName="rounded-2xl bg-white shadow-[0_6px_16px_-4px_rgba(23,26,36,0.1),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06]"
-            buttonClassName="px-4 py-2.5 rounded-2xl text-xs font-bold"
+            buttonClassName="px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0"
             activeButtonClassName="text-[#171A24]"
             inactiveButtonClassName="text-[#5B6475] hover:text-[#171A24]"
           />

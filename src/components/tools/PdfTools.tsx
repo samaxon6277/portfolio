@@ -446,7 +446,7 @@ export default function PdfTools() {
 
   return (
     <div className="space-y-8 text-left max-w-5xl mx-auto" id="pdf-tools-workspace">
-      {/* 1. Header & Security Guarantee */}
+      {/* 1. Header & Privacy Note */}
       <div className="soft-bento-card p-6 sm:p-8 space-y-3">
         <div className="flex items-center gap-3">
           <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
@@ -457,11 +457,11 @@ export default function PdfTools() {
           </h2>
         </div>
         <p className="text-sm sm:text-base text-[#5C6475]">
-          Merge, split, reorder, rotate, and extract PDF pages entirely in your browser with complete privacy.
+          Merge, split, reorder, rotate, and extract PDF pages directly in your browser. Up to 50 MB per file with no daily cap.
         </p>
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-xl w-fit">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>100% Client-Side: Documents are never uploaded to a server, saved, or exposed to third parties.</span>
+        <div className="flex items-center gap-2 text-xs font-sans text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-xl w-fit">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>Processed in your browser: files are not uploaded to or saved on our servers.</span>
         </div>
       </div>
 
@@ -529,7 +529,7 @@ export default function PdfTools() {
               accept="application/pdf,.pdf"
               multiple={false}
               title="Click or drop a PDF to organize and rotate pages"
-              subtitle="Supports up to 50MB · Multi-page documents · 100% browser memory"
+              subtitle="Up to 50 MB per file · Multi-page documents · Runs in your browser"
               buttonLabel="Select PDF File"
             />
           ) : (
@@ -708,7 +708,7 @@ export default function PdfTools() {
             accept="application/pdf,.pdf"
             multiple={true}
             title="Select multiple PDFs to merge together"
-            subtitle="You can reorder the documents in the merge queue before combining"
+            subtitle="Up to 50 MB per file · Reorder documents before combining"
             buttonLabel="Add PDFs to Merge Queue"
           />
 
@@ -796,7 +796,7 @@ export default function PdfTools() {
               accept="application/pdf,.pdf"
               multiple={false}
               title="Upload a PDF to split by page range"
-              subtitle="Extract page subsets into a fresh document · Up to 50MB"
+              subtitle="Up to 50 MB per file · After uploading, enter page ranges like 1-3, 5, 8-10"
               buttonLabel="Select PDF to Split"
             />
           ) : (
@@ -855,21 +855,6 @@ export default function PdfTools() {
           <span>{loadingProgress || 'Processing PDF document...'}</span>
         </div>
       )}
-
-      {/* 6. Frequently Asked Questions */}
-      <div className="soft-bento-card p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg font-bold text-[#141720]">Frequently Asked Questions</h3>
-        <div className="space-y-3 text-xs text-[#5C6475]">
-          <div>
-            <p className="font-bold text-[#141720]">Are my PDF files uploaded to your server?</p>
-            <p className="text-[#5C6475] mt-0.5">No. All PDF operations (merging, splitting, rotating, and rendering) occur strictly in memory in your web browser. Nothing is uploaded or stored.</p>
-          </div>
-          <div>
-            <p className="font-bold text-[#141720]">Can I merge files of different dimensions and orientations?</p>
-            <p className="text-[#5C6475] mt-0.5">Yes. The merge engine preserves each document's native dimensions, orientation, and color space.</p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

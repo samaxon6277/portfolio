@@ -17,9 +17,14 @@ import { useScrollLock } from '../../../utils/useScrollLock';
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
+  initialCategory?: string;
 }
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({
+  isOpen,
+  onClose,
+  initialCategory = 'all',
+}) => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -28,7 +33,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   useScrollLock(isOpen);
 
   const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const [toolsConfig, setToolsConfig] = useState(() => getToolsConfig());
@@ -70,17 +75,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedCategory(initialCategory || 'all');
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       setTimeout(() => inputRef.current?.focus(), 40);
     } else {
       setQuery('');
-      setSelectedCategory('all');
       if (previousActiveElementRef.current) {
         previousActiveElementRef.current.focus();
         previousActiveElementRef.current = null;
       }
     }
-  }, [isOpen]);
+  }, [isOpen, initialCategory]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -238,7 +243,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                 WebkitOverflowScrolling: 'touch',
                 overscrollBehavior: 'contain',
               }}
-              className="p-2.5 overflow-y-auto overflow-x-hidden overscroll-contain max-h-96 space-y-1 custom-scrollbar"
+              className="p-2.5 pb-4 flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain space-y-1 sx-modal-scroll"
             >
               {filteredTools.length === 0 ? (
                 <div className="p-8 text-center space-y-2">

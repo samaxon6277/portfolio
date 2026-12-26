@@ -19,12 +19,12 @@ interface PresetItem {
 }
 
 const SMART_PRESETS: PresetItem[] = [
-  // Official Documents
-  { name: 'Indian Passport / Visa', category: 'document', width: 413, height: 531, description: '3.5 × 4.5 cm (300 DPI Official Standard)', badge: 'Govt / Visa' },
-  { name: 'US Visa / Passport', category: 'document', width: 600, height: 600, description: '2 × 2 inches (Square 300 DPI)', badge: 'US Embassy' },
+  // Common document sizes (always check your portal's latest rules for background, head size, and file size)
+  { name: 'Indian Passport / Visa (Size)', category: 'document', width: 413, height: 531, description: '3.5 × 4.5 cm at 300 DPI — check portal rules for background & framing', badge: 'Passport' },
+  { name: 'US Visa / Passport (Size)', category: 'document', width: 600, height: 600, description: '2 × 2 in at 300 DPI — check embassy rules for background & head height', badge: 'Visa' },
   { name: 'Common Exam Signature', category: 'document', width: 140, height: 60, description: 'Common example size — check your portal notification first', badge: 'Signature' },
   { name: 'Common Exam Photo', category: 'document', width: 200, height: 230, description: 'Common example size — verify exact dimensions on the form', badge: 'Exam Portal' },
-  { name: 'PAN / Aadhaar Card Photo', category: 'document', width: 295, height: 413, description: '2.5 × 3.5 cm high-density scan standard', badge: 'National ID' },
+  { name: 'PAN / Aadhaar Card Photo (Size)', category: 'document', width: 295, height: 413, description: '2.5 × 3.5 cm example size — verify latest portal instructions', badge: 'ID Size' },
   
   // Social Media
   { name: 'Instagram Square Post', category: 'social', width: 1080, height: 1080, description: '1:1 ratio square post layout', badge: 'Instagram' },
@@ -274,23 +274,23 @@ export default function PhotoResizer() {
             onFilesSelected={(files) => {
               if (files[0]) handleImageUpload(files[0]);
             }}
-            accept="image/jpeg,image/png,image/webp,image/avif,image/bmp"
-            label="Upload image to resize, crop & transform"
-            sublabel="Resize by pixels, cm, mm, inch, percentage or one-click official ID & social media presets."
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            label="Upload an image to resize, crop & rotate"
+            sublabel="Supports JPG, PNG, WebP, and AVIF (max 25 MB). Resize by pixels, cm, mm, inch, percentage, or common dimension presets."
           />
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
               <Crop className="w-3.5 h-3.5" />
-              Indian & US Visa Ready
+              Common Size Presets
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E7F8F0] border border-[#10B981]/20 text-[#0F9F6E] text-[10px] font-mono font-bold uppercase rounded-full">
               <ShieldCheck className="w-3.5 h-3.5" />
-              300 DPI Print Quality
+              Runs in Your Browser
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E9F6FE] border border-[#38BDF8]/25 text-[#0284C7] text-[10px] font-mono font-bold uppercase rounded-full">
               <Zap className="w-3.5 h-3.5" />
-              High-Quality Resampling
+              High-Quality Scaling
             </span>
           </div>
         </div>
@@ -623,26 +623,29 @@ export default function PhotoResizer() {
                   value={outputFormat}
                   onChange={(val) => setOutputFormat(val as any)}
                   options={[
-                    { value: 'image/jpeg', label: 'JPEG (.jpg)' },
-                    { value: 'image/png', label: 'PNG (.png lossless)' },
+                    { value: 'image/jpeg', label: 'JPEG (.jpg — lossy)' },
+                    { value: 'image/png', label: 'PNG (.png — lossless)' },
                     { value: 'image/webp', label: 'WebP (.webp)' }
                   ]}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Print DPI</label>
+                <label className="text-[10px] font-mono uppercase text-[#8C95A6] font-bold">Reference DPI</label>
                 <CustomSelect<number>
                   value={dpi}
                   onChange={(val) => setDpi(Number(val))}
                   options={[
-                    { value: 72, label: '72 DPI (Web Screen)' },
+                    { value: 72, label: '72 DPI (Screen calc)' },
                     { value: 150, label: '150 DPI (Standard)' },
-                    { value: 300, label: '300 DPI (Ultra Print)' }
+                    { value: 300, label: '300 DPI (Print calc)' }
                   ]}
                 />
               </div>
             </div>
+            <p className="text-[11px] text-[#687082]">
+              Note: Reference DPI helps calculate pixel dimensions only — your browser export does not embed custom DPI header metadata.
+            </p>
           </div>
 
           {/* RIGHT: Live Processed Canvas Preview (lg:col-span-7) */}
@@ -714,20 +717,20 @@ export default function PhotoResizer() {
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-            Passport & Visa Spec Accurate
+            Dimension Presets Only
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            One-click presets for Indian 3.5×4.5cm photos, US 2×2 inch Visas, and exam portal signatures.
+            Presets set common pixel dimensions (such as 3.5 × 4.5 cm or 2 × 2 in for visas). Resizing alone does not guarantee acceptance — always check your portal&apos;s background, lighting, and file-size rules.
           </p>
         </div>
 
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
             <Zap className="w-4 h-4 text-[#6355E8]" />
-            High-Fidelity Resampling
+            Smooth Browser Scaling
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Smooth bicubic canvas filtering preserves crisp edges, text legibility, and skin tone fidelity.
+            Uses your browser&apos;s high-quality image smoothing when resizing. Photos stay on your device and are not uploaded.
           </p>
         </div>
 
@@ -737,7 +740,7 @@ export default function PhotoResizer() {
             Aspect Ratio Safety
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">
-            Lock aspect ratio to prevent squashing or stretching, or use smart Cover Crop to fill target dimensions.
+            Lock aspect ratio to prevent squashing or stretching, or use Cover &amp; Crop to fill target dimensions.
           </p>
         </div>
       </div>

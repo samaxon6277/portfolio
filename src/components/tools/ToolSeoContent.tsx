@@ -137,10 +137,10 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
                 className="group p-4 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-slate-200/70 hover:border-[#6355E8]/35 transition-all flex items-start justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="font-display text-sm font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors block truncate">
-                    {tool.shortName || tool.name}
+                  <span className="font-display text-sm font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors block">
+                    {tool.name}
                   </span>
-                  <span className="text-xs text-[#5B6475] line-clamp-2 leading-relaxed">
+                  <span className="text-xs text-[#5B6475] leading-relaxed block">
                     {tool.description}
                   </span>
                 </div>

@@ -1,11 +1,40 @@
-// Vercel Serverless Function: /api/tools-generate-brief
-// Server-Side AI Project Specification Brief Generator with Gemini & Smart Heuristic Engine
+// Helper module (outside /api so Vercel counts zero extra serverless functions):
+// Powers /api/tools/generate-brief via api/tools.ts
 
 import { GoogleGenAI } from '@google/genai';
 
-function sanitize(input: any, maxLen = 150): string {
+function sanitize(input: unknown, maxLen = 150): string {
   if (!input || typeof input !== 'string') return '';
   return input.trim().replace(/[<>]/g, '').slice(0, maxLen);
+}
+
+function buildMilestones(timeline: string) {
+  if (timeline.includes('48')) {
+    return [
+      { phase: 'Stage 1: Discovery & Initial Demo', timeline: '0–48 Hours', deliverables: ['Interactive preview layout', 'Page structure outline', 'Feedback review'] },
+      { phase: 'Stage 2: Content & Feature Build', timeline: 'Days 3–5', deliverables: ['Selected features implemented', 'Mobile layout checks', 'Search-friendly metadata'] },
+      { phase: 'Stage 3: Testing & Launch', timeline: 'Days 6–7', deliverables: ['Performance and link checks', 'SSL & security review', 'Domain connection & go-live'] }
+    ];
+  }
+  if (timeline.includes('3–4')) {
+    return [
+      { phase: 'Stage 1: Planning & Design Direction', timeline: 'Week 1', deliverables: ['Sitemap & wireframes', 'Design direction preview', 'Content checklist'] },
+      { phase: 'Stage 2: Full Build & Integrations', timeline: 'Weeks 2–3', deliverables: ['All selected pages and modules', 'Forms & integrations tested', 'Responsive checks across screens'] },
+      { phase: 'Stage 3: QA, Revisions & Launch', timeline: 'Week 4', deliverables: ['Performance tuning & browser checks', 'Final client sign-off', 'Domain connection & launch'] }
+    ];
+  }
+  if (timeline.includes('1–2')) {
+    return [
+      { phase: 'Stage 1: Design Preview', timeline: 'Days 1–3', deliverables: ['Interactive preview layout', 'Core page structure', 'Client review'] },
+      { phase: 'Stage 2: Build & Content', timeline: 'Days 4–9', deliverables: ['Selected features & pages built', 'Forms & links tested', 'Mobile optimization'] },
+      { phase: 'Stage 3: QA & Launch', timeline: 'Days 10–14', deliverables: ['Speed & accessibility checks', 'Final tweaks', 'Domain connection & launch'] }
+    ];
+  }
+  return [
+    { phase: 'Stage 1: Planning & Preview', timeline: 'Timeline not specified', deliverables: ['Confirm scope and required content', 'Interactive design preview'] },
+    { phase: 'Stage 2: Build & Review', timeline: 'Timeline not specified', deliverables: ['Build selected pages and features', 'Review on phone, tablet, and desktop'] },
+    { phase: 'Stage 3: Launch', timeline: 'Timeline not specified', deliverables: ['Final testing and sign-off', 'Domain connection & launch'] }
+  ];
 }
 
 export default async function handler(req: any, res: any) {
@@ -35,20 +64,39 @@ export default async function handler(req: any, res: any) {
       specialRequirements
     } = body;
 
-    const cleanBusiness = sanitize(businessName, 100) || 'Client Digital Platform';
-    const cleanIndustry = sanitize(industry, 60) || 'General Business';
-    const cleanType = sanitize(projectType, 80) || 'Custom High-Conversion Website';
-    const cleanAudience = sanitize(targetAudience, 150) || 'Consumers & Enterprise Clients';
-    const cleanAesthetic = sanitize(designAesthetic, 80) || 'SamaXon Ultra-Luxury Gold & Black';
-    const cleanTimeline = sanitize(timeline, 60) || 'Under 48 Hours Rapid Prototype';
-    const cleanBudget = sanitize(budgetRange, 80) || 'Standard Commercial';
+    const cleanBusiness = sanitize(businessName, 100);
+    const cleanIndustry = sanitize(industry, 80);
+    const cleanType = sanitize(projectType, 80);
+    const cleanAudience = sanitize(targetAudience, 200);
+    const cleanAesthetic = sanitize(designAesthetic, 100);
+    const cleanTimeline = sanitize(timeline, 80);
+    const cleanBudget = sanitize(budgetRange, 80);
     const cleanSpecial = sanitize(specialRequirements, 1000);
     const cleanReferences = sanitize(referenceWebsites, 300);
 
-    const goalsList = Array.isArray(projectGoals) ? projectGoals.map(g => sanitize(g, 80)).filter(Boolean) : ['Lead Generation', 'Brand Prestige'];
-    const featuresList = Array.isArray(keyFeatures) ? keyFeatures.map(f => sanitize(f, 80)).filter(Boolean) : ['Interactive Booking', 'WhatsApp Lead Bot', 'Fast 48h Delivery'];
+    const goalsList = Array.isArray(projectGoals) ? projectGoals.map((g) => sanitize(g, 100)).filter(Boolean) : [];
+    const featuresList = Array.isArray(keyFeatures) ? keyFeatures.map((f) => sanitize(f, 100)).filter(Boolean) : [];
+
+    if (!cleanBusiness) {
+      return res.status(400).json({ success: false, error: 'Please enter a business or project name.' });
+    }
+    if (!cleanIndustry) {
+      return res.status(400).json({ success: false, error: 'Please select an industry.' });
+    }
+    if (!cleanType) {
+      return res.status(400).json({ success: false, error: 'Please select a project type.' });
+    }
+    if (goalsList.length === 0) {
+      return res.status(400).json({ success: false, error: 'Please select at least one primary goal.' });
+    }
+
+    const displayAudience = cleanAudience || 'Not specified';
+    const displayAesthetic = cleanAesthetic || 'Not specified';
+    const displayTimeline = cleanTimeline || 'Not specified';
+    const displayBudget = cleanBudget || 'Not specified';
 
     let briefResult: any = null;
+    let source: 'ai' | 'template' = 'template';
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (apiKey) {
@@ -58,57 +106,42 @@ export default async function handler(req: any, res: any) {
           httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
         });
 
-        const prompt = `You are a Principal Digital Architect at SamaXon Digital Solutions, India's fastest luxury digital studio.
-Generate a comprehensive, executive, enterprise-grade Website Project Specification Brief based on the following client parameters:
+        const prompt = `Create a structured, honest website project brief using ONLY the details below. Do not invent features, guarantees, scores, emails, or client claims not provided. If an optional detail is "Not specified", keep it marked "Not specified". Never use guarantees like "95+ guarantee" or "sub-0.4s".
 
 - Business / Project Name: ${cleanBusiness}
 - Industry: ${cleanIndustry}
-- Project Scope & Type: ${cleanType}
-- Core Goals: ${goalsList.join(', ')}
-- Target Audience: ${cleanAudience}
-- Essential Features: ${featuresList.join(', ')}
-- Design Aesthetic & Tone: ${cleanAesthetic}
-- Reference Sites: ${cleanReferences || 'None specified'}
-- Timeline Expectation: ${cleanTimeline}
-- Budget Category: ${cleanBudget}
-- Special Notes: ${cleanSpecial || 'None'}
+- Project Type: ${cleanType}
+- Selected Goals: ${goalsList.join(', ')}
+- Target Audience: ${displayAudience}
+- Selected Features: ${featuresList.length > 0 ? featuresList.join(', ') : 'None selected'}
+- Design Style: ${displayAesthetic}
+- Reference Sites: ${cleanReferences || 'Not specified'}
+- Timeline Target: ${displayTimeline}
+- Investment Tier: ${displayBudget}
+- Notes: ${cleanSpecial || 'None'}
 
-Return ONLY a valid JSON object strictly matching this schema with NO markdown wrapping, codeblocks, or extra text:
+Return ONLY valid JSON matching:
 {
-  "executiveSummary": "Concise 2-paragraph executive overview defining strategic vision, market positioning, and conversion mandate.",
-  "targetPersonas": [
-    { "title": "Persona Name", "needs": "Key desires & pain points", "journey": "Conversion flow on the website" }
-  ],
-  "sitemap": [
-    { "page": "Page Name", "path": "/path", "purpose": "Strategic purpose", "keyElements": ["Element 1", "Element 2", "Primary CTA"] }
-  ],
+  "executiveSummary": "2 concise plain-language paragraphs summarizing only the provided goals and scope.",
+  "targetPersonas": [{ "title": "Audience role", "needs": "Needs", "journey": "Simple journey" }],
+  "sitemap": [{ "page": "Page Name", "path": "/path", "purpose": "Purpose", "keyElements": ["Element 1", "Element 2"] }],
   "techStack": {
-    "frontend": "e.g. React 19 + Vite + TypeScript",
-    "styling": "e.g. Tailwind CSS v4 + Motion",
-    "backend": "e.g. Node.js Express Cloud Run Microservice",
-    "database": "e.g. Supabase PostgreSQL",
-    "hosting": "e.g. Google Cloud Run Edge CDN with 0.35s TTFB",
-    "security": "e.g. HSTS, CSP, Strict SSRF & TLS 1.3"
+    "frontend": "Suggested modern frontend (e.g. React + TypeScript)",
+    "styling": "Suggested CSS framework (e.g. Tailwind CSS)",
+    "backend": "Suggested backend if needed, or static hosting",
+    "database": "Only if project needs stored records",
+    "hosting": "Standard HTTPS cloud hosting",
+    "security": "HTTPS, form validation, and safe input handling"
   },
-  "features": [
-    { "name": "Feature Title", "priority": "Must Have", "description": "Technical & business description" }
-  ],
+  "features": [{ "name": "Selected feature name", "priority": "Must Have", "description": "Plain-language note" }],
   "designGuidelines": {
-    "styleName": "${cleanAesthetic}",
-    "colorPalette": ["#111111 Matte Black", "#D6B46A Champagne Gold", "#FFFDF8 Soft Ivory", "#4A443E Warm Grey"],
-    "typography": "Plus Jakarta Sans for display and body, JetBrains Mono for metrics",
-    "layoutPrinciples": ["Mobile-first touch targets >= 44px", "Zero nested cards", "Instant 0.35s Core Web Vitals paint"]
+    "styleName": "${displayAesthetic}",
+    "colorPalette": ["To be confirmed with client brand colors"],
+    "typography": "Clean readable sans-serif fonts",
+    "layoutPrinciples": ["Responsive across phone, tablet, and desktop", "Clear readable text contrast", "Simple navigation and clear actions"]
   },
-  "milestones": [
-    { "phase": "Phase 1: Architecture & Interactive Demo", "timeline": "Hours 0–48", "deliverables": ["Interactive clickable prototype", "Database schema", "Brand identity validation"] },
-    { "phase": "Phase 2: Full Stack Engineering", "timeline": "Days 3–7", "deliverables": ["Complete frontend modules", "CRM & Telegram alert hooks", "SEO schemas"] },
-    { "phase": "Phase 3: QA & Production Launch", "timeline": "Days 8–10", "deliverables": ["Core Web Vitals audit (>95 score)", "HSTS enforcement", "DNS go-live"] }
-  ],
-  "conversionStrategy": [
-    "Strategy point 1 for WhatsApp / booking hooks",
-    "Strategy point 2 for social proof",
-    "Strategy point 3 for mobile conversion"
-  ]
+  "milestones": [{ "phase": "Stage name", "timeline": "Matches target timeline", "deliverables": ["Item 1", "Item 2"] }],
+  "conversionStrategy": ["Plain recommendation 1", "Plain recommendation 2", "Plain recommendation 3"]
 }`;
 
         const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash'];
@@ -126,154 +159,159 @@ Return ONLY a valid JSON object strictly matching this schema with NO markdown w
               const parsed = JSON.parse(response.text);
               if (parsed && typeof parsed === 'object' && parsed.executiveSummary) {
                 briefResult = parsed;
+                source = 'ai';
                 break;
               }
             }
-          } catch (modelErr: any) {
-            const errCode = modelErr?.status || modelErr?.code || (modelErr?.message?.includes('503') ? '503_UNAVAILABLE' : 'transient');
-            console.log(`[Serverless AI Engine] Model ${modelName} encountered ${errCode}; evaluating next generation engine.`);
+          } catch {
+            // Fall through to structured template
           }
         }
-      } catch (_initErr) {
-        // Fallback to tailored expert engine
+      } catch {
+        // Fall through to structured template
       }
     }
 
     if (!briefResult) {
       briefResult = {
-        executiveSummary: `${cleanBusiness} is commissioning a state-of-the-art ${cleanType.toLowerCase()} engineered specifically for the ${cleanIndustry.toLowerCase()} sector. The primary objective is to dominate market visibility, elevate digital prestige, and accelerate qualified inbound conversions across ${cleanAudience.toLowerCase()}.\n\nBuilt under SamaXon's signature 48-Hour Demo architecture, the platform pairs ultra-luxury aesthetics (${cleanAesthetic}) with sub-second page performance, verified Google Core Web Vitals benchmarks, and direct automated lead-capture channels.`,
-        targetPersonas: [
-          {
-            title: `Primary Decision Maker (${cleanIndustry} Client)`,
-            needs: 'Requires immediate credibility, transparent capability showcases, and frictionless mobile communication.',
-            journey: 'Lands on dynamic hero -> Validates social proof & case studies -> Engages 1-click WhatsApp / Inquiry modal in <60 seconds.'
-          },
-          {
-            title: 'Mobile-First Commercial Buyer',
-            needs: 'Browses on smartphone during transit; needs instant loading (<0.4s) and tap-friendly booking features.',
-            journey: 'Accesses niche landing page -> Filters offerings -> Submits instant quote parameters -> Receives Telegram-dispatched confirmation.'
-          }
-        ],
+        executiveSummary: `${cleanBusiness} is planning a ${cleanType.toLowerCase()} for the ${cleanIndustry.toLowerCase()} sector. Selected goals: ${goalsList.join(', ')}.\n\nTarget audience: ${displayAudience}. Design style: ${displayAesthetic}. Target timeline: ${displayTimeline}. Investment tier: ${displayBudget}.${featuresList.length === 0 ? ' No optional feature modules were selected yet — confirm required features during discovery.' : ''}`,
+        targetPersonas: cleanAudience
+          ? [
+              {
+                title: `Primary Audience (${cleanIndustry})`,
+                needs: cleanAudience,
+                journey: 'Visits homepage -> Reviews services and proof -> Uses contact or inquiry option.'
+              }
+            ]
+          : [
+              {
+                title: 'Target audience not specified',
+                needs: 'Add details about your ideal customers so copy and layout can be tailored to them.',
+                journey: 'Not defined yet — confirm during planning.'
+              }
+            ],
         sitemap: [
-          { page: 'Homepage / Interactive Showcase', path: '/', purpose: 'Instant luxury positioning, key value proposition, and hero conversion gateway.', keyElements: ['Hero visual with luxury typography', 'Interactive service sandbox', 'Live client metrics', 'Direct WhatsApp CTA'] },
-          { page: `${cleanIndustry} Solutions & Capabilities`, path: '/services', purpose: 'Detailed breakdown of core offerings, technical deliverables, and ROI guarantees.', keyElements: ['Interactive feature cards', 'Deliverable timelines', 'Feature comparison matrix'] },
-          { page: 'Case Studies & Live Work', path: '/portfolio', purpose: 'High-conversion proof of excellence with real performance metrics.', keyElements: ['Live demo links', 'Before/After speed comparisons', 'Client video testimonials'] },
-          { page: 'About & Executive Pedigree', path: '/about', purpose: 'Establish domain authority, founder background, and client-first guarantee.', keyElements: ['Company vision', 'Zero-monthly-retainer model explanation', 'Security protocols'] },
-          { page: 'Direct Consultation & Project Ingestion', path: '/contact', purpose: 'Frictionless conversion gateway with automated CRM routing.', keyElements: ['Interactive proposal builder', 'Direct WhatsApp dispatch', 'Response time SLA notice'] }
+          { page: 'Homepage', path: '/', purpose: `Clear introduction to ${cleanBusiness} and main call to action.`, keyElements: ['Clear headline', 'Overview of services', 'Primary contact action'] },
+          { page: 'Services / Offerings', path: '/services', purpose: `Detail what ${cleanBusiness} provides in ${cleanIndustry}.`, keyElements: ['Service descriptions', 'Process overview', 'Inquiry button'] },
+          { page: 'About', path: '/about', purpose: 'Share background, team or founder story, and credibility.', keyElements: ['Company overview', 'How you work'] },
+          { page: 'Contact', path: '/contact', purpose: 'Give visitors a simple way to reach out.', keyElements: ['Contact form', 'Direct phone / email / WhatsApp link'] }
         ],
         techStack: {
-          frontend: 'React 19 + Vite + TypeScript (Zero bloated dependencies)',
-          styling: 'Tailwind CSS v4 + Motion Hardware Acceleration',
-          backend: 'Node.js Express Cloud Run Microservice with SSL Reverse Proxy',
-          database: 'Supabase PostgreSQL (Realtime leads & crawler telemetry)',
-          hosting: 'Google Cloud Run Edge CDN (Sub-0.4s Time to First Byte)',
-          security: 'HSTS (max-age=63072000), CSP Frame Ancestors, Rate Limiting & TLS 1.3'
+          frontend: 'To be confirmed (e.g. React + TypeScript or static HTML)',
+          styling: 'Responsive CSS (e.g. Tailwind CSS)',
+          backend: 'Only needed if dynamic forms, accounts, or dashboards are required',
+          database: 'Not specified (add only if storing user or order records)',
+          hosting: 'Standard HTTPS hosting with CDN',
+          security: 'HTTPS, server-side form validation, and safe input handling'
         },
-        features: [
-          ...featuresList.map((f, i) => ({
-            name: f,
-            priority: (i === 0 ? 'Must Have' : i < 3 ? 'Must Have' : 'Recommended') as 'Must Have' | 'Recommended',
-            description: `Engineered with client-side reactive state and server-side validation for seamless ${cleanIndustry} workflow.`
-          })),
-          { name: 'Automated Instant Lead Alerts', priority: 'Must Have', description: 'Server-side webhook piping qualified proposals directly to staff WhatsApp and Telegram within 2 seconds.' },
-          { name: 'Core Web Vitals Performance Guarantee', priority: 'Must Have', description: 'Score of 95+ on Google PageSpeed with sub-0.4s Time to First Byte and zero layout shift.' }
-        ],
+        features: featuresList.length > 0
+          ? featuresList.map((f) => ({
+              name: f,
+              priority: 'Must Have' as const,
+              description: `Selected for inclusion in the ${cleanType.toLowerCase()} scope.`
+            }))
+          : [
+              {
+                name: 'No feature modules selected',
+                priority: 'Nice to Have' as const,
+                description: 'Go back and select any optional modules you want included, or confirm them during your discovery call.'
+              }
+            ],
         designGuidelines: {
-          styleName: cleanAesthetic,
-          colorPalette: ['#111111 Matte Black', '#D6B46A Champagne Gold', '#FFFDF8 Soft Ivory', '#4A443E Warm Grey', '#262626 Charcoal'],
-          typography: 'Plus Jakarta Sans for display and headings, JetBrains Mono for technical metrics and badges.',
+          styleName: displayAesthetic,
+          colorPalette: ['To be confirmed from brand logo / preferences'],
+          typography: 'Clean, legible sans-serif pairing (to be finalized in design preview)',
           layoutPrinciples: [
-            'Generous negative space with high-contrast luxury pairing',
-            'Minimum 44px mobile touch targets across all interactive buttons',
-            'Zero nested cards; structural depth created via subtle 1px champagne borders',
-            'Optimized layout animations strictly using transform and opacity'
+            'Responsive layouts tested on phone, tablet, and desktop widths',
+            'Readable text contrast and clear button labels',
+            'Focused pages with clear next steps'
           ]
         },
-        milestones: [
-          { phase: 'Sprint 1: Architecture & Interactive Demo', timeline: cleanTimeline.includes('48') ? '0–48 Hours' : 'Days 1–3', deliverables: ['Full clickable design prototype', 'Core database schema definition', 'Brand asset integration'] },
-          { phase: 'Sprint 2: Functional Module Build', timeline: cleanTimeline.includes('48') ? 'Days 3–5' : 'Days 4–7', deliverables: ['Interactive feature workflows', 'Telegram / WhatsApp alert integration', 'On-page SEO schemas'] },
-          { phase: 'Sprint 3: Performance Hardening & Launch', timeline: cleanTimeline.includes('48') ? 'Days 6–7' : 'Days 8–10', deliverables: ['Core Web Vitals verification', 'HSTS & CSP security testing', 'Domain DNS propagation'] }
-        ],
+        milestones: buildMilestones(cleanTimeline),
         conversionStrategy: [
-          'Deploy floating conversion dock with 1-click WhatsApp access on mobile viewports.',
-          'Incorporate interactive pricing or ROI calculator to qualify client budget upfront.',
-          'Include real-time client verification badges and fast 48-hour delivery guarantee.'
+          'Keep the primary call to action clear and easy to find on every main page.',
+          'Make contact options (form, email, or WhatsApp) simple and quick on mobile.',
+          'Include real proof such as project examples, testimonials, or clear pricing.'
         ]
       };
     }
 
-    const rawMarkdown = `# Project Specification Brief: ${cleanBusiness}
+    const rawMarkdown = `# Project Brief: ${cleanBusiness}
 **Industry:** ${cleanIndustry} | **Project Type:** ${cleanType}
-**Aesthetic Style:** ${cleanAesthetic} | **Target Timeline:** ${cleanTimeline}
-**Date Generated:** ${new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-**Generated via:** SamaXon Digital Solutions AI Architecture Engine
+**Target Audience:** ${displayAudience}
+**Design Style:** ${displayAesthetic} | **Target Timeline:** ${displayTimeline}
+**Investment Tier:** ${displayBudget}
+**Reference Websites:** ${cleanReferences || 'Not specified'}
+**Date Created:** ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+**Prepared with:** SamaXon Project Brief Builder (${source === 'ai' ? 'AI-assisted draft' : 'structured template'})
 
 ---
 
-## 1. Executive Summary & Strategic Objectives
+## 1. Summary & Selected Goals
 ${briefResult.executiveSummary}
 
-### Strategic Mandates
-${goalsList.map(g => `- **${g}**: Optimized throughout user navigation and CTAs.`).join('\n')}
+### Selected Goals
+${goalsList.map((g) => `- ${g}`).join('\n')}
 
 ---
 
-## 2. Target Audience & User Journeys
+## 2. Target Audience
 ${briefResult.targetPersonas.map((p: any) => `### ${p.title}
-- **Needs & Pain Points:** ${p.needs}
-- **Recommended User Journey:** ${p.journey}
+- **Needs:** ${p.needs}
+- **Suggested Journey:** ${p.journey}
 `).join('\n')}
 
 ---
 
-## 3. Recommended Page Sitemap & Architecture
+## 3. Suggested Pages
 ${briefResult.sitemap.map((s: any) => `### ${s.page} (\`${s.path}\`)
 - **Purpose:** ${s.purpose}
-- **Key Page Elements:** ${s.keyElements.join(', ')}
+- **Suggested Sections:** ${s.keyElements.join(', ')}
 `).join('\n')}
 
 ---
 
-## 4. Recommended Technical Architecture & Stack
-- **Frontend Framework:** ${briefResult.techStack.frontend}
-- **Styling Architecture:** ${briefResult.techStack.styling}
-- **Backend Services:** ${briefResult.techStack.backend}
-- **Database & Persistence:** ${briefResult.techStack.database}
-- **Cloud Hosting & CDN:** ${briefResult.techStack.hosting}
-- **Security Protocols:** ${briefResult.techStack.security}
+## 4. Suggested Technical Approach
+- **Frontend:** ${briefResult.techStack.frontend}
+- **Styling:** ${briefResult.techStack.styling}
+- **Backend:** ${briefResult.techStack.backend}
+- **Database:** ${briefResult.techStack.database}
+- **Hosting:** ${briefResult.techStack.hosting}
+- **Security:** ${briefResult.techStack.security}
 
 ---
 
-## 5. Key Functional Modules & Deliverables
+## 5. Selected Features
 ${briefResult.features.map((f: any) => `- **[${f.priority}] ${f.name}**: ${f.description}`).join('\n')}
 
 ---
 
-## 6. Brand Aesthetic & UI/UX Guidelines
-- **Visual Tone:** ${briefResult.designGuidelines.styleName}
-- **Color Palette:** ${briefResult.designGuidelines.colorPalette.join(', ')}
-- **Typography:** ${briefResult.designGuidelines.typography}
-- **Core Design Principles:**
+## 6. Design Notes
+- **Style:** ${briefResult.designGuidelines.styleName}
+- **Colors:** ${briefResult.designGuidelines.colorPalette.join(', ')}
+- **Fonts:** ${briefResult.designGuidelines.typography}
+- **Layout Principles:**
 ${briefResult.designGuidelines.layoutPrinciples.map((l: string) => `  - ${l}`).join('\n')}
 
 ---
 
-## 7. Phased Development Roadmap & Milestones
+## 7. Suggested Timeline Stages
 ${briefResult.milestones.map((m: any) => `### ${m.phase} (${m.timeline})
 ${m.deliverables.map((d: string) => `- ${d}`).join('\n')}
 `).join('\n')}
 
 ---
 
-## 8. High-Conversion UX Recommendations
+## 8. Recommendations
 ${briefResult.conversionStrategy.map((c: string) => `- ${c}`).join('\n')}
 
 ---
-*Generated by SamaXon Digital Solutions (https://samaxon.site) — Fast 48-Hour Web Delivery.*
+*Draft created with SamaXon Project Brief Builder (https://samaxon.site/tools/ai-project-brief-generator). Review and update any "Not specified" sections before sending.*
 `;
 
     return res.status(200).json({
       success: true,
+      source,
       businessName: cleanBusiness,
       industry: cleanIndustry,
       projectType: cleanType,

@@ -30,30 +30,30 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     title: 'Kasauli Crest Hotel & Retreat',
     sector: 'Hospitality & Resort',
     category: 'websites',
-    statusLabel: 'Live Demo',
+    statusLabel: 'Concept Build',
     summary:
-      'Direct-booking boutique hospitality website featuring room comparison cards, seasonal tariff calculator, and one-tap WhatsApp reservation handoff.',
+      'Direct-booking boutique hospitality website concept with room comparison cards, seasonal rate estimator, and WhatsApp reservation handoff.',
     highlights: [
-      'Instant suite availability picker with direct WhatsApp inquiry pre-fill',
-      'Image-light responsive gallery engineered for fast mobile load times',
-      'Zero third-party OTA booking commission leakage'
+      'Suite availability selector with pre-filled WhatsApp inquiry',
+      'Mobile-first responsive gallery designed for quick loading',
+      'Supports direct guest inquiries alongside listing portals'
     ],
-    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'WhatsApp API'],
+    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'WhatsApp'],
     accentTheme: 'indigo',
     previewRoute: '/select-direction',
     image: '/assets/work/kasauli-crest-retreat.webp',
-    imageAlt: 'Kasauli Crest Hotel & Retreat deep-blue hospitality website showcase',
+    imageAlt: 'Kasauli Crest Hotel & Retreat hospitality website concept preview',
     mockup: {
-      domain: 'kasaulicrest.demo',
+      domain: 'Example layout · Hospitality',
       heroHeading: 'Hillside suites designed for quiet weekends.',
-      heroSub: 'Direct reservations with transparent seasonal tariffs.',
-      primaryBadge: 'Hospitality Demo',
+      heroSub: 'Direct reservation flow with seasonal room rates.',
+      primaryBadge: 'Concept Demo',
       metrics: [
-        { label: 'Suites', value: '4 Tiers' },
+        { label: 'Rooms', value: '4 Tiers (Ex.)' },
         { label: 'Booking', value: '2 Steps' },
-        { label: 'Speed', value: 'Fast Load' }
+        { label: 'Focus', value: 'Mobile Speed' }
       ],
-      ctaLabel: 'Check Suite Dates'
+      ctaLabel: 'Preview Room Flow'
     }
   },
   {
@@ -63,59 +63,59 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     category: 'concept-demos',
     statusLabel: 'Concept Build',
     summary:
-      'Editorial architecture and interior design portfolio with spatial project filters, before/after floor plan sheets, and consultation brief capture.',
+      'Editorial architecture and interior design portfolio concept with space-type filters, floor plan previews, and consultation brief capture.',
     highlights: [
-      'Clean grid showcase structured for residential and commercial case walkthroughs',
-      'Built-in project scope & sq. ft. estimator for qualified client briefs',
-      'Clean SEO markup for local Delhi-NCR studio discovery'
+      'Clean grid showcase structured for residential and commercial walkthroughs',
+      'Built-in project scope & area estimator for consultation briefs',
+      'Search-friendly page markup for local studio discovery'
     ],
-    techStack: ['React', 'Vite', 'Tailwind CSS', 'Structured SEO'],
+    techStack: ['React', 'Vite', 'Tailwind CSS', 'SEO Markup'],
     accentTheme: 'amber',
     previewRoute: '/select-direction',
     image: '/assets/work/atelier-verma-interiors.webp',
-    imageAlt: 'Atelier Verma Architecture & Interiors deep-blue portfolio preview',
+    imageAlt: 'Atelier Verma Architecture & Interiors portfolio concept preview',
     mockup: {
-      domain: 'atelierverma.demo',
+      domain: 'Example layout · Studio',
       heroHeading: 'Calm residential architecture across Delhi-NCR.',
       heroSub: 'Turnkey interiors, spatial planning, and material curation.',
-      primaryBadge: 'Studio Concept',
+      primaryBadge: 'Concept Demo',
       metrics: [
-        { label: 'Layout', value: 'By Space' },
+        { label: 'Filters', value: 'By Space' },
         { label: 'Brief', value: '4 Fields' },
-        { label: 'Typography', value: 'Editorial' }
+        { label: 'Style', value: 'Editorial' }
       ],
-      ctaLabel: 'Book Studio Consult'
+      ctaLabel: 'Preview Brief Flow'
     }
   },
   {
     id: 'meridian-care-clinic',
     title: 'Meridian Dental & Ortho Clinic',
-    sector: 'Modern Healthcare',
+    sector: 'Healthcare Clinic',
     category: 'websites',
-    statusLabel: 'Live Demo',
+    statusLabel: 'Concept Build',
     summary:
-      'Patient-first multi-specialty clinic platform with doctor profiles, treatment explainers, and instant mobile appointment scheduling.',
+      'Patient-first multi-specialty clinic concept featuring doctor profiles, treatment explainers, and simple mobile appointment requests.',
     highlights: [
-      'Readable mobile-first appointment selector designed for all age groups',
-      'Structured treatment pages built for Google local search visibility',
-      'Automated WhatsApp confirmation and clinic map directions'
+      'Clear mobile-first appointment selector built for readability',
+      'Structured treatment pages tailored for local search',
+      'WhatsApp confirmation link and clinic map directions'
     ],
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Local SEO'],
     accentTheme: 'mint',
     previewRoute: '/clinic-website-design',
     image: '/assets/work/meridian-care-clinic.webp',
-    imageAlt: 'Meridian Dental & Ortho Clinic modern deep-blue healthcare website preview',
+    imageAlt: 'Meridian Dental & Ortho Clinic healthcare website concept preview',
     mockup: {
-      domain: 'meridiancare.demo',
-      heroHeading: 'Gentle dental care with same-day appointments.',
-      heroSub: 'Specialists in implants, orthodontics, and preventive care.',
-      primaryBadge: 'Healthcare Demo',
+      domain: 'Example layout · Clinic',
+      heroHeading: 'Dental care with simple online appointments.',
+      heroSub: 'Profiles for implants, orthodontics, and preventive care.',
+      primaryBadge: 'Concept Demo',
       metrics: [
-        { label: 'Doctors', value: '6 Active' },
-        { label: 'Booking', value: 'Instant' },
-        { label: 'WCAG', value: 'AA Pass' }
+        { label: 'Profiles', value: 'Example Grid' },
+        { label: 'Booking', value: '3 Fields' },
+        { label: 'Type', value: 'Mobile First' }
       ],
-      ctaLabel: 'Schedule Visit'
+      ctaLabel: 'Preview Visit Flow'
     }
   },
   {
@@ -125,28 +125,28 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     category: 'web-apps',
     statusLabel: 'Concept Build',
     summary:
-      'Custom web application combining client intake forms, live pipeline status boards, and automated WhatsApp/Telegram team alerts.',
+      'Custom web application concept combining client intake forms, inquiry status boards, and automated WhatsApp/Telegram team alerts.',
     highlights: [
-      'Real-time lead capture routed straight to Supabase and team messaging',
-      'Role-scoped dashboard for founders to track inquiries and follow-ups',
-      'Eliminates manual spreadsheet copying across sales channels'
+      'Inquiry capture connected to a cloud database and team alerts',
+      'Dashboard view for tracking incoming leads and follow-ups',
+      'Reduces manual copying across email, chat, and spreadsheets'
     ],
-    techStack: ['React', 'Node.js', 'Supabase', 'Webhook Automation'],
+    techStack: ['React', 'Node.js', 'PostgreSQL', 'Automations'],
     accentTheme: 'sky',
     previewRoute: '/contact',
     image: '/assets/work/pulseflow-lead-desk.webp',
-    imageAlt: 'PulseFlow Booking & Lead Desk deep-blue web app dashboard preview',
+    imageAlt: 'PulseFlow Booking & Lead Desk web app dashboard concept preview',
     mockup: {
-      domain: 'app.pulseflow.demo',
-      heroHeading: 'Every business inquiry routed in seconds.',
-      heroSub: 'Unified lead inbox, status pipeline, and automated follow-ups.',
-      primaryBadge: 'Web App Concept',
+      domain: 'Example layout · Web App',
+      heroHeading: 'Every business inquiry organized in one place.',
+      heroSub: 'Shared lead inbox, status board, and follow-up alerts.',
+      primaryBadge: 'Concept Demo',
       metrics: [
         { label: 'Routing', value: 'Automated' },
         { label: 'Alerts', value: 'WA + Email' },
-        { label: 'Ownership', value: '100% Yours' }
+        { label: 'Access', value: 'Role-Based' }
       ],
-      ctaLabel: 'Explore Workflow'
+      ctaLabel: 'Preview Workflow'
     }
   }
 ];

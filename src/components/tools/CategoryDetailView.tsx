@@ -191,7 +191,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
             <span>How Data Is Handled</span>
           </div>
           <p className="leading-relaxed">
-            File and text tools run directly inside your browser. Tools that check a live website URL fetch that public page to analyse it; nothing is stored.
+            File and text tools run directly inside your browser. Website-checking tools send the public web address to our server to analyze it. Any saved snapshots or progress stay in your browser and can be cleared anytime.
           </p>
         </footer>
       </div>

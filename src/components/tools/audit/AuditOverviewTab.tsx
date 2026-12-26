@@ -53,8 +53,12 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
     ).length || 0;
   const passedCount =
     report.findings?.filter((f) => f.severity === 'passed' || f.status === 'pass').length || 0;
+  const infoCount =
+    report.findings?.filter(
+      (f) => f.severity === 'info' || f.status === 'info'
+    ).length || 0;
   const actionableCount = criticalCount + warningCount;
-  const totalChecksCount = report.findings?.length || actionableCount + passedCount;
+  const totalChecksCount = criticalCount + warningCount + passedCount + infoCount;
 
   const categoryCards: Array<{
     id: string;
@@ -89,8 +93,8 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       title: 'Images & Media',
       icon: ImageIcon,
       score: report.categoryStats?.images?.score ?? 80,
-      statSummary: `${report.imageData?.totalImages || 0} visual assets · ${report.imageData?.missingAltCount || 0} missing alt`,
-      sourceTag: 'DOM SCAN',
+      statSummary: `${report.imageData?.totalImages || 0} visual asset${(report.imageData?.totalImages || 0) === 1 ? '' : 's'} · ${report.imageData?.missingAltCount || 0} missing alt`,
+      sourceTag: 'PAGE HTML',
     },
     {
       id: 'fonts',
@@ -98,8 +102,8 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       title: 'Fonts & Typography',
       icon: Type,
       score: report.categoryStats?.fonts?.score ?? 90,
-      statSummary: `${report.fontData?.totalFonts || 0} webfonts · ${report.fontData?.externalFontProviders?.length || 0} providers`,
-      sourceTag: 'DOM SCAN',
+      statSummary: `${report.fontData?.totalFonts || 0} webfont${(report.fontData?.totalFonts || 0) === 1 ? '' : 's'} · ${report.fontData?.externalFontProviders?.length || 0} provider${(report.fontData?.externalFontProviders?.length || 0) === 1 ? '' : 's'}`,
+      sourceTag: 'PAGE HTML',
     },
     {
       id: 'network',
@@ -107,8 +111,8 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       title: 'Network & Resources',
       icon: Network,
       score: report.categoryStats?.network?.score ?? 85,
-      statSummary: `${report.networkData?.totalDetectedAssets || 0} assets · ${report.networkData?.thirdPartyDomains?.length || 0} 3rd-party`,
-      sourceTag: 'HTTP + DOM',
+      statSummary: `${report.networkData?.totalDetectedAssets || 0} asset${(report.networkData?.totalDetectedAssets || 0) === 1 ? '' : 's'} · ${report.networkData?.thirdPartyDomains?.length || 0} 3rd-party`,
+      sourceTag: 'SERVER + HTML',
     },
     {
       id: 'seo',
@@ -116,8 +120,8 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       title: 'SEO & Metadata',
       icon: Search,
       score: report.categoryStats?.seo?.score ?? report.scores?.seo ?? 0,
-      statSummary: `${report.seoData?.titleLength || report.meta?.title?.length || 0} char title · ${report.seoData?.headings?.totalHeadings || 0} headings`,
-      sourceTag: 'DOM + CRAWL',
+      statSummary: `${report.seoData?.titleLength || report.meta?.title?.length || 0}-char title · ${report.seoData?.headings?.totalHeadings || 0} heading${(report.seoData?.headings?.totalHeadings || 0) === 1 ? '' : 's'}`,
+      sourceTag: 'HTML + CRAWL',
     },
     {
       id: 'accessibility',
@@ -125,7 +129,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       title: 'Accessibility (WCAG)',
       icon: Eye,
       score: report.categoryStats?.accessibility?.score ?? 85,
-      statSummary: `${report.accessibilityData?.hasHtmlLang ? 'HTML lang valid' : 'Missing lang'} · ${report.accessibilityData?.missingAltSamples?.length || 0} alt gaps`,
+      statSummary: `${report.accessibilityData?.hasHtmlLang ? 'Language tag set' : 'Missing lang tag'} · ${report.accessibilityData?.missingAltSamples?.length || 0} alt gap${(report.accessibilityData?.missingAltSamples?.length || 0) === 1 ? '' : 's'}`,
       sourceTag: 'WCAG 2.1 AA',
     },
     {
@@ -187,6 +191,13 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-[#ECFDF5] text-[#059669] font-semibold border border-[#10B981]/20 cursor-pointer hover:brightness-98 transition-all"
               >
                 {passedCount} Passed
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('findings')}
+                className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] text-[#2563EB] font-semibold border border-[#38BDF8]/25 cursor-pointer hover:brightness-98 transition-all"
+              >
+                {infoCount} Info
               </button>
             </div>
 

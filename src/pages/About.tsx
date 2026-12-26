@@ -47,10 +47,10 @@ const ENGINEERING_STANDARDS = [
 ];
 
 const QUALITY_CHECKLIST = [
-  'Tested across every mobile, tablet & desktop screen for effortless customer browsing',
-  'SEO-ready structure & schema markup built to rank on Google from day one',
-  'Secure authentication, database validation & reliable backend architecture',
-  '100% source code, repository & custom domain ownership handover at launch'
+  'Checked across common mobile, tablet, and desktop screen sizes before launch',
+  'Search-friendly titles, headings, and structured data configured (search rankings vary by site and competition)',
+  'User sign-in, form checks, and database permissions configured for web apps',
+  'Source code repository and domain ownership transferred to your accounts at launch'
 ];
 
 export default function About() {
@@ -89,10 +89,10 @@ export default function About() {
               How We Operate
             </span>
             <h2 className="text-[20px] font-semibold text-white leading-snug">
-              Small team. Direct accountability.
+              Founder-led. Direct accountability.
             </h2>
             <p className="text-[14.5px] text-[#C7D7FF] leading-relaxed">
-              Based in Delhi-NCR, we partner directly with founders, clinics, hospitality venues, and service businesses across India and abroad. Every project is scoped honestly, written in clean TypeScript, and handed over with full ownership.
+              Based in Delhi-NCR, we work directly with founders, clinics, hospitality venues, and local businesses. Every project is led by the founder, bringing in remote specialists when a project calls for extra capacity.
             </p>
             <div className="pt-3 border-t border-white/[0.12] flex flex-wrap gap-2">
               <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">

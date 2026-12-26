@@ -147,7 +147,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'resp-overflow',
-    title: 'Zero Horizontal Scroll Overflow',
+    title: 'No Horizontal Scroll Overflow',
     description: 'Pages never force visitors to scroll sideways or accidentally pan horizontally on any screen size.',
     category: 'Responsive Design',
     status: 'not_checked',
@@ -186,11 +186,11 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'seo-title',
     title: 'Unique Page Titles & Title Tags',
-    description: 'Each public route features an accurate, descriptive <title> tag between 40 and 60 characters with primary brand keywords.',
+    description: 'Each public route features an accurate, descriptive <title> tag between 30 and 60 characters with primary brand keywords.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Audit document.title across all pages ensuring zero generic or placeholder titles.'
+    suggestedFix: 'Check page titles across all routes to make sure each is unique and descriptive.'
   },
   {
     id: 'seo-desc',
@@ -287,7 +287,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'perf-cwv',
     title: 'Core Web Vitals Benchmarks (LCP < 2.5s, CLS < 0.1)',
-    description: 'Page speed benchmarks meet Google "Good" thresholds on mobile 4G network throttling simulations.',
+    description: 'Page loading speed aims for Good thresholds on mobile connections (LCP under 2.5s, CLS under 0.1).',
     category: 'Performance',
     status: 'not_checked',
     priority: 'critical',
@@ -295,8 +295,8 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'perf-console',
-    title: 'Zero Uncaught JavaScript Console Errors',
-    description: 'Browser console reports zero unhandled promise rejections, TypeError crashes, or missing asset 404s.',
+    title: 'No Uncaught Browser Errors',
+    description: 'Browser console reports no uncaught errors, crashes, or missing file (404) warnings.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'critical',
@@ -362,7 +362,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'sec-secrets',
-    title: 'Zero Client-Side Secret Exposure',
+    title: 'No Client-Side Secret Exposure',
     description: 'No private API keys (OpenAI, Stripe secret keys, database credentials) appear in frontend bundles or Git repositories.',
     category: 'Security',
     status: 'not_checked',

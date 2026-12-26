@@ -23,27 +23,114 @@ interface JsonStats {
   type: 'object' | 'array' | 'primitive' | 'empty';
   elementCount: number;
   maxDepth: number;
+  duplicateKeys: string[];
 }
 
 const SAMPLE_JSON = `{
   "projectName": "SamaXon Studio",
   "version": "2.4.0",
-  "status": "production",
+  "status": "example",
   "features": [
-    "100% Client-Side Processing",
-    "Zero Server Uploads",
-    "Instant Verification"
+    "Browser-side formatting",
+    "Instant syntax check",
+    "Duplicate key warning"
   ],
   "author": {
     "organization": "SamaXon Digital Solutions",
-    "location": "Global",
-    "verified": true
+    "location": "India"
   },
   "metrics": {
-    "toolsActive": 35,
-    "uptimePercent": 99.99
+    "items": 3,
+    "active": true
   }
 }`;
+
+// Lightweight JSON scanner to find duplicate keys inside any object
+function findDuplicateJsonKeys(raw: string): string[] {
+  const duplicates = new Set<string>();
+  const len = raw.length;
+  let i = 0;
+
+  const skipWhitespace = () => {
+    while (i < len && /\s/.test(raw[i])) i++;
+  };
+
+  const readString = (): string => {
+    let out = '';
+    i++; // skip opening quote
+    while (i < len) {
+      const ch = raw[i++];
+      if (ch === '\\') {
+        if (i < len) out += raw[i++];
+      } else if (ch === '"') {
+        break;
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  };
+
+  const walk = () => {
+    skipWhitespace();
+    if (i >= len) return;
+    const ch = raw[i];
+    if (ch === '{') {
+      i++;
+      const seen = new Set<string>();
+      skipWhitespace();
+      if (raw[i] === '}') {
+        i++;
+        return;
+      }
+      while (i < len) {
+        skipWhitespace();
+        if (raw[i] !== '"') break;
+        const key = readString();
+        if (seen.has(key)) duplicates.add(key);
+        else seen.add(key);
+        skipWhitespace();
+        if (raw[i] === ':') i++;
+        walk();
+        skipWhitespace();
+        if (raw[i] === ',') {
+          i++;
+        } else if (raw[i] === '}') {
+          i++;
+          break;
+        } else {
+          break;
+        }
+      }
+    } else if (ch === '[') {
+      i++;
+      skipWhitespace();
+      if (raw[i] === ']') {
+        i++;
+        return;
+      }
+      while (i < len) {
+        walk();
+        skipWhitespace();
+        if (raw[i] === ',') {
+          i++;
+        } else if (raw[i] === ']') {
+          i++;
+          break;
+        } else {
+          break;
+        }
+      }
+    } else if (ch === '"') {
+      readString();
+    } else {
+      while (i < len && !/[\s,\]}]/.test(raw[i])) i++;
+    }
+  };
+
+  walk();
+  return Array.from(duplicates);
+}
 
 export default function JsonFormatterValidator() {
   const { showToast, showConfirm } = useCustomUi();
@@ -53,17 +140,17 @@ export default function JsonFormatterValidator() {
   const [wordWrap, setWordWrap] = useState<boolean>(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Helper to compute JSON nesting depth
-  const computeDepth = (obj: any, currentDepth = 1): number => {
-    if (obj === null || typeof obj !== 'object') return currentDepth;
-    let max = currentDepth;
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        const d = computeDepth(obj[key], currentDepth + 1);
-        if (d > max) max = d;
-      }
+  // Container-based nesting depth: primitive = 0, flat object/array = 1, object containing array = 2
+  const computeDepth = (val: unknown): number => {
+    if (val === null || typeof val !== 'object') return 0;
+    const entries = Array.isArray(val) ? val : Object.values(val);
+    if (entries.length === 0) return 1;
+    let maxChild = 0;
+    for (const item of entries) {
+      const d = computeDepth(item);
+      if (d > maxChild) maxChild = d;
     }
-    return max;
+    return 1 + maxChild;
   };
 
   // Helper to locate error line and column from JSON.parse error
@@ -77,7 +164,8 @@ export default function JsonFormatterValidator() {
         lineCount: 0,
         type: 'empty',
         elementCount: 0,
-        maxDepth: 0
+        maxDepth: 0,
+        duplicateKeys: []
       };
     }
 
@@ -96,6 +184,7 @@ export default function JsonFormatterValidator() {
       else elementCount = 1;
 
       const maxDepth = computeDepth(parsed);
+      const duplicateKeys = findDuplicateJsonKeys(trimmed);
 
       return {
         valid: true,
@@ -104,7 +193,8 @@ export default function JsonFormatterValidator() {
         lineCount: lines.length,
         type,
         elementCount,
-        maxDepth
+        maxDepth,
+        duplicateKeys
       };
     } catch (err: any) {
       let message = err.message || 'Invalid JSON syntax';
@@ -155,7 +245,8 @@ export default function JsonFormatterValidator() {
         lineCount: lines.length,
         type: 'empty',
         elementCount: 0,
-        maxDepth: 0
+        maxDepth: 0,
+        duplicateKeys: []
       };
     }
   };
@@ -197,42 +288,39 @@ export default function JsonFormatterValidator() {
 
   // Copy Formatted
   const handleCopyFormatted = async () => {
-    if (!inputJson.trim()) return;
+    if (!inputJson.trim() || !stats.valid) return;
     try {
       const parsed = JSON.parse(inputJson);
       const indent = indentation === 'tab' ? '\t' : parseInt(indentation, 10);
       const formatted = JSON.stringify(parsed, null, indent);
       await navigator.clipboard.writeText(formatted);
       setCopiedType('formatted');
-      showToast('Formatted JSON copied to clipboard', 'success');
+      showToast('Formatted JSON copied to clipboard.', 'success');
       setTimeout(() => setCopiedType(null), 2500);
     } catch {
-      await navigator.clipboard.writeText(inputJson);
-      setCopiedType('formatted');
-      showToast('JSON copied to clipboard', 'success');
-      setTimeout(() => setCopiedType(null), 2500);
+      showToast('Fix the syntax error before copying.', 'error');
     }
   };
 
   // Copy Minified
   const handleCopyMinified = async () => {
-    if (!inputJson.trim()) return;
+    if (!inputJson.trim() || !stats.valid) return;
     try {
       const parsed = JSON.parse(inputJson);
       const minified = JSON.stringify(parsed);
       await navigator.clipboard.writeText(minified);
       setCopiedType('minified');
-      showToast('Minified JSON copied to clipboard', 'success');
+      showToast('Minified JSON copied to clipboard.', 'success');
       setTimeout(() => setCopiedType(null), 2500);
     } catch {
-      showToast('Cannot minify invalid JSON. Resolve syntax error before copying.', 'error');
+      showToast('Fix the syntax error before copying.', 'error');
     }
   };
 
   // Download .json
   const handleDownload = () => {
-    if (!inputJson.trim()) {
-      showToast('No JSON data to download', 'info');
+    if (!inputJson.trim() || !stats.valid) {
+      showToast('Enter valid JSON before downloading.', 'info');
       return;
     }
     const blob = new Blob([inputJson], { type: 'application/json' });
@@ -244,7 +332,7 @@ export default function JsonFormatterValidator() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('JSON file downloaded successfully', 'success');
+    showToast('JSON file downloaded.', 'success');
   };
 
   // Clear with confirmation if non-empty
@@ -276,9 +364,9 @@ export default function JsonFormatterValidator() {
           <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             DEVELOPER & API UTILITIES
           </span>
-          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
+          <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            100% Client-Side · Zero Server Uploads
+            Runs in your browser
           </span>
         </div>
 
@@ -287,7 +375,7 @@ export default function JsonFormatterValidator() {
         </h2>
 
         <p className="text-sm sm:text-base text-[#5C6475] max-w-3xl leading-relaxed">
-          Prettify, minify, validate, and inspect JSON payloads with real-time syntax checking. Processed entirely inside your local browser memory — no data is ever transmitted to a server or stored.
+          Format, minify, and check JSON syntax right in your browser. Your data stays on your device and is not sent to a server.
         </p>
       </div>
 
@@ -388,18 +476,32 @@ export default function JsonFormatterValidator() {
         {/* Validation Status Banner */}
         {inputJson.trim() ? (
           stats.valid ? (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between gap-3 text-xs text-emerald-900">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="font-mono font-bold whitespace-nowrap">Valid JSON Syntax</span>
-                <span className="text-emerald-700 hidden sm:inline">
-                  {`• ${stats.lineCount} ${stats.lineCount === 1 ? 'line' : 'lines'} • ${(stats.sizeBytes / 1024).toFixed(1)} KB`}
-                </span>
+            <div className="space-y-2.5">
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between gap-3 text-xs text-emerald-900">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span className="font-mono font-bold whitespace-nowrap">Valid JSON Syntax</span>
+                  <span className="text-emerald-700 hidden sm:inline">
+                    {`• ${stats.lineCount} ${stats.lineCount === 1 ? 'line' : 'lines'} • ${(stats.sizeBytes / 1024).toFixed(1)} KB`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 font-mono text-[11px] text-emerald-700 whitespace-nowrap">
+                  <span>{`Type: ${stats.type.charAt(0).toUpperCase() + stats.type.slice(1)}`}</span>
+                  <span>{`Depth: ${stats.maxDepth}`}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-3 font-mono text-[11px] text-emerald-700 whitespace-nowrap">
-                <span>{`Type: ${stats.type.charAt(0).toUpperCase() + stats.type.slice(1)}`}</span>
-                <span>{`Depth: ${stats.maxDepth}`}</span>
-              </div>
+              {stats.duplicateKeys.length > 0 && (
+                <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5 text-xs text-amber-900" role="alert">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Duplicate {stats.duplicateKeys.length === 1 ? 'key' : 'keys'} found: </span>
+                    <span className="font-mono">{stats.duplicateKeys.map((k) => `"${k}"`).join(', ')}</span>
+                    <p className="text-amber-800 mt-0.5">
+                      Formatting or minifying will keep only the last value for each repeated key.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl space-y-2 text-xs text-rose-900">
@@ -455,10 +557,11 @@ export default function JsonFormatterValidator() {
             ref={textareaRef}
             value={inputJson}
             onChange={(e) => setInputJson(e.target.value)}
-            placeholder='{\n  "status": "ready",\n  "message": "Paste your JSON here..."\n}'
+            placeholder={'{\n  "status": "ready",\n  "message": "Paste your JSON here..."\n}'}
             wrap={wordWrap ? 'soft' : 'off'}
             spellCheck={false}
             rows={14}
+            aria-label="JSON input editor"
             className="w-full p-4 bg-transparent text-[#1A1D24] font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y selection:bg-[#6355E8]/20"
           />
         </div>
@@ -469,8 +572,8 @@ export default function JsonFormatterValidator() {
             <button
               type="button"
               onClick={handleCopyFormatted}
-              disabled={!inputJson.trim()}
-              className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
+              disabled={!inputJson.trim() || !stats.valid}
+              className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
             >
               {copiedType === 'formatted' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#6355E8]" />}
               <span>{copiedType === 'formatted' ? 'Copied Formatted!' : 'Copy Formatted'}</span>
@@ -480,7 +583,7 @@ export default function JsonFormatterValidator() {
               type="button"
               onClick={handleCopyMinified}
               disabled={!inputJson.trim() || !stats.valid}
-              className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
+              className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
             >
               {copiedType === 'minified' ? <Check className="w-4 h-4 text-emerald-600" /> : <Minimize2 className="w-4 h-4 text-[#6355E8]" />}
               <span>{copiedType === 'minified' ? 'Copied Minified!' : 'Copy Minified'}</span>
@@ -490,8 +593,8 @@ export default function JsonFormatterValidator() {
           <button
             type="button"
             onClick={handleDownload}
-            disabled={!inputJson.trim()}
-            className="px-5 py-2.5 soft-pill-primary disabled:opacity-40 text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
+            disabled={!inputJson.trim() || !stats.valid}
+            className="px-5 py-2.5 soft-pill-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Download className="w-4 h-4" />
             <span>Download .json</span>
@@ -573,7 +676,7 @@ export default function JsonFormatterValidator() {
               <strong>Minify (Compression):</strong> Strips all non-essential whitespace, line breaks, and indentation outside of quoted string values. Minified JSON significantly reduces network payload sizes and optimizes database storage.
             </p>
             <p className="pt-2 border-t border-[#E1E5EC] text-[11px] text-[#8E96A8]">
-              Both transformations preserve 100% of data types, keys, numbers, and boolean states identically.
+              Formatting and minifying keep all unique keys and values intact. If an object repeats the same key name, only the last value is kept (a warning banner appears above).
             </p>
           </div>
         </div>
@@ -586,7 +689,7 @@ export default function JsonFormatterValidator() {
           <div>
             <p className="font-bold text-[#1A1D24]">Is my JSON data uploaded or stored on your servers?</p>
             <p className="mt-1">
-              No. SamaXon’s JSON Formatter & Validator executes 100% on the client side inside your web browser. Neither your text, API keys, customer records, nor payloads are ever transmitted over the network or persisted to any cloud database.
+              No. Everything runs inside your web browser. Your text is not sent over the network or saved to a server.
             </p>
           </div>
           <div>

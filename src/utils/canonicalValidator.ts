@@ -167,7 +167,7 @@ export function normalizeCanonicalUrl(
     const originalHost = urlObj.hostname;
     urlObj.hostname = urlObj.hostname.toLowerCase();
     differences.push(`Converted hostname from "${originalHost}" to lowercase "${urlObj.hostname}"`);
-    reasons.push('Hostnames in URLs are case-insensitive per RFC 3986 and should be lowercase.');
+    reasons.push('Website domain names should be lowercase for consistency.');
   }
 
   // 3. WWW vs Non-WWW domain format

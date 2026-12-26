@@ -149,12 +149,19 @@ export default function PdfReducerSigner() {
     };
   }, [rawPdfBytes, currentPage]);
 
-  // Handle PDF file selection (unlimited MB in-memory)
+  // Handle PDF file selection (up to 50 MB per file in browser memory)
   const handlePdfUpload = async (uploadedFile: File) => {
     if (uploadedFile.type !== 'application/pdf' && !uploadedFile.name.toLowerCase().endsWith('.pdf')) {
       showAlert({
         title: 'Invalid File Format',
         message: 'Please select a valid PDF file (.pdf).'
+      });
+      return;
+    }
+    if (uploadedFile.size > 50 * 1024 * 1024) {
+      showAlert({
+        title: 'File Too Large',
+        message: 'Please select a PDF file up to 50 MB. Larger files can slow down or crash your browser.'
       });
       return;
     }
@@ -349,9 +356,9 @@ export default function PdfReducerSigner() {
       const pdfBytes = await file.arrayBuffer();
       const freshDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
 
-      freshDoc.setTitle(file.name.replace(/\.pdf$/i, '') + ' [Optimized]');
-      freshDoc.setProducer('SamaXon Client Security Vault');
-      freshDoc.setCreator('SMR PDF Reducer Engine');
+      freshDoc.setTitle(file.name.replace(/\.pdf$/i, '') + ' [Reduced]');
+      freshDoc.setProducer('SamaXon PDF Reducer');
+      freshDoc.setCreator('SamaXon PDF Reducer');
 
       const compressedBytes = await freshDoc.save({
         useObjectStreams: true,
@@ -405,7 +412,7 @@ export default function PdfReducerSigner() {
 
     try {
       setIsProcessing(true);
-      setStatusMessage('Applying verified signature & cryptographic stamp...');
+      setStatusMessage('Adding visual signature stamp to PDF...');
 
       const arrayBuffer = await file.arrayBuffer();
       const docToSign = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
@@ -467,8 +474,8 @@ export default function PdfReducerSigner() {
         }
 
         if (includeVerificationHash) {
-          const verifyText = sanitizeForPdfWinAnsi(`[Verified] Security ID: ${sampleHash} - 100% Client-Side Vault`);
-          targetPage.drawText(verifyText, {
+          const refText = sanitizeForPdfWinAnsi(`Reference ID: ${sampleHash} - Visual Signature Stamp`);
+          targetPage.drawText(refText, {
             x: Math.max(10, xPos),
             y: textY,
             size: 7,
@@ -506,19 +513,21 @@ export default function PdfReducerSigner() {
       {/* Header Banner */}
       <div className="soft-bento-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#6355E8] border border-indigo-200/70 text-[10px] font-mono uppercase font-bold">
-              SMR Client Engine
+              {activeTab === 'signer' ? 'Visual Stamp' : 'Size Reducer'}
             </span>
-            <span className="text-xs font-mono text-[#8C94A6]">
-              Zero Server Uploads · Unlimited MB File Capacity
+            <span className="text-xs font-sans text-[#5C6475]">
+              Files stay in your browser · Up to 50 MB per file
             </span>
           </div>
           <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#141720]">
-            PDF Reducer & Digital Signer
+            {activeTab === 'signer' ? 'PDF Signature Stamp' : 'PDF Size Reducer'}
           </h2>
           <p className="text-xs sm:text-sm text-[#5C6475]">
-            Reduce PDF file size safely (keeps your original if already optimized) and place a visual signature stamp on any page.
+            {activeTab === 'signer'
+              ? 'Draw, type, or upload a handwritten signature and place it as a visual image stamp on any PDF page (not a certificate-based cryptographic signature).'
+              : 'Reduce PDF file size safely directly in your browser. If a file cannot be made smaller, your original PDF is kept unchanged.'}
           </p>
         </div>
 
@@ -534,7 +543,7 @@ export default function PdfReducerSigner() {
             }`}
           >
             <Stamp className="w-3.5 h-3.5" />
-            <span>Digital Signer</span>
+            <span>Signature Stamp</span>
           </button>
           <button
             type="button"
@@ -560,19 +569,35 @@ export default function PdfReducerSigner() {
             }}
             accept="application/pdf,.pdf"
             multiple={false}
-            title="Select Any PDF Document"
-            subtitle="Drag & drop your PDF here or browse your device. Handles heavy PDFs (50MB, 100MB+) completely inside your local browser memory."
-            buttonLabel="Browse PDF File"
+            title={
+              activeTab === 'signer'
+                ? 'Upload a PDF to Add a Visual Signature Stamp'
+                : 'Upload a PDF to Reduce File Size'
+            }
+            subtitle={
+              activeTab === 'signer'
+                ? 'Up to 50 MB per file. Draw, type, or upload your signature after loading the document.'
+                : 'Up to 50 MB per file. Recompresses internal PDF streams in your browser and keeps the original if it would grow larger.'
+            }
+            buttonLabel={activeTab === 'signer' ? 'Browse PDF to Stamp' : 'Browse PDF to Reduce'}
           />
-          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-mono text-[#5C6475]">
+          {activeTab === 'reducer' && (
+            <div className="soft-card-elevated p-5 space-y-2 text-xs text-[#5C6475]">
+              <div className="font-bold text-[#141720]">How PDF Reducing Works</div>
+              <p>
+                After you upload a PDF, choose a compression mode and click Optimize. This tool streamlines internal PDF structure in your browser without uploading files. Text-heavy or already-compressed PDFs may shrink only slightly, and if the output would be larger, your original file is kept. Always check size limits on any application portal before submitting.
+              </p>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-sans text-[#5C6475]">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8]" />
-              100% Client-Side Privacy
+              Processed in your browser
             </span>
             <span>·</span>
-            <span>Zero Network Uploads</span>
+            <span>Files are not uploaded</span>
             <span>·</span>
-            <span>Official UPSC/SSC/Govt Ready</span>
+            <span>Max 50 MB per file</span>
           </div>
         </div>
       ) : (
@@ -1023,20 +1048,20 @@ export default function PdfReducerSigner() {
                   {[
                     {
                       id: 'govt',
-                      title: 'Official Portal Standard (UPSC / SSC / Visa)',
-                      desc: 'Aggressively compress streams and graphics to pass government <1MB or <500KB limits.',
-                      badge: 'Most Popular'
+                      title: 'Maximum Stream Optimization',
+                      desc: 'Rewrites internal PDF object streams to trim overhead. Actual savings depend on how the PDF was created — always check any portal size limit before uploading.',
+                      badge: 'Compact'
                     },
                     {
                       id: 'balanced',
-                      title: 'Balanced Archive & Email Quality',
-                      desc: 'Maintains crisp font typography while reducing photo payload by ~60-70%.',
-                      badge: 'Crisp Print'
+                      title: 'Balanced Optimization',
+                      desc: 'Streamlines document structure while keeping text and layout unchanged. Keeps your original file if rewriting would make it larger.',
+                      badge: 'Balanced'
                     },
                     {
                       id: 'custom',
-                      title: 'Custom Quality Slider',
-                      desc: 'Manually dial exact quality from ultra-compact to maximum resolution.',
+                      title: 'Custom Reference Setting',
+                      desc: 'Record your preferred target quality level while streamlining PDF object streams in the browser.',
                       badge: 'Manual'
                     }
                   ].map(preset => (
@@ -1179,13 +1204,13 @@ export default function PdfReducerSigner() {
                   </button>
                 )}
 
-                <div className="p-4 rounded-2xl bg-[#F6F7FA] border border-slate-200/80 text-[11px] font-mono text-[#5C6475] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#F6F7FA] border border-slate-200/80 text-[11px] font-sans text-[#5C6475] space-y-1">
                   <div className="flex items-center gap-1.5 text-[#6355E8] font-bold">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Client-Side Guarantees</span>
+                    <span>Processed in Your Browser</span>
                   </div>
                   <p className="leading-relaxed">
-                    Zero bytes leave your machine. Perfect for confidential contracts, financial balance sheets, and government ID cards.
+                    Files stay on your device and are not uploaded to our servers. Up to 50 MB per file.
                   </p>
                 </div>
               </div>

@@ -31,8 +31,8 @@ export default function Guides() {
   return (
     <div className="bg-[#EEF0F4] min-h-screen pb-8 sm:pb-10 text-[#171A24] text-left overflow-x-clip" id="guides-knowledge-hub">
       <SEO 
-        title="Knowledge Guides & Buyer's Intelligence | SamaXon Digital Solutions"
-        description="Comprehensive, transparent guides on website design & development costs in India, essential contract checklists, and technology stack comparisons (Next.js, Flutter, React Native)."
+        title="Website Cost, Contract & Tech Guides | SamaXon Digital Solutions"
+        description="Plain-language guides on website design and development costs in India, contract checklists, and tech stack comparisons."
         canonicalPath="/guides"
       />
 
@@ -158,10 +158,10 @@ export default function Guides() {
                     highlight: false,
                   },
                   {
-                    who: 'Small Boutique Agency (SamaXon)',
-                    cost: '₹15,000 – ₹1,20,000 (From ₹15,000)',
-                    bestFor: 'High-growth businesses, high conversion, 48h speed',
-                    tradeoff: '100% Hand-coded, guaranteed ownership & SLAs',
+                    who: 'Founder-Led Studio (SamaXon)',
+                    cost: 'Starter ₹15k–₹35k · Growth ₹35k–₹80k · Apps ₹80k+',
+                    bestFor: 'Growing businesses wanting fast custom code and a 48h preview',
+                    tradeoff: 'Custom coded with full repository handover',
                     highlight: true,
                   },
                   {
@@ -236,10 +236,10 @@ export default function Guides() {
                       <td className="py-4 text-[#7D7367]">Unreliable timelines, lack of post-launch SLA</td>
                     </tr>
                     <tr>
-                      <td className="py-4 font-bold text-matte-black">Small Boutique Agency (SamaXon)</td>
-                      <td className="py-4 font-mono font-bold text-[#6355E8]">₹15,000 – ₹1,20,000 (From ₹15,000)</td>
-                      <td className="py-4 text-[#52493E]">High-growth businesses, high conversion, 48h speed</td>
-                      <td className="py-4 text-[#2E8B57] font-bold">100% Hand-coded, guaranteed ownership &amp; SLAs</td>
+                      <td className="py-4 font-bold text-matte-black">Founder-Led Studio (SamaXon)</td>
+                      <td className="py-4 font-mono font-bold text-[#6355E8]">₹15k · ₹35k · ₹80k+ tiers</td>
+                      <td className="py-4 text-[#52493E]">Growing businesses wanting fast custom code and a 48h preview</td>
+                      <td className="py-4 text-[#2E8B57] font-bold">Custom coded with full repository handover</td>
                     </tr>
                     <tr>
                       <td className="py-4 font-bold text-matte-black">Mid-Size Traditional Agency</td>
@@ -273,15 +273,15 @@ export default function Guides() {
                 {[
                   {
                     title: 'Landing Page (Single Page)',
-                    cost: '₹8,000 – ₹40,000',
-                    timeline: '1 – 2 weeks (48h Express at SamaXon)',
-                    desc: 'Laser-focused single page built around one outcome — ad campaign traffic, product launch, or lead gen. Designed to perform at 95+ Lighthouse speed.'
+                    cost: '₹15,000 – ₹35,000',
+                    timeline: '7 – 10 days (48h preview at SamaXon)',
+                    desc: 'Focused single page built around one outcome — ad campaign traffic, product launch, or lead generation. Designed for fast mobile loading and clear enquiry paths.'
                   },
                   {
                     title: 'Standard Business Website',
-                    cost: '₹20,000 – ₹1,50,000',
-                    timeline: '3 – 6 weeks',
-                    desc: 'The corporate backbone for small to medium enterprises. Home, About, Services, Case Studies, and Contact. Builds immediate credibility.'
+                    cost: '₹15,000 – ₹80,000',
+                    timeline: '1 – 3 weeks',
+                    desc: 'The core website for small to medium businesses. Home, About, Services, Work Examples, and Contact. Builds clear credibility and makes enquiries easy.'
                   },
                   {
                     title: 'E-Commerce Storefront',

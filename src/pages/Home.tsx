@@ -20,7 +20,7 @@ import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
 import { ShowcaseProject } from '../data/projects';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
-import { getAllCatalogTools } from '../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolsCount, fetchToolsStatusFromServer } from '../utils/toolsConfig';
 import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
 import RollingNumber from '../components/ui/RollingNumber';
 import ServiceImage from '../components/ui/ServiceImage';
@@ -97,71 +97,107 @@ const PRICING_TIERS = [
 const FAQS_DATA = [
   {
     q: 'How does the 48-hour live demo work?',
-    a: 'You share a short 2-minute brief about your business and goals. Within 48 hours, we send you a live, clickable staging link showing your actual homepage layout, brand styling, and core user flow — so you can evaluate our craft before making an upfront commitment.',
+    a: 'You share a short 2-minute brief about your business and goals. Within 48 hours, we send you a live, clickable staging link showing your actual homepage layout, brand styling, and core user flow — so you can review our work before paying the kickoff milestone.',
   },
   {
-    q: 'Do I own 100% of the source code and domain?',
-    a: 'Yes. Unlike locked page builders or agency subscription traps, every project includes complete handover of your GitHub repository, database credentials, and custom domain configuration upon final completion.',
+    q: 'Do I own the source code and domain?',
+    a: 'Yes. Unlike locked page builders or agency subscription plans, every project includes handover of your code repository, database credentials, and custom domain setup upon final completion.',
   },
   {
     q: 'What technology stack do you build with?',
-    a: 'We build primarily with React 19, TypeScript, Next.js, Tailwind CSS, Node.js, and PostgreSQL/Supabase — ensuring sub-second page loads, strong security headers, and effortless future extensibility.',
+    a: 'We build primarily with React, TypeScript, Tailwind CSS, Node.js, and PostgreSQL — modern tools known for fast mobile loading, clean security defaults, and easy future updates.',
   },
   {
     q: 'Can you upgrade or fix our existing slow website?',
-    a: 'Absolutely. You can run a free diagnostic using our Website Analyzer (/tools/analyzer) to spot SEO, Core Web Vitals, and security bottlenecks, or request a 48-hour redesign demo of your current site.',
+    a: 'Yes. Run a free check with our Website Analyzer to spot speed, search visibility, and security issues, or request a 48-hour redesign preview of your current site.',
+    link: { label: 'Open Website Analyzer', to: '/tools/analyzer' },
   },
 ];
 
 const QUICK_TOOLS = [
   {
-    name: 'SEO & Website Analyzer',
-    desc: 'Deep technical SEO, speed, security, AEO & GEO diagnostic with side-by-side compare.',
+    name: 'Website Analyzer',
+    desc: 'Inspect page SEO, speed, security headers, and AI search readiness.',
     path: '/tools/analyzer',
-    badge: 'Flagship Suite',
+    badge: 'Flagship',
   },
   {
-    name: '300 DPI Photo Resizer',
-    desc: 'Resize and crop photos to official passport, visa, and social standards in-browser.',
+    name: 'Photo Resizer',
+    desc: 'Resize images by pixels, cm, mm, inch, or percentage right in your browser.',
     path: '/tools/resizer',
     badge: 'Popular',
   },
   {
     name: 'JSON Formatter & Validator',
-    desc: 'Beautify, minify, and inspect JSON payloads with tree view and syntax check.',
+    desc: 'Format, minify, and check JSON data with clear error messages.',
     path: '/tools/json-formatter-validator',
     badge: 'Developer',
   },
   {
-    name: 'QR Code Studio',
-    desc: 'Generate high-resolution custom QR codes for links, Wi-Fi, UPI, and vCards.',
+    name: 'QR Code Generator',
+    desc: 'Create high-resolution QR codes for links, Wi-Fi, contacts, and more.',
     path: '/tools/qr-generator',
     badge: 'Utility',
   },
 ];
 
+function isValidScanDomain(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  if (/\s/.test(trimmed)) return null;
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(withProto);
+    const host = u.hostname.toLowerCase();
+    if (!host || !host.includes('.') || host.endsWith('.') || host.startsWith('.')) return null;
+    if (!/^[a-z0-9.-]+$/.test(host)) return null;
+    const tld = host.split('.').pop() || '';
+    if (tld.length < 2) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 export default function Home() {
   const navigate = useNavigate();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [activePreviewProject, setActivePreviewProject] = useState<ShowcaseProject | null>(null);
   const [quickScanUrl, setQuickScanUrl] = useState<string>('');
+  const [quickScanError, setQuickScanError] = useState<string>('');
   const heroWrapRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  const totalToolsCount = getAllCatalogTools().length;
+  const [totalToolsCount, setTotalToolsCount] = useState<number>(() =>
+    getVisibleToolsCount(getToolsConfig())
+  );
+
+  useEffect(() => {
+    const syncCount = () => setTotalToolsCount(getVisibleToolsCount(getToolsConfig()));
+    syncCount();
+    fetchToolsStatusFromServer().then((cfg) => setTotalToolsCount(getVisibleToolsCount(cfg))).catch(() => {});
+    window.addEventListener('samaxon_tools_status_updated', syncCount);
+    return () => window.removeEventListener('samaxon_tools_status_updated', syncCount);
+  }, []);
+
   const liveServices = useLiveServices();
   const livePricingPlans = useLivePricingPlans();
   const liveProjects = useLiveShowcaseProjects();
 
   const handleQuickScan = (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = quickScanUrl.trim().replace(/^https?:\/\//i, '');
-    if (!cleaned) {
-      navigate('/tools/analyzer');
+    if (!quickScanUrl.trim()) {
+      setQuickScanError('Please enter a website address like yourbusiness.com.');
       return;
     }
-    navigate(`/tools/analyzer?url=${encodeURIComponent(`https://${cleaned}`)}`);
+    const validUrl = isValidScanDomain(quickScanUrl);
+    if (!validUrl) {
+      setQuickScanError('That does not look like a valid website address. Try something like example.com.');
+      return;
+    }
+    setQuickScanError('');
+    navigate(`/tools/analyzer?url=${encodeURIComponent(validUrl)}`);
   };
 
   // Detect coarse-pointer touch devices (real phones/tablets) so native compositor scrolling stays silky-smooth
@@ -421,22 +457,22 @@ export default function Home() {
     };
   }, [prefersReduced]);
 
-  const capabilityItems = [
-    'Hospitality & Resorts',
-    'Clinics & Healthcare',
-    'Architecture Studios',
-    'Local Businesses',
-    'SaaS & Web Apps',
-    'AI Workflow Automation',
-    `${totalToolsCount} Free Browser Tools`,
-    'Direct Founder Access',
+  const capabilityItems: { label: string; to: string }[] = [
+    { label: 'Hospitality & Resorts', to: '/projects' },
+    { label: 'Clinics & Healthcare', to: '/projects' },
+    { label: 'Architecture Studios', to: '/projects' },
+    { label: 'Local Businesses', to: '/services' },
+    { label: 'Web & Mobile Apps', to: '/services#web-mobile-apps' },
+    { label: 'AI Workflow Automation', to: '/services#ai-automation' },
+    { label: `${totalToolsCount} Free Browser Tools`, to: '/tools' },
+    { label: 'Direct Founder Access', to: '/about' },
   ];
 
   return (
     <div className="min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] pb-6 sm:pb-8 space-y-10 sm:space-y-14 overflow-x-clip">
       <SEO
-        title="SamaXon Digital Solutions — Custom Websites, Apps & AI Automation | 48-Hour Live Demo"
-        description="SamaXon Digital Solutions designs and builds custom websites, mobile apps, and AI workflows for businesses in Delhi-NCR and across India. Review a clickable live demo in 48 hours before you pay."
+        title="SamaXon Digital Solutions — Custom Websites, Apps & AI Automation"
+        description="SamaXon Digital Solutions designs and builds custom websites, mobile apps, and AI workflows for businesses in Delhi-NCR and across India. Review a clickable live demo in 48 hours before kickoff."
         canonicalPath="/"
       />
 
@@ -528,11 +564,10 @@ export default function Home() {
               </span>
               <span className="block overflow-hidden pb-[0.06em]">
                 <span className="sx-hero-line" style={{ animationDelay: '280ms' }}>
-                  <span className="inline-block text-[#9EC1FF] whitespace-nowrap">
+                  <span className="inline-block text-[#9EC1FF]">
                     {'live demo in 48 hours'}
-                  </span>
-                  {' '}
-                  <span className="inline-block text-white whitespace-nowrap">
+                  </span>{' '}
+                  <span className="inline-block text-white">
                     {'before you commit.'}
                   </span>
                 </span>
@@ -556,7 +591,7 @@ export default function Home() {
               <Link
                 to="/projects"
                 id="hero-explore-work-cta"
-                className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-[14.5px] sm:text-[15px] font-semibold text-white/88 hover:text-white transition-colors underline underline-offset-[6px] decoration-white/35 hover:decoration-white whitespace-nowrap"
+                className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 text-[14.5px] sm:text-[15px] font-semibold text-white hover:text-[#CFE0FF] transition-colors underline underline-offset-[6px] decoration-white/60 hover:decoration-white whitespace-nowrap"
               >
                 <span>Explore Live Builds</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
@@ -564,35 +599,35 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Anchored Bottom Slim Stats Bar (Hairline Dividers + Odometer Rolling Counters) */}
+          {/* Anchored Bottom Slim Stats Bar (Distinct info, clear contrast) */}
           <div
-            className="sx-hero-fade-up relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-8 lg:pb-9"
+            className="sx-hero-fade-up relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-7 lg:pb-8"
             style={{ animationDelay: '440ms' }}
           >
-            <div className="pt-5 border-t border-white/15 grid grid-cols-3 divide-x divide-white/14 max-w-3xl mx-auto text-center tabular-nums">
+            <div className="pt-4 border-t border-white/20 grid grid-cols-3 divide-x divide-white/20 max-w-3xl mx-auto text-center tabular-nums">
               <div className="px-2 sm:px-6 min-w-0">
-                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
-                  <RollingNumber value={48} suffix=" Hours" animateOnMount durationMs={680} staggerMs={45} />
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+                  <RollingNumber value={liveServices.length} suffix=" Services" animateOnMount durationMs={640} staggerMs={40} />
                 </div>
-                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
-                  Live demo
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                  Web, apps &amp; growth
                 </div>
               </div>
               <div className="px-1.5 sm:px-6 min-w-0">
-                <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
-                  <span className="font-semibold text-white/85 text-[0.84em] mr-0.5">From </span>
+                <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+                  <span className="font-semibold text-white/90 text-[0.84em] mr-0.5">From </span>
                   <RollingNumber value={15000} prefix="₹" animateOnMount durationMs={760} staggerMs={40} />
                 </div>
-                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
-                  Transparent start
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                  Starter websites
                 </div>
               </div>
               <div className="px-2 sm:px-6 min-w-0">
-                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[22px] lg:text-[24px] font-bold text-white leading-tight whitespace-nowrap">
-                  <RollingNumber value={100} suffix="% Yours" animateOnMount durationMs={720} staggerMs={42} />
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+                  <RollingNumber value={totalToolsCount} suffix=" Free Tools" animateOnMount durationMs={700} staggerMs={40} />
                 </div>
-                <div className="text-[11px] sm:text-[12.5px] text-[#B9CDFF] mt-1 leading-snug">
-                  Code &amp; domain
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                  SEO, PDF &amp; image
                 </div>
               </div>
             </div>
@@ -615,15 +650,17 @@ export default function Home() {
                 }`}
               >
                 {capabilityItems.map((item) => (
-                  <span
-                    key={`${dup}-${item}`}
-                    className="text-[13px] sm:text-[13.5px] font-semibold text-[#4B5565] whitespace-nowrap inline-flex items-center gap-8 sm:gap-12"
+                  <Link
+                    key={`${dup}-${item.label}`}
+                    to={item.to}
+                    tabIndex={dup === 1 ? -1 : undefined}
+                    className="text-[13px] sm:text-[13.5px] font-semibold text-[#4B5565] hover:text-[#5146D6] transition-colors whitespace-nowrap inline-flex items-center gap-8 sm:gap-12"
                   >
-                    <span>{item}</span>
+                    <span>{item.label}</span>
                     <span aria-hidden="true" className="text-[#5146D6]/50">
                       ·
                     </span>
-                  </span>
+                  </Link>
                 ))}
               </div>
             ))}
@@ -680,18 +717,18 @@ export default function Home() {
 
                     <div className="flex flex-col justify-between flex-1 gap-4 min-w-0">
                       <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2 min-w-0">
+                        <div className="flex items-start justify-between gap-2 min-w-0">
                           <span className="inline-flex items-center gap-2 min-w-0">
                             <span
                               className={`w-8 h-8 rounded-[10px] ${service.pillStyle} flex items-center justify-center shrink-0`}
                             >
                               <IconComponent className="w-4 h-4" strokeWidth={1.9} />
                             </span>
-                            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#596273] truncate">
+                            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#596273] whitespace-nowrap">
                               {service.category}
                             </span>
                           </span>
-                          <span className="text-[12px] font-semibold text-[#5146D6] whitespace-nowrap shrink-0 tabular-nums">
+                          <span className="text-[12px] font-semibold text-[#5146D6] whitespace-nowrap shrink-0 tabular-nums pt-1.5">
                             {service.priceLabel}
                           </span>
                         </div>
@@ -747,7 +784,7 @@ export default function Home() {
                 Inspect our build quality before you inquire.
               </h2>
               <p className="text-[15px] text-[#4B5565]">
-                Every card below is transparently labeled as either a verified client deployment or an interactive architecture showcase.
+                Explore interactive concept builds showing the layout quality, booking flows, and mobile polish we create.
               </p>
             </div>
             <Link
@@ -835,20 +872,21 @@ export default function Home() {
                     <Gauge className="w-4 h-4 shrink-0" strokeWidth={2} />
                     <span>Live Diagnostic &amp; Lead-Gen Suite</span>
                   </span>
-                  <span className="font-medium text-[#596273]">12-Tab Deep Scanner</span>
+                  <span className="font-medium text-[#596273]">Free Website Check</span>
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] leading-tight">
-                  Scan your website for SEO, Core Web Vitals, AEO &amp; security gaps.
+                  Check your website for SEO, speed, AI search &amp; security gaps.
                 </h2>
 
                 <p className="text-[14.5px] sm:text-[15px] text-[#4B5565] leading-relaxed">
-                  Run a real-time inspection on any domain. Our diagnostic engine audits your HTML metadata, schema graph, server latency, animation jank, and AI search readiness — with one-click 48-hour engineering remediation.
+                  Enter any public website address to inspect titles, headings, structured data, page speed hints, security headers, and AI search readiness — in plain English.
                 </p>
 
                 {/* Interactive Mini URL Scan Launcher */}
                 <form
                   onSubmit={handleQuickScan}
+                  noValidate
                   className="soft-card p-3 sm:p-4 space-y-3"
                 >
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -864,9 +902,18 @@ export default function Home() {
                         id="home-quick-scan-url"
                         type="text"
                         value={quickScanUrl}
-                        onChange={(e) => setQuickScanUrl(e.target.value)}
+                        onChange={(e) => {
+                          setQuickScanUrl(e.target.value);
+                          if (quickScanError) setQuickScanError('');
+                        }}
+                        aria-invalid={Boolean(quickScanError)}
+                        aria-describedby={quickScanError ? 'home-quick-scan-error' : undefined}
                         placeholder="Enter any domain (e.g. yourbusiness.com)"
-                        className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl bg-[#F4F6FA] border border-slate-900/[0.08] text-[14px] text-[#171A24] placeholder:text-[#7C8598] focus:outline-none focus:ring-2 focus:ring-[#5146D6]/30 focus:border-[#5146D6]/50 transition-all"
+                        className={`w-full min-h-[44px] pl-10 pr-3.5 rounded-xl bg-[#F4F6FA] border text-[14px] text-[#171A24] placeholder:text-[#7C8598] focus:outline-none focus:ring-2 transition-all ${
+                          quickScanError
+                            ? 'border-rose-400 focus:ring-rose-200 focus:border-rose-500'
+                            : 'border-slate-900/[0.08] focus:ring-[#5146D6]/30 focus:border-[#5146D6]/50'
+                        }`}
                       />
                     </div>
                     <button
@@ -878,13 +925,22 @@ export default function Home() {
                     </button>
                   </div>
 
+                  {quickScanError && (
+                    <p id="home-quick-scan-error" role="alert" className="text-[12.5px] font-medium text-rose-600 px-1">
+                      {quickScanError}
+                    </p>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2 text-[12px]">
                     <span className="text-[#596273] font-medium">Try sample:</span>
-                    {['samaxon.site', 'vercel.com', 'stripe.com'].map((domain) => (
+                    {['samaxon.site', 'example.com'].map((domain) => (
                       <button
                         key={domain}
                         type="button"
-                        onClick={() => navigate(`/tools/analyzer?url=${encodeURIComponent(`https://${domain}`)}`)}
+                        onClick={() => {
+                          setQuickScanError('');
+                          navigate(`/tools/analyzer?url=${encodeURIComponent(`https://${domain}`)}`);
+                        }}
                         className="px-2.5 py-1 rounded-lg bg-[#EEF0F6] hover:bg-[#E2E6F2] text-[#353D4D] hover:text-[#5146D6] font-medium transition-colors cursor-pointer"
                       >
                         {domain}
@@ -893,52 +949,38 @@ export default function Home() {
                   </div>
                 </form>
 
-                {/* Compact Live-Style Diagnostic Preview Meters */}
+                {/* Honest What We Check Cards (no fake pre-checked scores before running a scan) */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   {[
                     {
-                      label: 'Technical SEO',
-                      detail: 'Meta, OG & JSON-LD Schema',
-                      value: 'Checked',
-                      percent: 94,
-                      barClass: 'bg-[#5146D6]',
+                      label: 'Search Visibility',
+                      detail: 'Page titles, descriptions, headings & structured data',
+                      badge: 'Included',
                     },
                     {
-                      label: 'Speed & CWV',
-                      detail: 'TTFB, LCP, CLS & Frame Jank',
-                      value: 'Checked',
-                      percent: 88,
-                      barClass: 'bg-[#0284C7]',
+                      label: 'Loading Speed',
+                      detail: 'Response time, image size & mobile loading hints',
+                      badge: 'Included',
                     },
                     {
-                      label: 'AEO / GEO AI',
-                      detail: 'AI Search & Citation Clarity',
-                      value: 'Checked',
-                      percent: 82,
-                      barClass: 'bg-[#0D8A65]',
+                      label: 'AI Search Clarity',
+                      detail: 'Clear answers and question headings for AI tools',
+                      badge: 'Included',
                     },
                     {
-                      label: 'Security Headers',
-                      detail: 'HTTPS, HSTS, CSP & Leaks',
-                      value: 'Checked',
-                      percent: 91,
-                      barClass: 'bg-[#D97706]',
+                      label: 'Security Basics',
+                      detail: 'HTTPS padlock and browser safety settings',
+                      badge: 'Included',
                     },
                   ].map((item) => (
-                    <div key={item.label} className="soft-card p-3.5 sm:p-4 text-left space-y-2">
+                    <div key={item.label} className="soft-card p-3.5 sm:p-4 text-left space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[12.5px] font-bold text-[#171A24] leading-snug">
                           {item.label}
                         </span>
-                        <span className="text-[11px] font-semibold text-[#596273] whitespace-nowrap">
-                          {item.value}
+                        <span className="text-[10.5px] font-semibold text-[#5146D6] whitespace-nowrap">
+                          {item.badge}
                         </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#E5E9F2] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${item.barClass}`}
-                          style={{ width: `${item.percent}%` }}
-                        />
                       </div>
                       <div className="text-[11.5px] text-[#596273] leading-snug">
                         {item.detail}
@@ -955,19 +997,19 @@ export default function Home() {
                     className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
                   >
                     <Gauge className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={2} />
-                    <span>Open 12-Tab Analyzer</span>
+                    <span>Website Analyzer</span>
                   </Link>
                   <Link
-                    to="/tools/seo-audit"
+                    to="/tools/website-seo-audit"
                     className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
                   >
-                    <span>SEO Audit</span>
+                    <span>Website SEO Audit</span>
                   </Link>
                   <Link
-                    to="/tools/speed-checker"
+                    to="/tools/website-speed-checker"
                     className="soft-pill min-h-[42px] px-4 py-2 text-[13px] whitespace-nowrap"
                   >
-                    <span>Speed Checker</span>
+                    <span>Website Speed Checker</span>
                   </Link>
                 </div>
                 <span className="text-[12px] font-medium text-[#596273] whitespace-nowrap">
@@ -1004,7 +1046,7 @@ export default function Home() {
                   </div>
 
                   <h3 className="text-xl font-bold text-[#171A24] leading-snug">
-                    Zero-signup developer, image, PDF &amp; GST calculators.
+                    No-signup SEO, image, PDF &amp; GST calculators.
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 items-stretch">
@@ -1142,16 +1184,27 @@ export default function Home() {
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {livePricingPlans.map((plan) => {
-              const staticMatch = PRICING_TIERS.find((t) =>
-                t.name.toLowerCase().includes((plan.name || '').toLowerCase().split(' ')[0])
-              );
-              const priceRange =
-                staticMatch && plan.price === staticMatch.priceHeadline
-                  ? staticMatch.priceRange
-                  : plan.deliveryTime;
+              const nameLower = (plan.name || '').toLowerCase();
+              const staticMatch =
+                plan.id === 'price-custom' || plan.category === 'app' || nameLower.includes('app') || nameLower.includes('ai')
+                  ? PRICING_TIERS[2]
+                  : plan.id === 'price-growth' || plan.popular || nameLower.includes('growth')
+                  ? PRICING_TIERS[1]
+                  : PRICING_TIERS[0];
+              const priceRange = staticMatch.priceRange;
               const badgeLabel = plan.popular ? 'Most Popular' : '';
-              const tagline = plan.category === 'app' ? 'Full-Stack & AI' : plan.popular ? 'Most Requested' : 'Launch & Lead-Gen';
-              const ctaLabel = plan.popular ? 'Request Growth Demo' : plan.category === 'app' ? 'Discuss Custom Scope' : 'Request Starter Demo';
+              const tagline =
+                plan.category === 'app'
+                  ? 'Full-Stack & AI'
+                  : plan.popular
+                  ? 'Growing Businesses'
+                  : 'Launch & Lead-Gen';
+              const ctaLabel =
+                plan.category === 'app'
+                  ? 'Discuss Custom Scope'
+                  : plan.popular
+                  ? 'Request Growth Demo'
+                  : 'Request Starter Demo';
               return (
                 <StaggerItem key={plan.id} className="h-full">
                   <div
@@ -1227,7 +1280,8 @@ export default function Home() {
       {/* =====================================================================
           7. FREQUENTLY ASKED QUESTIONS
          ===================================================================== */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6" id="faq-section">
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 scroll-mt-24" id="faq">
+        <div id="faq-section" className="scroll-mt-24" />
         <ScrollReveal className="bento-surface p-6 sm:p-10 space-y-6">
           <div className="text-left space-y-2">
             <span className="section-eyebrow block">Common Questions</span>
@@ -1270,8 +1324,17 @@ export default function Home() {
                     }}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 pb-5 pt-3 text-[14.5px] text-[#4B5565] leading-relaxed border-t border-slate-900/[0.06]">
-                        {faq.a}
+                      <div className="px-5 pb-5 pt-3 text-[14.5px] text-[#4B5565] leading-relaxed border-t border-slate-900/[0.06] space-y-2">
+                        <p>{faq.a}</p>
+                        {faq.link && (
+                          <Link
+                            to={faq.link.to}
+                            className="inline-flex items-center gap-1 text-[#5146D6] font-semibold hover:underline"
+                          >
+                            <span>{faq.link.label}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1289,8 +1352,8 @@ export default function Home() {
         <ScrollReveal className="bento-surface p-7 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
           <div className="space-y-3 max-w-2xl">
             <span className="section-eyebrow block">Ready When You Are</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24]">
-              Let&rsquo;s build your 48-hour live preview.
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#171A24] [text-wrap:balance]">
+              Let&rsquo;s build your <span className="whitespace-nowrap">48-hour</span> live preview.
             </h2>
             <p className="text-[15.5px] text-[#4B5565] leading-relaxed">
               Send your project brief online or message us directly on WhatsApp. We respond with a clear plan and start preparing your interactive demo.

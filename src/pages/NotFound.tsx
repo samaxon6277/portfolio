@@ -1,10 +1,18 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft, Compass, MessageSquare } from 'lucide-react';
 import SEO from '../components/SEO';
-import { getAllCatalogTools } from '../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolsCount, fetchToolsStatusFromServer } from '../utils/toolsConfig';
 
 export default function NotFound() {
-  const totalToolsCount = getAllCatalogTools().length;
+  const [totalToolsCount, setTotalToolsCount] = useState(() => getVisibleToolsCount(getToolsConfig()));
+
+  useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setTotalToolsCount(getVisibleToolsCount(list)));
+    const sync = () => setTotalToolsCount(getVisibleToolsCount(getToolsConfig()));
+    window.addEventListener('samaxon_tools_status_updated', sync);
+    return () => window.removeEventListener('samaxon_tools_status_updated', sync);
+  }, []);
   return (
     <div
       data-dark-hero="true"

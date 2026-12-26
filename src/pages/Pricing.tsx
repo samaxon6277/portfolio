@@ -89,7 +89,7 @@ const PRICING_FAQS = [
 ];
 
 export default function Pricing() {
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const livePricingPlans = useLivePricingPlans();
   const whatsappUrl = getWhatsAppInquiryUrl(
     'Hello SamaXon, I reviewed your pricing tiers and would like an itemized quote for my project.'
@@ -122,17 +122,16 @@ export default function Pricing() {
         <section aria-label="Pricing tiers">
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
             {livePricingPlans.map((plan) => {
-              const staticMatch = PRICING_TIERS.find((t) =>
-                t.name.toLowerCase().includes((plan.name || '').toLowerCase().split(' ')[0])
-              );
-              const priceRange =
-                staticMatch && plan.price === staticMatch.price
-                  ? staticMatch.priceRange
-                  : plan.deliveryTime;
-              const budgetParam =
-                staticMatch?.budgetParam || plan.price;
-              const ctaLabel =
-                staticMatch?.ctaLabel || (plan.popular ? 'Request Growth Demo' : 'Request Demo');
+              const nameLower = (plan.name || '').toLowerCase();
+              const staticMatch =
+                plan.id === 'price-custom' || plan.category === 'app' || nameLower.includes('app') || nameLower.includes('ai')
+                  ? PRICING_TIERS[2]
+                  : plan.id === 'price-growth' || plan.popular || nameLower.includes('growth')
+                  ? PRICING_TIERS[1]
+                  : PRICING_TIERS[0];
+              const priceRange = staticMatch.priceRange;
+              const budgetParam = staticMatch.budgetParam;
+              const ctaLabel = staticMatch.ctaLabel;
               return (
                 <StaggerItem key={plan.id} className="h-full">
                   <article

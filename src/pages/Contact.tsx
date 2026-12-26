@@ -22,7 +22,7 @@ const PROJECT_TYPES = [
   'Website Redesign'
 ];
 
-const BUDGET_RANGES = ['₹15k–₹30k', '₹35k–₹75k', '₹80k+', 'Not sure yet'];
+const BUDGET_RANGES = ['₹15k–₹35k', '₹35k–₹80k', '₹80k+', 'Not sure yet'];
 
 function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -42,8 +42,8 @@ export default function Contact() {
 
   const [name, setName] = useState('');
   const [businessOrWebsite, setBusinessOrWebsite] = useState('');
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
-  const [budgetRange, setBudgetRange] = useState(BUDGET_RANGES[0]);
+  const [projectType, setProjectType] = useState('');
+  const [budgetRange, setBudgetRange] = useState('');
   const [whatsappOrContact, setWhatsappOrContact] = useState('');
   const [goalDetails, setGoalDetails] = useState('');
 
@@ -106,10 +106,10 @@ export default function Contact() {
       phone: whatsappOrContact.trim(),
       email: whatsappOrContact.includes('@') ? whatsappOrContact.trim() : '',
       city: 'Delhi-NCR',
-      serviceNeeded: projectType,
+      serviceNeeded: projectType || 'Not specified',
       currentProblem: goalDetails.trim() || 'Requested a 48-hour live demo via Contact page.',
       desiredTimeline: '48-Hour Live Demo',
-      budgetRange,
+      budgetRange: budgetRange || 'Not specified',
       message: goalDetails.trim() || 'Requested a 48-hour live demo via Contact page.',
       status: 'new',
       createdAt: new Date().toISOString()

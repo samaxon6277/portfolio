@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useLiveWebsiteSettings } from '../config/siteConfig';
-import { getAllCatalogTools } from '../data/toolsCatalog';
+import { getToolsConfig, getVisibleToolsCount, fetchToolsStatusFromServer } from '../utils/toolsConfig';
 import { useSlidingPill, SlidingPillIndicator } from './ui/SlidingPillTrack';
 import {
   BrandNavbarConfig,
@@ -81,7 +81,16 @@ export default function Navbar({}: NavbarProps) {
     setOptimisticPath(location.pathname);
   }, [location.pathname]);
 
-  const totalToolsCount = useMemo(() => getAllCatalogTools().length, []);
+  const [totalToolsCount, setTotalToolsCount] = useState(() =>
+    getVisibleToolsCount(getToolsConfig())
+  );
+
+  useEffect(() => {
+    fetchToolsStatusFromServer().then((list) => setTotalToolsCount(getVisibleToolsCount(list)));
+    const syncToolsCount = () => setTotalToolsCount(getVisibleToolsCount(getToolsConfig()));
+    window.addEventListener('samaxon_tools_status_updated', syncToolsCount);
+    return () => window.removeEventListener('samaxon_tools_status_updated', syncToolsCount);
+  }, []);
 
   const primaryNavItems = useMemo(
     () => [
@@ -180,8 +189,8 @@ export default function Navbar({}: NavbarProps) {
         return;
       }
       const rect = heroEl.getBoundingClientRect();
-      // Remain blended transparently while the deep-blue header sits behind the floating top navbar
-      const next = rect.bottom > 84 && rect.top < 120;
+      // Only stay transparent at the top of the dark hero so scrolling over hero pills/content gets a solid frosted backing
+      const next = rect.top >= -16 && rect.bottom > 84;
       setOverDarkHero((prev) => (prev === next ? prev : next));
     };
 
@@ -257,12 +266,11 @@ export default function Navbar({}: NavbarProps) {
         return;
       }
 
+      // Keep navbar reachable on scroll down (A8); only close open More menu on scroll
       if (delta > 0 && currentY >= 48) {
         setMoreOpen((prev) => (prev ? false : prev));
-        setNavHidden((prev) => (prev ? prev : true));
-      } else if (delta < 0) {
-        setNavHidden((prev) => (prev ? false : prev));
       }
+      setNavHidden((prev) => (prev ? false : prev));
 
       lastScrollYRef.current = currentY;
     };
@@ -683,7 +691,7 @@ export default function Navbar({}: NavbarProps) {
               className={`min-h-[40px] pl-5 pr-4 py-2 text-[13px] font-semibold rounded-full hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 overDarkHero
                   ? 'bg-white hover:bg-[#F3F6FF] text-[#0B1736] border-0 border-transparent shadow-none ring-0 outline-none'
-                  : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'bg-[#171A24] bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
               }`}
             >
               <span>Get 48h Demo</span>

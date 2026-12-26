@@ -23,7 +23,12 @@ export interface CustomColorPickerProps {
   onChange: (hex: string) => void;
   presets?: string[];
   className?: string;
+  placeholder?: string;
+  allowTransparent?: boolean;
+  onInvalidChange?: (isInvalid: boolean, rawValue: string) => void;
 }
+
+const HEX_PATTERN = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
 export default function CustomColorPicker({
   label,
@@ -31,13 +36,19 @@ export default function CustomColorPicker({
   onChange,
   presets = DEFAULT_PRESETS,
   className = '',
+  placeholder,
+  allowTransparent = false,
+  onInvalidChange,
 }: CustomColorPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [hexDraft, setHexDraft] = useState(value);
+  const [isInvalid, setIsInvalid] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHexDraft(value);
+    setIsInvalid(false);
+    onInvalidChange?.(false, value);
   }, [value]);
 
   useEffect(() => {
@@ -54,8 +65,15 @@ export default function CustomColorPicker({
 
   const handleHexInput = (val: string) => {
     setHexDraft(val);
-    if (/^#[0-9A-Fa-f]{6}$/.test(val.trim())) {
-      onChange(val.trim());
+    const trimmed = val.trim();
+    const isTransparentOk = allowTransparent && trimmed.toLowerCase() === 'transparent';
+    if (isTransparentOk || HEX_PATTERN.test(trimmed)) {
+      setIsInvalid(false);
+      onInvalidChange?.(false, trimmed);
+      onChange(isTransparentOk ? 'transparent' : trimmed);
+    } else {
+      setIsInvalid(true);
+      onInvalidChange?.(true, trimmed);
     }
   };
 
@@ -75,7 +93,7 @@ export default function CustomColorPicker({
         >
           <span
             className="w-6 h-6 rounded-xl border border-slate-900/15 shadow-inner block shrink-0"
-            style={{ backgroundColor: value }}
+            style={{ backgroundColor: value === 'transparent' ? undefined : value }}
           />
           <Palette className="w-3.5 h-3.5 text-[#6355E8]" />
         </button>
@@ -84,9 +102,12 @@ export default function CustomColorPicker({
           type="text"
           value={hexDraft}
           onChange={(e) => handleHexInput(e.target.value)}
-          placeholder="#6355E8"
-          maxLength={9}
-          className="soft-input w-full px-3.5 py-2 text-xs font-mono font-bold uppercase text-[#171A24]"
+          placeholder={placeholder || value || '#000000'}
+          aria-invalid={isInvalid}
+          maxLength={12}
+          className={`soft-input w-full px-3.5 py-2 text-xs font-mono font-bold uppercase text-[#171A24] ${
+            isInvalid ? 'border-rose-400 focus:border-rose-500 ring-1 ring-rose-200' : ''
+          }`}
         />
       </div>
 

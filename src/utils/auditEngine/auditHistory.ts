@@ -80,6 +80,24 @@ export function getStoredAuditReport(id: string): ComprehensiveAuditReport | nul
 }
 
 /**
+ * Clear all locally saved audit snapshots from this browser
+ */
+export function clearAuditHistory(): void {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const entries: AuditHistoryEntry[] = JSON.parse(raw);
+      entries.forEach((entry) => {
+        localStorage.removeItem(`samaxon_report_${entry.id}`);
+      });
+    }
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/**
  * Compare two audits (Previous vs Current)
  */
 export function compareAuditReports(

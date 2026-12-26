@@ -133,7 +133,7 @@ export default function UrlEncoderDecoder() {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
-            RFC 3986 COMPLIANT
+            STANDARD URL ENCODING
           </span>
           <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -146,7 +146,7 @@ export default function UrlEncoderDecoder() {
         </h2>
 
         <p className="text-sm sm:text-base text-[#5C6475] max-w-3xl leading-relaxed">
-          Safely convert special characters and query strings into percent-encoded RFC 3986 format or decode encoded URLs back to clean human text in your browser.
+          Safely convert special characters and query text into standard web-safe URL encoding, or decode encoded URLs back to readable text in your browser.
         </p>
       </div>
 
@@ -358,13 +358,13 @@ export default function UrlEncoderDecoder() {
           <div>
             <p className="font-bold text-[#1A1D24]">Why do URLs require percent-encoding?</p>
             <p className="mt-1">
-              Under RFC 3986, URLs can only be sent over the Internet using the standard ASCII character set. Characters outside this set (including spaces, symbols, and non-Latin alphabets) must be converted into a valid percent-encoded format (<code>%</code> followed by two hexadecimal digits).
+              URLs can only safely contain standard letters, numbers, and a few symbols. Other characters (including spaces, special symbols, and non-English letters) are converted into percent codes (<code>%</code> followed by two characters).
             </p>
           </div>
           <div>
             <p className="font-bold text-[#1A1D24]">What is the difference between %20 and + for spaces?</p>
             <p className="mt-1">
-              In standard URL query strings (<code>application/x-www-form-urlencoded</code>), spaces are frequently encoded as <code>+</code>. In strict RFC 3986 URI paths, spaces are encoded as <code>%20</code>. Our decoder transparently handles both variations.
+              In URL query text, spaces are often written as <code>+</code>, while in web page paths spaces are written as <code>%20</code>. This decoder handles both.
             </p>
           </div>
           <div>

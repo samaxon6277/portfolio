@@ -180,17 +180,17 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
   },
   'seo-perf': {
     id: 'seo-perf',
-    name: 'Extreme Speed & SEO Rank Optimization',
-    categoryName: 'Extreme Speed & SEO Rank Optimization',
-    tagline: '4x speed acceleration, 99+ PageSpeed score, semantic JSON-LD schema, and keyword booster.',
+    name: 'Speed & SEO Optimization',
+    categoryName: 'Speed & SEO Optimization',
+    tagline: 'Faster page loading, image optimization, structured data markup, and on-page SEO fixes.',
     basePrice: 4000,
     deliveryDays: '24 - 48 Hours Delivery',
     features: [
-      'Google PageSpeed Score 95+ Mobile & Desktop Guarantee',
-      'Critical CSS Inlining & Asset Image WebP Conversion',
-      'JSON-LD Structured Data for Rich Search Snippets',
-      'Broken Link, Canonical Tag & Sitemap XML Fixes',
-      'Before & After Performance Audit Certificate'
+      'Performance audit and loading-speed improvements on mobile & desktop',
+      'Image compression, WebP conversion, and layout-shift fixes',
+      'Structured data markup to help search engines read your pages',
+      'Broken link, canonical tag & sitemap XML fixes',
+      'Before & after speed and SEO summary report'
     ],
     options: [
       { id: 'competitor', label: 'Top 5 Competitor SEO Keyword Gap Analysis', price: 2000 },

@@ -120,7 +120,7 @@ export default function Portfolio() {
                       onClick={() => setSelectedProject(project)}
                       className="soft-pill min-h-[42px] px-4 py-2 text-[13.5px] text-[#171A24] cursor-pointer whitespace-nowrap"
                     >
-                      <span>View Live Demo</span>
+                      <span>Inspect Concept</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={2} />
                     </button>
                   </div>

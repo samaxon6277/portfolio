@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { 
-  MessageSquare, CheckCircle2, Copy, Download, RotateCcw, 
-  QrCode, ExternalLink, Sliders, Smartphone, Check, Sparkles
+import {
+  MessageSquare, QrCode, ExternalLink, Sliders, AlertTriangle
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import ToolHeader from './common/ToolHeader';
@@ -34,37 +33,91 @@ const COUNTRY_CODES: CountryCode[] = [
 
 const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === 'IN') || COUNTRY_CODES[0];
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export default function WhatsAppLinkGenerator() {
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(DEFAULT_COUNTRY);
   const [customDial, setCustomDial] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [message, setMessage] = useState('Hello! I would like to inquire about SamaXon Digital Solutions services.');
+  const [message, setMessage] = useState('');
   const [buttonText, setButtonText] = useState('Chat on WhatsApp');
-  const [buttonTheme, setButtonTheme] = useState<'whatsapp' | 'dark' | 'gold' | 'outline'>('whatsapp');
+  const [buttonTheme, setButtonTheme] = useState<'whatsapp' | 'dark' | 'indigo' | 'outline'>('whatsapp');
 
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Normalize phone number (digits only, no leading zeros)
-  const normalizedFullNumber = useMemo(() => {
-    const dial = selectedCountry.code === 'XX' ? customDial.replace(/\D/g, '') : selectedCountry.dial;
-    let local = phoneNumber.replace(/\D/g, '');
-    // Strip leading zero if present
+  const phoneValidation = useMemo((): { fullNumber: string; error: string | null; isEmpty: boolean } => {
+    const rawDial = selectedCountry.code === 'XX' ? customDial.trim() : selectedCountry.dial;
+    const rawLocal = phoneNumber.trim();
+
+    if (!rawLocal && (selectedCountry.code !== 'XX' || !rawDial)) {
+      return { fullNumber: '', error: null, isEmpty: true };
+    }
+
+    if (selectedCountry.code === 'XX') {
+      const dialDigits = rawDial.replace(/\D/g, '');
+      if (!dialDigits || /[a-zA-Z]/.test(rawDial) || dialDigits.length > 4) {
+        return { fullNumber: '', error: 'Enter a valid country dial code (1 to 4 digits, without +).', isEmpty: false };
+      }
+    }
+
+    if (!rawLocal) {
+      return { fullNumber: '', error: 'Enter your mobile number.', isEmpty: false };
+    }
+
+    if (/[a-zA-Z]/.test(rawLocal)) {
+      return { fullNumber: '', error: 'Phone numbers can only contain digits, spaces, or hyphens.', isEmpty: false };
+    }
+
+    const dial = selectedCountry.code === 'XX' ? rawDial.replace(/\D/g, '') : selectedCountry.dial;
+    let local = rawLocal.replace(/\D/g, '');
     if (local.startsWith('0')) local = local.slice(1);
-    if (!local) return '';
-    return `${dial}${local}`;
+
+    if (selectedCountry.code === 'IN' && local.length !== 10) {
+      return {
+        fullNumber: '',
+        error: 'Enter a valid 10-digit Indian mobile number (without +91 or leading 0).',
+        isEmpty: false
+      };
+    }
+
+    if (local.length < 6 || local.length > 14) {
+      return {
+        fullNumber: '',
+        error: 'Enter a valid mobile number (between 6 and 14 local digits).',
+        isEmpty: false
+      };
+    }
+
+    const combined = `${dial}${local}`;
+    if (combined.length < 7 || combined.length > 15) {
+      return {
+        fullNumber: '',
+        error: 'The full international number must be between 7 and 15 digits.',
+        isEmpty: false
+      };
+    }
+
+    return { fullNumber: combined, error: null, isEmpty: false };
   }, [selectedCountry, customDial, phoneNumber]);
 
-  // Generate Official wa.me Link
   const generatedLink = useMemo(() => {
-    if (!normalizedFullNumber) return '';
-    const base = `https://wa.me/${normalizedFullNumber}`;
+    if (!phoneValidation.fullNumber) return '';
+    const base = `https://wa.me/${phoneValidation.fullNumber}`;
     if (!message.trim()) return base;
     return `${base}?text=${encodeURIComponent(message.trim())}`;
-  }, [normalizedFullNumber, message]);
+  }, [phoneValidation.fullNumber, message]);
 
-  // Generate QR Code via canvas
+  const isValid = Boolean(generatedLink) && !phoneValidation.error;
+
   useEffect(() => {
-    if (qrCanvasRef.current && generatedLink) {
+    if (qrCanvasRef.current && isValid) {
       QRCode.toCanvas(qrCanvasRef.current, generatedLink, {
         width: 240,
         margin: 2,
@@ -76,42 +129,41 @@ export default function WhatsAppLinkGenerator() {
         if (err) console.error('QR code generation failed:', err);
       });
     }
-  }, [generatedLink, buttonTheme]);
+  }, [generatedLink, isValid, buttonTheme]);
 
-  // Button HTML Snippet
   const buttonHtml = useMemo(() => {
+    if (!isValid) return '';
     let style = 'background-color: #25D366; color: #ffffff;';
     if (buttonTheme === 'dark') style = 'background-color: #14171F; color: #ffffff;';
-    else if (buttonTheme === 'gold') style = 'background-color: #6355E8; color: #ffffff;';
+    else if (buttonTheme === 'indigo') style = 'background-color: #6355E8; color: #ffffff;';
     else if (buttonTheme === 'outline') style = 'background-color: transparent; color: #25D366; border: 2px solid #25D366;';
 
-    return `<a href="${generatedLink}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 9999px; text-decoration: none; font-family: sans-serif; font-weight: bold; font-size: 14px; ${style}">
+    return `<a href="${escapeHtml(generatedLink)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 9999px; text-decoration: none; font-family: sans-serif; font-weight: bold; font-size: 14px; ${style}">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"/></svg>
-  <span>${buttonText}</span>
+  <span>${escapeHtml(buttonText.trim() || 'Chat on WhatsApp')}</span>
 </a>`;
-  }, [generatedLink, buttonText, buttonTheme]);
+  }, [generatedLink, isValid, buttonText, buttonTheme]);
 
   const handleDownloadQr = () => {
-    if (!qrCanvasRef.current) return;
+    if (!isValid || !qrCanvasRef.current) return;
     const url = qrCanvasRef.current.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `whatsapp-qr-${normalizedFullNumber}.png`;
+    a.download = `whatsapp-qr-${phoneValidation.fullNumber}.png`;
     a.click();
   };
 
   return (
     <div className="space-y-8 text-left" id="whatsapp-link-generator">
       <ToolHeader
-        title="Direct WhatsApp Link & QR Generator"
-        description="Create official WhatsApp click-to-chat links (wa.me) with pre-filled messages, scannable high-resolution QR codes, and embeddable CTA buttons."
+        title="WhatsApp Link Generator"
+        description="Create WhatsApp click-to-chat links (wa.me) with an optional pre-filled message, scannable QR code, and embeddable button HTML."
         icon={MessageSquare}
         categoryName="Branding & Identity"
         categorySlug="branding-identity"
-        badgeText="100% CLIENT-SIDE · OFFICIAL WA.ME FORMAT"
+        badgeText="RUNS IN BROWSER · WA.ME FORMAT"
       />
 
-      {/* Main Grid Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Input Form */}
         <div className="lg:col-span-7 soft-bento-card p-6 sm:p-8 space-y-6">
@@ -125,14 +177,14 @@ export default function WhatsAppLinkGenerator() {
                 setSelectedCountry(DEFAULT_COUNTRY);
                 setCustomDial('');
                 setPhoneNumber('');
-                setMessage('Hello! I would like to inquire about SamaXon Digital Solutions services.');
+                setMessage('');
+                setButtonText('Chat on WhatsApp');
               }}
-              label="Reset"
+              label="Clear"
             />
           </div>
 
           <div className="space-y-4">
-            {/* Country Selector & Number */}
             <div className="space-y-1.5">
               <label className="text-xs font-mono font-bold text-[#14171F] block">
                 Destination Phone Number
@@ -170,43 +222,49 @@ export default function WhatsAppLinkGenerator() {
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder={selectedCountry.code === 'IN' ? 'e.g. 98765 43210' : 'e.g. local phone number'}
-                    className="w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F] placeholder:text-[#9AA3B5]"
+                    placeholder={selectedCountry.code === 'IN' ? 'e.g. 98765 43210' : 'Enter local number'}
+                    className={`w-full px-3 py-2.5 soft-input rounded-xl text-xs font-mono text-[#14171F] placeholder:text-[#9AA3B5] ${
+                      phoneValidation.error ? 'border-rose-400 ring-1 ring-rose-200' : ''
+                    }`}
                   />
                 </div>
               </div>
-              {normalizedFullNumber ? (
-                <span className="text-[11px] font-mono text-[#5A6275]">
-                  Formatted international number: +{normalizedFullNumber}
+
+              {phoneValidation.error ? (
+                <p className="text-xs text-rose-700 flex items-center gap-1.5 pt-0.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{phoneValidation.error}</span>
+                </p>
+              ) : phoneValidation.fullNumber ? (
+                <span className="text-[11px] font-mono text-[#0F9F6E] block pt-0.5">
+                  Formatted international number: +{phoneValidation.fullNumber}
                 </span>
               ) : (
-                <span className="text-[11px] font-mono text-[#8A94A6]">
-                  Enter a mobile number to generate your WhatsApp link and QR code.
+                <span className="text-[11px] font-sans text-[#8A94A6] block pt-0.5">
+                  Enter a valid phone number to generate your WhatsApp link, button HTML, and QR code.
                 </span>
               )}
             </div>
 
-            {/* Pre-filled Message */}
             <div className="space-y-1.5">
               <div className="flex justify-between items-center text-xs font-mono">
-                <label htmlFor="message-textarea" className="font-bold text-[#14171F]">Pre-filled Chat Message (Optional)</label>
+                <label htmlFor="message-textarea" className="font-bold text-[#14171F]">Pre-Filled Chat Message (Optional)</label>
                 <span className="text-[#8A94A6]">{message.length} chars</span>
               </div>
               <textarea
                 id="message-textarea"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write the message that users will automatically have in their chat box..."
+                placeholder="e.g. Hi, I saw your website and would like to ask about..."
                 rows={4}
                 data-lenis-prevent
                 className="w-full p-3.5 soft-input rounded-xl text-xs font-mono leading-relaxed focus:outline-none text-[#14171F]"
               />
             </div>
 
-            {/* CTA Button Customization */}
             <div className="pt-3 border-t border-slate-200/70 space-y-3">
               <span className="text-xs font-mono font-bold text-[#14171F] uppercase block">
-                CTA Button Customizer
+                Button HTML Customizer
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -223,7 +281,7 @@ export default function WhatsAppLinkGenerator() {
                 <div className="space-y-1">
                   <label className="text-[11px] font-mono text-[#5A6275]">Theme Style</label>
                   <div className="grid grid-cols-4 gap-1 bg-[#E9ECF1] p-1 rounded-xl shadow-[inset_0_1px_2px_rgba(20,23,31,0.06)]">
-                    {(['whatsapp', 'dark', 'gold', 'outline'] as const).map(th => (
+                    {(['whatsapp', 'dark', 'indigo', 'outline'] as const).map(th => (
                       <button
                         key={th}
                         type="button"
@@ -244,69 +302,85 @@ export default function WhatsAppLinkGenerator() {
 
         {/* Right Column: QR Code & Link Output */}
         <div className="lg:col-span-5 space-y-6">
-          {/* QR Code Card */}
           <div className="soft-bento-card p-6 space-y-4 text-center flex flex-col items-center">
             <div className="flex items-center justify-between w-full border-b border-slate-200/70 pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2">
                 <QrCode className="w-4 h-4 text-[#6355E8]" />
                 Scannable WhatsApp QR
               </span>
-              <DownloadButton onDownload={handleDownloadQr} label="Download PNG" />
+              <DownloadButton onDownload={handleDownloadQr} label="Download PNG" disabled={!isValid} />
             </div>
 
             <div className="p-4 soft-card-elevated rounded-2xl inline-block">
-              {generatedLink ? (
+              {isValid ? (
                 <canvas ref={qrCanvasRef} className="rounded-lg" />
               ) : (
                 <div className="w-[240px] h-[240px] rounded-lg bg-[#F6F7FA] border border-dashed border-slate-300 flex flex-col items-center justify-center p-4 text-center text-xs text-[#8A94A6]">
                   <QrCode className="w-8 h-8 mb-2 text-[#C4CAD6]" />
-                  <span>Enter a phone number to preview your scannable QR code.</span>
+                  <span>
+                    {phoneValidation.error
+                      ? 'Enter a valid phone number to generate the QR code.'
+                      : 'Enter a phone number to preview your scannable QR code.'}
+                  </span>
                 </div>
               )}
             </div>
 
-            <p className="text-[11px] font-mono text-[#5A6275] max-w-xs">
-              Scan with any mobile camera or WhatsApp app to instantly open the chat dialogue.
+            <p className="text-[11px] font-sans text-[#5A6275] max-w-xs">
+              Scan with any phone camera or WhatsApp app to open the chat window.
             </p>
           </div>
 
-          {/* Generated Link Card */}
           <div className="soft-bento-card p-6 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F]">
-                Official Direct Link
+                WhatsApp Direct Link
               </span>
-              {generatedLink && (
-                <div className="flex items-center gap-2">
-                  <CopyButton textToCopy={generatedLink} label="Copy Link" />
+              <div className="flex items-center gap-2">
+                <CopyButton textToCopy={generatedLink} label="Copy Link" disabled={!isValid} />
+                {isValid ? (
                   <a
                     href={generatedLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2 rounded-xl soft-pill-secondary text-[#14171F] text-xs font-mono inline-flex items-center gap-1"
-                    aria-label="Test link in new tab"
+                    aria-label="Open chat in new tab"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                </div>
-              )}
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    aria-label="Open chat disabled until number is valid"
+                    className="p-2 rounded-xl soft-pill-secondary text-[#14171F] opacity-40 cursor-not-allowed inline-flex items-center gap-1"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
-            <div className={`p-3 soft-input font-mono text-xs rounded-xl break-all ${generatedLink ? 'text-[#6355E8] font-bold' : 'text-[#8A94A6] italic'}`}>
-              {generatedLink || 'Your https://wa.me/... link will appear here once you enter a phone number.'}
+            <div className={`p-3 soft-input font-mono text-xs rounded-xl break-all ${isValid ? 'text-[#6355E8] font-bold' : 'text-[#8A94A6] italic'}`}>
+              {isValid ? generatedLink : 'Your https://wa.me/... link appears here once you enter a valid phone number.'}
             </div>
           </div>
 
-          {/* Embeddable HTML Button Snippet */}
           <div className="soft-bento-card p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
                 Embeddable Button HTML
               </span>
-              <CopyButton textToCopy={buttonHtml} label="Copy HTML" />
+              <CopyButton textToCopy={buttonHtml} label="Copy HTML" disabled={!isValid} />
             </div>
-            <pre data-lenis-prevent className="p-3 soft-input rounded-xl font-mono text-xs text-[#14171F] overflow-x-auto selection:bg-[#6355E8]/20">
-              {buttonHtml}
-            </pre>
+            {isValid ? (
+              <pre data-lenis-prevent className="p-3 soft-input rounded-xl font-mono text-xs text-[#14171F] overflow-x-auto selection:bg-[#6355E8]/20">
+                {buttonHtml}
+              </pre>
+            ) : (
+              <p className="text-xs text-[#8A94A6] bg-[#F6F7FA] border border-slate-200/70 rounded-xl p-3">
+                Button HTML unlocks once you enter a valid phone number.
+              </p>
+            )}
           </div>
         </div>
       </div>

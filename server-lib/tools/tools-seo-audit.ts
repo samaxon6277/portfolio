@@ -135,7 +135,8 @@ export default async function handler(req: any, res: any) {
     const isHttps = finalUrl.startsWith('https://');
     const statusCode = response.status;
     const hstsHeader = headers.get('strict-transport-security');
-    const compression = (headers.get('content-encoding') || 'none').toLowerCase();
+    const rawCompression = (headers.get('content-encoding') || 'none').toLowerCase();
+    const compression = rawCompression === 'br' ? 'Brotli (br)' : rawCompression === 'gzip' ? 'Gzip' : rawCompression === 'deflate' ? 'Deflate' : rawCompression === 'none' ? 'Not compressed' : rawCompression;
     const cacheControl = headers.get('cache-control') || 'not set';
     const server = headers.get('server') || 'hidden';
     const xRobotsTag = headers.get('x-robots-tag') || 'none';
@@ -176,7 +177,11 @@ export default async function handler(req: any, res: any) {
 
     const hasFavicon = /<link[^>]+rel=["'](?:shortcut\s+)?icon["']/i.test(html);
     const hasAppleTouchIcon = /<link[^>]+rel=["']apple-touch-icon["']/i.test(html);
-    const hasHreflang = /<link[^>]+hreflang=/i.test(html);
+    const hreflangMatches = Array.from(html.matchAll(/<link[^>]+hreflang=["']([^"']+)["']/gi)).map((m) => m[1].trim()).filter(Boolean);
+    const hreflangLanguages = Array.from(new Set(hreflangMatches));
+    const hasHreflang = hreflangLanguages.length > 0;
+    const robotsUrl = hasRobotsTxt ? `${parsedUrl.origin}/robots.txt` : '';
+    const sitemapUrl = hasSitemapXml ? `${parsedUrl.origin}/sitemap.xml` : '';
 
     const getMeta = (attr: 'property' | 'name', key: string) => {
       const m =
@@ -258,13 +263,16 @@ export default async function handler(req: any, res: any) {
     const stripped = html
       .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
       .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
+      .replace(/<noscript\b[^<]*(?:(?!<\/noscript>)<[^<]*)*<\/noscript>/gi, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/&[a-z0-9#]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
+    const allTokens = stripped.match(/[A-Za-z0-9][A-Za-z0-9'-]*/g) || [];
+    const wordCount = allTokens.length;
     const words = stripped.toLowerCase().match(/\b[a-z]{4,20}\b/g) || [];
-    const wordCount = words.length;
     const paragraphCount = (html.match(/<p\b/gi) || []).length;
-    const estimatedReadingTimeMin = Math.max(1, Math.ceil(wordCount / 200));
+    const estimatedReadingTimeMin = wordCount > 0 ? Math.max(1, Math.ceil(wordCount / 200)) : 0;
     const htmlByteSize = Buffer.byteLength(html, 'utf8');
     const htmlSizeKb = Math.round((htmlByteSize / 1024) * 10) / 10;
     const textByteSize = Buffer.byteLength(stripped, 'utf8');
@@ -322,14 +330,16 @@ export default async function handler(req: any, res: any) {
         recommendation: 'Add a clear 50–60 character title describing the page.',
         fixCode: `<title>${parsedUrl.hostname} | Official Website</title>`,
       });
-    } else if (title.length < 25 || title.length > 70) {
+    } else if (title.length < 30 || title.length > 60) {
       onPage -= 12;
       warning.push({
         category: 'onpage',
         severity: 'warning',
         title: `Title Length Needs Tuning (${title.length} chars)`,
-        description: 'Search engines show roughly 50–60 characters cleanly without cutting off.',
-        recommendation: 'Trim or expand your title to 50–60 characters with your main topic.',
+        description: `Recommended title length is 30–60 characters so search results display it clearly without cutting off. Yours is currently ${title.length} characters.`,
+        recommendation: title.length < 30
+          ? 'Expand your title with your main topic or business name so it sits between 30 and 60 characters.'
+          : 'Trim your title to 60 characters or fewer so the ending is not cut off in search results.',
       });
     } else {
       passed.push({
@@ -678,8 +688,11 @@ export default async function handler(req: any, res: any) {
       technicalSignals: {
         isHttps,
         hasRobotsTxt,
+        robotsUrl,
         hasSitemapXml,
+        sitemapUrl,
         hasHreflang,
+        hreflangLanguages,
         compression,
         cacheControl,
         server,
