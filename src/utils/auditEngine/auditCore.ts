@@ -1965,16 +1965,18 @@ export async function executeWebsiteAudit(rawUrl: string): Promise<Comprehensive
         availabilityStatus: 'available'
       });
     } else {
+      const schemaTypeCount = detectedSchemaTypes.size || schemaItems.length;
+      const entityLabel = schemaTypeCount === 1 ? 'entity' : 'entities';
       addFinding({
         id: 'seo-schema-pass',
         category: 'seo',
-        title: `Structured Schema.org Configured (${schemaItems.length} entities: ${Array.from(detectedSchemaTypes).join(', ') || 'Custom'})`,
+        title: `Structured Schema.org Configured (${schemaTypeCount} ${entityLabel}: ${Array.from(detectedSchemaTypes).join(', ') || 'Custom'})`,
         description: 'Valid structured data found for search engine rich snippets.',
         severity: 'passed',
         impact: 'None',
         confidence: 'verified',
         status: 'pass',
-        currentValue: `${schemaItems.length} valid entities`,
+        currentValue: `${schemaTypeCount} valid ${entityLabel}`,
         expectedValue: 'Valid schema',
         recommendation: 'Test your URLs in the Google Rich Results Test.',
         checkType: 'server',

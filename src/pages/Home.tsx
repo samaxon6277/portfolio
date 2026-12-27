@@ -545,10 +545,10 @@ export default function Home() {
             <motion.div
               style={disableParallax ? undefined : { y: wordmarkParallaxY }}
               aria-hidden="true"
-              className="w-full overflow-hidden pb-1 select-none"
+              className="w-full overflow-hidden pb-2 select-none"
             >
               <div
-                className="sx-hero-wordmark font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(2.9rem,15.2vw,13rem)] bg-[linear-gradient(180deg,#FFFFFF_0%,#EBF1FF_54%,rgba(162,188,255,0.68)_100%)] bg-clip-text text-transparent whitespace-nowrap"
+                className="sx-hero-wordmark font-display font-extrabold uppercase tracking-[-0.045em] leading-[0.88] text-[clamp(2.9rem,15.2vw,13rem)] bg-[linear-gradient(180deg,#FFFFFF_0%,#EBF1FF_58%,rgba(199,215,255,0.88)_100%)] bg-clip-text text-transparent whitespace-nowrap"
                 style={{ animationDelay: '80ms' }}
               >
                 SAMAXON
@@ -556,15 +556,15 @@ export default function Home() {
             </motion.div>
 
             {/* Primary Offer Headline (Real Spaces, Controlled Line Breaks, Zero Orphan Word) */}
-            <h1 className="font-display font-semibold tracking-[-0.015em] [word-spacing:0.04em] text-white leading-[1.18] text-[clamp(1.22rem,4.9vw,1.65rem)] sm:text-[clamp(1.65rem,3.3vw,2.5rem)] lg:text-[clamp(2.15rem,2.9vw,2.75rem)] max-w-4xl mt-3 sm:mt-4 [text-wrap:balance]">
-              <span className="block overflow-hidden pb-[0.05em]">
+            <h1 className="font-display font-semibold tracking-[-0.015em] [word-spacing:0.04em] text-white leading-[1.2] text-[clamp(1.22rem,4.9vw,1.65rem)] sm:text-[clamp(1.65rem,3.3vw,2.5rem)] lg:text-[clamp(2.15rem,2.9vw,2.75rem)] max-w-4xl mt-3 sm:mt-4 [text-wrap:balance]">
+              <span className="block overflow-hidden pb-[0.12em]">
                 <span className="sx-hero-line" style={{ animationDelay: '200ms' }}>
                   {'Custom websites, apps & AI tools —'}
                 </span>
               </span>
-              <span className="block overflow-hidden pb-[0.06em]">
+              <span className="block overflow-hidden pb-[0.12em]">
                 <span className="sx-hero-line" style={{ animationDelay: '280ms' }}>
-                  <span className="inline-block text-[#9EC1FF]">
+                  <span className="inline-block text-[#B3CEFF]">
                     {'live demo in 48 hours'}
                   </span>{' '}
                   <span className="inline-block text-white">
@@ -693,16 +693,26 @@ export default function Home() {
           </div>
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-            {liveServices.map((service) => {
+            {liveServices.map((service, idx) => {
               const IconComponent = service.icon;
+              const isWideLastCard = liveServices.length % 3 === 2 && idx === liveServices.length - 1;
               return (
-                <StaggerItem key={service.id} className="h-full">
-                  <article className="soft-card soft-card-hover p-4 sm:p-5 flex flex-col justify-between h-full text-left gap-4 sm:gap-5">
+                <StaggerItem
+                  key={service.id}
+                  className={`h-full ${isWideLastCard ? 'lg:col-span-2' : ''}`}
+                >
+                  <article
+                    className={`soft-card soft-card-hover p-4 sm:p-5 flex flex-col justify-between h-full text-left gap-4 sm:gap-5 ${
+                      isWideLastCard ? 'lg:flex-row lg:items-stretch lg:gap-6' : ''
+                    }`}
+                  >
                     {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS, Safe Fallback) */}
                     <Link
                       to={`/services#${service.id}`}
                       aria-label={`View ${service.title} details`}
-                      className="group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] w-full"
+                      className={`group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] ${
+                        isWideLastCard ? 'w-full lg:w-[44%] lg:aspect-auto lg:min-h-[210px]' : 'w-full'
+                      }`}
                     >
                       <ServiceImage
                         src={service.image}
@@ -1069,13 +1079,26 @@ export default function Home() {
                     ))}
                   </div>
                 </div>
+
+                <div className="pt-4 mt-2 border-t border-slate-900/[0.07] flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[12.5px] font-medium text-[#596273]">
+                    Instant access · Zero login required
+                  </span>
+                  <Link
+                    to="/tools"
+                    className="soft-pill min-h-[38px] px-4 py-1.5 text-[12.5px] whitespace-nowrap"
+                  >
+                    <span>Explore Directory</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
+                  </Link>
+                </div>
               </div>
             </ScrollReveal>
 
             {/* Partner Program Card */}
             <ScrollReveal delay={0.14}>
               <div className="bento-surface p-6 sm:p-7 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 min-w-0">
                   <div className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0D8A65]">
                     <Handshake className="w-4 h-4 shrink-0" strokeWidth={2} />
                     <span>SamaXon Partner Program</span>
@@ -1210,7 +1233,7 @@ export default function Home() {
                   <div
                     className={`p-6 sm:p-8 flex flex-col justify-between text-left gap-6 h-full soft-card-hover ${
                       plan.popular
-                        ? 'bento-surface ring-2 ring-[#5146D6]/25'
+                        ? 'bento-surface ring-2 ring-[#5146D6]/25 lg:-translate-y-2'
                         : 'soft-card'
                     }`}
                   >
@@ -1218,7 +1241,9 @@ export default function Home() {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                         <span className="font-semibold text-[#5146D6]">{tagline}</span>
                         {badgeLabel && (
-                          <span className="font-semibold text-[#171A24]">{badgeLabel}</span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#5146D6]/12 text-[#5146D6] border border-[#5146D6]/20 text-[11px] font-bold whitespace-nowrap">
+                            {badgeLabel}
+                          </span>
                         )}
                       </div>
 

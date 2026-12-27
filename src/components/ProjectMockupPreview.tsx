@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Globe, CheckCircle2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ShowcaseProject } from '../data/projects';
@@ -45,15 +46,15 @@ export function ProjectMockupFrame({ project, eager = false }: { project: Showca
             <span className="w-2 h-2 rounded-full bg-slate-300" />
             <span className="w-2 h-2 rounded-full bg-slate-300" />
           </div>
-          <div className="px-2.5 py-0.5 rounded-full bg-white border border-slate-900/[0.06] text-[11px] font-medium text-[#4B5565] flex items-center gap-1 min-w-0">
+          <div className="px-2.5 py-0.5 rounded-full bg-white border border-slate-900/[0.06] text-[10.5px] sm:text-[11px] font-medium text-[#4B5565] flex items-center gap-1 min-w-0 max-w-full">
             <Globe className="w-2.5 h-2.5 shrink-0 text-[#596273]" strokeWidth={1.75} />
-            <span className="whitespace-nowrap truncate leading-tight">{project.mockup.domain}</span>
+            <span className="whitespace-nowrap leading-tight">{project.mockup.domain}</span>
           </div>
           <span
             className="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
             style={{ background: accent.softBg, color: accent.text }}
           >
-            {project.mockup.primaryBadge}
+            {project.statusLabel}
           </span>
         </div>
 
@@ -126,7 +127,7 @@ export function ProjectMockupFrame({ project, eager = false }: { project: Showca
               {project.mockup.ctaLabel}
             </span>
             <span className="text-[11px] font-medium text-[#596273] whitespace-nowrap shrink-0">
-              Illustrative concept
+              {project.sector}
             </span>
           </div>
         </div>
@@ -194,97 +195,131 @@ export function ProjectPreviewModal({
     };
   }, [project, onClose]);
 
-  if (!project) return null;
-
   return (
-    <div
-      data-lenis-prevent
-      data-modal-dialog="true"
-      className="fixed inset-0 z-[100] bg-[#171A24]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 touch-none max-w-[100vw] overflow-hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-preview-title"
-      onClick={onClose}
-    >
-      <div
-        ref={dialogRef}
-        data-lenis-prevent
-        className="bento-surface sx-modal-scroll max-w-2xl w-full max-w-[calc(100vw-24px)] p-5 sm:p-8 space-y-6 max-h-[90dvh] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y text-left animate-fade-in"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#596273]">
-              <span className="font-semibold text-[#171A24]">{project.statusLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium">{project.sector}</span>
-            </div>
-            <h2 id="project-preview-title" className="text-2xl font-bold text-[#171A24]">
-              {project.title}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close preview"
-            className="soft-pill w-11 h-11 p-0 shrink-0 cursor-pointer"
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key="project-modal-backdrop"
+          data-lenis-prevent
+          data-modal-dialog="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-[120] bg-[#0B1220]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 touch-none max-w-[100vw] overflow-hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-preview-title"
+          onClick={onClose}
+        >
+          <motion.div
+            key={project.id}
+            ref={dialogRef}
+            data-lenis-prevent
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="bento-surface sx-modal-scroll max-w-2xl w-full max-w-[calc(100vw-24px)] max-h-[88dvh] flex flex-col overflow-hidden text-left"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="w-4 h-4" strokeWidth={1.9} />
-          </button>
-        </div>
-
-        <ProjectMockupFrame project={project} eager={true} />
-
-        <div className="space-y-3">
-          <p className="text-[15px] text-[#4B5565] leading-relaxed">{project.summary}</p>
-          <div className="soft-card p-5 space-y-2.5">
-            <div className="text-[12px] font-semibold text-[#596273]">
-              Architecture Highlights
-            </div>
-            <ul className="space-y-2">
-              {project.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-[14px] text-[#171A24]">
-                  <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-900/[0.07]">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-[#596273]">
-            {project.techStack.map((tech, idx) => (
-              <span key={tech} className="inline-flex items-center gap-2.5">
-                <span>{tech}</span>
-                {idx < project.techStack.length - 1 && <span aria-hidden="true">·</span>}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {project.liveUrl && /^https?:\/\//i.test(project.liveUrl) && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="soft-pill min-h-[44px] px-4 py-2.5 text-[13.5px] whitespace-nowrap"
+            {/* Sticky Header with always-visible Close button */}
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 px-5 sm:px-7 py-4 bg-[#F6F7FA]/98 backdrop-blur-sm border-b border-slate-900/[0.06] shrink-0">
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#596273]">
+                  <span className="font-semibold text-[#171A24]">{project.statusLabel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium">{project.sector}</span>
+                </div>
+                <h2 id="project-preview-title" className="text-xl sm:text-2xl font-bold text-[#171A24] leading-snug">
+                  {project.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close preview"
+                className="soft-pill w-10 h-10 p-0 shrink-0 cursor-pointer flex items-center justify-center"
               >
-                <Globe className="w-4 h-4 text-[#5146D6] shrink-0" strokeWidth={1.85} />
-                <span>Open Live Demo</span>
-              </a>
-            )}
-            <Link
-              to={`/contact?project=${encodeURIComponent(project.title)}`}
-              className="soft-cta-indigo min-h-[44px] px-5 py-2.5 text-[13.5px] whitespace-nowrap"
-              onClick={onClose}
-            >
-              <span>Request Similar 48h Demo</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+                <X className="w-4 h-4" strokeWidth={1.9} />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="px-5 sm:px-7 py-5 space-y-5 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y flex-1">
+              <div className="rounded-[16px] overflow-hidden border border-slate-900/[0.06] bg-[#0F2347] aspect-[16/9] max-h-[260px] w-full">
+                {project.image ? (
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt || project.title}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex flex-col items-center justify-center gap-1.5 px-5 text-center text-white"
+                    style={{ background: 'linear-gradient(155deg, #06132E 0%, #0C2560 55%, #0B1940 100%)' }}
+                  >
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF]">{project.sector}</span>
+                    <span className="font-display font-bold text-lg text-white">{project.title}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3.5">
+                <p className="text-[14.5px] sm:text-[15px] text-[#4B5565] leading-relaxed">{project.summary}</p>
+                <div className="soft-card p-4 sm:p-5 space-y-2.5">
+                  <div className="text-[12px] font-semibold text-[#596273]">
+                    Architecture Highlights
+                  </div>
+                  <ul className="space-y-2">
+                    {project.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-[13.5px] sm:text-[14px] text-[#171A24]">
+                        <CheckCircle2 className="w-4 h-4 text-[#0D8A65] shrink-0 mt-0.5" strokeWidth={1.9} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-900/[0.07]">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-[#596273]">
+                  {project.techStack.map((tech, idx) => (
+                    <span key={tech} className="inline-flex items-center gap-2.5">
+                      <span>{tech}</span>
+                      {idx < project.techStack.length - 1 && <span aria-hidden="true">·</span>}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {project.liveUrl && /^https?:\/\//i.test(project.liveUrl) && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="soft-pill min-h-[42px] px-4 py-2 text-[13.5px] whitespace-nowrap"
+                    >
+                      <Globe className="w-4 h-4 text-[#5146D6] shrink-0" strokeWidth={1.85} />
+                      <span>Open Live Demo</span>
+                    </a>
+                  )}
+                  <Link
+                    to={`/contact?project=${encodeURIComponent(project.title)}`}
+                    className="soft-cta-indigo min-h-[42px] px-5 py-2 text-[13.5px] whitespace-nowrap"
+                    onClick={onClose}
+                  >
+                    <span>Request Similar 48h Demo</span>
+                    <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -287,7 +287,7 @@ const PRERENDER_MAP: Record<string, PrerenderMetadata> = {
       'Delhi-NCR Digital Engineering Studio',
       'Custom websites &amp; apps built fast. See your live demo in 48 hours.',
       'We design and engineer fast, conversion-ready websites, web apps, and AI workflows for growing businesses — with a clickable staging demo before you commit.',
-      `<p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">29 Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
+      `<p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
     )
   },
   '/about': {

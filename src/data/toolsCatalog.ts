@@ -346,12 +346,12 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     slug: 'resizer',
     name: 'Photo Resizer',
     shortName: 'Photo Resizer',
-    description: 'Resize JPG, PNG, and WebP images by pixels, cm, mm, inches, or percentage with aspect-ratio lock.',
+    description: 'Resize JPG, PNG, WebP, and AVIF images by pixels, cm, mm, inches, or percentage with aspect-ratio lock (exports JPG, PNG, or WebP).',
     categoryId: 'design-ux',
     iconName: 'Crop',
     route: '/tools/resizer',
     badge: 'Pixels & Units',
-    featurePills: ['Aspect-Ratio Lock', 'Common Size Presets', 'Cover & Contain Fit'],
+    featurePills: ['JPG · PNG · WebP · AVIF', 'Aspect-Ratio Lock', 'Cover & Contain Fit'],
     footerBadge: 'Runs in Browser · Free'
   },
   'converter': {
@@ -359,12 +359,12 @@ export const CATALOG_TOOLS: Record<string, CatalogTool> = {
     slug: 'converter',
     name: 'Batch Image Converter',
     shortName: 'Batch Image Converter',
-    description: 'Convert between JPG, PNG, WebP, BMP, and ICO directly in your browser with batch ZIP export.',
+    description: 'Convert JPG, PNG, WebP, AVIF, BMP, GIF, SVG, and ICO images to JPG, PNG, WebP, BMP, or ICO in your browser with batch ZIP export.',
     categoryId: 'design-ux',
     iconName: 'RefreshCw',
     route: '/tools/converter',
     badge: 'Multi-Format',
-    featurePills: ['JPG · PNG · WebP · BMP · ICO', 'Batch ZIP Download', 'Quality Slider'],
+    featurePills: ['8 Input Formats → 5 Outputs', 'Batch ZIP Download', 'Quality Slider'],
     footerBadge: 'Runs in Browser · Free'
   },
   'bg-remover': {

@@ -212,48 +212,48 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'seo-canonical',
-    title: 'Self-Referential Canonical Tags',
-    description: 'Absolute canonical URL tags (<link rel="canonical">) prevent duplicate content indexing across parameter variations.',
+    title: 'Preferred Web Address Set on Every Page',
+    description: 'Each page tells search engines its single official web address so duplicate links do not split your search rankings.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Point rel="canonical" to the primary production HTTPS URL.'
+    suggestedFix: 'Make sure every page points to its main secure web address (starting with https://).'
   },
   {
     id: 'seo-sitemap',
-    title: 'XML Sitemap & Robots.txt Verification',
-    description: 'Accessible sitemap.xml and robots.txt files deployed at root with correct sitemap references and crawler directives.',
+    title: 'Page Directory & Search Engine Guide Files',
+    description: 'Your site includes a complete list of public pages (sitemap.xml) and clear instructions for search engines (robots.txt).',
     category: 'SEO',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Visit /sitemap.xml and /robots.txt in the browser to ensure 200 HTTP status.'
+    suggestedFix: 'Open /sitemap.xml and /robots.txt in your browser to confirm both load cleanly.'
   },
   {
     id: 'seo-alt',
-    title: 'Descriptive Image Alt Attributes',
-    description: 'All informational imagery provides meaningful alternative text; decorative graphics declare alt="".',
+    title: 'Short Descriptions on Every Important Image',
+    description: 'Photos and graphics include brief descriptions so screen readers and search engines understand what they show.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Audit <img> tags and provide concise descriptions of image subject matter.'
+    suggestedFix: 'Check images across your pages and add plain, concise descriptions to every meaningful photo.'
   },
   {
     id: 'seo-og',
-    title: 'Open Graph & Social Share Metadata',
-    description: 'og:title, og:description, og:image (1200x630px), and twitter:card meta tags are verified for social sharing cards.',
+    title: 'WhatsApp, LinkedIn & Social Share Previews',
+    description: 'Sharing a link shows the right title, short summary, and crisp preview image (1200×630px).',
     category: 'SEO',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Validate sharing preview via social card debuggers.'
+    suggestedFix: 'Paste your website link into WhatsApp or a social preview tool to verify the title, text, and photo.'
   },
   {
     id: 'seo-schema',
-    title: 'Structured Schema Markup (JSON-LD)',
-    description: 'Valid Organization, LocalBusiness, WebSite, or FAQPage schema embedded in page head.',
+    title: 'Business Details for Rich Search Results',
+    description: 'Search engines can read your business name, hours, contact info, and FAQs cleanly for enhanced search listings.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Test with Google Rich Results Test tool.'
+    suggestedFix: 'Check your live page in Google’s Rich Results Test to confirm your business details appear without errors.'
   },
 
   // D. Performance
@@ -286,12 +286,12 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'perf-cwv',
-    title: 'Core Web Vitals Benchmarks (LCP < 2.5s, CLS < 0.1)',
-    description: 'Page loading speed aims for Good thresholds on mobile connections (LCP under 2.5s, CLS under 0.1).',
+    title: 'Fast Loading & Steady Layout on Phones',
+    description: 'Main content appears quickly on mobile (under 2.5 seconds) and buttons or text do not jump while the page finishes loading.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Eliminate render-blocking JavaScript and inline critical layout CSS.'
+    suggestedFix: 'Compress large top-of-page images, trim unused scripts, and reserve space for media so nothing shifts.'
   },
   {
     id: 'perf-console',
@@ -333,21 +333,21 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'a11y-lang',
-    title: 'Document Language Declaration (html lang)',
-    description: 'The root <html> tag declares an active ISO language attribute such as lang="en".',
+    title: 'Page Language Identified for Screen Readers',
+    description: 'Your site declares its main language (for example, English) so voice readers pronounce words accurately.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Add lang="en" (or appropriate locale) to <html lang="...">.'
+    suggestedFix: 'Confirm the site language is set to English (or your main audience language) in the page settings.'
   },
   {
     id: 'a11y-motion',
-    title: 'Reduced Motion Media Query Support',
-    description: 'Animations and auto-playing carousels respect prefers-reduced-motion: reduce system settings.',
+    title: 'Gentle Mode for Motion-Sensitive Visitors',
+    description: 'Animations automatically tone down for visitors who have turned on reduced motion in their phone or computer settings.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Wrap animation triggers in CSS motion queries or Motion/React shouldReduceMotion.'
+    suggestedFix: 'Ensure moving banners and transitions pause or simplify when reduced motion is enabled on a device.'
   },
 
   // F. Security
@@ -371,59 +371,59 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'sec-headers',
-    title: 'Security Headers (HSTS, CSP, X-Frame-Options)',
-    description: 'Production reverse proxy dispatches Strict-Transport-Security, X-Content-Type-Options: nosniff, and anti-clickjacking headers.',
+    title: 'Built-In Browser Safety Protections',
+    description: 'Your website tells browsers to stay on a secure connection, block unsafe framing by fake sites, and prevent file-type tricks.',
     category: 'Security',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Configure security headers in web server middleware.'
+    suggestedFix: 'Enable standard security rules in your hosting settings so browsers enforce safe connections and block clickjacking.'
   },
   {
     id: 'sec-input',
-    title: 'Input Sanitization & XSS Defense',
-    description: 'Customer-submitted text (names, comments, messages) is safely displayed as plain text so it cannot run unwanted scripts.',
+    title: 'Safe Handling of Visitor Form Messages',
+    description: 'Anything a visitor types into forms (names, notes, comments) is treated strictly as plain text so it cannot run harmful code.',
     category: 'Security',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Sanitize strings using text nodes or vetted sanitizers before DOM injection.'
+    suggestedFix: 'Verify that submitted messages display safely as plain text and never execute formatting or scripts.'
   },
 
   // G. Analytics and Operations
   {
     id: 'ops-analytics',
-    title: 'Analytics Tracking Verification',
+    title: 'Visitor & Inquiry Tracking Working',
     description: 'Website analytics tools track page visits and key inquiry actions accurately.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Inspect network tab or Realtime analytics view while executing conversion actions.'
+    suggestedFix: 'Open your analytics dashboard and send a quick test inquiry to confirm visits and leads are counted.'
   },
   {
     id: 'ops-gsc',
-    title: 'Google Search Console Verification',
-    description: 'Domain or HTML tag ownership verification completed with Google Search Console for index tracking.',
+    title: 'Google Search Ownership Verified',
+    description: 'Your website is verified in Google Search Console so you can see search visibility and fix indexing issues.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Add DNS TXT verification or HTML meta tag verification.'
+    suggestedFix: 'Complete the ownership check in Google Search Console using your domain settings or verification tag.'
   },
   {
     id: 'ops-backups',
-    title: 'Automated Database & Code Backups',
-    description: 'Scheduled daily database snapshots and automated Git repository branches verified for disaster recovery.',
+    title: 'Automatic Backups of Data & Site Files',
+    description: 'Your website code and saved customer records are backed up regularly so you can recover quickly if anything goes wrong.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Verify cloud backup policies and restore procedures.'
+    suggestedFix: 'Check that automatic backups are turned on in your hosting and database dashboard.'
   },
   {
     id: 'ops-env',
-    title: 'Production Environment Variables Audit',
-    description: 'All required environment variables are declared and validated in production hosting settings.',
+    title: 'Live Hosting Keys & Settings Complete',
+    description: 'All required service settings (email alerts, database links, and API keys) are filled in safely on your live host.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Check .env.example against hosting platform settings to ensure parity.'
+    suggestedFix: 'Double-check every required setting in your hosting dashboard before launching.'
   },
 
   // H. Legal and Content

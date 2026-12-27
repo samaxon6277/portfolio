@@ -217,7 +217,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
 
             <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-[-0.03em] leading-[1.12]">
               Turn your business network into{' '}
-              <span className="text-[#9EC1FF]">high-trust referral revenue.</span>
+              <span className="text-[#BDD6FF]">high-trust referral revenue.</span>
             </h1>
 
             <p className="text-[16px] text-[#C7D7FF] leading-relaxed max-w-2xl">
@@ -500,18 +500,21 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
               title: 'Freelancers & Performance Marketers',
               desc: 'Running Meta/Google ads or branding for clients whose websites convert poorly? Refer them for a 48-hour custom web build and earn 15% while improving your ad ROAS.',
               pill: 'soft-pill-indigo',
+              footer: '48h live demos help you close faster',
             },
             {
               badge: 'Consultants & CAs',
               title: 'Business Advisors & IT Consultants',
               desc: 'Advising clinics, hospitality venues, manufacturers, or retail brands in Delhi-NCR? Introduce them to our founder-led engineering team with complete confidence.',
               pill: 'soft-pill-sky',
+              footer: 'Zero delivery liability on your shoulders',
             },
             {
               badge: 'Agencies & Studios',
               title: 'Boutique Agencies (White-Label or Direct)',
               desc: 'Overflowing with client work? Partner with us as your reliable React, Next.js, mobile app, and AI automation execution arm.',
               pill: 'soft-pill-amber',
+              footer: 'Optional NDA & white-label handover',
             },
           ].map((card) => (
             <div key={card.title} className="bento-surface p-6 sm:p-7 space-y-4 flex flex-col justify-between">
@@ -523,8 +526,8 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                 <p className="text-[14.5px] text-[#5B6475] leading-relaxed">{card.desc}</p>
               </div>
               <div className="pt-3 border-t border-slate-900/[0.06] flex items-center gap-2 text-[13px] font-semibold text-[#171A24]">
-                <CheckCircle2 className="w-4 h-4 text-[#10B981]" strokeWidth={2} />
-                <span>Zero delivery liability on your shoulders</span>
+                <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" strokeWidth={2} />
+                <span>{card.footer}</span>
               </div>
             </div>
           ))}
@@ -751,7 +754,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                         type="button"
                         onClick={() => setOpenFaq(isOpen ? null : idx)}
                         aria-expanded={isOpen}
-                        className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer"
                       >
                         <span className="text-[14px] font-semibold text-[#171A24]">{faq.q}</span>
                         <ChevronDown
@@ -771,7 +774,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                         }}
                       >
                         <div className="overflow-hidden">
-                          <div className="px-4 pb-4 pt-2 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
+                          <div className="px-5 pb-5 pt-3 text-[13.5px] text-[#5B6475] leading-relaxed border-t border-slate-900/[0.05]">
                             {faq.a}
                           </div>
                         </div>

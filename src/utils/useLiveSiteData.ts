@@ -174,10 +174,18 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
         ? 'amber'
         : accentThemes[idx % accentThemes.length];
 
-      const cleanSlug = (p.title || 'project')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '')
-        .slice(0, 18);
+      const sectorLabel = p.sector || p.type || base?.sector || 'Custom Project';
+      const displayDomain = (() => {
+        if (p.liveUrl && /^https?:\/\//i.test(p.liveUrl)) {
+          try {
+            return new URL(p.liveUrl).hostname.replace(/^www\./i, '');
+          } catch {
+            // fallback below
+          }
+        }
+        return `Example · ${sectorLabel.split('&')[0].trim().slice(0, 16)}`;
+      })();
+      const resolvedStatus = p.statusLabel || base?.statusLabel || 'Concept Build';
 
       const parsedHighlights =
         Array.isArray(p.highlights) && p.highlights.length > 0
@@ -200,9 +208,9 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
       return {
         id: p.id,
         title: p.title,
-        sector: p.sector || p.type || base?.sector || 'Custom Project',
+        sector: sectorLabel,
         category: mapAdminPortfolioCategory(p.category),
-        statusLabel: p.statusLabel || base?.statusLabel || 'Concept Build',
+        statusLabel: resolvedStatus,
         summary: p.problem || base?.summary || '',
         highlights: parsedHighlights,
         techStack: parsedStack,
@@ -214,21 +222,22 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
         mockup: base
           ? {
               ...base.mockup,
+              domain: displayDomain,
               heroHeading: base.mockup.heroHeading,
               heroSub: p.problem ? p.problem.slice(0, 90) : base.mockup.heroSub,
-              primaryBadge: p.visualTag || base.mockup.primaryBadge,
+              primaryBadge: resolvedStatus,
             }
           : {
-              domain: `${cleanSlug || 'project'}.demo`,
+              domain: displayDomain,
               heroHeading: p.title,
               heroSub: (p.result || p.problem || 'Custom digital build').slice(0, 88),
-              primaryBadge: p.visualTag || p.statusLabel || 'Concept Demo',
+              primaryBadge: resolvedStatus,
               metrics: [
                 { label: 'Category', value: p.type || 'Custom' },
-                { label: 'Type', value: 'Concept' },
-                { label: 'Status', value: p.statusLabel || 'Concept Build' },
+                { label: 'Format', value: resolvedStatus === 'Live Demo' ? 'Live' : 'Concept' },
+                { label: 'Status', value: resolvedStatus },
               ],
-              ctaLabel: 'Preview Concept',
+              ctaLabel: resolvedStatus === 'Live Demo' ? 'Inspect Demo' : 'Preview Concept',
             },
       };
     });

@@ -266,11 +266,13 @@ export default function Navbar({}: NavbarProps) {
         return;
       }
 
-      // Keep navbar reachable on scroll down (A8); only close open More menu on scroll
-      if (delta > 0 && currentY >= 48) {
+      // Hide smoothly on scroll down (>= 80px), reveal smoothly on scroll up
+      if (delta > 0 && currentY >= 80) {
         setMoreOpen((prev) => (prev ? false : prev));
+        setNavHidden((prev) => (prev ? prev : true));
+      } else if (delta < 0) {
+        setNavHidden((prev) => (prev ? false : prev));
       }
-      setNavHidden((prev) => (prev ? false : prev));
 
       lastScrollYRef.current = currentY;
     };
@@ -467,7 +469,7 @@ export default function Navbar({}: NavbarProps) {
           className={`rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between border-[1.5px] transition-[background-color,border-color,box-shadow] duration-300 ${
             overDarkHero
               ? 'bg-transparent border-transparent shadow-none ring-0 outline-none'
-              : 'bg-[#F6F7FA]/98 border-white/95 shadow-[0_22px_48px_-12px_rgba(23,26,36,0.075),0_4px_14px_-2px_rgba(23,26,36,0.03),inset_0_2px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.055)]'
+              : 'bg-[#F6F7FA] border-white/95 shadow-[0_22px_48px_-12px_rgba(23,26,36,0.09),0_4px_14px_-2px_rgba(23,26,36,0.04),inset_0_2px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.06)]'
           }`}
         >
           {/* Brand Logo — Bound Directly to Unified BrandNavbarConfig */}
@@ -627,7 +629,7 @@ export default function Navbar({}: NavbarProps) {
                     transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     style={{ transformOrigin: 'top right' }}
                     role="menu"
-                    className="absolute right-0 mt-3 w-80 p-2 rounded-[22px] bg-[#F6F7FA] border border-white/95 shadow-[0_24px_48px_-12px_rgba(23,26,36,0.14),0_4px_12px_-2px_rgba(23,26,36,0.05),inset_0_1.5px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.06)] z-50 will-change-[transform,opacity]"
+                    className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100svh-104px)] overflow-y-auto p-2 rounded-[22px] bg-[#F6F7FA] border border-white/95 shadow-[0_24px_48px_-12px_rgba(23,26,36,0.14),0_4px_12px_-2px_rgba(23,26,36,0.05),inset_0_1.5px_0_0_rgba(255,255,255,1),0_0_0_1px_rgba(15,23,42,0.06)] z-50 will-change-[transform,opacity]"
                   >
                     <div className="space-y-1">
                       {moreMenuItems.map((sub) => {

@@ -315,32 +315,22 @@ Generated via https://samaxon.site/tools/roi-calculator`;
   };
 
   return (
-    <div className="space-y-10 text-left" id="website-roi-calculator-tool">
-      {/* Header */}
-      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <CustomBadge variant="gold" size="md" icon={<TrendingUp className="w-3 h-3" />}>
-              Estimate Calculator
-            </CustomBadge>
-            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
-              Runs in browser · Estimates only
-            </span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
-            Website Return on Investment <span className="text-[#6355E8]">(ROI)</span> Calculator
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Enter your own traffic, conversion rate, and project cost to estimate possible revenue scenarios. All figures are estimates based on your assumptions — actual results vary.
-          </p>
+    <div className="space-y-6 text-left scroll-mt-28" id="website-roi-calculator-tool">
+      {/* Compact context bar (no duplicate H2 repeating the page hero H1) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F6F7FA] border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CustomBadge variant="gold" size="md" icon={<TrendingUp className="w-3 h-3" />}>
+            Estimate Calculator
+          </CustomBadge>
+          <span className="text-[11px] font-medium text-[#5C6475]">
+            Enter your own traffic, conversion rate, and project cost to explore possible scenarios. Estimates only.
+          </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Inputs */}
-        <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-5 soft-card-elevated p-5 sm:p-8 space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-4">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Your Inputs</span>
@@ -531,8 +521,8 @@ Generated via https://samaxon.site/tools/roi-calculator`;
             </div>
           ) : (
             <>
-              {/* Scenario Tabs (labels match exact applied uplift %) */}
-              <div className="bg-[#E9ECF1] border border-slate-200/70 rounded-2xl p-1.5 flex items-center gap-1.5">
+              {/* Scenario Tabs (3 equal columns — fits 360px mobile cleanly without clipping) */}
+              <div className="bg-[#E9ECF1] border border-slate-200/70 rounded-2xl p-1 sm:p-1.5 grid grid-cols-3 gap-1 sm:gap-1.5 w-full">
                 {(['conservative', 'moderate', 'optimistic'] as const).map((scKey) => {
                   const sc = calculations.scenarioResults.find(s => s.key === scKey)!;
                   const isSelected = activeScenario === scKey;
@@ -541,15 +531,16 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                       key={scKey}
                       type="button"
                       onClick={() => setActiveScenario(scKey)}
-                      className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer text-center select-none ${
+                      className={`min-w-0 py-2 sm:py-2.5 px-1 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer text-center select-none ${
                         isSelected
                           ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
                           : 'text-[#5C6475] hover:text-[#141720]'
                       }`}
                     >
-                      <span className="block truncate capitalize">{sc.name}</span>
-                      <span className={`text-[10px] font-mono block ${isSelected ? 'text-[#6355E8]' : 'text-[#8C94A6]'}`}>
-                        +{sc.upliftPercent.toFixed(0)}% uplift
+                      <span className="block capitalize leading-tight">{sc.name}</span>
+                      <span className={`text-[10px] font-mono block leading-tight mt-0.5 whitespace-nowrap ${isSelected ? 'text-[#6355E8]' : 'text-[#6E7789]'}`}>
+                        +{sc.upliftPercent.toFixed(0)}%
+                        <span className="hidden sm:inline"> uplift</span>
                       </span>
                     </button>
                   );
@@ -628,7 +619,11 @@ Generated via https://samaxon.site/tools/roi-calculator`;
 
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={calculations.chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <AreaChart
+                      key={`${activeScenario}-${timeHorizonMonths}-${currency}`}
+                      data={calculations.chartData}
+                      margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                    >
                       <defs>
                         <linearGradient id="indigoGradient" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="#6355E8" stopOpacity={0.35} />
@@ -650,12 +645,14 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                         tickFormatter={(val) => `${symbol}${val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}`}
                       />
                       <Tooltip
+                        trigger="hover"
+                        wrapperStyle={{ pointerEvents: 'none', zIndex: 20 }}
                         labelFormatter={(_, payload) => payload?.[0]?.payload?.fullMonth || ''}
                         formatter={(value: any, name: any) => [
                           formatMoney(Number(value)),
                           name === 'grossRevenue' ? 'Cumulative Extra Revenue' : 'Cumulative Cost'
                         ]}
-                        contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, color: '#141720', fontSize: 12 }}
+                        contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, color: '#141720', fontSize: 12, boxShadow: '0 8px 24px -6px rgba(23,26,36,0.12)' }}
                       />
                       <Legend
                         verticalAlign="top"

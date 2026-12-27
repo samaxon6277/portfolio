@@ -360,12 +360,9 @@ export default function WebsiteSeoAudit() {
         <div className="max-w-3xl mx-auto text-center space-y-4 relative z-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
             <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
-            <span>On-Page &amp; Technical Search Engine Optimization Scanner</span>
+            <span>On-Page &amp; Technical SEO Check</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#171A24] tracking-tight">
-            Comprehensive Website SEO Audit &amp; SERP Simulator
-          </h2>
-          <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          <p className="text-[#4B5565] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
             Check page titles, descriptions, headings, keyword focus, robots.txt, sitemap.xml, structured data, and a
             simulated search result preview — based on the page HTML as served before JavaScript runs.
           </p>

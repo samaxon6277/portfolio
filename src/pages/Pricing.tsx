@@ -137,7 +137,7 @@ export default function Pricing() {
                   <article
                     className={`rounded-[24px] p-6 sm:p-8 flex flex-col justify-between gap-7 text-left h-full soft-card-hover ${
                       plan.popular
-                        ? 'bg-white border-2 border-[#5146D6]/30 shadow-[0_18px_38px_-14px_rgba(81,70,214,0.2),0_2px_6px_rgba(15,23,42,0.04)]'
+                        ? 'bg-white border-2 border-[#5146D6]/30 shadow-[0_18px_38px_-14px_rgba(81,70,214,0.2),0_2px_6px_rgba(15,23,42,0.04)] lg:-translate-y-2'
                         : 'bento-surface'
                     }`}
                   >
@@ -145,7 +145,9 @@ export default function Pricing() {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                         <span className="font-semibold text-[#4B5565]">{plan.deliveryTime}</span>
                         {plan.popular && (
-                          <span className="font-semibold text-[#5146D6]">Most Popular</span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#5146D6]/12 text-[#5146D6] border border-[#5146D6]/20 text-[11px] font-bold whitespace-nowrap">
+                            Most Popular
+                          </span>
                         )}
                       </div>
 

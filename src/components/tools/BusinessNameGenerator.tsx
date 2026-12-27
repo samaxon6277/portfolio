@@ -376,32 +376,22 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
   };
 
   return (
-    <div className="space-y-10 text-left" id="business-name-generator-tool">
-      {/* Tool Hero Header */}
-      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <CustomBadge variant="gold" size="md" icon={<Sparkles className="w-3 h-3" />}>
-              Word & Root Name Combiner
-            </CustomBadge>
-            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
-              Saved favorites stay in your browser
-            </span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
-            Business & Brand <span className="text-[#6355E8]">Name Generator</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Combine your own keywords with word roots, prefixes, and suffixes to brainstorm business name ideas. Your keywords are sent to our naming service (falling back to our browser word combiner if needed).
-          </p>
-          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
-            <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>
-              <strong>Important:</strong> Names are generated combinations and may accidentally match or resemble existing businesses. Domain availability and trademark status are <strong>not</strong> checked here — always verify before registering.
-            </span>
-          </div>
+    <div className="space-y-6 text-left scroll-mt-28" id="business-name-generator-tool">
+      {/* Compact context bar (no duplicate H2 repeating the page hero H1) */}
+      <div className="flex flex-col gap-3 px-4 py-3.5 rounded-2xl bg-[#F6F7FA] border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CustomBadge variant="gold" size="md" icon={<Sparkles className="w-3 h-3" />}>
+            Word &amp; Root Combiner
+          </CustomBadge>
+          <span className="text-[11px] font-medium text-[#5C6475]">
+            Combine your keywords with prefixes, roots, and suffixes. Saved favorites stay in your browser.
+          </span>
+        </div>
+        <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+          <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <span>
+            <strong>Important:</strong> Names are generated combinations and may resemble existing businesses. Domain availability and trademarks are <strong>not</strong> checked here — always verify before registering.
+          </span>
         </div>
       </div>
 

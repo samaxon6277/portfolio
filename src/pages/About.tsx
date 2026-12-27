@@ -94,14 +94,14 @@ export default function About() {
             <p className="text-[14.5px] text-[#C7D7FF] leading-relaxed">
               Based in Delhi-NCR, we work directly with founders, clinics, hospitality venues, and local businesses. Every project is led by the founder, bringing in remote specialists when a project calls for extra capacity.
             </p>
-            <div className="pt-3 border-t border-white/[0.12] flex flex-wrap gap-2">
-              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+            <div className="pt-3 border-t border-white/[0.12] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1.5 text-[12px] font-semibold text-white text-center whitespace-nowrap">
                 Demo-First Workflow
               </span>
-              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1.5 text-[12px] font-semibold text-white text-center whitespace-nowrap">
                 Direct Founder Access
               </span>
-              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1 text-[12px] font-semibold text-white">
+              <span className="rounded-full bg-white/[0.10] border border-white/[0.14] px-3 py-1.5 text-[12px] font-semibold text-white text-center whitespace-nowrap">
                 100% Code Ownership
               </span>
             </div>

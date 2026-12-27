@@ -310,9 +310,9 @@
     .soft-card-hover:hover,
     .soft-card-elevated:hover,
     .card-elevated:hover {
-      transform: translate3d(0, -2px, 0);
+      transform: translate3d(0, -3px, 0);
       box-shadow: var(--elev-card-hover);
-      border-color: rgba(99, 85, 232, 0.16);
+      border-color: rgba(99, 85, 232, 0.2);
     }
   }
 

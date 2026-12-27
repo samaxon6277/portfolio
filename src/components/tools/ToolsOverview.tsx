@@ -4,7 +4,6 @@ import {
   Lock,
   Zap,
   Search,
-  Command,
   LayoutGrid,
   Cpu,
   Terminal,
@@ -65,18 +64,32 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
   );
 
   const filteredTools = useMemo(() => {
+    const rawQuery = searchQuery.toLowerCase().trim();
+    if (!rawQuery && selectedCategory === 'all') return allTools;
+
+    const terms = rawQuery.split(/\s+/).filter(Boolean);
+    const matchesTerm = (text: string, term: string) => {
+      const lower = text.toLowerCase();
+      if (term.length <= 4) {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(lower);
+      }
+      return lower.includes(term);
+    };
+
     return allTools.filter((tool) => {
       if (selectedCategory !== 'all' && tool.categoryId !== selectedCategory) {
         return false;
       }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesName =
-          tool.name.toLowerCase().includes(q) || tool.shortName.toLowerCase().includes(q);
-        const matchesDesc = tool.description.toLowerCase().includes(q);
-        const matchesBadge = tool.badge?.toLowerCase().includes(q);
-        const matchesPills = tool.featurePills?.some((p) => p.toLowerCase().includes(q));
-        return matchesName || matchesDesc || matchesBadge || matchesPills;
+      if (terms.length > 0) {
+        const haystack = [
+          tool.name,
+          tool.shortName,
+          tool.description,
+          tool.badge || '',
+          ...(tool.featurePills || []),
+        ].join(' ');
+        return terms.every((term) => matchesTerm(haystack, term));
       }
       return true;
     });
@@ -189,24 +202,8 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
             </p>
           </div>
 
-          {/* Quick Search & View Mode Switcher */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsCommandPaletteOpen(true)}
-              className="rounded-full bg-white/[0.12] hover:bg-white/[0.18] border border-white/[0.2] text-white px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-4 cursor-pointer transition-colors"
-            >
-              <div className="flex items-center gap-2 text-blue-50">
-                <Search className="w-4 h-4 text-[#93C5FD]" strokeWidth={1.85} />
-                <span>Quick command search...</span>
-              </div>
-              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] font-mono font-bold bg-white/[0.14] text-white rounded-lg border border-white/[0.2]">
-                <Command className="w-3 h-3" />
-                <span>K</span>
-              </kbd>
-            </button>
-
-            {/* Zero-Glitch View Mode Toggle */}
+          {/* View Mode Switcher (Single search bar lives in filter panel below) */}
+          <div className="flex items-center shrink-0">
             <SlidingPillTrack
               items={viewModeItems}
               activeId={viewMode}

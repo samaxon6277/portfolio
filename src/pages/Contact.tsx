@@ -19,7 +19,9 @@ const PROJECT_TYPES = [
   'Custom Business Website',
   'Web / Mobile App',
   'AI & Workflow Automation',
-  'Website Redesign'
+  'Website Redesign',
+  'SEO / Google Business Profile',
+  'Graphic Design'
 ];
 
 const BUDGET_RANGES = ['₹15k–₹35k', '₹35k–₹80k', '₹80k+', 'Not sure yet'];
@@ -57,8 +59,15 @@ export default function Contact() {
     const projectParam = searchParams.get('project');
 
     if (serviceParam) {
+      const normalized = serviceParam.trim().toLowerCase();
       const matched = PROJECT_TYPES.find(
-        (t) => t.toLowerCase().includes(serviceParam.toLowerCase()) || serviceParam.toLowerCase().includes(t.toLowerCase())
+        (t) =>
+          t.toLowerCase() === normalized ||
+          t.toLowerCase().includes(normalized) ||
+          normalized.includes(t.toLowerCase()) ||
+          (normalized.includes('graphic') && t === 'Graphic Design') ||
+          ((normalized.includes('seo') || normalized.includes('gbp') || normalized.includes('google business')) &&
+            t === 'SEO / Google Business Profile')
       );
       if (matched) setProjectType(matched);
     }
@@ -162,16 +171,29 @@ export default function Contact() {
 
       {/* Full-Bleed Deep-Blue Hero Header */}
       <PageHeroBanner maxWidthClass="max-w-6xl">
-        <div className="text-left space-y-3 max-w-2xl">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
-            Start a Brief
-          </span>
-          <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12]">
-            Request your free 48-hour live demo.
-          </h1>
-          <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed">
-            Tell us a little about what you are building. No pushy sales calls — we review your brief and respond directly with next steps.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
+          <div className="lg:col-span-7 space-y-3">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">
+              Start a Brief
+            </span>
+            <h1 className="text-[32px] sm:text-[44px] font-bold text-white leading-[1.12]">
+              Request your free 48-hour live demo.
+            </h1>
+            <p className="text-[15.5px] sm:text-[16.5px] text-[#C7D7FF] leading-relaxed max-w-2xl">
+              Tell us a little about what you are building. No pushy sales calls — we review your brief and respond directly with next steps.
+            </p>
+          </div>
+          <div className="lg:col-span-5 rounded-[22px] bg-white/[0.08] border border-white/[0.14] p-5 sm:p-6 space-y-3">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B3CEFF]">
+              Studio Availability
+            </div>
+            <div className="text-[18px] font-semibold text-white leading-snug">
+              Open 7 days · 9 AM – 9 PM IST
+            </div>
+            <p className="text-[13.5px] text-[#C7D7FF] leading-relaxed">
+              Direct founder reply within 2 hours during working hours. Zero upfront payment required to inspect your first clickable concept.
+            </p>
+          </div>
         </div>
       </PageHeroBanner>
 
@@ -273,7 +295,7 @@ export default function Contact() {
 
                   <div className="space-y-2">
                     <span className="block text-[13.5px] font-semibold text-[#161922]">
-                      Estimated Budget Range
+                      4. Estimated Budget Range
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {BUDGET_RANGES.map((range) => {
@@ -298,11 +320,11 @@ export default function Contact() {
                   </div>
                 </div>
 
-                {/* Field 4: WhatsApp Number + Brief Goal */}
+                {/* Field 5 & 6: WhatsApp Number + Brief Goal */}
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label htmlFor="contact-whatsapp" className="block text-[13.5px] font-semibold text-[#161922]">
-                      4. WhatsApp Number or Email <span className="text-[#5B7CFA]">*</span>
+                      5. WhatsApp Number or Email <span className="text-[#5B7CFA]">*</span>
                     </label>
                     <input
                       id="contact-whatsapp"
@@ -320,7 +342,7 @@ export default function Contact() {
 
                   <div className="space-y-2">
                     <label htmlFor="contact-goal" className="block text-[13.5px] font-semibold text-[#161922]">
-                      Brief Goal <span className="text-[#8E98A8] font-normal">(2–3 lines is plenty)</span>
+                      6. Brief Goal <span className="text-[#8E98A8] font-normal">(2–3 lines is plenty)</span>
                     </label>
                     <textarea
                       id="contact-goal"
@@ -368,10 +390,6 @@ export default function Contact() {
           {/* Right Column: Direct Contact Card */}
           <aside className="lg:col-span-5 space-y-5 text-left">
             <div className="bento-surface p-6 sm:p-8 space-y-6 relative overflow-hidden">
-              <div
-                className="soft-orb w-28 h-28 absolute -top-10 -right-8 opacity-80 pointer-events-none"
-                aria-hidden="true"
-              />
 
               <div className="relative z-10 space-y-2">
                 <span className="section-eyebrow block">Direct Contact</span>

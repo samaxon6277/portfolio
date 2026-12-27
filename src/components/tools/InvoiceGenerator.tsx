@@ -318,26 +318,16 @@ export default function InvoiceGenerator() {
   const hasMissingParties = !fromName.trim() || !toName.trim();
 
   return (
-    <div className="space-y-10 text-left" id="invoice-generator-tool">
-      {/* Header */}
-      <div className="print:hidden soft-bento-card p-8 sm:p-12 relative overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <CustomBadge variant="gold" size="md" icon={<FileText className="w-3 h-3" />}>
-              Commercial Invoice Tool
-            </CustomBadge>
-            <span className="text-[10px] font-mono text-[#6355E8] uppercase tracking-wider font-bold">
-              GST amount calculation · Runs in browser
-            </span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#141720]">
-            Commercial <span className="text-[#6355E8]">Invoice Generator</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#5C6475] leading-relaxed font-normal">
-            Create clean commercial invoices with subtotal, discount, and GST amount calculation (tax is calculated after discount). Note: this tool does not automatically split CGST/SGST/IGST or validate HSN/SAC codes. Print directly or save as PDF from your browser.
-          </p>
+    <div className="space-y-6 text-left scroll-mt-28" id="invoice-generator-tool">
+      {/* Compact context bar (no duplicate H2 repeating the page hero H1) */}
+      <div className="print:hidden flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F6F7FA] border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CustomBadge variant="gold" size="md" icon={<FileText className="w-3 h-3" />}>
+            GST Invoice Generator
+          </CustomBadge>
+          <span className="text-[11px] font-medium text-[#5C6475]">
+            Discount-adjusted GST calculation (does not auto-split CGST/SGST/IGST or validate HSN/SAC). Print or save as PDF in your browser.
+          </span>
         </div>
       </div>
 

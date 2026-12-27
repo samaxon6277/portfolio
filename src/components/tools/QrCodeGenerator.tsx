@@ -489,26 +489,15 @@ export default function QrCodeGenerator() {
 
   return (
     <div className="space-y-10 text-left" id="qr-code-generator-tool">
-      {/* Header */}
-      <div className="soft-bento-card p-8 sm:p-12 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#6355E8]/[0.06] rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <CustomBadge variant="indigo" size="md" icon={<QrCode className="w-3 h-3" />}>
-              Vector &amp; Print QR Codes
-            </CustomBadge>
-            <span className="text-[10px] font-mono text-[#6355E8] font-bold uppercase tracking-wider">
-              Runs in browser · Files not uploaded
-            </span>
-          </div>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[#171A24]">
-            Custom High-Resolution <span className="text-[#6355E8]">QR Code</span> Generator
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#5B6475] leading-relaxed font-normal">
-            Create static QR codes for websites, WhatsApp, Wi-Fi networks, contact cards, phone numbers, emails, text, SMS, and calendar events. Customize colors, margins, and an optional center logo, then download PNG or SVG.
-          </p>
+      {/* Compact context bar (no duplicate H2 repeating the page hero H1) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F6F7FA] border border-slate-200/80">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CustomBadge variant="indigo" size="md" icon={<QrCode className="w-3 h-3" />}>
+            PNG &amp; SVG Export
+          </CustomBadge>
+          <span className="text-[11px] font-medium text-[#5B6475]">
+            Create static QR codes for websites, WhatsApp, Wi-Fi, contacts, emails, SMS, and events with custom colors and an optional center logo.
+          </span>
         </div>
       </div>
 

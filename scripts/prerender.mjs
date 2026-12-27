@@ -5,6 +5,24 @@ const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const BASE_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const DOMAIN = 'https://samaxon.site';
 
+function getDynamicVisibleToolCount() {
+  try {
+    const configPath = path.resolve(process.cwd(), 'src/utils/toolsConfig.ts');
+    const source = fs.readFileSync(configPath, 'utf8');
+    const arrayStart = source.indexOf('export const DEFAULT_TOOLS_CONFIG');
+    if (arrayStart === -1) return 26;
+    const arraySlice = source.slice(arrayStart);
+    const arrayEnd = arraySlice.indexOf('];');
+    const block = arrayEnd !== -1 ? arraySlice.slice(0, arrayEnd) : arraySlice;
+    const matches = block.match(/\benabled:\s*true\b/g);
+    return matches && matches.length > 0 ? matches.length : 26;
+  } catch {
+    return 26;
+  }
+}
+
+const VISIBLE_TOOLS_COUNT = getDynamicVisibleToolCount();
+
 function wrapSoftShell(badge, title, subtitle, contentHtml = '') {
   return `
       <main class="sx-prerender-shell">
@@ -30,7 +48,7 @@ const ROUTES = [
       'Delhi-NCR Digital Engineering Studio',
       'Custom websites, apps &amp; AI tools — see a live demo in 48 hours.',
       'We design and engineer fast, conversion-ready websites, web apps, and AI workflows for growing businesses — with a clickable staging demo before you commit.',
-      `<h2>Core Engineering Capabilities</h2><p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">29 Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
+      `<h2>Core Engineering Capabilities</h2><p style="margin-top:16px;"><a href="/contact">Request Free 48h Demo</a> &middot; <a href="/projects">Explore Live Demos</a> &middot; <a href="/services">Services</a> &middot; <a href="/pricing">Pricing</a> &middot; <a href="/tools">${VISIBLE_TOOLS_COUNT} Free Power Tools</a> &middot; <a href="/about">About</a> &middot; <a href="/partner">Partner (15–20%)</a> &middot; <a href="/careers">Careers</a></p>`
     )
   },
   {
@@ -131,14 +149,14 @@ const ROUTES = [
   },
   {
     route: '/tools',
-    title: '29 Free Web, SEO, PDF, Image & Business Power Tools | SamaXon',
+    title: `${VISIBLE_TOOLS_COUNT} Free Web, SEO, PDF, Image & Business Power Tools | SamaXon`,
     description:
-      'Access 29 curated browser-based power utilities for founders, marketers, and developers: Website Analyzer, SEO & AEO/GEO Auditor, Image Compressor, PDF Suite, GST Invoice Generator, and more.',
+      `Access ${VISIBLE_TOOLS_COUNT} curated web utilities for founders, marketers, and developers: Website Analyzer, SEO & AEO/GEO Auditor, Image Compressor, PDF Suite, GST Invoice Generator, and more.`,
     canonical: `${DOMAIN}/tools`,
     bodyHtml: wrapSoftShell(
-      '29 Curated Power Tools',
-      '29 Free Browser Power Tools for Builders, Marketers &amp; Founders.',
-      '100% client-side utilities across SEO & Audit, Image & Design, PDF & Documents, UI Planning, Branding, and Developer workflows.'
+      `${VISIBLE_TOOLS_COUNT} Curated Power Tools`,
+      `${VISIBLE_TOOLS_COUNT} Free Power Tools for Builders, Marketers &amp; Founders.`,
+      'File, image, PDF, and business utilities run in your browser; website diagnostic checks send the URL you enter to our server to fetch live page data.'
     )
   },
   {

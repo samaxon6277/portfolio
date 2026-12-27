@@ -192,6 +192,7 @@ export function generateStudioSchemas(canonicalPath: string = '/') {
           'Thursday',
           'Friday',
           'Saturday',
+          'Sunday',
         ],
         opens: '09:00',
         closes: '21:00',

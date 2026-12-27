@@ -406,7 +406,7 @@ export default function ConversionOptimiser() {
           onClick={() => setIsOpen((prev) => !prev)}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
-          className="relative h-12 px-4 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center gap-2 shadow-[0_14px_30px_-8px_rgba(5,14,36,0.45)] border border-white/[0.16] cursor-pointer focus-visible:outline-none"
+          className="relative h-10 sm:h-11 px-3 sm:px-4 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center gap-1.5 sm:gap-2 shadow-[0_12px_26px_-8px_rgba(5,14,36,0.42)] border border-white/[0.16] cursor-pointer focus-visible:outline-none"
           aria-label={isOpen ? 'Close SamaXon chat' : 'Open SamaXon quick answers chat'}
           aria-expanded={isOpen}
           tabIndex={isHidden ? -1 : 0}
@@ -415,8 +415,8 @@ export default function ConversionOptimiser() {
             <X className="w-4 h-4 text-white" strokeWidth={2.2} />
           ) : (
             <>
-              <MessageSquare className="w-4 h-4 text-[#9EC1FF]" strokeWidth={2.1} />
-              <span className="text-[12.5px] font-semibold tracking-tight whitespace-nowrap">
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9EC1FF]" strokeWidth={2.1} />
+              <span className="text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight whitespace-nowrap">
                 Ask Desk
               </span>
             </>

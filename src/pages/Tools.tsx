@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, Link, useParams, Navigate } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutGrid,
   ArrowLeft,
@@ -41,7 +41,7 @@ import ToolSeoContent from '../components/tools/ToolSeoContent';
 import { SkeletonToolWorkspace } from '../components/ui/CustomLoadingState';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
-// Code-split the 29 curated power tool engines so they only load on demand
+// Code-split the curated power tool engines so they only load on demand
 const WebsiteAnalyzer = React.lazy(() => import('../components/tools/WebsiteAnalyzer'));
 const WebsiteSeoAudit = React.lazy(() => import('../components/tools/WebsiteSeoAudit'));
 const WebsiteSpeedChecker = React.lazy(() => import('../components/tools/WebsiteSpeedChecker'));
@@ -448,13 +448,16 @@ export default function Tools() {
   ]);
   const isServerFetchTool = activeTab !== 'overview' && serverFetchToolIds.has(activeTab);
   const savesLocalState = activeTab !== 'overview' && browserSavedStateToolIds.has(activeTab);
-  const privacyBadgeLabel = isServerFetchTool
-    ? savesLocalState
-      ? 'Address sent to our server to fetch; history saved in your browser'
-      : 'Address sent to our server to fetch the page; not stored by us'
-    : savesLocalState
-    ? 'Runs in your browser; templates saved only in your browser'
-    : 'Runs in your browser';
+  const privacyBadgeLabel =
+    activeTab === 'overview'
+      ? 'File tools run in browser · URL checks use our server'
+      : isServerFetchTool
+      ? savesLocalState
+        ? 'URL fetched by server · History in browser'
+        : 'URL fetched by server · Not stored'
+      : savesLocalState
+      ? 'Runs in browser · Saved locally'
+      : 'Runs in your browser';
 
   const breadcrumbBar = (
     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -495,8 +498,8 @@ export default function Tools() {
         )}
       </nav>
 
-      <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.12] border border-white/[0.18] text-xs font-semibold text-white/95">
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.12] border border-white/[0.18] text-[11px] sm:text-xs font-semibold text-white/95 whitespace-nowrap">
           <ShieldCheck className="w-3.5 h-3.5 text-[#34D399] shrink-0" strokeWidth={1.85} />
           <span>{privacyBadgeLabel}</span>
         </span>
@@ -527,55 +530,25 @@ export default function Tools() {
 
             {/* Active Tool Workspace Header */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3">
-                {toolCategory ? (
-                  <Link
-                    to={`/tools/category/${toolCategory.slug}`}
-                    className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
-                    <span>{toolCategory.name}</span>
-                  </Link>
-                ) : (
-                  <Link
-                    to="/tools"
-                    onClick={() => resetScrollToTop()}
-                    className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
-                    <span>All Tools</span>
-                  </Link>
-                )}
-
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 min-w-0">
                 <Link
-                  to="/tools"
-                  className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                  aria-label="View All Categories"
+                  to={toolCategory ? `/tools/category/${toolCategory.slug}` : '/tools'}
+                  onClick={() => {
+                    if (!toolCategory) resetScrollToTop();
+                  }}
+                  className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors self-start shrink-0 whitespace-nowrap"
                 >
-                  <LayoutGrid className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={1.85} />
-                  <span className="hidden sm:inline">All Tools</span>
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
+                  <span>{toolCategory ? toolCategory.name : 'All Tools'}</span>
                 </Link>
 
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-24 sm:w-32 aspect-[16/9] rounded-xl overflow-hidden border border-white/20 bg-[#061848] shadow-[0_10px_24px_-8px_rgba(3,10,30,0.65)] shrink-0">
-                    <img
-                      src={`/assets/tools/${activeTab}.webp`}
-                      alt={`${getToolTitle()} preview cover`}
-                      width={800}
-                      height={450}
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-mono font-bold uppercase text-[#BFDBFE] tracking-wider block truncate">
-                      {toolCategory ? toolCategory.name : 'Browser Workspace'}
-                    </span>
-                    <h1 className="font-display font-bold text-lg sm:text-2xl text-white leading-tight">
-                      {getToolTitle()}
-                    </h1>
-                  </div>
+                <div className="min-w-0">
+                  <span className="text-[11px] font-mono font-bold uppercase text-[#BFDBFE] tracking-wider block truncate">
+                    {toolCategory ? toolCategory.name : 'Browser Workspace'}
+                  </span>
+                  <h1 className="font-display font-bold text-xl sm:text-2xl lg:text-[28px] text-white leading-tight">
+                    {getToolTitle()}
+                  </h1>
                 </div>
               </div>
 
@@ -598,111 +571,114 @@ export default function Tools() {
                   />
                 </button>
 
-                {switchMenuOpen &&
-                  typeof document !== 'undefined' &&
+                {typeof document !== 'undefined' &&
                   createPortal(
-                    <div
-                      ref={switchPortalRef}
-                      data-lenis-prevent
-                      role="listbox"
-                      aria-label="Switch tool"
-                      style={{
-                        position: 'fixed',
-                        top: switchPos.top,
-                        left: switchPos.left,
-                        width: switchPos.width,
-                        maxHeight: switchPos.maxHeight,
-                        zIndex: 9980,
-                      }}
-                      className="bg-white border border-slate-900/[0.1] rounded-[20px] shadow-[0_24px_56px_-12px_rgba(6,19,46,0.28)] flex flex-col overflow-hidden text-left"
-                    >
-                      <div className="p-2.5 border-b border-slate-900/[0.06] bg-[#F8F9FC] shrink-0">
-                        <div className="flex items-center justify-between px-1 pb-1.5">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#5B6475]">
-                            {`Select a Tool (${filteredSwitchTools.length})`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setSwitchMenuOpen(false)}
-                            aria-label="Close tool switcher"
-                            className="p-1 text-[#5B6475] hover:text-[#171A24] rounded-md cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                        <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-[#6355E8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          <input
-                            ref={switchSearchInputRef}
-                            type="text"
-                            value={switchSearch}
-                            onChange={(e) => setSwitchSearch(e.target.value)}
-                            placeholder="Search tools..."
-                            aria-label="Search tools in switcher"
-                            className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-900/[0.08] rounded-xl text-[#171A24] focus:outline-none focus:border-[#6355E8]"
-                          />
-                          {switchSearch && (
-                            <button
-                              type="button"
-                              onClick={() => setSwitchSearch('')}
-                              aria-label="Clear search"
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5B6475] hover:text-[#171A24] cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div
-                        data-lenis-prevent
-                        className="flex-1 min-h-0 overflow-y-auto sx-modal-scroll py-1.5"
-                      >
-                        {filteredSwitchTools.length === 0 ? (
-                          <div className="px-4 py-6 text-center text-xs text-[#5B6475]">
-                            No tools match &ldquo;{switchSearch}&rdquo;.
-                          </div>
-                        ) : (
-                          filteredSwitchTools.map((t) => {
-                            const isCurrent = activeTab === t.id;
-                            const cat = getCategoryForTool(t.id);
-                            return (
+                    <AnimatePresence>
+                      {switchMenuOpen && (
+                        <motion.div
+                          ref={switchPortalRef}
+                          data-lenis-prevent
+                          role="listbox"
+                          aria-label="Switch tool"
+                          initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                          style={{
+                            position: 'fixed',
+                            top: switchPos.top,
+                            left: switchPos.left,
+                            width: switchPos.width,
+                            maxHeight: Math.min(switchPos.maxHeight, typeof window !== 'undefined' ? window.innerHeight - switchPos.top - 16 : switchPos.maxHeight),
+                            zIndex: 9980,
+                            transformOrigin: 'top right',
+                          }}
+                          className="bg-white border border-slate-900/[0.1] rounded-[20px] shadow-[0_24px_56px_-12px_rgba(6,19,46,0.28)] flex flex-col overflow-hidden text-left will-change-[transform,opacity]"
+                        >
+                          <div className="p-2.5 border-b border-slate-900/[0.06] bg-[#F8F9FC] shrink-0">
+                            <div className="flex items-center justify-between px-1 pb-1.5">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#5B6475]">
+                                {`Select a Tool (${filteredSwitchTools.length})`}
+                              </span>
                               <button
-                                key={t.id}
                                 type="button"
-                                role="option"
-                                aria-selected={isCurrent}
-                                onClick={() => handleTabChange(t.id as CuratedToolId)}
-                                className={`w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                                  isCurrent
-                                    ? 'bg-[#6355E8]/10 text-[#4338CA] font-bold'
-                                    : 'text-[#171A24] hover:bg-[#F3F5FA] font-medium'
-                                }`}
+                                onClick={() => setSwitchMenuOpen(false)}
+                                aria-label="Close tool switcher"
+                                className="p-1 text-[#5B6475] hover:text-[#171A24] rounded-md cursor-pointer"
                               >
-                                <div className="min-w-0">
-                                  <div className="truncate">{t.name}</div>
-                                  {cat && (
-                                    <div className="text-[11px] font-normal text-[#596273] truncate">
-                                      {cat.name}
-                                    </div>
-                                  )}
-                                </div>
-                                {isCurrent ? (
-                                  <span className="text-[11px] font-semibold text-[#5146D6] shrink-0">
-                                    Active
-                                  </span>
-                                ) : (
-                                  <span
-                                    className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0"
-                                    aria-hidden="true"
-                                  />
-                                )}
+                                <X className="w-3.5 h-3.5" />
                               </button>
-                            );
-                          })
-                        )}
-                      </div>
-                    </div>,
+                            </div>
+                            <div className="relative">
+                              <Search className="w-3.5 h-3.5 text-[#6355E8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              <input
+                                ref={switchSearchInputRef}
+                                type="text"
+                                value={switchSearch}
+                                onChange={(e) => setSwitchSearch(e.target.value)}
+                                placeholder="Search tools..."
+                                aria-label="Search tools in switcher"
+                                className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-900/[0.08] rounded-xl text-[#171A24] focus:outline-none focus:border-[#6355E8]"
+                              />
+                              {switchSearch && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSwitchSearch('')}
+                                  aria-label="Clear search"
+                                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5B6475] hover:text-[#171A24] cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div
+                            data-lenis-prevent
+                            className="flex-1 min-h-0 overflow-y-auto sx-modal-scroll py-1.5 pb-2.5"
+                          >
+                            {filteredSwitchTools.length === 0 ? (
+                              <div className="px-4 py-6 text-center text-xs text-[#5B6475]">
+                                No tools match &ldquo;{switchSearch}&rdquo;.
+                              </div>
+                            ) : (
+                              filteredSwitchTools.map((t) => {
+                                const isCurrent = activeTab === t.id;
+                                const cat = getCategoryForTool(t.id);
+                                return (
+                                  <button
+                                    key={t.id}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isCurrent}
+                                    onClick={() => handleTabChange(t.id as CuratedToolId)}
+                                    className={`w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                                      isCurrent
+                                        ? 'bg-[#6355E8]/10 text-[#4338CA] font-bold'
+                                        : 'text-[#171A24] hover:bg-[#F3F5FA] font-medium'
+                                    }`}
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="truncate">{t.name}</div>
+                                      {cat && (
+                                        <div className="text-[11px] font-normal text-[#596273] truncate">
+                                          {cat.name}
+                                        </div>
+                                      )}
+                                    </div>
+                                    {isCurrent && (
+                                      <span className="text-[11px] font-semibold text-[#5146D6] shrink-0">
+                                        Current
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })
+                            )}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>,
                     document.body
                   )}
               </div>

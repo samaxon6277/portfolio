@@ -235,15 +235,12 @@ export default function AiProjectBriefGenerator() {
     <div id="ai-project-brief-generator-app" className="w-full max-w-7xl mx-auto space-y-8 text-left">
       {/* 1. Header Box */}
       <div className="soft-bento-card p-6 sm:p-8 md:p-10 space-y-6">
-        <div className="max-w-3xl space-y-3">
+        <div className="max-w-3xl space-y-2.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/70 text-[#6355E8] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
             Structured Brief Template
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#141720]">
-            Website Project Brief Builder
-          </h2>
-          <p className="text-[#5C6475] text-sm sm:text-base leading-relaxed">
+          <p className="text-[#4B5565] text-sm sm:text-base leading-relaxed font-medium">
             Turn your answers into a clean, ready-to-share website brief template covering goals, suggested pages, features, design notes, and milestone stages.
           </p>
         </div>

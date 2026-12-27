@@ -788,15 +788,15 @@ export default function WebsiteLaunchReadinessChecker() {
                     : 'border-white/90 hover:border-[#6355E8]/30'
                 }`}
               >
-                {/* C30: Balanced layout that never overflows card right edge */}
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3 min-w-0">
-                  <div className="space-y-1 flex-1 min-w-0">
+                {/* Clean full-width 2-row layout: readable text + badges on top, dedicated status buttons below */}
+                <div className="flex flex-col gap-3 min-w-0">
+                  <div className="space-y-1.5 w-full min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#5A6275] font-bold">
+                      <span className="text-[10.5px] font-mono uppercase tracking-wider text-[#5A6275] font-bold">
                         {item.category}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[9.5px] font-mono font-bold uppercase ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase whitespace-nowrap ${
                           item.priority === 'critical'
                             ? 'bg-rose-100 text-rose-800'
                             : item.priority === 'high'
@@ -807,66 +807,66 @@ export default function WebsiteLaunchReadinessChecker() {
                         {item.priority} Priority
                       </span>
                       {!isAutoSupported && item.status === 'not_checked' && (
-                        <span className="text-[10px] text-[#687082] bg-[#F1F3F7] px-2 py-0.5 rounded font-medium">
+                        <span className="text-[10.5px] text-[#687082] bg-[#F1F3F7] px-2 py-0.5 rounded-full font-medium whitespace-nowrap">
                           Check manually
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-display text-sm sm:text-base font-bold text-[#151821]">
+                    <h4 className="font-display text-[15px] sm:text-base font-bold text-[#151821] leading-snug break-words">
                       {item.title}
                     </h4>
 
-                    <p className="text-xs text-[#5A6275] leading-relaxed">
+                    <p className="text-[13px] text-[#5A6275] leading-relaxed break-words">
                       {item.description}
                     </p>
                   </div>
 
-                  {/* Status Buttons */}
-                  <div className="flex flex-wrap items-center gap-1 shrink-0 soft-input p-1 rounded-xl max-w-full">
+                  {/* Dedicated Status Buttons Bar */}
+                  <div className="grid grid-cols-4 sm:inline-flex sm:flex-wrap items-center gap-1.5 soft-input p-1 rounded-xl w-full sm:w-fit">
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(item.id, 'passed')}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`justify-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                         item.status === 'passed'
                           ? 'bg-emerald-600 text-white shadow-xs'
                           : 'text-[#5A6275] hover:text-emerald-700 hover:bg-emerald-50'
                       }`}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       <span>Pass</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(item.id, 'failed')}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`justify-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                         item.status === 'failed'
                           ? 'bg-rose-600 text-white shadow-xs'
                           : 'text-[#5A6275] hover:text-rose-700 hover:bg-rose-50'
                       }`}
                     >
-                      <XCircle className="w-3.5 h-3.5" />
+                      <XCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>Fail</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(item.id, 'needs_review')}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`justify-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap ${
                         item.status === 'needs_review'
                           ? 'bg-amber-500 text-white shadow-xs'
                           : 'text-[#5A6275] hover:text-amber-700 hover:bg-amber-50'
                       }`}
                     >
-                      <HelpCircle className="w-3.5 h-3.5" />
+                      <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>Review</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(item.id, 'not_applicable')}
-                      className={`px-2 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                      className={`justify-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                         item.status === 'not_applicable'
                           ? 'bg-[#151821] text-white'
                           : 'text-[#687082] hover:text-[#151821]'

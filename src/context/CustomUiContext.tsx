@@ -235,11 +235,11 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     >
       {children}
 
-      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Top-right unobtrusive placement clear of cards, tables & bottom actions) */}
+      {/* 1. GLOBAL TOAST NOTIFICATION STACK (Bottom-left on desktop, clear of top navbar, right tabs & bottom-right Ask Desk pill) */}
       <div
         aria-live="polite"
-        style={{ marginTop: cookieBarVisible ? '0px' : 'env(safe-area-inset-top, 0px)' }}
-        className="fixed top-4 sm:top-5 inset-x-4 sm:inset-x-auto sm:right-5 sm:w-full sm:max-w-sm z-[9999] flex flex-col gap-2.5 pointer-events-none"
+        style={{ marginBottom: cookieBarVisible ? '5.5rem' : 'env(safe-area-inset-bottom, 0px)' }}
+        className="fixed bottom-4 sm:bottom-6 left-4 right-4 sm:right-auto sm:left-6 sm:w-full sm:max-w-sm z-[9999] flex flex-col gap-2.5 pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map((toast) => {

@@ -28,7 +28,7 @@ export interface StaggerContainerProps {
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
-  staggerDelay = 0.065,
+  staggerDelay = 0.04,
   initialDelay = 0,
   threshold = 0.01,
   once = true,
@@ -95,7 +95,7 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     };
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const safetyTimer = window.setTimeout(reveal, 1600);
+    const safetyTimer = window.setTimeout(reveal, 1200);
 
     return () => {
       observer?.disconnect();
@@ -112,8 +112,8 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
     );
   }
 
-  const staggerMs = Math.round(Math.min(0.09, Math.max(0.03, isMobile ? Math.min(staggerDelay, 0.05) : staggerDelay)) * 1000);
-  const initialDelayMs = Math.round(Math.max(0, initialDelay) * 1000);
+  const staggerMs = Math.round(Math.min(0.055, Math.max(0.025, isMobile ? Math.min(staggerDelay, 0.035) : staggerDelay)) * 1000);
+  const initialDelayMs = Math.round(Math.min(0.12, Math.max(0, initialDelay)) * 1000);
 
   return (
     <StaggerContext.Provider
@@ -164,9 +164,9 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
     );
   }
 
-  const itemIndex = Math.min(indexRef.current, 6);
-  const delayMs = ctx.initialDelayMs + Math.min(360, itemIndex * ctx.staggerMs);
-  const dist = Math.min(24, distance);
+  const itemIndex = Math.min(indexRef.current, 5);
+  const delayMs = ctx.initialDelayMs + Math.min(180, itemIndex * ctx.staggerMs);
+  const dist = Math.min(14, distance);
 
   const getHiddenTransform = () => {
     switch (direction) {
@@ -193,7 +193,7 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
       style={{
         opacity: ctx.visible ? 1 : 0,
         transform: ctx.visible ? 'translate3d(0, 0, 0) scale(1)' : getHiddenTransform(),
-        transition: `opacity 460ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 460ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        transition: `opacity 320ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 320ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
         willChange: ctx.visible ? 'auto' : 'transform, opacity',
       }}
     >

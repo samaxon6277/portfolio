@@ -322,7 +322,7 @@ export default function Footer({}: FooterProps) {
                 >
                   <Users className="w-3.5 h-3.5 text-[#10B981] shrink-0" strokeWidth={1.75} />
                   <span>Partner Program</span>
-                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] rounded-full font-semibold whitespace-nowrap shrink-0">
+                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] rounded-full font-semibold whitespace-nowrap shrink-0">
                     15–20%
                   </span>
                 </Link>

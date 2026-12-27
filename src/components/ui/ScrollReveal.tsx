@@ -21,7 +21,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   className = '',
   direction = 'up',
   delay = 0,
-  duration = 0.52,
+  duration = 0.34,
   distance,
   threshold = 0.01,
   scale = false,
@@ -88,7 +88,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     window.addEventListener('scroll', onScroll, { passive: true });
 
     // Safety timer: never leave content permanently invisible
-    const safetyTimer = window.setTimeout(reveal, 1600);
+    const safetyTimer = window.setTimeout(reveal, 1200);
 
     return () => {
       observer?.disconnect();
@@ -108,14 +108,14 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   const dist =
     distance !== undefined
       ? isMobile
-        ? Math.min(distance, 14)
-        : distance
+        ? Math.min(distance, 10)
+        : Math.min(distance, 16)
       : isMobile
-      ? 14
-      : 22;
+      ? 10
+      : 14;
 
   const getHiddenTransform = () => {
-    const scalePart = scale || direction === 'scale' || direction === 'blur' ? ' scale(0.97)' : '';
+    const scalePart = scale || direction === 'scale' || direction === 'blur' ? ' scale(0.98)' : '';
     switch (direction) {
       case 'down':
         return `translate3d(0, -${dist}px, 0)${scalePart}`;
@@ -124,7 +124,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       case 'right':
         return `translate3d(${dist}px, 0, 0)${scalePart}`;
       case 'scale':
-        return 'translate3d(0, 12px, 0) scale(0.96)';
+        return 'translate3d(0, 10px, 0) scale(0.98)';
       case 'blur':
       case 'clip':
       case 'up':
@@ -133,8 +133,8 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
     }
   };
 
-  const durationMs = Math.round(Math.max(0.28, duration) * 1000);
-  const delayMs = Math.round(Math.max(0, delay) * 1000);
+  const durationMs = Math.round(Math.min(0.42, Math.max(0.24, duration)) * 1000);
+  const delayMs = Math.round(Math.min(0.18, Math.max(0, delay)) * 1000);
 
   return (
     <div

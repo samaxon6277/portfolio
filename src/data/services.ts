@@ -82,6 +82,7 @@ export const ALL_SERVICES: ServiceItem[] = [
     summary:
       'Full-stack React, TypeScript, Node.js, and mobile-ready applications with user sign-in, role-based access, payments, and clean maintainable structure.',
     priceLabel: 'From ₹80,000',
+    priceNote: 'Simpler web systems from ₹35,000 · Full web & mobile apps from ₹80,000',
     icon: Smartphone,
     pillStyle: 'soft-pill-sky',
     accent: 'var(--accent-sky)',
