@@ -70,7 +70,7 @@ const INITIAL_DATA: ScopeFormData = {
   mainObjective: 'Inbound Qualified Lead Generation',
   targetAudience: '',
   timelinePreference: '1–2 Weeks',
-  budgetRange: '₹25,000 – ₹75,000 (INR)',
+  budgetRange: 'From ₹35,000 (Growth Site & Web App)',
 
   pageCount: 'Match selected pages',
   selectedPages: ['Homepage', 'About Us', 'Services / Offerings', 'Contact'],
@@ -107,10 +107,32 @@ const INITIAL_DATA: ScopeFormData = {
 
 export default function WebsiteProjectScopeBuilder() {
   const { showToast, showConfirm } = useCustomUi();
-  const [formData, setFormData] = useState<ScopeFormData>(INITIAL_DATA);
+  const SCOPE_DRAFT_KEY = 'samaxon_scope_builder_draft_v1';
+  const [formData, setFormData] = useState<ScopeFormData>(() => {
+    try {
+      const saved = localStorage.getItem(SCOPE_DRAFT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') return { ...INITIAL_DATA, ...parsed };
+      }
+    } catch {}
+    return INITIAL_DATA;
+  });
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [activeView, setActiveView] = useState<'editor' | 'preview'>('editor');
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+
+  const handleSaveDraft = () => {
+    try {
+      localStorage.setItem(SCOPE_DRAFT_KEY, JSON.stringify(formData));
+      const label = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      setSavedAt(label);
+      showToast('Scope draft saved in your browser.', 'success');
+    } catch {
+      showToast('Could not save draft in browser storage.', 'error');
+    }
+  };
 
   const clearFieldError = (key: string) => {
     setValidationErrors(prev => {
@@ -673,10 +695,10 @@ export default function WebsiteProjectScopeBuilder() {
                   value={formData.budgetRange}
                   onChange={(val) => setFormData({ ...formData, budgetRange: val })}
                   options={[
-                    { value: 'Under ₹25,000 (INR)', label: 'Under ₹25,000 (Starter)' },
-                    { value: '₹25,000 – ₹75,000 (INR)', label: '₹25,000 – ₹75,000 (Standard Business)' },
-                    { value: '₹75,000 – ₹2,00,000 (INR)', label: '₹75,000 – ₹2,00,000 (Custom Growth)' },
-                    { value: '₹2,00,000+ (INR)', label: '₹2,00,000+ (Large Platform)' }
+                    { value: 'From ₹15,000 (Launch Website)', label: 'From ₹15,000 (Launch Website)' },
+                    { value: 'From ₹35,000 (Growth Site & Web App)', label: 'From ₹35,000 (Growth Site & Web App)' },
+                    { value: 'From ₹80,000 (Apps & AI Systems)', label: 'From ₹80,000 (Apps & AI Systems)' },
+                    { value: 'Custom Quote (Multi-Platform)', label: 'Custom Quote (Multi-Platform)' }
                   ]}
                 />
               </div>
@@ -1013,7 +1035,7 @@ export default function WebsiteProjectScopeBuilder() {
           )}
 
           {/* Stepper Footer Buttons */}
-          <div className="flex items-center justify-between pt-6 border-t border-black/[0.06]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-black/[0.06]">
             {currentStep > 0 ? (
               <button
                 type="button"
@@ -1025,14 +1047,29 @@ export default function WebsiteProjectScopeBuilder() {
               </button>
             ) : <div />}
 
-            <button
-              type="button"
-              onClick={handleNextStep}
-              className="px-6 py-2.5 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2"
-            >
-              <span>{currentStep === 3 ? 'Generate Statement of Work' : 'Continue'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {savedAt && (
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                  Saved {savedAt}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                className="px-4 py-2.5 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Save Draft</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleNextStep}
+                className="px-6 py-2.5 rounded-xl soft-pill-primary text-white text-xs font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2"
+              >
+                <span>{currentStep === 3 ? 'Generate Scope Document' : 'Continue'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}

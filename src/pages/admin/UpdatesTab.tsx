@@ -28,9 +28,9 @@ import {
 import CustomSelect from '../../components/ui/CustomSelect';
 import { CustomTooltip } from '../../components/ui/CustomTooltip';
 import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
-import { getAllCatalogTools } from '../../data/toolsCatalog';
+import { getVisibleToolsCount } from '../../utils/toolsConfig';
 
-const ACTUAL_TOOLS_COUNT = getAllCatalogTools().length;
+const ACTUAL_TOOLS_COUNT = getVisibleToolsCount();
 
 interface CompletedUpgrade {
   id: string;

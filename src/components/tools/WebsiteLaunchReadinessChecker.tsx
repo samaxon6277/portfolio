@@ -24,6 +24,11 @@ import CustomSelect from '../ui/CustomSelect';
 import CustomExportControls from '../ui/CustomExportControls';
 import CustomEmptyState from '../ui/CustomEmptyState';
 import { safeParseJsonResponse, toFriendlyErrorMessage } from '../../utils/friendlyError';
+import {
+  fetchToolsCopyFromServer,
+  getLocalToolsCopy,
+  TOOLS_COPY_UPDATED_EVENT,
+} from '../../utils/toolsCopyConfig';
 
 const STORAGE_KEY = 'samaxon_launch_readiness_checklist_v2';
 const SOURCE_URL_KEY = 'samaxon_launch_readiness_source_url_v2';
@@ -92,6 +97,14 @@ export default function WebsiteLaunchReadinessChecker() {
   const [probeUrl, setProbeUrl] = useState('');
   const [isProbing, setIsProbing] = useState(false);
   const [probeError, setProbeError] = useState('');
+  const [introLine, setIntroLine] = useState<string>(() => getLocalToolsCopy().launchReadinessIntro);
+
+  useEffect(() => {
+    const syncCopy = () => setIntroLine(getLocalToolsCopy().launchReadinessIntro);
+    window.addEventListener(TOOLS_COPY_UPDATED_EVENT, syncCopy);
+    fetchToolsCopyFromServer().then((cfg) => setIntroLine(cfg.launchReadinessIntro)).catch(() => {});
+    return () => window.removeEventListener(TOOLS_COPY_UPDATED_EVENT, syncCopy);
+  }, []);
 
   useEffect(() => {
     try {
@@ -508,7 +521,7 @@ export default function WebsiteLaunchReadinessChecker() {
           </div>
 
           <p className="text-xs sm:text-sm text-[#5A6275] max-w-3xl leading-relaxed">
-            Work through {DEFAULT_LAUNCH_CHECKLIST.length} practical checks covering pages, mobile layout, search basics, speed, accessibility, security, and legal details before you launch.
+            {introLine} ({DEFAULT_LAUNCH_CHECKLIST.length} checks covering pages, mobile layout, search basics, speed, accessibility, security, and legal details.)
           </p>
 
           {/* C34: Honest storage and export statement */}

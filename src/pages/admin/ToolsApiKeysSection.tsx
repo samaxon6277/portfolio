@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getAdminAuthHeaders } from '../../utils/supabaseSiteConfig';
 import { fetchToolsStatusFromServer, ApiRequiredToolId } from '../../utils/toolsConfig';
+import { useCustomUi } from '../../context/CustomUiContext';
 
 interface ApiKeyRecord {
   toolId: ApiRequiredToolId;
@@ -62,10 +63,12 @@ const TOOL_META: Record<
 };
 
 export default function ToolsApiKeysSection() {
+  const { showConfirm } = useCustomUi();
   const [records, setRecords] = useState<ApiKeyRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState<ApiRequiredToolId | null>(null);
   const [removingId, setRemovingId] = useState<ApiRequiredToolId | null>(null);
+  const [testingId, setTestingId] = useState<ApiRequiredToolId | null>(null);
   const [drafts, setDrafts] = useState<
     Record<string, { provider: string; apiKey: string; endpointUrl: string }>
   >({});
@@ -151,28 +154,56 @@ export default function ToolsApiKeysSection() {
     }
   };
 
-  const handleRemove = async (toolId: ApiRequiredToolId) => {
-    setRemovingId(toolId);
+  const handleTestKey = async (toolId: ApiRequiredToolId) => {
+    setTestingId(toolId);
     try {
       const headers = await getAdminAuthHeaders();
-      const resp = await fetch('/api/tools/api-keys', {
-        method: 'DELETE',
-        headers,
-        body: JSON.stringify({ toolId }),
-      });
+      const resp = await fetch('/api/tools/api-keys', { headers, cache: 'no-store' });
       const json = await resp.json().catch(() => ({}));
-      if (!resp.ok || !json?.success) {
-        showNotice('error', json?.error || 'Could not remove this API key.');
-        return;
+      const found = Array.isArray(json?.keys)
+        ? json.keys.find((k: ApiKeyRecord) => k.toolId === toolId)
+        : null;
+      if (resp.ok && found?.configured) {
+        showNotice('success', `Server verified masked key (${found.maskedKey}) stored for ${TOOL_META[toolId].name}.`);
+      } else {
+        showNotice('error', `No active server key found for ${TOOL_META[toolId].name}. Paste and save a key first.`);
       }
-      applyServerRecords(json.keys || []);
-      await fetchToolsStatusFromServer();
-      showNotice('success', `${TOOL_META[toolId].name} key removed. Tool stays paused until a new key is added.`);
     } catch {
-      showNotice('error', 'Could not reach the server to remove this API key.');
+      showNotice('error', 'Could not reach the server to test this key.');
     } finally {
-      setRemovingId(null);
+      setTestingId(null);
     }
+  };
+
+  const handleRemove = (toolId: ApiRequiredToolId) => {
+    showConfirm({
+      title: `Revoke ${TOOL_META[toolId].name} API key?`,
+      message: 'This deletes the stored key from the server immediately and keeps the tool paused until a new key is saved.',
+      confirmText: 'Revoke Key',
+      onConfirm: async () => {
+        setRemovingId(toolId);
+        try {
+          const headers = await getAdminAuthHeaders();
+          const resp = await fetch('/api/tools/api-keys', {
+            method: 'DELETE',
+            headers,
+            body: JSON.stringify({ toolId }),
+          });
+          const json = await resp.json().catch(() => ({}));
+          if (!resp.ok || !json?.success) {
+            showNotice('error', json?.error || 'Could not remove this API key.');
+            return;
+          }
+          applyServerRecords(json.keys || []);
+          await fetchToolsStatusFromServer();
+          showNotice('success', `${TOOL_META[toolId].name} key revoked. Tool stays paused until a new key is added.`);
+        } catch {
+          showNotice('error', 'Could not reach the server to revoke this API key.');
+        } finally {
+          setRemovingId(null);
+        }
+      },
+    });
   };
 
   return (
@@ -329,12 +360,12 @@ export default function ToolsApiKeysSection() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E6EE] flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#E2E6EE] flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    disabled={savingId === toolId}
+                    disabled={savingId === toolId || (!draft.apiKey.trim() && (!rec?.configured || draft.provider === rec.provider && draft.endpointUrl === (rec.endpointUrl || '')))}
                     onClick={() => handleSave(toolId)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5146D6] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5146D6] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     {savingId === toolId ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -345,19 +376,30 @@ export default function ToolsApiKeysSection() {
                   </button>
 
                   {rec?.configured && (
-                    <button
-                      type="button"
-                      disabled={removingId === toolId}
-                      onClick={() => handleRemove(toolId)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#EF4444]/25 text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
-                    >
-                      {removingId === toolId ? (
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5" />
-                      )}
-                      <span>Remove</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={testingId === toolId}
+                        onClick={() => handleTestKey(toolId)}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#EEF2FF] hover:bg-indigo-100 text-[#4F46E5] border border-indigo-200/70 text-xs font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>{testingId === toolId ? 'Checking...' : 'Test'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={removingId === toolId}
+                        onClick={() => handleRemove(toolId)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#EF4444]/25 text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                      >
+                        {removingId === toolId ? (
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3.5 h-3.5" />
+                        )}
+                        <span>Revoke</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

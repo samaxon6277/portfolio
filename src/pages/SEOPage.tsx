@@ -1190,7 +1190,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
             <div className="border-b border-[#D6B46A]/15 pb-4 mb-4">
               <span className="text-[9px] font-mono text-champagne-gold uppercase tracking-wider block font-bold">SECURE SLOTS PREVIEW</span>
               <h4 className="font-display font-bold text-sm text-neutral-900 uppercase">Inquire For Direct Customizations</h4>
-              <p className="text-[10px] text-[#8A8178] leading-normal font-sans">Submit your requirements and our digital specialists will review and follow-up on WhatsApp within 24 hours.</p>
+              <p className="text-[10px] text-[#8A8178] leading-normal font-sans">Submit your requirements and our team will review and follow up on WhatsApp within 2 hours (10 AM – 8 PM IST).</p>
             </div>
 
             {isSuccess ? (

@@ -14,6 +14,13 @@ import CustomInput from '../ui/CustomInput';
 import CustomBadge from '../ui/CustomBadge';
 import RollingNumber from '../ui/RollingNumber';
 import { useCustomUi } from '../../context/CustomUiContext';
+import {
+  DEFAULT_TOOLS_COPY,
+  fetchToolsCopyFromServer,
+  getLocalToolsCopy,
+  TOOLS_COPY_UPDATED_EVENT,
+  ToolsCopyConfig,
+} from '../../utils/toolsCopyConfig';
 
 export type BusinessModel = 'ecommerce' | 'leadgen' | 'service' | 'booking' | 'subscription';
 export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED';
@@ -111,8 +118,30 @@ export default function WebsiteRoiCalculator() {
   const [timeHorizonMonths, setTimeHorizonMonths] = useState<number>(12);
   const [isExampleLoaded, setIsExampleLoaded] = useState<boolean>(false);
 
-  const [activeScenario, setActiveScenario] = useState<'conservative' | 'moderate' | 'optimistic'>('moderate');
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [toolsCopy, setToolsCopy] = useState<ToolsCopyConfig>(() => getLocalToolsCopy());
+
+  React.useEffect(() => {
+    fetchToolsCopyFromServer().then(setToolsCopy);
+    const onSync = () => setToolsCopy(getLocalToolsCopy());
+    window.addEventListener(TOOLS_COPY_UPDATED_EVENT, onSync);
+    return () => window.removeEventListener(TOOLS_COPY_UPDATED_EVENT, onSync);
+  }, []);
+
+  const getUpliftQualifier = (pct: number): { key: 'conservative' | 'moderate' | 'optimistic' | 'custom'; label: string } => {
+    if (pct <= 15) return { key: 'conservative', label: toolsCopy.roiConservativeLabel || DEFAULT_TOOLS_COPY.roiConservativeLabel };
+    if (pct <= 40) return { key: 'moderate', label: toolsCopy.roiModerateLabel || DEFAULT_TOOLS_COPY.roiModerateLabel };
+    if (pct <= 100) return { key: 'optimistic', label: toolsCopy.roiOptimisticLabel || DEFAULT_TOOLS_COPY.roiOptimisticLabel };
+    return { key: 'custom', label: 'Custom (High)' };
+  };
+
+  const scenarioPresets = useMemo(() => ([
+    { key: 'conservative' as const, name: toolsCopy.roiConservativeLabel || 'Conservative', upliftPercent: 15 },
+    { key: 'moderate' as const, name: toolsCopy.roiModerateLabel || 'Moderate', upliftPercent: 25 },
+    { key: 'optimistic' as const, name: toolsCopy.roiOptimisticLabel || 'Optimistic', upliftPercent: 50 },
+  ]), [toolsCopy]);
+
+  const currentQualifier = getUpliftQualifier(expectedUpliftPercent);
 
   const symbol = CURRENCY_SYMBOLS[currency];
 
@@ -129,7 +158,6 @@ export default function WebsiteRoiCalculator() {
     setExpectedUpliftPercent(preset.exampleUplift);
     setMonthlyMaintenance('0');
     setIsExampleLoaded(true);
-    setActiveScenario('moderate');
     showToast('Loaded example numbers — replace them with your own for a personalized estimate.', 'info');
   };
 
@@ -141,7 +169,6 @@ export default function WebsiteRoiCalculator() {
     setExpectedUpliftPercent(25);
     setMonthlyMaintenance('0');
     setIsExampleLoaded(false);
-    setActiveScenario('moderate');
     showToast('Inputs cleared.', 'info');
   };
 
@@ -210,14 +237,7 @@ export default function WebsiteRoiCalculator() {
     const currentMonthlyConversions = safeVisitors * (safeConvRate / 100);
     const currentMonthlyRevenue = currentMonthlyConversions * safeAvgValue;
 
-    const scenarios = {
-      conservative: { name: 'Conservative', upliftMultiplier: 0.5 },
-      moderate: { name: 'Moderate', upliftMultiplier: 1.0 },
-      optimistic: { name: 'Optimistic', upliftMultiplier: 1.5 }
-    };
-
-    const scenarioResults = Object.entries(scenarios).map(([key, config]) => {
-      const appliedUplift = expectedUpliftPercent * config.upliftMultiplier;
+    const buildOutcome = (key: 'conservative' | 'moderate' | 'optimistic' | 'custom', name: string, appliedUplift: number) => {
       const improvedConvRate = Math.min(100, safeConvRate * (1 + appliedUplift / 100));
       const improvedMonthlyConversions = safeVisitors * (improvedConvRate / 100);
       const additionalMonthlyConversions = Math.max(0, improvedMonthlyConversions - currentMonthlyConversions);
@@ -235,8 +255,8 @@ export default function WebsiteRoiCalculator() {
         : null;
 
       return {
-        key: key as 'conservative' | 'moderate' | 'optimistic',
-        name: config.name,
+        key,
+        name,
         upliftPercent: appliedUplift,
         improvedConvRate,
         currentMonthlyConversions,
@@ -250,9 +270,13 @@ export default function WebsiteRoiCalculator() {
         roiPercent,
         breakEvenMonths: breakEvenMonths !== null ? Number(breakEvenMonths.toFixed(1)) : null
       };
-    });
+    };
 
-    const activeResult = scenarioResults.find(s => s.key === activeScenario) || scenarioResults[1];
+    const scenarioResults = scenarioPresets.map((preset) =>
+      buildOutcome(preset.key, preset.name, preset.upliftPercent)
+    );
+
+    const activeResult = buildOutcome(currentQualifier.key, currentQualifier.label, expectedUpliftPercent);
 
     const chartData = [];
     let cumulativeInvestment = safeProjectCost;
@@ -262,7 +286,7 @@ export default function WebsiteRoiCalculator() {
       cumulativeInvestment += safeMaintenance;
       cumulativeGrossGain += activeResult.additionalMonthlyRevenue;
       chartData.push({
-        month: safeMonths <= 12 ? `M${month}` : `M${month}`,
+        month: `M${month}`,
         fullMonth: `Month ${month}`,
         investment: Math.round(cumulativeInvestment),
         grossRevenue: Math.round(cumulativeGrossGain)
@@ -279,7 +303,7 @@ export default function WebsiteRoiCalculator() {
     };
   }, [
     canCalculate, monthlyVisitors, currentConvRate, avgValue, projectCost,
-    expectedUpliftPercent, monthlyMaintenance, timeHorizonMonths, activeScenario
+    expectedUpliftPercent, monthlyMaintenance, timeHorizonMonths, scenarioPresets, currentQualifier
   ]);
 
   const activeRes = calculations?.activeResult ?? null;
@@ -323,7 +347,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
             Estimate Calculator
           </CustomBadge>
           <span className="text-[11px] font-medium text-[#5C6475]">
-            Enter your own traffic, conversion rate, and project cost to explore possible scenarios. Estimates only.
+            {toolsCopy.roiContextLine}
           </span>
         </div>
       </div>
@@ -465,15 +489,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                 step={5}
                 value={expectedUpliftPercent}
                 onChange={setExpectedUpliftPercent}
-                label={`Expected Conversion Uplift (${
-                  activeScenario === 'conservative'
-                    ? 'Conservative'
-                    : activeScenario === 'optimistic'
-                    ? 'Optimistic'
-                    : activeScenario === 'moderate'
-                    ? 'Moderate'
-                    : 'Custom'
-                })`}
+                label={`Expected Conversion Uplift (${currentQualifier.label})`}
                 unit="%"
                 minLabel="+5%"
                 maxLabel="+450%"
@@ -531,14 +547,13 @@ Generated via https://samaxon.site/tools/roi-calculator`;
             <>
               {/* Scenario Tabs (3 equal columns — fits 360px mobile cleanly without clipping) */}
               <div className="bg-[#E9ECF1] border border-slate-200/70 rounded-2xl p-1 sm:p-1.5 grid grid-cols-3 gap-1 sm:gap-1.5 w-full">
-                {(['conservative', 'moderate', 'optimistic'] as const).map((scKey) => {
-                  const sc = calculations.scenarioResults.find(s => s.key === scKey)!;
-                  const isSelected = activeScenario === scKey;
+                {calculations.scenarioResults.map((sc) => {
+                  const isSelected = expectedUpliftPercent === sc.upliftPercent;
                   return (
                     <button
-                      key={scKey}
+                      key={sc.key}
                       type="button"
-                      onClick={() => setActiveScenario(scKey)}
+                      onClick={() => setExpectedUpliftPercent(sc.upliftPercent)}
                       className={`min-w-0 py-2 sm:py-2.5 px-1 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer text-center select-none ${
                         isSelected
                           ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
@@ -628,7 +643,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
-                      key={`${activeScenario}-${timeHorizonMonths}-${currency}`}
+                      key={`${currentQualifier.key}-${timeHorizonMonths}-${currency}`}
                       data={calculations.chartData}
                       margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
                     >
@@ -742,7 +757,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
             <Info className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
             <div>
               <strong className="text-[#141720] block mb-0.5">Important Note:</strong>
-              These numbers are simple estimates assuming steady monthly traffic and the conversion uplift you select. They are not predictions or promises of sales results.
+              {toolsCopy.roiDisclaimerNote}
             </div>
           </div>
         </div>

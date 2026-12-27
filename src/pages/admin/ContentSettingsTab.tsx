@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   FolderEdit, Sparkles, Check, Trash2, Plus, Edit2, Copy, Globe, EyeOff, Info, Award, FileText,
-  Smartphone, X, Link as LinkIcon
+  Smartphone, X, Link as LinkIcon, RotateCcw, ChevronLeft, ChevronRight, History, Upload, AlertTriangle
 } from 'lucide-react';
 import { Service, PortfolioProject, Testimonial, BlogPost, PricingPlan } from '../../types';
 import { DEFAULT_PRICING } from '../../utils/defaultData';
@@ -11,6 +11,116 @@ import { PageSectionContent, WebsiteSettings } from '../../utils/mockAdminData';
 import { compressImage, cropAndCompressImage } from '../../utils/imageCompressor';
 import CustomSelect from '../../components/CustomSelect';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { DEFAULT_LEGAL_PAGES } from '../../data/defaultLegalPages';
+
+function normalizeDisplayServiceTitle(raw?: string): string {
+  return (raw || '').replace(/\bGraphic Designing\b/gi, 'Graphic Design').trim();
+}
+
+const TRASH_STORAGE_KEY = 'samaxon_admin_soft_delete_trash_v1';
+const LEGAL_HISTORY_KEY = 'samaxon_legal_version_history_v1';
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+interface SoftDeletedItem {
+  trashId: string;
+  entityType: 'service' | 'portfolio' | 'testimonial' | 'blog' | 'pricing';
+  label: string;
+  deletedAt: number;
+  payload: any;
+}
+
+interface LegalVersion {
+  id: string;
+  key: 'privacy' | 'terms' | 'refund';
+  title: string;
+  content: string;
+  lastUpdated: string;
+  savedAt: string;
+}
+
+const SERVICE_CATEGORIES = [
+  { value: 'Build', label: 'Build' },
+  { value: 'Design', label: 'Design' },
+  { value: 'Automate', label: 'Automate' },
+  { value: 'Grow & Audit', label: 'Grow & Audit' },
+  { value: 'End-to-End', label: 'End-to-End' },
+];
+
+function normalizeServiceCategory(raw?: string): string {
+  const s = (raw || '').trim().toLowerCase();
+  if (s === 'build' || s === 'websites' || s === 'web-apps' || s === 'apps' || s === 'development') return 'Build';
+  if (s === 'design' || s === 'brand' || s === 'brand-identity' || s === 'graphics' || s === 'ui/ux') return 'Design';
+  if (s === 'automate' || s === 'automations' || s === 'bots' || s === 'ai') return 'Automate';
+  if (s === 'grow & audit' || s === 'grow' || s === 'seo' || s === 'audit') return 'Grow & Audit';
+  if (s === 'end-to-end' || s === 'full-stack') return 'End-to-End';
+  return 'Build';
+}
+
+const DEFAULT_PAGE_COPY_BLOCKS: PageSectionContent[] = [
+  {
+    id: 'home-hero-copy',
+    pageName: 'Home',
+    sectionKey: 'hero',
+    sectionSubtitle: 'Primary Headline & Positioning',
+    sectionTitle: 'Modern Websites, Apps & Automation — Live Demo in 48 Hours',
+    content: 'See a clickable working concept for your business before committing your full budget. Transparent one-time pricing starting from ₹15,000.',
+    displayOrder: 1,
+    isVisible: true,
+  },
+  {
+    id: 'services-pricing-copy',
+    pageName: 'Services',
+    sectionKey: 'intro',
+    sectionSubtitle: 'Transparent Pricing Framing',
+    sectionTitle: 'Clear One-Time Project Pricing. Zero Hidden Retainers.',
+    content: 'Launch Website from ₹15,000 · Growth Site & Web App from ₹35,000 · Apps & AI Systems from ₹80,000. Full source code ownership on every build.',
+    displayOrder: 2,
+    isVisible: true,
+  },
+  {
+    id: 'contact-intro-copy',
+    pageName: 'Contact',
+    sectionKey: 'header',
+    sectionSubtitle: 'Lead Intake Assurance',
+    sectionTitle: 'Tell Us Your Goal — Get a Straight Reply Within 2 Hours',
+    content: 'Direct founder consultation during IST business hours (10 AM – 8 PM). Request a 48-hour live demo or share your scope on WhatsApp.',
+    displayOrder: 3,
+    isVisible: true,
+  },
+];
+
+function loadTrashItems(): SoftDeletedItem[] {
+  try {
+    const raw = localStorage.getItem(TRASH_STORAGE_KEY);
+    if (!raw) return [];
+    const list: SoftDeletedItem[] = JSON.parse(raw);
+    const now = Date.now();
+    return Array.isArray(list) ? list.filter((i) => now - i.deletedAt < THIRTY_DAYS_MS) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTrashItems(items: SoftDeletedItem[]) {
+  try {
+    localStorage.setItem(TRASH_STORAGE_KEY, JSON.stringify(items.slice(0, 100)));
+  } catch {}
+}
+
+function loadLegalHistory(): LegalVersion[] {
+  try {
+    const raw = localStorage.getItem(LEGAL_HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLegalHistory(history: LegalVersion[]) {
+  try {
+    localStorage.setItem(LEGAL_HISTORY_KEY, JSON.stringify(history.slice(0, 40)));
+  } catch {}
+}
 
 function SmartAdminThumbnail({ src, alt }: { src: string; alt: string }) {
   const [isPortrait, setIsPortrait] = useState<boolean>(false);
@@ -74,13 +184,58 @@ export default function ContentSettingsTab({
     }
   };
 
-  // Unified editing entity modals tracker
+  // Unified editing entity modals tracker + draft flag (Add always opens draft first, never instant publish)
   const [editingService, setEditingService] = useState<Service | null>(null);
+  const [isNewServiceDraft, setIsNewServiceDraft] = useState(false);
   const [editingProject, setEditingProject] = useState<PortfolioProject | null>(null);
+  const [isNewProjectDraft, setIsNewProjectDraft] = useState(false);
   const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
+  const [isNewTestimonialDraft, setIsNewTestimonialDraft] = useState(false);
   const [editingSection, setEditingSection] = useState<PageSectionContent | null>(null);
   const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
+  const [isNewBlogDraft, setIsNewBlogDraft] = useState(false);
   const [editingPlan, setEditingPlan] = useState<PricingPlan | null>(null);
+  const [isNewPlanDraft, setIsNewPlanDraft] = useState(false);
+
+  // Legal editor modal + version history
+  const [editingLegal, setEditingLegal] = useState<{
+    key: 'privacy' | 'terms' | 'refund';
+    title: string;
+    lastUpdated: string;
+    content: string;
+  } | null>(null);
+  const [legalHistory, setLegalHistory] = useState<LegalVersion[]>(() => loadLegalHistory());
+
+  // Soft-delete 30-day Trash & Restore
+  const [trashItems, setTrashItems] = useState<SoftDeletedItem[]>(() => loadTrashItems());
+  const [showTrashDrawer, setShowTrashDrawer] = useState(false);
+
+  // Full-screen swipeable photo gallery (Play Store style) for review photos
+  const [galleryState, setGalleryState] = useState<{ images: { src: string; caption: string }[]; index: number } | null>(null);
+  const galleryTouchStartX = React.useRef<number | null>(null);
+
+  const pushToTrash = (entityType: SoftDeletedItem['entityType'], label: string, payload: any) => {
+    const next: SoftDeletedItem[] = [
+      { trashId: `trash-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, entityType, label, deletedAt: Date.now(), payload },
+      ...trashItems,
+    ];
+    setTrashItems(next);
+    saveTrashItems(next);
+  };
+
+  const restoreFromTrash = (item: SoftDeletedItem) => {
+    if (item.entityType === 'service') onUpdateServices([item.payload, ...services]);
+    if (item.entityType === 'portfolio') onUpdatePortfolio([item.payload, ...portfolioProjects]);
+    if (item.entityType === 'testimonial') onUpdateTestimonials([item.payload, ...testimonials]);
+    if (item.entityType === 'blog') onUpdateBlogs([item.payload, ...blogs]);
+    if (item.entityType === 'pricing') handleSavePricingPlans([...pricingPlans, item.payload]);
+    const next = trashItems.filter((t) => t.trashId !== item.trashId);
+    setTrashItems(next);
+    saveTrashItems(next);
+    showToast(`Restored "${item.label}"!`, 'success');
+  };
+
+  const effectivePageSections = pageSections && pageSections.length > 0 ? pageSections : DEFAULT_PAGE_COPY_BLOCKS;
 
   // States for pricing plans loaded from localStorage
   const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>([]);
@@ -117,39 +272,49 @@ export default function ContentSettingsTab({
   const [isProcessingCrop, setIsProcessingCrop] = useState<boolean>(false);
   const [editingImageIsPortrait, setEditingImageIsPortrait] = useState<boolean>(false);
   
-  // Create entity templates
+  // Create entity drafts — NEVER instant-publish to live site until user clicks Save!
   const handleAddService = () => {
     const newSrv: Service = {
       id: `srv-${Date.now()}`,
-      title: 'Custom Web System',
-      headline: 'High-Speed Engineering Discipline',
-      category: 'websites',
-      painPoint: 'Slow legacy workflows and low mobile conversion.',
-      solutionCopy: 'Custom React & TypeScript architecture with 48-hour live working demo.',
-      deliverables: ['48-Hour Live Prototype', 'Lighthouse 95+ Core Web Vitals', '100% Source Code Ownership'],
+      title: '',
+      headline: '',
+      category: 'Build',
+      painPoint: '',
+      solutionCopy: '',
+      deliverables: ['48-Hour Live Prototype', 'Mobile-First Responsive Build', '100% Source Code Ownership'],
+      priceLabel: 'From ₹15,000',
+      priceNote: 'One-time build fee',
+      timeline: '7–10 days',
       ctaText: 'Request 48h Demo',
+      ctaUrl: '/contact',
       benefitPoints: ['Zero page-builder bloat', 'Direct WhatsApp & CRM routing']
     };
-    onUpdateServices([newSrv, ...services]);
+    setIsNewServiceDraft(true);
+    setEditingService(newSrv);
   };
 
   const handleDuplicateService = (srv: Service) => {
     const dup: Service = {
       ...srv,
+      category: normalizeServiceCategory(srv.category),
       id: `srv-${Date.now()}`,
       title: `${srv.title} (Copy)`
     };
-    onUpdateServices([dup, ...services]);
+    setIsNewServiceDraft(true);
+    setEditingService(dup);
+    showToast('Draft copy opened — click Save Changes to publish.', 'info');
   };
 
   const handleDeleteService = (srvId: string) => {
+    const target = services.find(s => s.id === srvId);
     showConfirm({
-      title: 'Delete Service Entry?',
-      message: 'Are you sure you want to delete this service discipline from the public capabilities grid?',
-      confirmText: 'Yes, Delete',
+      title: 'Move Service to Trash?',
+      message: `"${target?.title || 'This service'}" will be removed from the live site and kept in Trash for 30 days so you can restore it anytime.`,
+      confirmText: 'Move to Trash',
       onConfirm: () => {
+        if (target) pushToTrash('service', target.title, target);
         onUpdateServices(services.filter(s => s.id !== srvId));
-        showToast('Service deleted successfully.', 'success');
+        showToast('Moved to Trash (recoverable for 30 days).', 'success');
       }
     });
   };
@@ -167,51 +332,40 @@ export default function ContentSettingsTab({
       | 'admin-ready' = 'websites'
   ) => {
     let type = 'Custom Web Platform';
-    let title = 'New Website Case Study';
-    if (category === 'web-apps' || category === 'apps') {
-      type = 'Full-Stack Web Application';
-      title = 'New Web App Case Study';
-    }
-    if (category === 'concept-demos') {
-      type = 'Interactive Concept Build';
-      title = 'New Concept Demo';
-    }
-    if (category === 'automations') {
-      type = 'Automated Workflow Pipeline';
-      title = 'New Automation Case Study';
-    }
+    if (category === 'web-apps' || category === 'apps') type = 'Full-Stack Web Application';
+    if (category === 'concept-demos') type = 'Interactive Concept Build';
+    if (category === 'automations') type = 'Automated Workflow Pipeline';
 
     const newProj: PortfolioProject = {
       id: `proj-${Date.now()}`,
-      title: title,
-      type: type,
+      title: '',
+      type,
       sector: type,
       statusLabel: category === 'concept-demos' ? 'Concept Build' : 'Live Demo',
-      category: category,
-      problem: 'Manual workflow bottlenecks and slow mobile pages reduced conversion.',
-      solution: 'Engineered a fast React application with interactive calculators and instant WhatsApp routing.',
-      result: 'Sub-second mobile load times and direct inquiry capture.',
-      highlights: [
-        'Sub-second mobile page load',
-        'Custom React & TypeScript architecture',
-      ],
+      category,
+      problem: '',
+      solution: '',
+      result: '',
+      highlights: ['Sub-second mobile page load', 'Custom React & TypeScript architecture'],
       techStack: ['React', 'TypeScript', 'Tailwind CSS'],
       liveUrl: '',
       visualTag: category,
       accentColor: '#6355E8'
     };
-    onUpdatePortfolio([newProj, ...portfolioProjects]);
+    setIsNewProjectDraft(true);
     setEditingProject(newProj);
   };
 
   const handleDeleteProject = (projId: string) => {
+    const target = portfolioProjects.find(p => p.id === projId);
     showConfirm({
-      title: 'Delete Case Study?',
-      message: 'Are you sure you want to remove this project from the portfolio showcase?',
-      confirmText: 'Delete Case Study',
+      title: 'Move Case Study to Trash?',
+      message: `"${target?.title || 'This project'}" will be kept in Trash for 30 days so you can restore it anytime.`,
+      confirmText: 'Move to Trash',
       onConfirm: () => {
+        if (target) pushToTrash('portfolio', target.title, target);
         onUpdatePortfolio(portfolioProjects.filter(p => p.id !== projId));
-        showToast('Case study removed successfully.', 'success');
+        showToast('Case study moved to Trash (30-day restore).', 'success');
       }
     });
   };
@@ -219,50 +373,81 @@ export default function ContentSettingsTab({
   const handleAddTestimonial = () => {
     const newTest: Testimonial = {
       id: `test-${Date.now()}`,
-      quote: 'SamaXon delivered our clickable 48-hour live prototype ahead of schedule and connected every inquiry directly to our WhatsApp and admin dashboard.',
-      author: 'Verified Client',
+      quote: '',
+      author: '',
       role: 'Founder',
-      company: 'Delhi-NCR Business',
-      founderNote: true
+      company: '',
+      founderNote: false,
     };
-    onUpdateTestimonials([newTest, ...testimonials]);
+    setIsNewTestimonialDraft(true);
+    setEditingTestimonial(newTest);
   };
 
   const handleDeleteTestimonial = (testId: string) => {
+    const target = testimonials.find(t => t.id === testId);
     showConfirm({
-      title: 'Delete Client Review?',
-      message: 'Remove this client review from the testimonials section?',
-      confirmText: 'Remove Quote',
+      title: 'Move Client Review to Trash?',
+      message: `"${target?.author || 'This review'}" will be saved in Trash for 30 days.`,
+      confirmText: 'Move to Trash',
       onConfirm: () => {
+        if (target) pushToTrash('testimonial', target.author || 'Client Review', target);
         onUpdateTestimonials(testimonials.filter(t => t.id !== testId));
-        showToast('Client review removed.', 'success');
+        showToast('Review moved to Trash (30-day restore).', 'success');
       }
     });
   };
 
   const handleAddBlog = () => {
+    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     const newBlog: BlogPost = {
       id: `blog-${Date.now()}`,
-      title: 'How Sub-Second Mobile Load Times Improve High-Intent Lead Conversion',
-      excerpt: 'Pre-rendered React architectures and clean Soft-3D interfaces outperform bloated page builders.',
-      content: 'Modern buyers evaluate your operational credibility within the first two seconds of landing on your site...',
+      title: '',
+      excerpt: '',
+      content: '',
       author: 'Salman Khan · SamaXon Engineering',
-      publishedAt: 'May 23, 2026',
-      readTime: '5 min read'
+      publishedAt: today,
+      readTime: '4 min read'
     };
-    onUpdateBlogs([newBlog, ...blogs]);
+    setIsNewBlogDraft(true);
+    setEditingBlog(newBlog);
   };
 
   const handleDeleteBlog = (blogId: string) => {
+    const target = blogs.find(b => b.id === blogId);
     showConfirm({
-      title: 'Delete Insight Post?',
-      message: 'Are you sure you want to delete this article permanently?',
-      confirmText: 'Delete Post',
+      title: 'Move Article to Trash?',
+      message: `"${target?.title || 'This article'}" will be saved in Trash for 30 days.`,
+      confirmText: 'Move to Trash',
       onConfirm: () => {
+        if (target) pushToTrash('blog', target.title || 'Insight Post', target);
         onUpdateBlogs(blogs.filter(b => b.id !== blogId));
-        showToast('Insight article deleted.', 'success');
+        showToast('Article moved to Trash (30-day restore).', 'success');
       }
     });
+  };
+
+  const handleTestimonialPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingTestimonial) return;
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      if (typeof reader.result === 'string') {
+        const compressed = await compressImage(reader.result, 1200, 0.84);
+        const existingPhotos: string[] = Array.isArray((editingTestimonial as any).photos)
+          ? (editingTestimonial as any).photos
+          : (editingTestimonial as any).photoUrl
+          ? [(editingTestimonial as any).photoUrl]
+          : [];
+        const updatedPhotos = [compressed, ...existingPhotos].slice(0, 6);
+        setEditingTestimonial({
+          ...editingTestimonial,
+          photoUrl: compressed,
+          photos: updatedPhotos,
+        } as any);
+        showToast('Photo auto-resized & compressed for fast loading.', 'success');
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleThumbnailFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -338,7 +523,19 @@ export default function ContentSettingsTab({
       <div className="s3d-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-mono uppercase text-[#4F46E5] tracking-widest font-bold">Studio Content Management</span>
-          <h2 className="font-display text-2xl font-extrabold text-[#14171F] tracking-tight mt-0.5">Website Content Manager</h2>
+          <div className="flex flex-wrap items-center gap-3 mt-0.5">
+            <h2 className="font-display text-2xl font-extrabold text-[#14171F] tracking-tight">Website Content Manager</h2>
+            {trashItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowTrashDrawer(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold cursor-pointer hover:bg-amber-100"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Trash ({trashItems.length})
+              </button>
+            )}
+          </div>
         </div>
         
         {/* Sub-navigation controls touch-scrollable rail */}
@@ -394,7 +591,7 @@ export default function ContentSettingsTab({
                   )}
                   <div className="flex items-start justify-between gap-2 border-b border-[#E2E6EE] pb-3 mb-3">
                     <div className="min-w-0">
-                      <h4 className="font-display font-bold text-base text-[#14171F]">{srv.title}</h4>
+                      <h4 className="font-display font-bold text-base text-[#14171F]">{normalizeDisplayServiceTitle(srv.title)}</h4>
                       <span className="text-[11px] uppercase font-mono tracking-wider font-bold text-[#4F46E5] block mt-0.5">{srv.category}</span>
                     </div>
                     <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 border border-[#10B981]/20 bg-[#ECFDF5] text-[#059669] rounded-full shrink-0">
@@ -408,7 +605,20 @@ export default function ContentSettingsTab({
                 <div className="flex flex-wrap items-center gap-2 pt-3.5 border-t border-[#E2E6EE]">
                   <button 
                     type="button"
-                    onClick={() => setEditingService(srv)}
+                    onClick={() => {
+                      setIsNewServiceDraft(false);
+                      setEditingService({
+                        ...srv,
+                        title: normalizeDisplayServiceTitle(srv.title),
+                        category: normalizeServiceCategory(srv.category),
+                        priceLabel: srv.priceLabel || 'From ₹15,000',
+                        priceNote: srv.priceNote || '',
+                        timeline: srv.timeline || '',
+                        ctaText: srv.ctaText || 'Request 48h Demo',
+                        ctaUrl: srv.ctaUrl || '/contact',
+                        deliverables: Array.isArray(srv.deliverables) ? srv.deliverables : [],
+                      });
+                    }}
                     className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" /> Edit
@@ -557,11 +767,42 @@ export default function ContentSettingsTab({
                       )}
                     </div>
                     <p className="text-xs text-[#4A5264] italic leading-relaxed font-sans">“{t.quote}”</p>
+                    {(() => {
+                      const photos: string[] = Array.isArray((t as any).photos)
+                        ? (t as any).photos
+                        : (t as any).photoUrl
+                        ? [(t as any).photoUrl]
+                        : [];
+                      if (photos.length === 0) return null;
+                      return (
+                        <div className="flex flex-wrap gap-2 mt-3">
+                          {photos.map((src, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setGalleryState({
+                                  images: photos.map((p) => ({ src: p, caption: `${t.author} — ${t.company || 'Client'}` })),
+                                  index: idx,
+                                })
+                              }
+                              className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 hover:border-[#4F46E5] transition-all cursor-pointer shrink-0"
+                              title="Tap to open full-screen gallery"
+                            >
+                              <img src={src} alt={`${t.author} photo ${idx + 1}`} className="w-full h-full object-cover" />
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
                     <button 
-                      onClick={() => setEditingTestimonial(t)}
+                      onClick={() => {
+                        setIsNewTestimonialDraft(false);
+                        setEditingTestimonial({ ...t });
+                      }}
                       className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Quote
@@ -569,9 +810,9 @@ export default function ContentSettingsTab({
                     <button 
                       onClick={() => handleDeleteTestimonial(t.id)}
                       aria-label="Delete Testimonial"
-                      className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
+                      className="px-2.5 py-1.5 bg-transparent hover:bg-[#FEF2F2] text-[#9AA3B5] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto text-[11px] flex items-center gap-1"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" /> Trash
                     </button>
                   </div>
                 </div>
@@ -587,16 +828,16 @@ export default function ContentSettingsTab({
           <div className="s3d-card p-5 flex items-center gap-3">
             <Info className="w-5 h-5 text-[#4F46E5] shrink-0" />
             <p className="text-xs text-[#4A5264] leading-relaxed">
-              Manage public page headlines and copy blocks below. Changes apply immediately across your live studio pages.
+              Manage public page headlines and copy blocks below. Saving updates your live copy safely without wiping empty sections.
             </p>
           </div>
 
           <div className="s3d-card overflow-hidden">
             <div className="p-4 border-b border-[#E2E6EE] bg-[#F6F7FA] text-xs text-[#5B6475] font-bold">
-              Page Section Copy Blocks
+              Page Section Copy Blocks ({effectivePageSections.length})
             </div>
             <div className="divide-y divide-[#E2E6EE]">
-              {pageSections.map(sec => (
+              {effectivePageSections.map(sec => (
                 <div key={sec.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#F6F7FA]/60 transition-colors">
                   <div className="space-y-1 max-w-2xl">
                     <div className="flex items-center gap-2">
@@ -611,7 +852,7 @@ export default function ContentSettingsTab({
                   </div>
                   <div>
                     <button 
-                      onClick={() => setEditingSection(sec)}
+                      onClick={() => setEditingSection({ ...sec })}
                       className="s3d-btn-secondary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" /> Edit Copy
@@ -671,40 +912,56 @@ export default function ContentSettingsTab({
         </div>
       )}
 
-      {/* --- LEGAL PAGES DISCLOSURES SUB MODE --- */}
+      {/* --- LEGAL PAGES DISCLOSURES SUB MODE (Full Prefill + Large Textarea + Version History) --- */}
       {subTab === 'legal' && (
         <div className="space-y-6 text-left" id="subtab-legal-view">
           <div className="s3d-card p-6 space-y-6">
-            <span className="text-xs font-bold text-[#4F46E5] block border-b border-[#E2E6EE] pb-2">Legal &amp; Policy Disclosures</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EE] pb-3">
+              <div>
+                <span className="text-xs font-bold text-[#4F46E5] block">Legal &amp; Policy Disclosures</span>
+                <p className="text-xs text-[#5B6475] mt-0.5">Opens a full editor with version history so saving never wipes a policy.</p>
+              </div>
+              {legalHistory.length > 0 && (
+                <span className="text-[11px] font-mono text-[#5B6475] bg-[#F6F7FA] px-2.5 py-1 rounded-full">
+                  {legalHistory.length} saved versions
+                </span>
+              )}
+            </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {(['privacy', 'terms', 'refund'] as const).map((key) => {
-                const item = legalPages[key] || { title: key, lastUpdated: 'March 2026', content: '' };
+                const fallback = DEFAULT_LEGAL_PAGES[key];
+                const rawItem = legalPages?.[key];
+                const item = {
+                  title: rawItem?.title?.trim() || fallback.title,
+                  lastUpdated: rawItem?.lastUpdated?.trim() || fallback.lastUpdated,
+                  content: rawItem?.content?.trim() ? rawItem.content : fallback.content,
+                };
+                const verCount = legalHistory.filter((h) => h.key === key).length;
                 return (
                   <div key={key} className="bg-[#F6F7FA] border border-white rounded-2xl p-5 flex flex-col justify-between min-h-[210px] shadow-xs">
                     <div>
                       <h4 className="text-sm font-bold text-[#14171F] font-display">{item.title}</h4>
-                      <span className="text-[11px] font-mono text-[#7C8598] block mt-0.5">Updated: {item.lastUpdated}</span>
-                      <p className="text-xs text-[#4A5264] mt-3 line-clamp-4 leading-relaxed">{item.content}</p>
+                      <span className="text-[11px] font-mono text-[#7C8598] block mt-0.5">
+                        Updated: {item.lastUpdated} {verCount > 0 ? `· ${verCount} backups` : ''}
+                      </span>
+                      <p className="text-xs text-[#4A5264] mt-3 line-clamp-4 leading-relaxed">
+                        {item.content}
+                      </p>
                     </div>
                     <button 
-                      onClick={() => {
-                        showPrompt({
-                          title: `Edit ${item.title}`,
-                          message: `Update ${item.title} body text:`,
-                          defaultValue: item.content,
-                          confirmText: 'Save Policy',
-                          onConfirm: (nextContent) => {
-                            onUpdateLegalPages({
-                              ...legalPages,
-                              [key]: { ...item, content: nextContent, lastUpdated: 'May 2026' }
-                            });
-                            showToast(`${item.title} updated.`, 'success');
-                          }
-                        });
-                      }}
-                      className="s3d-btn-secondary w-full text-center py-2 text-xs font-semibold mt-4 cursor-pointer"
+                      type="button"
+                      onClick={() =>
+                        setEditingLegal({
+                          key,
+                          title: item.title,
+                          lastUpdated: item.lastUpdated,
+                          content: item.content,
+                        })
+                      }
+                      className="s3d-btn-secondary w-full text-center py-2.5 text-xs font-semibold mt-4 cursor-pointer flex items-center justify-center gap-1.5"
                     >
+                      <Edit2 className="w-3.5 h-3.5 text-[#4F46E5]" />
                       Edit {item.title}
                     </button>
                   </div>
@@ -736,19 +993,21 @@ export default function ContentSettingsTab({
                   Reset to Official 3 Tiers
                 </button>
                 <button 
+                  type="button"
                   onClick={() => {
                     const newPlan: PricingPlan = {
                       id: `price-${Date.now()}`,
-                      name: 'Custom Tier',
+                      name: '',
                       price: 'From ₹15,000',
-                      subtitle: 'High-Speed Conversion Website',
-                      features: ['48-Hour Live Clickable Demo', 'Tactile Soft-3D Light UI', 'Direct WhatsApp & CRM routing', '100% Source Code Ownership'],
+                      eyebrow: 'New Offer',
+                      priceRange: 'Typical range: ₹15,000 – ₹35,000',
+                      subtitle: '',
+                      features: ['48-Hour Live Clickable Demo', '100% Source Code Ownership'],
                       popular: false,
                       deliveryTime: '48h Demo · 1–2 Weeks',
                       sortOrder: pricingPlans.length + 1
                     };
-                    const updated = [...pricingPlans, newPlan];
-                    handleSavePricingPlans(updated);
+                    setIsNewPlanDraft(true);
                     setEditingPlan(newPlan);
                   }}
                   className="s3d-btn-primary px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
@@ -816,19 +1075,20 @@ export default function ContentSettingsTab({
                     <button 
                       onClick={() => {
                         showConfirm({
-                          title: 'Remove Pricing Package?',
-                          message: `Delete the "${plan.name}" pricing tier?`,
-                          confirmText: 'Yes, Delete',
+                          title: 'Move Pricing Tier to Trash?',
+                          message: `"${plan.name}" will be moved to Trash for 30 days.`,
+                          confirmText: 'Move to Trash',
                           onConfirm: () => {
+                            pushToTrash('pricing', plan.name, plan);
                             const updated = pricingPlans.filter(p => p.id !== plan.id);
                             handleSavePricingPlans(updated);
-                            showToast('Pricing package deleted.', 'success');
+                            showToast('Pricing tier moved to Trash (30-day restore).', 'success');
                           }
                         });
                       }}
-                      className="p-2 bg-white hover:bg-rose-50 border border-slate-200/70 text-[#7C8598] hover:text-rose-600 rounded-xl transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 bg-transparent hover:bg-rose-50 text-[#9AA3B5] hover:text-rose-600 rounded-xl transition-colors cursor-pointer text-[11px] flex items-center gap-1"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-3.5 h-3.5" /> Trash
                     </button>
                   </div>
                 </div>
@@ -847,10 +1107,19 @@ export default function ContentSettingsTab({
             
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl space-y-4 text-left my-8 z-10">
               <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
-                <h4 className="font-display font-bold text-base text-[#14171F]">Update Service Discipline</h4>
+                <div>
+                  <h4 className="font-display font-bold text-base text-[#14171F]">
+                    {isNewServiceDraft ? 'New Service (Draft)' : 'Edit Service Discipline'}
+                  </h4>
+                  {isNewServiceDraft && (
+                    <p className="text-[11px] text-amber-700 font-medium mt-0.5">
+                      Draft only — nothing goes live until you click Publish Draft Live.
+                    </p>
+                  )}
+                </div>
                 <button
                   type="button"
-                  onClick={() => setEditingService(null)}
+                  onClick={() => { setEditingService(null); setIsNewServiceDraft(false); }}
                   className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -998,11 +1267,41 @@ export default function ContentSettingsTab({
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E6EE]">
-                <button type="button" onClick={() => setEditingService(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => { setEditingService(null); setIsNewServiceDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button type="button" onClick={() => {
-                  onUpdateServices(services.map(s => s.id === editingService.id ? editingService : s));
+                  if (!editingService.title.trim()) {
+                    showToast('Please enter a Service Title before saving.', 'error');
+                    return;
+                  }
+                  if (!editingService.category?.trim()) {
+                    showToast('Please choose a Category before saving.', 'error');
+                    return;
+                  }
+                  const original = services.find(s => s.id === editingService.id);
+                  const safeService: Service = {
+                    ...original,
+                    ...editingService,
+                    title: editingService.title.trim(),
+                    category: normalizeServiceCategory(editingService.category),
+                    priceLabel: editingService.priceLabel?.trim() || original?.priceLabel || '',
+                    priceNote: editingService.priceNote?.trim() ?? original?.priceNote ?? '',
+                    timeline: editingService.timeline?.trim() || original?.timeline || '',
+                    ctaText: editingService.ctaText?.trim() || original?.ctaText || 'Request 48h Demo',
+                    ctaUrl: editingService.ctaUrl?.trim() || original?.ctaUrl || '/contact',
+                    image: editingService.image !== undefined ? editingService.image : original?.image,
+                  };
+                  if (isNewServiceDraft || !original) {
+                    onUpdateServices([safeService, ...services]);
+                    showToast('New service published live!', 'success');
+                  } else {
+                    onUpdateServices(services.map(s => s.id === safeService.id ? safeService : s));
+                    showToast('Service updated safely!', 'success');
+                  }
                   setEditingService(null);
-                }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">Save Changes</button>
+                  setIsNewServiceDraft(false);
+                }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">
+                  {isNewServiceDraft ? 'Publish Draft Live' : 'Save Changes'}
+                </button>
               </div>
             </motion.div>
           </div>
@@ -1089,17 +1388,24 @@ export default function ContentSettingsTab({
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-[#E2E6EE]">
-                <button onClick={() => setEditingPlan(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button onClick={() => { setEditingPlan(null); setIsNewPlanDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
                   onClick={() => {
-                    const updated = pricingPlans.map(p => p.id === editingPlan.id ? editingPlan : p);
+                    if (!editingPlan.name.trim() || !editingPlan.price.trim()) {
+                      showToast('Tier Name and Price are required.', 'error');
+                      return;
+                    }
+                    const exists = pricingPlans.some(p => p.id === editingPlan.id);
+                    const updated = isNewPlanDraft || !exists
+                      ? [...pricingPlans, editingPlan]
+                      : pricingPlans.map(p => p.id === editingPlan.id ? editingPlan : p);
                     handleSavePricingPlans(updated);
                     setEditingPlan(null);
-                    showToast('Pricing tier saved!', 'success');
+                    setIsNewPlanDraft(false);
                   }} 
                   className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
-                  Save Pricing Tier
+                  {isNewPlanDraft ? 'Publish Pricing Tier' : 'Save Pricing Tier'}
                 </button>
               </div>
             </motion.div>
@@ -1290,16 +1596,28 @@ export default function ContentSettingsTab({
               </div>
 
               <div className="flex justify-end gap-3 pt-3.5 border-t border-[#E2E6EE]">
-                <button type="button" onClick={() => setEditingProject(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => { setEditingProject(null); setIsNewProjectDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
                   type="button"
                   onClick={() => {
-                    onUpdatePortfolio(portfolioProjects.map(p => p.id === editingProject.id ? editingProject : p));
+                    if (!editingProject.title.trim()) {
+                      showToast('Project Name is required before saving.', 'error');
+                      return;
+                    }
+                    const exists = portfolioProjects.some(p => p.id === editingProject.id);
+                    if (isNewProjectDraft || !exists) {
+                      onUpdatePortfolio([editingProject, ...portfolioProjects]);
+                      showToast('Case study published live!', 'success');
+                    } else {
+                      onUpdatePortfolio(portfolioProjects.map(p => p.id === editingProject.id ? editingProject : p));
+                      showToast('Case study updated!', 'success');
+                    }
                     setEditingProject(null);
+                    setIsNewProjectDraft(false);
                   }} 
                   className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
-                  Save Case Study
+                  {isNewProjectDraft ? 'Publish Case Study' : 'Save Case Study'}
                 </button>
               </div>
             </motion.div>
@@ -1328,12 +1646,384 @@ export default function ContentSettingsTab({
               <div className="flex justify-end gap-3 pt-4">
                 <button onClick={() => setEditingSection(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button onClick={() => {
-                  onUpdatePageSections(pageSections.map(s => s.id === editingSection.id ? editingSection : s));
+                  const baseList = pageSections && pageSections.length > 0 ? pageSections : DEFAULT_PAGE_COPY_BLOCKS;
+                  const exists = baseList.some(s => s.id === editingSection.id);
+                  onUpdatePageSections(
+                    exists
+                      ? baseList.map(s => s.id === editingSection.id ? editingSection : s)
+                      : [...baseList, editingSection]
+                  );
                   setEditingSection(null);
                   showToast('Section copy updated.', 'success');
                 }} className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer">Save Section</button>
               </div>
             </motion.div>
+          </div>
+        )}
+
+        {/* EDITING / DRAFT TESTIMONIAL MODAL WITH PHOTO UPLOAD (D8 / F4 / F7) */}
+        {editingTestimonial && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => { setEditingTestimonial(null); setIsNewTestimonialDraft(false); }} className="fixed inset-0 bg-slate-950/40" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 text-left z-10 my-8">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <h4 className="font-display font-bold text-base text-[#14171F]">
+                  {isNewTestimonialDraft ? 'Draft Client Review' : 'Edit Client Review'}
+                </h4>
+                <button type="button" onClick={() => { setEditingTestimonial(null); setIsNewTestimonialDraft(false); }} className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+              <div className="space-y-3 text-xs max-h-[65vh] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold text-[#4A5264] block mb-1">Client Name *</label>
+                    <input type="text" value={editingTestimonial.author} onChange={e => setEditingTestimonial({ ...editingTestimonial, author: e.target.value })} placeholder="Full Name" className="s3d-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#4A5264] block mb-1">Role</label>
+                    <input type="text" value={editingTestimonial.role} onChange={e => setEditingTestimonial({ ...editingTestimonial, role: e.target.value })} placeholder="Founder / Owner" className="s3d-input w-full px-3 py-2" />
+                  </div>
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Business / Company</label>
+                  <input type="text" value={editingTestimonial.company} onChange={e => setEditingTestimonial({ ...editingTestimonial, company: e.target.value })} placeholder="Company name" className="s3d-input w-full px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Verified Quote *</label>
+                  <textarea rows={4} value={editingTestimonial.quote} onChange={e => setEditingTestimonial({ ...editingTestimonial, quote: e.target.value })} placeholder="Enter exact client review..." className="s3d-input w-full px-3 py-2 outline-none" />
+                </div>
+                <div className="p-3.5 bg-[#F6F7FA] rounded-2xl border border-slate-200/70 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-[#14171F]">Client Photos (Auto-resized)</span>
+                    <label className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5 text-[#4F46E5]" /> Upload Photo
+                      <input type="file" accept="image/*" onChange={handleTestimonialPhotoUpload} className="sr-only" />
+                    </label>
+                  </div>
+                  {(() => {
+                    const photos: string[] = Array.isArray((editingTestimonial as any).photos)
+                      ? (editingTestimonial as any).photos
+                      : (editingTestimonial as any).photoUrl
+                      ? [(editingTestimonial as any).photoUrl]
+                      : [];
+                    return photos.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {photos.map((src, idx) => (
+                          <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200">
+                            <img src={src} alt="" className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = photos.filter((_, i) => i !== idx);
+                                setEditingTestimonial({ ...editingTestimonial, photos: next, photoUrl: next[0] || '' } as any);
+                              }}
+                              className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white flex items-center justify-center text-[9px] cursor-pointer"
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <p className="text-[11px] text-[#7C8598]">Optional: add screenshot/photo proof. Visitors can tap to swipe full-screen.</p>;
+                  })()}
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-3 border-t border-[#E2E6EE]">
+                <button type="button" onClick={() => { setEditingTestimonial(null); setIsNewTestimonialDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!editingTestimonial.author.trim() || !editingTestimonial.quote.trim()) {
+                      showToast('Client Name and Quote are required.', 'error');
+                      return;
+                    }
+                    const exists = testimonials.some(t => t.id === editingTestimonial.id);
+                    if (isNewTestimonialDraft || !exists) {
+                      onUpdateTestimonials([editingTestimonial, ...testimonials]);
+                      showToast('Client review published!', 'success');
+                    } else {
+                      onUpdateTestimonials(testimonials.map(t => t.id === editingTestimonial.id ? editingTestimonial : t));
+                      showToast('Client review updated!', 'success');
+                    }
+                    setEditingTestimonial(null);
+                    setIsNewTestimonialDraft(false);
+                  }}
+                  className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
+                >
+                  {isNewTestimonialDraft ? 'Publish Review' : 'Save Review'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* EDITING / DRAFT BLOG MODAL (F4 / F7) */}
+        {editingBlog && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => { setEditingBlog(null); setIsNewBlogDraft(false); }} className="fixed inset-0 bg-slate-950/40" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl space-y-4 text-left z-10 my-8">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <h4 className="font-display font-bold text-base text-[#14171F]">
+                  {isNewBlogDraft ? 'Draft New Insight Article' : 'Edit Insight Article'}
+                </h4>
+                <button type="button" onClick={() => { setEditingBlog(null); setIsNewBlogDraft(false); }} className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+              <div className="space-y-3 text-xs max-h-[65vh] overflow-y-auto pr-1">
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Article Title *</label>
+                  <input type="text" value={editingBlog.title} onChange={e => setEditingBlog({ ...editingBlog, title: e.target.value })} placeholder="Clear, helpful headline..." className="s3d-input w-full px-3 py-2" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="font-semibold text-[#4A5264] block mb-1">Author</label>
+                    <input type="text" value={editingBlog.author} onChange={e => setEditingBlog({ ...editingBlog, author: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#4A5264] block mb-1">Read Time</label>
+                    <input type="text" value={editingBlog.readTime} onChange={e => setEditingBlog({ ...editingBlog, readTime: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#4A5264] block mb-1">Published Date</label>
+                    <input type="text" value={editingBlog.publishedAt} onChange={e => setEditingBlog({ ...editingBlog, publishedAt: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                  </div>
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Short Summary</label>
+                  <textarea rows={2} value={editingBlog.excerpt} onChange={e => setEditingBlog({ ...editingBlog, excerpt: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Full Article Body *</label>
+                  <textarea rows={7} value={editingBlog.content} onChange={e => setEditingBlog({ ...editingBlog, content: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none leading-relaxed" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-3 pt-3 border-t border-[#E2E6EE]">
+                <button type="button" onClick={() => { setEditingBlog(null); setIsNewBlogDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!editingBlog.title.trim() || !editingBlog.content.trim()) {
+                      showToast('Title and Article Body are required.', 'error');
+                      return;
+                    }
+                    const exists = blogs.some(b => b.id === editingBlog.id);
+                    if (isNewBlogDraft || !exists) {
+                      onUpdateBlogs([editingBlog, ...blogs]);
+                      showToast('Article published!', 'success');
+                    } else {
+                      onUpdateBlogs(blogs.map(b => b.id === editingBlog.id ? editingBlog : b));
+                      showToast('Article updated!', 'success');
+                    }
+                    setEditingBlog(null);
+                    setIsNewBlogDraft(false);
+                  }}
+                  className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
+                >
+                  {isNewBlogDraft ? 'Publish Article' : 'Save Article'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* FULL LEGAL POLICY EDITOR MODAL + VERSION HISTORY (F5) */}
+        {editingLegal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.55 }} exit={{ opacity: 0 }} onClick={() => setEditingLegal(null)} className="fixed inset-0 bg-slate-950/50" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white rounded-3xl p-6 w-full max-w-3xl shadow-2xl space-y-4 text-left z-10 my-8 max-h-[92vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <div>
+                  <h4 className="font-display font-bold text-lg text-[#14171F]">Edit {editingLegal.title}</h4>
+                  <p className="text-xs text-[#5B6475]">Previous version is saved automatically before overwriting.</p>
+                </div>
+                <button type="button" onClick={() => setEditingLegal(null)} className="p-1.5 rounded-xl bg-[#F6F7FA] hover:bg-slate-200 cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Policy Title</label>
+                  <input type="text" value={editingLegal.title} onChange={e => setEditingLegal({ ...editingLegal, title: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-semibold text-[#4A5264] block mb-1">Effective / Last Updated Date</label>
+                  <input type="text" value={editingLegal.lastUpdated} onChange={e => setEditingLegal({ ...editingLegal, lastUpdated: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                </div>
+              </div>
+
+              <div className="text-xs space-y-1.5">
+                <label className="font-semibold text-[#4A5264] block">Full Policy Content</label>
+                <textarea
+                  rows={12}
+                  value={editingLegal.content}
+                  onChange={e => setEditingLegal({ ...editingLegal, content: e.target.value })}
+                  className="s3d-input w-full px-4 py-3 leading-relaxed font-sans text-xs outline-none resize-y min-h-[220px]"
+                  placeholder="Enter full policy wording..."
+                />
+              </div>
+
+              {legalHistory.filter(h => h.key === editingLegal.key).length > 0 && (
+                <div className="p-3.5 rounded-2xl bg-[#F6F7FA] border border-slate-200/70 space-y-2 text-xs">
+                  <span className="font-bold text-[#14171F] flex items-center gap-1.5">
+                    <History className="w-3.5 h-3.5 text-[#4F46E5]" /> Saved Version History
+                  </span>
+                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                    {legalHistory.filter(h => h.key === editingLegal.key).map(ver => (
+                      <div key={ver.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/60">
+                        <span className="text-[#4A5264] truncate">{ver.title} · {new Date(ver.savedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingLegal({ key: ver.key, title: ver.title, lastUpdated: ver.lastUpdated, content: ver.content });
+                            showToast('Backup loaded into editor — click Save Policy to restore.', 'info');
+                          }}
+                          className="text-[#4F46E5] font-semibold hover:underline shrink-0 cursor-pointer"
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-[#E2E6EE]">
+                <button type="button" onClick={() => setEditingLegal(null)} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!editingLegal.content.trim()) {
+                      showToast('Policy content cannot be empty — existing policy kept safe.', 'error');
+                      return;
+                    }
+                    const current = legalPages?.[editingLegal.key];
+                    if (current?.content?.trim()) {
+                      const nextHistory: LegalVersion[] = [
+                        {
+                          id: `leg-${Date.now()}`,
+                          key: editingLegal.key,
+                          title: current.title || editingLegal.title,
+                          content: current.content,
+                          lastUpdated: current.lastUpdated || 'Previous',
+                          savedAt: new Date().toISOString(),
+                        },
+                        ...legalHistory,
+                      ];
+                      setLegalHistory(nextHistory);
+                      saveLegalHistory(nextHistory);
+                    }
+                    onUpdateLegalPages({
+                      ...legalPages,
+                      [editingLegal.key]: {
+                        title: editingLegal.title.trim() || editingLegal.key,
+                        lastUpdated: editingLegal.lastUpdated.trim() || '27 Dec 2026',
+                        content: editingLegal.content,
+                      },
+                    });
+                    setEditingLegal(null);
+                    showToast(`${editingLegal.title} saved with backup version.`, 'success');
+                  }}
+                  className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
+                >
+                  Save Policy
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* SOFT-DELETE 30-DAY TRASH & RESTORE MODAL (C5) */}
+        {showTrashDrawer && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setShowTrashDrawer(false)} className="fixed inset-0 bg-slate-950/40" />
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white rounded-3xl p-6 w-full max-w-xl shadow-2xl space-y-4 text-left z-10 max-h-[85vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
+                <div>
+                  <h4 className="font-display font-bold text-base text-[#14171F]">Trash (30-Day Restore)</h4>
+                  <p className="text-xs text-[#5B6475]">Items stay recoverable for 30 days before auto-clearing.</p>
+                </div>
+                <button type="button" onClick={() => setShowTrashDrawer(false)} className="p-1.5 rounded-xl bg-[#F6F7FA] cursor-pointer"><X className="w-4 h-4" /></button>
+              </div>
+              {trashItems.length === 0 ? (
+                <p className="text-xs text-[#5B6475] py-6 text-center">Trash is empty.</p>
+              ) : (
+                <div className="space-y-2.5 text-xs">
+                  {trashItems.map((item) => (
+                    <div key={item.trashId} className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F6F7FA] border border-slate-200/70">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#14171F] truncate">{item.label}</div>
+                        <div className="text-[11px] text-[#7C8598] capitalize">
+                          {item.entityType} · Deleted {new Date(item.deletedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => restoreFromTrash(item)}
+                        className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <RotateCcw className="w-3 h-3 text-[#4F46E5]" /> Restore
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+
+        {/* PLAY STORE-STYLE FULL-SCREEN SWIPE PHOTO GALLERY (D8) */}
+        {galleryState && (
+          <div
+            className="fixed inset-0 z-[120] bg-slate-950/92 flex flex-col items-center justify-center p-4 select-none"
+            onClick={() => setGalleryState(null)}
+            onTouchStart={(e) => { galleryTouchStartX.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              if (galleryTouchStartX.current === null) return;
+              const dx = e.changedTouches[0].clientX - galleryTouchStartX.current;
+              galleryTouchStartX.current = null;
+              if (Math.abs(dx) < 40) return;
+              setGalleryState((prev) => {
+                if (!prev) return null;
+                const nextIdx = dx < 0
+                  ? (prev.index + 1) % prev.images.length
+                  : (prev.index - 1 + prev.images.length) % prev.images.length;
+                return { ...prev, index: nextIdx };
+              });
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setGalleryState(null)}
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              aria-label="Close gallery"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="relative max-w-4xl w-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+              {galleryState.images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setGalleryState(prev => prev ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length } : null)}
+                  className="absolute left-2 sm:left-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer"
+                  aria-label="Previous photo"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+              )}
+              <img
+                src={galleryState.images[galleryState.index].src}
+                alt={galleryState.images[galleryState.index].caption}
+                className="max-h-[78vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              />
+              {galleryState.images.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setGalleryState(prev => prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null)}
+                  className="absolute right-2 sm:right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer"
+                  aria-label="Next photo"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+            <div className="mt-4 text-center text-white/90 text-xs font-medium">
+              {galleryState.images[galleryState.index].caption} · {galleryState.index + 1} / {galleryState.images.length}
+            </div>
           </div>
         )}
 

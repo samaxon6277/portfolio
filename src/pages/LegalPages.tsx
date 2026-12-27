@@ -145,7 +145,7 @@ export default function LegalPages({ type }: LegalPagesProps) {
                 <section className="space-y-2">
                   <h2 className="text-lg font-semibold text-[#161922]">5. Referral Partner Program Terms</h2>
                   <p>
-                    Registered partners earn 15% on qualifying website and app projects and 20% on qualifying AI and automation projects (starting from ₹15,000), payable after the referred client clears the relevant invoice. Self-referrals or duplicate leads already in active discussion do not qualify.
+                    Registered partners earn 15% on qualifying website and app projects and 20% on qualifying AI and automation projects (starting from ₹15,000), settled via UPI, NEFT/IMPS, or international wire within 48 hours of the referred client clearing their project kickoff or milestone invoice. Self-referrals or duplicate leads already in active discussion do not qualify.
                   </p>
                 </section>
 
@@ -194,7 +194,7 @@ export default function LegalPages({ type }: LegalPagesProps) {
                 <section className="space-y-2">
                   <h2 className="text-lg font-semibold text-[#161922]">2. Milestone Fairness</h2>
                   <p>
-                    Kickoff milestones cover dedicated engineering time once work begins. If we cannot deliver the agreed written deliverables within the committed scope and cannot resolve the shortfall after review, any unfulfilled milestone payment is refunded.
+                    Our standard payment split is 40% kickoff, 40% staging review, and 20% launch and handover. The 40% kickoff milestone covers dedicated engineering time once approved build work begins and is non-refundable once kickoff deliverables are underway; however, if you cancel before kickoff work begins or if we cannot deliver the agreed written deliverables within scope and cannot resolve the shortfall after review, the unfulfilled milestone payment (including up to the full 40% kickoff payment if not yet started) is refunded.
                   </p>
                 </section>
 

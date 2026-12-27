@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Lead, JobApplication } from '../../types';
 import CustomTooltip from '../../components/ui/CustomTooltip';
+import { classifyLeads } from '../../utils/leadClassification';
 
 interface AdminHeaderProps {
   currentUser: {
@@ -164,7 +165,14 @@ export default function AdminHeader({
     tabTarget: string;
   }[] = [];
 
-  leads.slice(0, 3).forEach((lead) => {
+  const leadClassMap = classifyLeads(leads);
+  const unreadRealLeads = leads.filter((l) => {
+    const cls = leadClassMap.get(l.id);
+    if (!cls || cls.isAuditTicket || cls.isTest || cls.isDuplicate || cls.isHidden) return false;
+    return (l.status || 'new').toLowerCase() === 'new';
+  });
+
+  unreadRealLeads.slice(0, 3).forEach((lead) => {
     notifications.push({
       id: `notif-lead-${lead.id}`,
       type: 'lead',
@@ -175,12 +183,15 @@ export default function AdminHeader({
     });
   });
 
-  jobApplications.slice(0, 2).forEach((job) => {
+  const unreadJobs = jobApplications.filter(
+    (job) => (job.status || 'new').toLowerCase() === 'new'
+  );
+  unreadJobs.slice(0, 2).forEach((job) => {
     notifications.push({
       id: `notif-job-${job.id}`,
       type: 'job',
       title: `Applicant: ${job.full_name || 'Candidate'}`,
-      description: `${job.position || 'Engineering'} · ${job.status || 'New'}`,
+      description: `${job.position || 'Engineering'} · New`,
       timestamp: job.created_at || new Date().toISOString(),
       tabTarget: 'careers',
     });

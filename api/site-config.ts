@@ -46,6 +46,8 @@ const ALLOWED_KEYS = new Map<
   ['services', {}],
   ['portfolio', {}],
   ['tools_visibility', {}],
+  ['legal_pages', {}],
+  ['tools_copy', {}],
 ]);
 
 function parseUrl(req: any): URL {

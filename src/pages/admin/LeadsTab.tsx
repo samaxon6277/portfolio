@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Search, FileSpreadsheet, Eye, Trash2, Check,
-  User, MessageSquare, Mail, Code2, X, EyeOff, Bell
+  User, MessageSquare, Mail, Code2, X, EyeOff, Bell, Link2, Copy
 } from 'lucide-react';
 import { Lead } from '../../types';
 import CustomSelect from '../../components/ui/CustomSelect';
@@ -31,6 +31,29 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [cleanViewOnly, setCleanViewOnly] = useState(true);
   const [hiddenVersion, setHiddenVersion] = useState(0);
+  const [showDemoGenerator, setShowDemoGenerator] = useState(false);
+  const [demoClientName, setDemoClientName] = useState('');
+  const [demoScope, setDemoScope] = useState('Website Demo');
+
+  const buildClientDemoUrl = (name: string, scope: string) => {
+    const slug = (name || 'your-business')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'client-demo';
+    const base = typeof window !== 'undefined' ? window.location.origin : 'https://samaxon.site';
+    return `${base}/select-direction?client=${encodeURIComponent(slug)}&name=${encodeURIComponent((name || '').trim())}&scope=${encodeURIComponent(scope)}`;
+  };
+
+  const statusDisplayLabel = (status?: string) => {
+    const s = (status || 'new').toLowerCase();
+    if (s === 'new') return 'New';
+    if (s === 'contacted') return 'Talked';
+    if (s === 'negotiating') return 'Demo sent';
+    if (s === 'won') return 'Won / Closed';
+    if (s === 'lost') return 'Closed';
+    return 'New';
+  };
 
   const getLeadPriority = (lead: any) => lead.priority || 'medium';
   const getLeadNotes = (lead: any) => lead.internalNotes || '';
@@ -63,10 +86,13 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
 
   const alertDestination = getLocalLeadAlertConfig().destinationWhatsApp || '+91 80768 74034';
 
-  const getWhatsAppLink = (phone: string, clientName: string) => {
+  const getWhatsAppLink = (phone: string, clientName: string, serviceNeeded?: string) => {
     const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
-    const message = encodeURIComponent(`Hello ${clientName}, this is the SamaXon Digital Solutions team following up on your project inquiry.`);
-    return `https://wa.me/${cleanPhone}?text=${message}`;
+    const withCountry = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+    const message = encodeURIComponent(
+      `Namaste ${clientName} ji! Main SamaXon Digital Solutions se baat kar raha hoon. Aapki ${serviceNeeded || 'project'} inquiry mili thi. Kya hum 48-hour live demo ke baare mein 2 minute baat kar sakte hain?`
+    );
+    return `https://wa.me/${withCountry}?text=${message}`;
   };
 
   const getEmailLink = (email: string, clientName: string) => {
@@ -87,12 +113,25 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
     'Technical SEO, AEO & Speed Optimization'
   ];
 
+  const matchesNormalizedService = (raw: string | undefined, filter: string) => {
+    if (filter === 'All') return true;
+    const a = (raw || '').toLowerCase().trim();
+    const f = filter.toLowerCase().trim();
+    if (a === f || a.includes(f) || f.includes(a)) return true;
+    if (f.includes('web') && (a.includes('website') || a.includes('starter') || a.includes('growth') || a.includes('landing'))) return true;
+    if (f.includes('app') && a.includes('app')) return true;
+    if (f.includes('seo') && (a.includes('seo') || a.includes('audit') || a.includes('speed'))) return true;
+    if (f.includes('automation') && (a.includes('auto') || a.includes('bot') || a.includes('ai'))) return true;
+    if (f.includes('brand') && (a.includes('brand') || a.includes('logo') || a.includes('design'))) return true;
+    return false;
+  };
+
   const statusesList = [
     { value: 'All', label: 'All Statuses' },
-    { value: 'new', label: 'New Inquiries' },
-    { value: 'contacted', label: 'Contacted' },
-    { value: 'negotiating', label: 'Qualified / Demo' },
-    { value: 'won', label: 'Won / Deals' },
+    { value: 'new', label: 'New' },
+    { value: 'contacted', label: 'Talked' },
+    { value: 'negotiating', label: 'Demo sent' },
+    { value: 'won', label: 'Won' },
     { value: 'lost', label: 'Closed' }
   ];
   const prioritiesList = ['All', 'low', 'medium', 'high', 'urgent'];
@@ -105,8 +144,8 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
       (lead.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (lead.city || '').toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesService = selectedService === 'All' || lead.serviceNeeded === selectedService;
-    const matchesStatus = selectedStatus === 'All' || lead.status === selectedStatus;
+    const matchesService = matchesNormalizedService(lead.serviceNeeded, selectedService);
+    const matchesStatus = selectedStatus === 'All' || (lead.status || 'new').toLowerCase() === selectedStatus;
     const matchesPriority = selectedPriority === 'All' || getLeadPriority(lead) === selectedPriority;
 
     return matchesSearch && matchesService && matchesStatus && matchesPriority;
@@ -199,9 +238,9 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
   const stageTabs = [
     { id: 'All', label: 'All Inquiries', count: totalCount },
     { id: 'new', label: 'New', count: newCount },
-    { id: 'contacted', label: 'Contacted', count: contactedCount },
-    { id: 'negotiating', label: 'Qualified / Demo', count: negotiatingCount },
-    { id: 'won', label: 'Won Deals', count: wonCount },
+    { id: 'contacted', label: 'Talked', count: contactedCount },
+    { id: 'negotiating', label: 'Demo sent', count: negotiatingCount },
+    { id: 'won', label: 'Won', count: wonCount },
     { id: 'lost', label: 'Closed', count: lostCount },
   ];
 
@@ -215,6 +254,14 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-tight mt-0.5">Client Inquiries & Briefs</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowDemoGenerator(prev => !prev)}
+            className="px-4 py-2 rounded-full bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span>Demo Link Generator</span>
+          </button>
           <button
             type="button"
             onClick={() => setCleanViewOnly(prev => !prev)}
@@ -251,6 +298,59 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
           </button>
         </div>
       </div>
+
+      {/* CLIENT DEMO LINK GENERATOR (D9) */}
+      {showDemoGenerator && (
+        <div className="bg-white border border-indigo-200 rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-display font-bold text-base text-[#171A24]">Client Named Demo Link Generator</h3>
+              <p className="text-xs text-[#5B6475]">Type a client name to generate a personal preview link you can send on WhatsApp.</p>
+            </div>
+            <button type="button" onClick={() => setShowDemoGenerator(false)} className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"><X className="w-4 h-4" /></button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <input
+              type="text"
+              value={demoClientName}
+              onChange={(e) => setDemoClientName(e.target.value)}
+              placeholder="Client or Business Name (e.g. Sharma Dental)"
+              className="s3d-input px-3.5 py-2.5 font-semibold"
+            />
+            <input
+              type="text"
+              value={demoScope}
+              onChange={(e) => setDemoScope(e.target.value)}
+              placeholder="Scope (e.g. Website Demo)"
+              className="s3d-input px-3.5 py-2.5 font-semibold"
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const url = buildClientDemoUrl(demoClientName, demoScope);
+                  navigator.clipboard?.writeText(url);
+                  showToast('Named client demo link copied!', 'success');
+                }}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-[#5146D6] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" /> Copy Demo Link
+              </button>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`Namaste ${demoClientName || 'ji'}! Aapka personalised ${demoScope} link ready hai: ${buildClientDemoUrl(demoClientName, demoScope)}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <MessageSquare className="w-3.5 h-3.5" /> Share
+              </a>
+            </div>
+          </div>
+          <div className="px-3.5 py-2.5 rounded-xl bg-[#F6F7FA] border border-slate-200 font-mono text-[11px] text-[#4F46E5] break-all">
+            {buildClientDemoUrl(demoClientName, demoScope)}
+          </div>
+        </div>
+      )}
 
       {/* Zero-Glitch Sliding Soft-3D Stage Filter Pill Bar */}
       <SlidingPillTrack
@@ -414,8 +514,8 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                         · {lead.city}
                       </span>
                     )}
-                    <span className={`ml-auto px-3 py-0.5 font-semibold rounded-full text-[11px] capitalize ${getStatusBadge(lead.status)}`}>
-                      {lead.status === 'negotiating' ? 'Qualified' : lead.status}
+                    <span className={`ml-auto px-3 py-0.5 font-semibold rounded-full text-[11px] ${getStatusBadge(lead.status)}`}>
+                      {statusDisplayLabel(lead.status)}
                     </span>
                   </div>
 
@@ -423,10 +523,10 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                     <div className="flex items-center gap-1.5">
                       {lead.phone && (
                         <a
-                          href={getWhatsAppLink(lead.phone, lead.name)}
+                          href={getWhatsAppLink(lead.phone, lead.name, lead.serviceNeeded)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label="Chat on WhatsApp"
+                          aria-label="Reply in Hinglish on WhatsApp"
                           className="w-9 h-9 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 rounded-full flex items-center justify-center transition-colors"
                         >
                           <MessageSquare className="w-4 h-4" />
@@ -591,8 +691,8 @@ export default function LeadsTab({ leads, onUpdateLead, onDeleteLead }: LeadsTab
                         </span>
                       </td>
                       <td className="py-3.5 px-5">
-                        <span className={`px-3 py-1 text-[11px] font-semibold rounded-full capitalize inline-block ${getStatusBadge(lead.status)}`}>
-                          {lead.status === 'negotiating' ? 'Qualified / Demo' : lead.status}
+                        <span className={`px-3 py-1 text-[11px] font-semibold rounded-full inline-block ${getStatusBadge(lead.status)}`}>
+                          {statusDisplayLabel(lead.status)}
                         </span>
                       </td>
                       <td className="py-3.5 px-5 text-right">

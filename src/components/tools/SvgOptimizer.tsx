@@ -9,6 +9,7 @@ import { CopyButton, DownloadButton, ResetButton, ClearButton, UploadButton } fr
 import CustomCheckbox from '../ui/CustomCheckbox';
 import CustomSlider from '../ui/CustomSlider';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { SAMPLE_SVG_MARKUP } from '../../utils/sampleImagePreset';
 
 interface OptimizerOptions {
   removeComments: boolean;
@@ -349,9 +350,18 @@ export default function SvgOptimizer() {
                 data-lenis-prevent
                 className="w-full soft-input font-mono text-xs p-3.5 rounded-xl resize-y text-[#171A24] leading-relaxed"
               />
-              <p className="text-[11px] font-mono text-[#8C95A6] mt-2">
-                Accepts valid SVG markup or dropped .svg files. Scripts and unsafe attributes are stripped.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                <p className="text-[11px] font-mono text-[#8C95A6]">
+                  Accepts valid SVG markup or dropped .svg files. Scripts and unsafe attributes are stripped.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSvgInput(SAMPLE_SVG_MARKUP)}
+                  className="px-3 py-1 rounded-full bg-white hover:bg-[#EEEBFF] border border-slate-200 text-[11px] font-semibold text-[#5146D6] transition-colors cursor-pointer"
+                >
+                  Try Sample SVG
+                </button>
+              </div>
             </div>
 
             {error && (

@@ -41,9 +41,7 @@ import { Lead, JobApplication } from '../../types';
 import { getAuditHistory } from '../../utils/auditEngine/auditHistory';
 import { classifyLeads } from '../../utils/leadClassification';
 import RollingNumber from '../../components/ui/RollingNumber';
-import { getAllCatalogTools } from '../../data/toolsCatalog';
-
-const ACTUAL_TOOLS_COUNT = getAllCatalogTools().length;
+import { getVisibleToolsCount, fetchToolsStatusFromServer, getToolsConfig } from '../../utils/toolsConfig';
 
 interface DashboardTabProps {
   leads: Lead[];
@@ -111,15 +109,15 @@ export default function DashboardTab({
   }, [leads]);
 
   const hiddenLeadsCount = Math.max(0, leads.length - realLeads.length);
-  const hasRealRecords = realLeads.length > 0 || careers.length > 0 || activityLogs.length > 0;
-  const [showPreviewData, setShowPreviewData] = useState<boolean>(!hasRealRecords);
+  const [showPreviewData, setShowPreviewData] = useState<boolean>(false);
+  const [liveToolsCount, setLiveToolsCount] = useState<number>(() => getVisibleToolsCount(getToolsConfig()));
 
-  // Sync preview toggle if real records arrive
   useEffect(() => {
-    if (realLeads.length > 0 || careers.length > 0) {
-      setShowPreviewData(false);
-    }
-  }, [realLeads.length, careers.length]);
+    fetchToolsStatusFromServer().then((list) => setLiveToolsCount(getVisibleToolsCount(list)));
+    const onToolsSync = () => setLiveToolsCount(getVisibleToolsCount(getToolsConfig()));
+    window.addEventListener('samaxon_tools_status_updated', onToolsSync);
+    return () => window.removeEventListener('samaxon_tools_status_updated', onToolsSync);
+  }, []);
 
   const auditHistory = useMemo(() => getAuditHistory(), []);
 
@@ -149,13 +147,15 @@ export default function DashboardTab({
   }, [careers, cutoffMs]);
 
   const auditFixLeadsCount = useMemo(() => {
-    const fromLeads = filteredLeads.filter(
-      (l) =>
-        String((l as any).source || '').toLowerCase().includes('audit') ||
-        (l.serviceNeeded || '').toLowerCase().includes('audit')
-    ).length;
-    return Math.max(fromLeads, auditHistory.length);
-  }, [filteredLeads, auditHistory.length]);
+    const classMap = classifyLeads(leads);
+    return leads.filter((l) => {
+      const c = classMap.get(l.id);
+      if (!c || !c.isAuditTicket || c.isTest || c.isHidden) return false;
+      if (!cutoffMs) return true;
+      const ts = l.createdAt ? new Date(l.createdAt).getTime() : 0;
+      return ts >= cutoffMs;
+    }).length;
+  }, [leads, cutoffMs]);
 
   const pipelineValuation = useMemo(() => {
     let totalEst = 0;
@@ -204,24 +204,19 @@ export default function DashboardTab({
     const newL = filteredLeads.filter(
       (l) => ((l.status as string) || 'new').toLowerCase() === 'new'
     ).length;
+    const makeSpark = (count: number) =>
+      count <= 0 ? [0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, Math.max(0, count - 1), count];
+    const pipelineK = Math.round(pipelineValuation / 1000);
     return {
       totalLeads: filteredLeads.length,
       newLeads: newL,
       auditRequests: auditFixLeadsCount,
       careerApplicants: filteredCareers.length,
       pipelineInr: pipelineValuation,
-      leadSpark: [0, 1, 1, 2, 2, 3, Math.max(1, filteredLeads.length)],
-      auditSpark: [0, 1, 1, 2, 2, 2, Math.max(1, auditFixLeadsCount)],
-      careerSpark: [0, 0, 1, 1, 1, 2, Math.max(1, filteredCareers.length)],
-      pipelineSpark: [
-        15,
-        35,
-        35,
-        70,
-        85,
-        120,
-        Math.max(15, Math.round(pipelineValuation / 1000)),
-      ],
+      leadSpark: makeSpark(filteredLeads.length),
+      auditSpark: makeSpark(auditFixLeadsCount),
+      careerSpark: makeSpark(filteredCareers.length),
+      pipelineSpark: pipelineK <= 0 ? [0, 0, 0, 0, 0, 0, 0] : [0, 0, 0, 0, 0, Math.max(0, Math.round(pipelineK * 0.7)), pipelineK],
     };
   }, [
     showPreviewData,
@@ -304,32 +299,47 @@ export default function DashboardTab({
     ];
   }, [showPreviewData, filteredLeads, auditHistory.length]);
 
-  // CHART 3: Tool & Page Engagement Ranking (Interactive Pill Bar Chart)
+  // CHART 3: Tool & Diagnostic Usage (Only real tool/audit events — never generic page views or admin saves)
   const toolEngagementData = useMemo(() => {
-    const auditRuns = Math.max(auditHistory.length, showPreviewData ? 34 : 2);
-    const base = showPreviewData ? 1 : Math.max(1, activityLogs.length);
-    return [
-      { tool: 'Website Analyzer & SEO Audit', runs: auditRuns, fill: '#6355E8' },
-      { tool: 'Image Compressor & WebP Studio', runs: showPreviewData ? 26 : Math.max(1, Math.round(base * 0.7)), fill: '#4F46E5' },
-      { tool: 'JSON Formatter & Schema Validator', runs: showPreviewData ? 21 : Math.max(1, Math.round(base * 0.55)), fill: '#0EA5E9' },
-      { tool: 'QR Code & Brand Badge Studio', runs: showPreviewData ? 17 : Math.max(1, Math.round(base * 0.42)), fill: '#10B981' },
-      { tool: 'PDF Merge & Document Toolkit', runs: showPreviewData ? 14 : Math.max(1, Math.round(base * 0.35)), fill: '#F59E0B' },
-      { tool: 'Responsive Viewport Breakpoint Lab', runs: showPreviewData ? 11 : Math.max(1, Math.round(base * 0.28)), fill: '#8B5CF6' },
-    ];
-  }, [auditHistory.length, showPreviewData, activityLogs.length]);
+    if (showPreviewData && activityLogs.length === 0 && auditHistory.length === 0) {
+      return [
+        { tool: 'Website Analyzer & SEO Audit', runs: 34, fill: '#6355E8' },
+        { tool: 'Image Compressor & WebP Studio', runs: 26, fill: '#4F46E5' },
+        { tool: 'JSON Formatter & Schema Validator', runs: 21, fill: '#0EA5E9' },
+        { tool: 'QR Code & Brand Badge Studio', runs: 17, fill: '#10B981' },
+      ];
+    }
+    const counts = new Map<string, number>();
+    activityLogs.forEach((log) => {
+      const raw = `${log.entityType || ''} ${log.actionType || ''} ${log.description || ''}`;
+      if (!/\b(tool|audit|analyz|scan|compressor|resizer|converter|invoice|qr|seo_audit|speed_check)\b/i.test(raw)) {
+        return;
+      }
+      const label = String(log.entityType || log.actionType || 'Tool Run');
+      counts.set(label, (counts.get(label) || 0) + 1);
+    });
+    if (auditHistory.length > 0) {
+      counts.set('Website Analyzer & Audits', auditHistory.length);
+    }
+    const palette = ['#6355E8', '#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#8B5CF6'];
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([tool, runs], i) => ({ tool, runs, fill: palette[i % palette.length] }));
+  }, [auditHistory.length, showPreviewData, activityLogs]);
 
-  // CHART 4: Prospect Website Audit Intelligence (Radar Distribution across 6 Audit Pillars)
+  // CHART 4: Prospect Website Audit Intelligence (Real Audit Runs Only)
   const auditPillarRadarData = useMemo(() => {
     if (auditHistory.length > 0) {
       const count = auditHistory.length;
       const sum = auditHistory.reduce(
         (acc, item) => ({
-          seo: acc.seo + (item.scores?.seo || 78),
-          speed: acc.speed + (item.scores?.performance || 76),
-          aeo: acc.aeo + (item.scores?.code || 72),
-          geo: acc.geo + (item.scores?.accessibility || 74),
-          security: acc.security + (item.scores?.security || 82),
-          ux: acc.ux + (item.overallScore || 77),
+          seo: acc.seo + (item.scores?.seo || 0),
+          speed: acc.speed + (item.scores?.performance || 0),
+          aeo: acc.aeo + (item.scores?.code || 0),
+          geo: acc.geo + (item.scores?.accessibility || 0),
+          security: acc.security + (item.scores?.security || 0),
+          ux: acc.ux + (item.overallScore || 0),
         }),
         { seo: 0, speed: 0, aeo: 0, geo: 0, security: 0, ux: 0 }
       );
@@ -344,12 +354,12 @@ export default function DashboardTab({
     }
 
     return [
-      { pillar: 'Technical SEO', prospectAvg: 68, studioTarget: 96 },
-      { pillar: 'Core Speed', prospectAvg: 61, studioTarget: 95 },
-      { pillar: 'AEO Readiness', prospectAvg: 54, studioTarget: 94 },
-      { pillar: 'GEO Signals', prospectAvg: 59, studioTarget: 92 },
-      { pillar: 'Security Headers', prospectAvg: 72, studioTarget: 98 },
-      { pillar: 'Mobile UX', prospectAvg: 74, studioTarget: 96 },
+      { pillar: 'Technical SEO', prospectAvg: 0, studioTarget: 96 },
+      { pillar: 'Core Speed', prospectAvg: 0, studioTarget: 95 },
+      { pillar: 'AEO Readiness', prospectAvg: 0, studioTarget: 94 },
+      { pillar: 'GEO Signals', prospectAvg: 0, studioTarget: 92 },
+      { pillar: 'Security Headers', prospectAvg: 0, studioTarget: 98 },
+      { pillar: 'Mobile UX', prospectAvg: 0, studioTarget: 96 },
     ];
   }, [auditHistory]);
 
@@ -431,6 +441,9 @@ export default function DashboardTab({
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-tight mt-1.5">
             Pipeline Velocity, Funnel &amp; Diagnostic Intelligence
           </h2>
+          <p className="text-xs text-[#5B6475] mt-1 font-medium">
+            Summary ({timeframe === 'all' ? 'All Time' : `Last ${timeframe}`}): <strong className="text-[#171A24]">{filteredLeads.length} real inquiries</strong> · <strong className="text-[#171A24]">{auditFixLeadsCount} audit scans</strong> · <strong className="text-[#171A24]">{filteredCareers.length} applicants</strong> · <strong className="text-[#171A24]">{botVisits.length} logged crawler visits</strong>{hiddenLeadsCount > 0 ? ` (${hiddenLeadsCount} test/duplicate segregated)` : ''}.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -815,30 +828,39 @@ export default function DashboardTab({
           </div>
 
           <div className="space-y-3 my-auto">
-            {toolEngagementData.map((item) => {
-              const maxRuns = Math.max(1, ...toolEngagementData.map((t) => t.runs));
-              const pct = Math.max(14, Math.round((item.runs / maxRuns) * 100));
-              return (
-                <div key={item.tool} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 truncate pr-2">{item.tool}</span>
-                    <span className="font-mono font-bold text-indigo-600 shrink-0">
-                      {item.runs} runs
-                    </span>
+            {toolEngagementData.length === 0 ? (
+              <div className="py-8 px-4 text-center text-xs text-[#5B6475] bg-[#F6F7FA] rounded-[18px] border border-slate-200/60">
+                <p className="font-semibold text-slate-800">No tool runs recorded yet</p>
+                <p className="mt-1 text-slate-500">
+                  Real audit scans and tool usage events appear here automatically (generic admin logs are excluded).
+                </p>
+              </div>
+            ) : (
+              toolEngagementData.map((item) => {
+                const maxRuns = Math.max(1, ...toolEngagementData.map((t) => t.runs));
+                const pct = Math.max(14, Math.round((item.runs / maxRuns) * 100));
+                return (
+                  <div key={item.tool} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-slate-800 truncate pr-2">{item.tool}</span>
+                      <span className="font-mono font-bold text-indigo-600 shrink-0">
+                        {item.runs} runs
+                      </span>
+                    </div>
+                    <div className="w-full h-2.5 rounded-full bg-[#E9ECF1] p-0.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{ width: `${pct}%`, backgroundColor: item.fill }}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-[#E9ECF1] p-0.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${pct}%`, backgroundColor: item.fill }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
 
           <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">{ACTUAL_TOOLS_COUNT} Live Free Tools</span>
+            <span className="text-slate-500">{liveToolsCount} Live Free Tools</span>
             <button
               type="button"
               onClick={() => onNavigateTo('tools-updates')}
@@ -980,22 +1002,23 @@ export default function DashboardTab({
               onClick={() => onNavigateTo('leads')}
               className="px-3.5 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] text-xs font-semibold text-[#171A24] transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <span>View all ({leads.length})</span>
+              <span>View all ({realLeads.length})</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {leads.length === 0 ? (
+          {realLeads.length === 0 ? (
             <div className="py-10 px-4 text-center text-xs text-[#5B6475] bg-[#F6F7FA] rounded-[20px] border border-slate-200/60">
               <CheckCircle2 className="w-6 h-6 text-[#6355E8] mx-auto mb-2" />
               <p className="font-semibold text-slate-800">No live client inquiries recorded yet</p>
               <p className="mt-1 text-slate-500">
-                Submissions from the Contact form, Pricing tiers, and Audit Fix funnel sync here automatically via Supabase.
+                Submissions from the Contact form and Pricing tiers sync here automatically via Supabase.
+                {hiddenLeadsCount > 0 ? ` (${hiddenLeadsCount} test/duplicate or audit record${hiddenLeadsCount === 1 ? '' : 's'} segregated.)` : ''}
               </p>
             </div>
           ) : (
             <div className="space-y-2.5">
-              {leads.slice(0, 4).map((lead) => (
+              {realLeads.slice(0, 4).map((lead) => (
                 <div
                   key={lead.id}
                   onClick={() => onNavigateTo('leads')}
@@ -1033,6 +1056,11 @@ export default function DashboardTab({
                   </div>
                 </div>
               ))}
+              {hiddenLeadsCount > 0 && (
+                <p className="text-[11px] text-[#5B6475] pt-1">
+                  {hiddenLeadsCount} test, duplicate, or audit record{hiddenLeadsCount === 1 ? '' : 's'} segregated from Recent Inquiries.
+                </p>
+              )}
             </div>
           )}
         </div>

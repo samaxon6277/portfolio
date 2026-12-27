@@ -145,10 +145,10 @@ export default function SystemSettingsTab({
       });
       return;
     }
-    if (newMemberPassword.length < 6) {
+    if (newMemberPassword.length < 8) {
       showAlert({
-        title: 'Incorrect requirements',
-        message: 'Password must be at least 6 characters long to maintain premium terminal encryption.',
+        title: 'Stronger password needed',
+        message: 'Use at least 8 characters with letters and numbers to keep your admin account safe.',
         type: 'warning'
       });
       return;
@@ -214,7 +214,28 @@ export default function SystemSettingsTab({
     });
   };
 
+  const currentSessionEmail = React.useMemo(() => {
+    try {
+      const raw = localStorage.getItem('samaxon_admin_user') || localStorage.getItem('samaxon_current_admin');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return String(parsed?.email || '').toLowerCase().trim();
+      }
+    } catch {}
+    return '';
+  }, []);
+
+  const isCurrentUser = (u: AdminUser) =>
+    (currentSessionEmail && u.email.toLowerCase().trim() === currentSessionEmail) ||
+    (u.role === 'Super Admin' && adminUsers.filter((x) => x.role === 'Super Admin' && x.status === 'Active').length <= 1);
+
   const handleTeamMemberToggle = (id: string) => {
+    const target = adminUsers.find((u) => u.id === id);
+    if (!target) return;
+    if (target.status === 'Active' && isCurrentUser(target)) {
+      showToast('You cannot disable your own account or the last active Owner.', 'error');
+      return;
+    }
     onUpdateAdminUsers(adminUsers.map(u => {
       if (u.id === id) {
         const nextStatus = u.status === 'Active' ? 'Disabled' : 'Active';
@@ -225,6 +246,12 @@ export default function SystemSettingsTab({
   };
 
   const handleRoleChange = (id: string, role: any) => {
+    const target = adminUsers.find((u) => u.id === id);
+    if (!target) return;
+    if (isCurrentUser(target) && role !== 'Super Admin') {
+      showToast('You cannot demote yourself or the last active Owner.', 'error');
+      return;
+    }
     onUpdateAdminUsers(adminUsers.map(u => {
       if (u.id === id) {
         return { ...u, role };
@@ -529,8 +556,8 @@ export default function SystemSettingsTab({
           <div className="lg:col-span-6 s3d-card p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-display font-bold text-base text-[#14171F]">AI &amp; Search Crawler Telemetry</h4>
-                <p className="text-xs text-[#5B6475] mt-0.5">Verified indexing trace of Googlebot, Bingbot &amp; AI Answer Engines</p>
+                <h4 className="font-display font-bold text-base text-[#14171F]">Recorded Crawler Visits</h4>
+                <p className="text-xs text-[#5B6475] mt-0.5">Logged visits matching Googlebot, Bingbot &amp; AI crawler user-agents (best-effort log)</p>
               </div>
               <span className="px-2.5 py-1 bg-[#EEF2FF] text-[#4F46E5] rounded-full font-mono font-bold text-xs">
                 {botVisits.length} Hits
@@ -587,25 +614,35 @@ export default function SystemSettingsTab({
         <div className="space-y-5 text-left" id="subtab-team-view">
           <div className="s3d-card p-6 space-y-4">
             <div>
-              <h4 className="font-display font-bold text-base text-[#14171F]">Studio Operators &amp; Role Permissions</h4>
-              <p className="text-xs text-[#5B6475] mt-0.5">Role-Based Access Control (RBAC) for administrative operations</p>
+              <h4 className="font-display font-bold text-base text-[#14171F]">Team Members &amp; Access</h4>
+              <p className="text-xs text-[#5B6475] mt-0.5">Owner = full control · Admin = daily ops · Editor = content only · Sales = leads only · Hiring = careers only · Viewer = read only. Self-disable/demotion is locked for safety.</p>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-[#E2E6EE] text-[#5B6475] text-[11px] font-semibold text-left">
-                    <th className="py-3 px-4">Operator Name</th>
-                    <th className="py-3 px-4">Role Permission</th>
+                    <th className="py-3 px-4">Name &amp; Email</th>
+                    <th className="py-3 px-4">Access Level</th>
                     <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Last Session</th>
+                    <th className="py-3 px-4">Last Login</th>
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {adminUsers.map(user => (
+                  {adminUsers.map(user => {
+                    const lockedSelf = isCurrentUser(user);
+                    return (
                     <tr key={user.id} className="border-b border-[#E2E6EE]/60 hover:bg-[#F6F7FA]/60 transition-colors">
-                      <td className="py-3 px-4 font-bold text-[#14171F]">{user.name}</td>
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-[#14171F] flex items-center gap-1.5">
+                          <span>{user.name}</span>
+                          {lockedSelf && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-[#4F46E5] font-semibold">Protected</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[#5B6475] font-mono">{user.email}</div>
+                      </td>
                       <td className="py-3 px-4">
                         <CustomSelect 
                           value={user.role}
@@ -622,12 +659,14 @@ export default function SystemSettingsTab({
                         </span>
                       </td>
                       <td className="py-3 px-4 font-mono text-[#5B6475]">
-                        {user.lastLogin === 'Never' ? 'Never' : new Date(user.lastLogin).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                        {user.lastLogin === 'Never' ? 'Never' : new Date(user.lastLogin).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <button 
+                          disabled={lockedSelf && user.status === 'Active'}
                           onClick={() => handleTeamMemberToggle(user.id)}
-                          className={`px-3 py-1 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
+                          title={lockedSelf ? 'Cannot disable your own account or the last active Owner' : undefined}
+                          className={`px-3 py-1 text-xs font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                             user.status === 'Active' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                           }`}
                         >
@@ -635,7 +674,7 @@ export default function SystemSettingsTab({
                         </button>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                 </tbody>
               </table>
             </div>

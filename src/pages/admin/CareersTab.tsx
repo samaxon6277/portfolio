@@ -74,11 +74,25 @@ export default function CareersTab({
       cityStr.toLowerCase().includes(searchTerm.toLowerCase()) ||
       phoneStr.includes(searchTerm);
     
-    const matchesPosition = selectedPosition === 'All' || positionStr === selectedPosition;
+    const posLower = positionStr.toLowerCase();
+    const selLower = selectedPosition.toLowerCase();
+    const matchesPosition = selectedPosition === 'All' || posLower === selLower || posLower.includes(selLower) || selLower.includes(posLower);
     const matchesStatus = selectedStatus === 'All' || statusStr === selectedStatus;
 
     return matchesSearch && matchesPosition && matchesStatus;
   });
+
+  React.useEffect(() => {
+    if (activeApp && !filteredApplications.some(a => a.id === activeApp.id)) {
+      setActiveApp(null);
+    }
+  }, [filteredApplications.length, searchTerm, selectedPosition, selectedStatus]);
+
+  const isSafeExternalUrl = (url?: string) => {
+    if (!url) return false;
+    const trimmed = url.trim();
+    return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
+  };
 
   const handleUpdateStatus = (app: JobApplication, nextStatus: JobApplication['status']) => {
     onUpdateJobApplication({
@@ -326,7 +340,9 @@ export default function CareersTab({
                       <span>·</span>
                       <span className="tabular-nums">Age: <strong className="text-[#171A24]">{app.age}</strong></span>
                       <span>·</span>
-                      <span className="tabular-nums">{new Date(app.created_at || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                      <span className="tabular-nums">
+                        {new Date(app.created_at || Date.now()).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -350,7 +366,7 @@ export default function CareersTab({
                           <Mail className="w-3.5 h-3.5" />
                         </a>
                       )}
-                      {app.resume_url && (
+                      {isSafeExternalUrl(app.resume_url) && (
                         <a
                           href={app.resume_url}
                           target="_blank"

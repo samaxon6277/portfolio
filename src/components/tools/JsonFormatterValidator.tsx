@@ -703,36 +703,36 @@ export default function JsonFormatterValidator() {
         <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Developer Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
-            to="/tools/api-request-builder"
+            to="/tools/website-launch-readiness"
             className="p-3 soft-card-elevated transition-all group"
           >
             <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
-              <span>API Request Builder</span>
+              <span>Launch Readiness Checklist</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-[#5C6475] mt-1">Build and execute HTTP REST requests with custom JSON headers.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Work through pre-launch checks and auto-inspect a live web page.</p>
           </Link>
 
           <Link
-            to="/tools/url-encoder-decoder"
+            to="/tools/utm-campaign-url-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
             <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
-              <span>URL Encoder & Decoder</span>
+              <span>UTM Campaign URL Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-[#5C6475] mt-1">Encode URI components and query strings safely.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Build clean tracking links with standard GA4 query parameters.</p>
           </Link>
 
           <Link
-            to="/tools/text-diff-checker"
+            to="/tools/password-generator"
             className="p-3 soft-card-elevated transition-all group"
           >
             <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
-              <span>Text Diff Checker</span>
+              <span>Password Generator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-[#5C6475] mt-1">Compare two JSON payloads side-by-side to highlight changes.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Generate strong random keys and passwords directly in your browser.</p>
           </Link>
         </div>
       </div>

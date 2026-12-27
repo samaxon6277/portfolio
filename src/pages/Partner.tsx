@@ -197,7 +197,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
     >
       <SEO
         title="Partner & Referral Program — Earn 15% to 20% Commission | SamaXon Digital Solutions"
-        description="Join the SamaXon Partner Program. Refer businesses needing custom websites, mobile apps, or AI automations and earn 15%–20% direct payout within 48 hours of deal closure."
+        description="Join the SamaXon Partner Program. Refer businesses needing custom websites, mobile apps, or AI automations and earn 15%–20% direct payout within 48 hours of the referred client clearing their kickoff or milestone invoice."
         canonicalPath="/partner"
       />
 

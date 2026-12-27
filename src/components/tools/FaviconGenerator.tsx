@@ -8,6 +8,7 @@ import { CopyButton, DownloadButton, UploadButton } from './common/ToolActions';
 import CustomColorPicker from '../ui/CustomColorPicker';
 import CustomSlider from '../ui/CustomSlider';
 import { useCustomUi } from '../../context/CustomUiContext';
+import { createSamplePngFile } from '../../utils/sampleImagePreset';
 
 type FitMode = 'contain' | 'cover' | 'stretch';
 
@@ -342,7 +343,19 @@ export default function FaviconGenerator() {
               <Sliders className="w-4 h-4 text-[#6355E8]" />
               Icon Source & Settings
             </h3>
-            <UploadButton onFileSelect={handleFileUpload} accept="image/*" label="Upload Artwork" />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  const sample = await createSamplePngFile('sample-logo.png');
+                  handleFileUpload(sample);
+                }}
+                className="px-3 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 text-[11px] font-semibold text-[#5146D6] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Sample
+              </button>
+              <UploadButton onFileSelect={handleFileUpload} accept="image/*" label="Upload Artwork" />
+            </div>
           </div>
 
           <div className="space-y-4">

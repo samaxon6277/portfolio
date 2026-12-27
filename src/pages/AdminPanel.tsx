@@ -20,6 +20,7 @@ import {
 import { useCustomUi } from '../context/CustomUiContext';
 import { logger } from '../utils/logger';
 import { SITE_CONFIG } from '../config/siteConfig';
+import { DEFAULT_LEGAL_PAGES } from '../data/defaultLegalPages';
 import CustomTooltip from '../components/ui/CustomTooltip';
 import { SkeletonAdminDashboard } from '../components/ui/CustomLoadingState';
 import SEO from '../components/SEO';
@@ -118,7 +119,20 @@ export default function AdminPanel() {
   
   const [, setCareers] = useState<CareerApplication[]>([]);
   const [pageSections, setPageSections] = useState<any[]>([]);
-  const [legalPages, setLegalPages] = useState<any>({});
+  const [legalPages, setLegalPages] = useState<any>(() => {
+    try {
+      const saved = localStorage.getItem('samaxon_legal_pages_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          privacy: { ...DEFAULT_LEGAL_PAGES.privacy, ...(parsed?.privacy || {}), content: parsed?.privacy?.content?.trim() ? parsed.privacy.content : DEFAULT_LEGAL_PAGES.privacy.content },
+          terms: { ...DEFAULT_LEGAL_PAGES.terms, ...(parsed?.terms || {}), content: parsed?.terms?.content?.trim() ? parsed.terms.content : DEFAULT_LEGAL_PAGES.terms.content },
+          refund: { ...DEFAULT_LEGAL_PAGES.refund, ...(parsed?.refund || {}), content: parsed?.refund?.content?.trim() ? parsed.refund.content : DEFAULT_LEGAL_PAGES.refund.content },
+        };
+      }
+    } catch {}
+    return DEFAULT_LEGAL_PAGES;
+  });
   const [websiteSettings, setWebsiteSettings] = useState<any>(() => {
     try {
       const stored = localStorage.getItem('samaxon_website_settings');
@@ -182,7 +196,12 @@ export default function AdminPanel() {
       ]);
 
       setPortfolioProjects(dynamicProjects || []);
-      setServices(dynamicServices || []);
+      setServices(
+        (dynamicServices || []).map((srv) => ({
+          ...srv,
+          title: (srv.title || '').replace(/\bGraphic Designing\b/gi, 'Graphic Design').trim(),
+        }))
+      );
       setLeads(dynamicLeads || []);
       setJobApplications(dynamicJobApps || []);
       setTestimonials(dynamicTestimonials || []);
@@ -253,6 +272,21 @@ export default function AdminPanel() {
         const remoteWs = await fetchWebsiteSettingsFromSupabase();
         if (remoteWs) {
           setWebsiteSettings((prev: any) => ({ ...prev, ...remoteWs }));
+        }
+      } catch {}
+
+      try {
+        const lpResp = await fetch('/api/site-config/legal_pages', { cache: 'no-store' });
+        const lpJson = await lpResp.json().catch(() => null);
+        if (lpJson?.data && typeof lpJson.data === 'object') {
+          const remote = lpJson.data;
+          const merged = {
+            privacy: { ...DEFAULT_LEGAL_PAGES.privacy, ...(remote.privacy || {}), content: remote.privacy?.content?.trim() ? remote.privacy.content : DEFAULT_LEGAL_PAGES.privacy.content },
+            terms: { ...DEFAULT_LEGAL_PAGES.terms, ...(remote.terms || {}), content: remote.terms?.content?.trim() ? remote.terms.content : DEFAULT_LEGAL_PAGES.terms.content },
+            refund: { ...DEFAULT_LEGAL_PAGES.refund, ...(remote.refund || {}), content: remote.refund?.content?.trim() ? remote.refund.content : DEFAULT_LEGAL_PAGES.refund.content },
+          };
+          setLegalPages(merged);
+          try { localStorage.setItem('samaxon_legal_pages_v1', JSON.stringify(merged)); } catch {}
         }
       } catch {}
 
@@ -638,8 +672,23 @@ export default function AdminPanel() {
     }
   };
 
-  const handleUpdateLegalPages = (nextPages: any) => {
+  const handleUpdateLegalPages = async (nextPages: any) => {
     setLegalPages(nextPages);
+    try {
+      localStorage.setItem('samaxon_legal_pages_v1', JSON.stringify(nextPages));
+    } catch {}
+    try {
+      const { getAdminAuthHeaders } = await import('../utils/supabaseSiteConfig');
+      const headers = await getAdminAuthHeaders();
+      const resp = await fetch('/api/site-config/legal_pages', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(nextPages),
+      });
+      if (!resp.ok) {
+        showToast('Saved locally, but could not sync legal policy to Supabase.', 'info');
+      }
+    } catch {}
   };
 
   const handleUpdateMedia = (nextMedia: MediaAsset[]) => {

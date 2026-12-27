@@ -3,7 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   FileText, ShieldCheck, Layers, ArrowRight, CheckCircle2, 
-  HelpCircle, ChevronDown, DollarSign, AlertTriangle, Check, 
+  HelpCircle, ChevronDown, IndianRupee, AlertTriangle, Check, 
   Clock, Zap, Compass, Code, Smartphone, ExternalLink, Sparkles
 } from 'lucide-react';
 import SEO from '../components/SEO';
@@ -52,7 +52,7 @@ export default function Guides() {
         {/* Guide Selector Tabs */}
         <div className="flex flex-wrap items-center gap-2 pt-2">
           {[
-            { id: 'cost', label: 'Website Cost Guide (2026)', icon: DollarSign },
+            { id: 'cost', label: 'Website Cost Guide (2026)', icon: IndianRupee },
             { id: 'contract', label: 'Contract Checklist (12 Clauses)', icon: ShieldCheck },
             { id: 'tech', label: 'Webflow vs Next.js / Flutter', icon: Layers },
           ].map((tab) => {
@@ -487,7 +487,7 @@ export default function Guides() {
                 What Belongs in a Website Development Contract (Buyer's Checklist)
               </h2>
               <p className="text-base sm:text-lg text-[#52493E] mt-4 max-w-3xl leading-relaxed">
-                We have inherited dozens of projects from other agencies. Almost every single dispute stemmed from a few missing clauses — or at the total absence of them. Here are the twelve clauses worth getting right before you sign any contract or wire a single rupee.
+                Most website project disputes stem from a few missing clauses — or from having no written scope at all. Here are the twelve clauses worth confirming clearly before you sign any contract or pay a kickoff milestone.
               </p>
             </div>
 

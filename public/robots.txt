@@ -8,21 +8,25 @@ Allow: /
 User-agent: GPTBot
 Disallow: /admin
 Disallow: /control
+Disallow: /service-portal
 Allow: /
 
 User-agent: ClaudeBot
 Disallow: /admin
 Disallow: /control
+Disallow: /service-portal
 Allow: /
 
 User-agent: PerplexityBot
 Disallow: /admin
 Disallow: /control
+Disallow: /service-portal
 Allow: /
 
 User-agent: Google-Extended
 Disallow: /admin
 Disallow: /control
+Disallow: /service-portal
 Allow: /
 
 Sitemap: https://samaxon.site/sitemap.xml

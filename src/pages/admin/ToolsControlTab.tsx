@@ -23,6 +23,13 @@ import {
 import CustomSwitch from '../../components/ui/CustomSwitch';
 import { CustomTooltip } from '../../components/ui/CustomTooltip';
 import SlidingPillTrack from '../../components/ui/SlidingPillTrack';
+import {
+  DEFAULT_TOOLS_COPY,
+  fetchToolsCopyFromServer,
+  getLocalToolsCopy,
+  saveToolsCopyToServer,
+  ToolsCopyConfig,
+} from '../../utils/toolsCopyConfig';
 
 export default function ToolsControlTab() {
   const [tools, setTools] = useState<ToolItemConfig[]>(() => getToolsConfig());
@@ -30,9 +37,13 @@ export default function ToolsControlTab() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'disabled'>('all');
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [undoBulkSnapshot, setUndoBulkSnapshot] = useState<{ id: string; enabled: boolean }[] | null>(null);
+  const [toolCopy, setToolCopy] = useState<ToolsCopyConfig>(() => getLocalToolsCopy());
+  const [savingCopy, setSavingCopy] = useState(false);
 
   useEffect(() => {
     fetchToolsStatusFromServer().then((list) => setTools(list));
+    fetchToolsCopyFromServer().then((cfg) => setToolCopy(cfg));
     const syncTools = () => setTools(getToolsConfig());
     window.addEventListener('samaxon_tools_status_updated', syncTools);
     return () => window.removeEventListener('samaxon_tools_status_updated', syncTools);
@@ -83,16 +94,31 @@ export default function ToolsControlTab() {
 
   const handleBulkToggle = async (targetEnabled: boolean, onlyFiltered = false) => {
     const list = onlyFiltered ? filteredTools : tools;
+    if (list.length === 0) return;
+    const prevSnapshot = list.map((t) => ({ id: t.id, enabled: t.enabled }));
     const res = await saveBulkToolStatus(
       list.map((t) => t.id),
       targetEnabled
     );
     setTools(res.tools);
+    setUndoBulkSnapshot(prevSnapshot);
     showNotice(
       res.savedToServer
         ? `${targetEnabled ? 'Enabled' : 'Disabled'} ${list.length} tools`
         : res.error || 'Could not sync bulk change to server.'
     );
+  };
+
+  const handleUndoBulkToggle = async () => {
+    if (!undoBulkSnapshot || undoBulkSnapshot.length === 0) return;
+    const toEnable = undoBulkSnapshot.filter((s) => s.enabled).map((s) => s.id);
+    const toDisable = undoBulkSnapshot.filter((s) => !s.enabled).map((s) => s.id);
+    if (toEnable.length > 0) await saveBulkToolStatus(toEnable, true);
+    if (toDisable.length > 0) await saveBulkToolStatus(toDisable, false);
+    const refreshed = await fetchToolsStatusFromServer();
+    setTools(refreshed);
+    setUndoBulkSnapshot(null);
+    showNotice('Undid previous bulk tool change.');
   };
 
   const handleResetAll = async () => {
@@ -191,31 +217,43 @@ export default function ToolsControlTab() {
             inactiveButtonClassName="text-[#4A5264] hover:text-[#14171F]"
           />
 
-          {/* Bulk Controls */}
+          {/* Bulk Controls — disabled at zero, show exact count, Undo available */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              disabled={filteredTools.length === 0}
               onClick={() => handleBulkToggle(true, true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#10B981]/25 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] disabled:opacity-40 text-[#059669] border border-[#10B981]/25 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Enable Shown</span>
+              <span>Enable ({filteredTools.length})</span>
             </button>
             <button
               type="button"
+              disabled={filteredTools.length === 0}
               onClick={() => handleBulkToggle(false, true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#DC2626] border border-[#EF4444]/25 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF2F2] hover:bg-[#FEE2E2] disabled:opacity-40 text-[#DC2626] border border-[#EF4444]/25 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer"
             >
               <XCircle className="w-3.5 h-3.5" />
-              <span>Disable Shown</span>
+              <span>Disable ({filteredTools.length})</span>
             </button>
+            {undoBulkSnapshot && (
+              <button
+                type="button"
+                onClick={handleUndoBulkToggle}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold uppercase tracking-wider cursor-pointer"
+              >
+                <RefreshCcw className="w-3.5 h-3.5" />
+                <span>Undo</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={handleResetAll}
               className="s3d-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               <RefreshCcw className="w-3.5 h-3.5" />
-              <span>Restore All</span>
+              <span>Restore Defaults</span>
             </button>
           </div>
         </div>
@@ -359,6 +397,109 @@ export default function ToolsControlTab() {
           })}
         </div>
       )}
+
+      {/* Editable Tool Copy Controls (D4 — Single Source via /api/site-config/tools_copy) */}
+      <div className="s3d-card p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EE] pb-3">
+          <div>
+            <h3 className="text-sm font-display font-bold text-[#14171F]">
+              Editable Tool Copy (ROI Calculator &amp; Launch Readiness)
+            </h3>
+            <p className="text-xs text-[#5B6475] mt-0.5">
+              Saved directly in existing site settings (no schema changes). Updates apply live to both tools.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToolCopy(DEFAULT_TOOLS_COPY)}
+            className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold cursor-pointer"
+          >
+            Reset Defaults
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label className="font-semibold text-[#4A5264] block mb-1">ROI Label (≤15%)</label>
+            <input
+              type="text"
+              value={toolCopy.roiConservativeLabel}
+              onChange={(e) => setToolCopy({ ...toolCopy, roiConservativeLabel: e.target.value })}
+              className="s3d-input w-full px-3 py-2"
+            />
+          </div>
+          <div>
+            <label className="font-semibold text-[#4A5264] block mb-1">ROI Label (16–40%)</label>
+            <input
+              type="text"
+              value={toolCopy.roiModerateLabel}
+              onChange={(e) => setToolCopy({ ...toolCopy, roiModerateLabel: e.target.value })}
+              className="s3d-input w-full px-3 py-2"
+            />
+          </div>
+          <div>
+            <label className="font-semibold text-[#4A5264] block mb-1">ROI Label (41–100%)</label>
+            <input
+              type="text"
+              value={toolCopy.roiOptimisticLabel}
+              onChange={(e) => setToolCopy({ ...toolCopy, roiOptimisticLabel: e.target.value })}
+              className="s3d-input w-full px-3 py-2"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label className="font-semibold text-[#4A5264] block mb-1">ROI Helper Line</label>
+            <textarea
+              rows={2}
+              value={toolCopy.roiContextLine}
+              onChange={(e) => setToolCopy({ ...toolCopy, roiContextLine: e.target.value })}
+              className="s3d-input w-full px-3 py-2"
+            />
+          </div>
+          <div>
+            <label className="font-semibold text-[#4A5264] block mb-1">ROI Estimate Note</label>
+            <textarea
+              rows={2}
+              value={toolCopy.roiDisclaimerNote}
+              onChange={(e) => setToolCopy({ ...toolCopy, roiDisclaimerNote: e.target.value })}
+              className="s3d-input w-full px-3 py-2"
+            />
+          </div>
+        </div>
+
+        <div className="text-xs">
+          <label className="font-semibold text-[#4A5264] block mb-1">Launch Readiness Intro Line</label>
+          <input
+            type="text"
+            value={toolCopy.launchReadinessIntro}
+            onChange={(e) => setToolCopy({ ...toolCopy, launchReadinessIntro: e.target.value })}
+            className="s3d-input w-full px-3 py-2"
+          />
+        </div>
+
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            disabled={savingCopy}
+            onClick={async () => {
+              setSavingCopy(true);
+              const res = await saveToolsCopyToServer(toolCopy);
+              setToolCopy(res.config);
+              setSavingCopy(false);
+              showNotice(
+                res.savedToServer
+                  ? 'Tool copy saved to Supabase and synced live!'
+                  : res.error || 'Saved locally, but could not sync to the server.'
+              );
+            }}
+            className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer disabled:opacity-50"
+          >
+            {savingCopy ? 'Saving...' : 'Save Tool Copy'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

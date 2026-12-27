@@ -1208,14 +1208,14 @@ export default function UtmCampaignUrlBuilder() {
           </Link>
 
           <Link
-            to="/tools/canonical-url-validator"
+            to="/tools/website-seo-audit"
             className="p-3.5 soft-card-elevated transition-all group"
           >
             <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
-              <span>Canonical URL Validator</span>
+              <span>Website SEO Audit</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
-            <p className="text-[11px] text-[#5C6475] mt-1">Verify tracking query parameters do not dilute canonical SEO ranking.</p>
+            <p className="text-[11px] text-[#5C6475] mt-1">Check titles, meta tags, headings, and canonical setup on a live page.</p>
           </Link>
 
           <Link

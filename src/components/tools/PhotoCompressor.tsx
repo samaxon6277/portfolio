@@ -8,6 +8,7 @@ import JSZip from 'jszip';
 import CustomSelect from '../CustomSelect';
 import CustomSlider from '../ui/CustomSlider';
 import CustomDropzone from '../ui/CustomDropzone';
+import { createSamplePngFile } from '../../utils/sampleImagePreset';
 
 interface CompressedImageItem {
   id: string;
@@ -392,6 +393,19 @@ export default function PhotoCompressor() {
             label="Drop your photos here or click to browse"
             sublabel="Supports JPG, PNG, WebP, and AVIF. Max 25 MB per file (recommended under 25 MB per batch)."
           />
+
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={async () => {
+                const sample = await createSamplePngFile('sample-photo.png');
+                handleFiles([sample]);
+              }}
+              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#6355E8]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
+            >
+              Try Sample Image
+            </button>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E7F8F0] border border-[#10B981]/20 text-[#0F9F6E] text-[10px] font-mono font-bold uppercase rounded-full">

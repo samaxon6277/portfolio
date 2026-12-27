@@ -19,6 +19,12 @@ import {
   KeyRound,
   LayoutTemplate,
   Navigation,
+  Sparkles,
+  History,
+  Maximize2,
+  X,
+  Check,
+  Eye,
 } from 'lucide-react';
 import {
   BrandNavbarConfig,
@@ -39,6 +45,110 @@ import {
 } from '../../utils/brandNavbarConfig';
 import CustomDropzone from '../ui/CustomDropzone';
 import CustomSlider from '../ui/CustomSlider';
+import { useCustomUi } from '../../context/CustomUiContext';
+
+const PREVIOUS_LOGO_KEY = 'samaxon_previous_brand_logo_snapshot_v1';
+
+async function removeWhiteBackgroundFromImage(
+  srcUrl: string,
+  tolerance = 36
+): Promise<{ blob: Blob; dataUrl: string }> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.crossOrigin = 'anonymous';
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Could not load logo image for background removal.'));
+    el.src = srcUrl;
+  });
+
+  const w = Math.min(1024, Math.max(1, img.naturalWidth || img.width || 512));
+  const h = Math.min(1024, Math.max(1, img.naturalHeight || img.height || 512));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Browser canvas is unavailable.');
+
+  ctx.drawImage(img, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+
+  // Sample corner pixels to detect light/white backdrop reliably
+  const corners = [
+    0,
+    (w - 1) * 4,
+    (h - 1) * w * 4,
+    ((h - 1) * w + (w - 1)) * 4,
+  ];
+  let rBg = 255;
+  let gBg = 255;
+  let bBg = 255;
+  let sampled = 0;
+  corners.forEach((idx) => {
+    if (data[idx + 3] > 200) {
+      rBg += data[idx];
+      gBg += data[idx + 1];
+      bBg += data[idx + 2];
+      sampled++;
+    }
+  });
+  if (sampled > 0) {
+    rBg = Math.round((rBg - 255) / sampled);
+    gBg = Math.round((gBg - 255) / sampled);
+    bBg = Math.round((bBg - 255) / sampled);
+  }
+
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a === 0) continue;
+    const dr = data[i] - rBg;
+    const dg = data[i + 1] - gBg;
+    const db = data[i + 2] - bBg;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    const isNearWhite = data[i] > 230 && data[i + 1] > 230 && data[i + 2] > 230;
+    if (dist <= tolerance || (isNearWhite && tolerance >= 24)) {
+      data[i + 3] = 0;
+    } else if (dist < tolerance + 22) {
+      const feather = (dist - tolerance) / 22;
+      data[i + 3] = Math.round(a * Math.max(0, Math.min(1, feather)));
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
+  });
+  return { blob, dataUrl };
+}
+
+async function computeAutoFitForLogo(file: File): Promise<{
+  suggestedZoom: number;
+  suggestedPadding: number;
+  naturalWidth: number;
+  naturalHeight: number;
+}> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    const natW = img.naturalWidth || 1;
+    const natH = img.naturalHeight || 1;
+    const aspect = natW / natH;
+    // Wide wordmarks stay unclipped around 1.0x with small padding; tall/tight icons fit slightly smaller
+    const suggestedZoom = aspect > 2.2 ? 0.95 : aspect < 0.7 ? 0.92 : 1.0;
+    const suggestedPadding = aspect > 2.2 ? 2 : 3;
+    return { suggestedZoom, suggestedPadding, naturalWidth: natW, naturalHeight: natH };
+  } catch {
+    return { suggestedZoom: 1, suggestedPadding: 2, naturalWidth: 0, naturalHeight: 0 };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
 
 interface NavbarStudioProps {
   showToast: (message: string, type?: 'success' | 'error') => void;
@@ -117,19 +227,55 @@ const CHECKERBOARD_STYLE: React.CSSProperties = {
 const LOUPE_SCALE = 2.4;
 
 export default function NavbarStudio({ showToast }: NavbarStudioProps) {
+  const { showConfirm } = useCustomUi();
   const [config, setConfig] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
   const [savedSnapshot, setSavedSnapshot] = useState<BrandNavbarConfig>(() => getBrandNavbarConfig());
+  const [previousLogoSnapshot, setPreviousLogoSnapshot] = useState<BrandNavbarConfig | null>(() => {
+    try {
+      const raw = localStorage.getItem(PREVIOUS_LOGO_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const [activePlacement, setActivePlacement] = useState<LogoPlacementKey>('navbar');
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingRemote, setIsLoadingRemote] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
+  const [isResizingLogo, setIsResizingLogo] = useState(false);
+  const [showPreSaveModal, setShowPreSaveModal] = useState(false);
+  const [bgRemoveState, setBgRemoveState] = useState<{
+    open: boolean;
+    processing: boolean;
+    tolerance: number;
+    beforeUrl: string;
+    afterUrl: string;
+    afterBlob: Blob | null;
+    error: string | null;
+  }>({
+    open: false,
+    processing: false,
+    tolerance: 36,
+    beforeUrl: '',
+    afterUrl: '',
+    afterBlob: null,
+    error: null,
+  });
   const dragStartRef = useRef<{ x: number; y: number; origX: number; origY: number; key: StandardPlacementKey }>({
     x: 0,
     y: 0,
     origX: 0,
     origY: 0,
     key: 'navbar',
+  });
+  const resizeStartRef = useRef<{ x: number; y: number; origSize: number; key: StandardPlacementKey; min: number; max: number }>({
+    x: 0,
+    y: 0,
+    origSize: 40,
+    key: 'navbar',
+    min: 28,
+    max: 56,
   });
 
   useEffect(() => {
@@ -269,6 +415,135 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
     }
   };
 
+  const handleResizePointerDown = (e: React.PointerEvent, key: StandardPlacementKey) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const p = getResolvedPlacement(config, key);
+    const range = PLACEMENT_META[key].sizeRange || [28, 64];
+    setActivePlacement(key);
+    setIsResizingLogo(true);
+    resizeStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      origSize: p.sizePx,
+      key,
+      min: range[0],
+      max: range[1],
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const handleResizePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isResizingLogo) return;
+      const delta = Math.round(((e.clientX - resizeStartRef.current.x) + (e.clientY - resizeStartRef.current.y)) * 0.45);
+      const nextSize = Math.max(
+        resizeStartRef.current.min,
+        Math.min(resizeStartRef.current.max, resizeStartRef.current.origSize + delta)
+      );
+      updateStandardPlacement(resizeStartRef.current.key, { sizePx: nextSize });
+    },
+    [isResizingLogo, updateStandardPlacement]
+  );
+
+  const handleResizePointerUp = (e: React.PointerEvent) => {
+    if (!isResizingLogo) return;
+    setIsResizingLogo(false);
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const rememberPreviousLogo = (snapshot: BrandNavbarConfig) => {
+    setPreviousLogoSnapshot(snapshot);
+    try {
+      localStorage.setItem(PREVIOUS_LOGO_KEY, JSON.stringify(snapshot));
+    } catch {
+      // ignore storage limits
+    }
+  };
+
+  const handleRestorePreviousLogo = () => {
+    if (!previousLogoSnapshot) {
+      showToast('No previous logo snapshot saved yet.', 'error');
+      return;
+    }
+    showConfirm({
+      title: 'Restore previous logo?',
+      message: 'This puts your previous uploaded logo and all its size/position settings back into the studio preview. Click Save & Publish Live to push it live.',
+      confirmText: 'Restore Previous Logo',
+      onConfirm: () => {
+        setConfig(previousLogoSnapshot);
+        showToast('Previous logo restored in preview. Review and click Save & Publish Live.');
+      },
+    });
+  };
+
+  const handleOpenBgRemover = async (overrideTolerance?: number) => {
+    const tol = overrideTolerance ?? bgRemoveState.tolerance;
+    const source = config.logoUrl && config.logoUrl.trim().length > 4 ? config.logoUrl : DEFAULT_BRAND_LOGO_URL;
+    setBgRemoveState((prev) => ({
+      ...prev,
+      open: true,
+      processing: true,
+      tolerance: tol,
+      beforeUrl: source,
+      error: null,
+    }));
+    try {
+      const { blob, dataUrl } = await removeWhiteBackgroundFromImage(source, tol);
+      setBgRemoveState((prev) => ({
+        ...prev,
+        processing: false,
+        afterUrl: dataUrl,
+        afterBlob: blob,
+        error: null,
+      }));
+    } catch (err: any) {
+      setBgRemoveState((prev) => ({
+        ...prev,
+        processing: false,
+        error: err?.message || 'Could not remove background from this image. Try uploading a PNG file.',
+      }));
+    }
+  };
+
+  const handleApplyRemovedBg = async () => {
+    if (!bgRemoveState.afterBlob) return;
+    setBgRemoveState((prev) => ({ ...prev, processing: true }));
+    try {
+      const file = new File([bgRemoveState.afterBlob], `logo-transparent-${Date.now()}.png`, {
+        type: 'image/png',
+      });
+      const upload = await uploadBrandLogoToStorage(file);
+      if (!upload.success || !upload.publicUrl) {
+        setBgRemoveState((prev) => ({
+          ...prev,
+          processing: false,
+          error: upload.errorMessage || 'Could not upload transparent logo to storage.',
+        }));
+        return;
+      }
+      rememberPreviousLogo(config);
+      setConfig((prev) => ({
+        ...prev,
+        logoUrl: upload.publicUrl!,
+        useSoft3DOrb: false,
+        showSoft3DBackground: false,
+      }));
+      setBgRemoveState((prev) => ({ ...prev, open: false, processing: false }));
+      showToast('Transparent background logo ready! Click Save & Publish Live to apply everywhere.');
+    } catch (err: any) {
+      setBgRemoveState((prev) => ({
+        ...prev,
+        processing: false,
+        error: err?.message || 'Failed uploading transparent logo.',
+      }));
+    }
+  };
+
   const handleLogoFileSelect = async (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
       showToast('Logo image must be under 2MB for instant navbar rendering.', 'error');
@@ -276,6 +551,7 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
     }
     setIsSaving(true);
     try {
+      const autoFit = await computeAutoFitForLogo(file);
       const upload = await uploadBrandLogoToStorage(file);
       if (!upload.success || !upload.publicUrl) {
         showToast(
@@ -284,27 +560,61 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
         );
         return;
       }
+      rememberPreviousLogo(config);
       setConfig((prev) => ({
         ...prev,
         logoUrl: upload.publicUrl!,
         offsetX: 0,
         offsetY: 0,
-        logoZoom: 1,
-        logoScale: 1,
+        logoZoom: autoFit.suggestedZoom,
+        logoScale: autoFit.suggestedZoom,
         placements: {
-          navbar: { ...getResolvedPlacement(prev, 'navbar'), offsetX: 0, offsetY: 0, zoom: 1 },
-          footer: { ...getResolvedPlacement(prev, 'footer'), offsetX: 0, offsetY: 0, zoom: 1 },
-          adminSidebar: {
-            ...getResolvedPlacement(prev, 'adminSidebar'),
+          navbar: {
+            ...getResolvedPlacement(prev, 'navbar'),
+            sizePx: 40,
             offsetX: 0,
             offsetY: 0,
-            zoom: 1,
+            zoom: autoFit.suggestedZoom,
+            paddingPx: autoFit.suggestedPadding,
+            bgEnabled: false,
           },
-          signIn: { ...getResolvedPlacement(prev, 'signIn'), offsetX: 0, offsetY: 0, zoom: 1 },
-          favicon: { ...getResolvedFaviconPlacement(prev), zoom: 1 },
+          footer: {
+            ...getResolvedPlacement(prev, 'footer'),
+            sizePx: 44,
+            offsetX: 0,
+            offsetY: 0,
+            zoom: autoFit.suggestedZoom,
+            paddingPx: autoFit.suggestedPadding,
+            bgEnabled: false,
+          },
+          adminSidebar: {
+            ...getResolvedPlacement(prev, 'adminSidebar'),
+            sizePx: 40,
+            offsetX: 0,
+            offsetY: 0,
+            zoom: autoFit.suggestedZoom,
+            paddingPx: autoFit.suggestedPadding,
+            bgEnabled: false,
+          },
+          signIn: {
+            ...getResolvedPlacement(prev, 'signIn'),
+            sizePx: 76,
+            offsetX: 0,
+            offsetY: 0,
+            zoom: autoFit.suggestedZoom,
+            paddingPx: Math.max(2, autoFit.suggestedPadding),
+            bgEnabled: false,
+          },
+          favicon: {
+            ...getResolvedFaviconPlacement(prev),
+            zoom: autoFit.suggestedZoom,
+            paddingPx: 4,
+          },
         },
       }));
-      showToast('Logo uploaded to Supabase Storage. Click "Save & Publish Live" to apply everywhere.');
+      showToast(
+        `Logo uploaded & auto-fitted (${autoFit.naturalWidth}×${autoFit.naturalHeight} → safe edges). Review Desktop & Mobile preview, then Save.`
+      );
     } catch (err: any) {
       showToast(err?.message || 'Logo upload failed.', 'error');
     } finally {
@@ -313,13 +623,21 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
   };
 
   const handleResetCurrentPlacement = () => {
-    if (activePlacement === 'favicon') {
-      updateFaviconPlacement({ ...DEFAULT_PLACEMENT_CONFIGS.favicon });
-      showToast('Favicon settings reset to default.');
-      return;
-    }
-    updateStandardPlacement(activePlacement, { ...DEFAULT_PLACEMENT_CONFIGS[activePlacement] });
-    showToast(`${PLACEMENT_META[activePlacement].shortLabel} logo settings reset to default.`);
+    const scopeName = PLACEMENT_META[activePlacement].shortLabel;
+    showConfirm({
+      title: `Reset ${scopeName} settings only?`,
+      message: `This resets ONLY "${scopeName}" (size, zoom, nudge, padding, corners, and backdrop) back to SamaXon defaults. Other placements (like ${activePlacement === 'navbar' ? 'Footer, Sidebar, Sign-In, Favicon' : 'Navbar and others'}) and your uploaded logo file stay untouched.`,
+      confirmText: `Reset ${scopeName}`,
+      onConfirm: () => {
+        if (activePlacement === 'favicon') {
+          updateFaviconPlacement({ ...DEFAULT_PLACEMENT_CONFIGS.favicon });
+          showToast('Favicon settings reset to default.');
+          return;
+        }
+        updateStandardPlacement(activePlacement, { ...DEFAULT_PLACEMENT_CONFIGS[activePlacement] });
+        showToast(`${scopeName} logo settings reset to default.`);
+      },
+    });
   };
 
   const handleCenterCurrentOffsets = () => {
@@ -382,24 +700,32 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
   };
 
   const handleRestoreOfficialLogo = () => {
-    setConfig((prev) => ({
-      ...prev,
-      logoUrl: DEFAULT_BRAND_LOGO_URL,
-      useSoft3DOrb: false,
-      showSoft3DBackground: false,
-      logoZoom: 1,
-      logoScale: 1,
-      offsetX: 0,
-      offsetY: 0,
-      placements: {
-        navbar: { ...DEFAULT_PLACEMENT_CONFIGS.navbar },
-        footer: { ...DEFAULT_PLACEMENT_CONFIGS.footer },
-        adminSidebar: { ...DEFAULT_PLACEMENT_CONFIGS.adminSidebar },
-        signIn: { ...DEFAULT_PLACEMENT_CONFIGS.signIn },
-        favicon: { ...DEFAULT_PLACEMENT_CONFIGS.favicon },
+    showConfirm({
+      title: 'Restore official SamaXon logo?',
+      message: 'This switches ALL 5 placements (Navbar, Footer, Admin Sidebar, Sign-In, Favicon) back to the default SamaXon logo. Your current logo is saved so you can restore it anytime.',
+      confirmText: 'Restore Official',
+      onConfirm: () => {
+        rememberPreviousLogo(config);
+        setConfig((prev) => ({
+          ...prev,
+          logoUrl: DEFAULT_BRAND_LOGO_URL,
+          useSoft3DOrb: false,
+          showSoft3DBackground: false,
+          logoZoom: 1,
+          logoScale: 1,
+          offsetX: 0,
+          offsetY: 0,
+          placements: {
+            navbar: { ...DEFAULT_PLACEMENT_CONFIGS.navbar },
+            footer: { ...DEFAULT_PLACEMENT_CONFIGS.footer },
+            adminSidebar: { ...DEFAULT_PLACEMENT_CONFIGS.adminSidebar },
+            signIn: { ...DEFAULT_PLACEMENT_CONFIGS.signIn },
+            favicon: { ...DEFAULT_PLACEMENT_CONFIGS.favicon },
+          },
+        }));
+        showToast('Restored official SamaXon transparent logo.');
       },
-    }));
-    showToast('Restored official SamaXon transparent logo.');
+    });
   };
 
   const handleDiscardChanges = () => {
@@ -417,10 +743,15 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
     }
     setIsSaving(true);
     try {
+      const previousBeforePublish = savedSnapshot;
       const result = await saveBrandNavbarConfigToSupabase(config);
       if (result.persistedToSupabase) {
+        if (previousBeforePublish.logoUrl !== result.config.logoUrl) {
+          rememberPreviousLogo(previousBeforePublish);
+        }
         setSavedSnapshot(result.config);
         setConfig(result.config);
+        setShowPreSaveModal(false);
         showToast('Brand & logo saved to Supabase and published live across all pages.');
       } else {
         showToast(
@@ -470,7 +801,7 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
             ? 'bg-gradient-to-br from-[#6366F1] via-[#4F46E5] to-[#3B82F6] text-white shadow-[0_8px_18px_-4px_rgba(79,70,229,0.5),inset_0_1.5px_1px_rgba(255,255,255,0.45)] border border-indigo-400/30'
             : ''
         }`}
-        title={options?.interactiveSensitivity ? 'Drag directly to adjust X / Y offset' : undefined}
+        title={options?.interactiveSensitivity ? 'Drag logo to move position · Drag corner handle to resize' : undefined}
       >
         <img
           src={logoSrc}
@@ -484,6 +815,19 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
           className="w-full h-full object-contain pointer-events-none select-none"
           draggable={false}
         />
+        {options?.interactiveSensitivity && (
+          <button
+            type="button"
+            aria-label="Drag to resize logo"
+            title="Drag corner handle to resize logo (mouse or touch)"
+            onPointerDown={(e) => handleResizePointerDown(e, key)}
+            onPointerMove={handleResizePointerMove}
+            onPointerUp={handleResizePointerUp}
+            className="absolute -bottom-2 -right-2 w-5 h-5 rounded-full bg-[#5146D6] border-2 border-white shadow-md flex items-center justify-center text-white cursor-nwse-resize touch-none hover:scale-110 transition-transform z-20"
+          >
+            <Maximize2 className="w-2.5 h-2.5" />
+          </button>
+        )}
       </div>
     );
   };
@@ -546,6 +890,24 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {previousLogoSnapshot && (
+            <button
+              type="button"
+              onClick={handleRestorePreviousLogo}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-[#171A24] bg-[#F6F7FA] border border-slate-900/[0.08] hover:bg-[#E9ECF1] transition-colors cursor-pointer"
+            >
+              <History className="w-3.5 h-3.5 text-[#5146D6]" />
+              Restore Previous
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowPreSaveModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#171A24] bg-white border border-slate-900/[0.1] hover:bg-[#F6F7FA] transition-colors cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5 text-[#5146D6]" />
+            Preview Desktop + Mobile
+          </button>
           {hasUnsavedChanges && (
             <button
               type="button"
@@ -595,10 +957,46 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
         </div>
       </div>
 
-      {/* Main Editor Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Interactive Loupe + Upload */}
-        <div className="xl:col-span-5 space-y-6">
+      {/* Compact Always-Visible Sticky Navbar Live Strip (ALL widths: phone, tablet, laptop, desktop) */}
+      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md rounded-[22px] p-3.5 border border-slate-900/[0.08] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.12)] space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-semibold text-[#5B6475]">
+          <span className="text-[#5146D6]">Sticky Live Navbar Preview</span>
+          <span className="font-mono text-[#171A24] tabular-nums">
+            {navbarP.sizePx}px · {Math.round(navbarP.zoom * 100)}%
+          </span>
+        </div>
+        <div className="rounded-full bg-[#F6F7FA] px-3.5 py-2 border border-slate-900/[0.06] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {renderPlacedLogo('navbar', {
+              sizeMultiplier: 1,
+              interactiveSensitivity: 1,
+              useSoft3DOrb: config.useSoft3DOrb && config.showSoft3DBackground,
+            })}
+            <div className="min-w-0">
+              <span className="font-display font-extrabold text-sm text-[#171A24] leading-none block truncate">
+                {config.brandName || 'SamaXon'}
+              </span>
+              {config.showTagline && (
+                <span className="text-[10px] font-semibold text-[#5B6475] leading-none mt-0.5 block truncate">
+                  {config.tagline || 'Digital Solutions'}
+                </span>
+              )}
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#5146D6] text-white text-[10px] font-semibold shrink-0">
+            Start
+          </span>
+        </div>
+        <p className="text-[10.5px] text-[#7C8598]">
+          Drag the logo below to nudge position · Drag the purple corner dot to resize (mouse or touch).
+        </p>
+      </div>
+
+      {/* Main Editor Grid — Left Preview Column stays sticky at laptop/desktop (lg+) while scrolling controls */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column: Sticky Live Preview + Interactive Loupe + Upload */}
+        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-36 z-20">
+
           {/* Magnified Interactive Loupe Card */}
           <div className="bg-white rounded-[26px] p-5 sm:p-6 border border-slate-900/[0.06] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.06),inset_0_1px_0_#FFFFFF] space-y-4">
             <div className="flex items-start justify-between gap-3">
@@ -724,23 +1122,42 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
               sublabel="Supports transparent PNG, SVG, WebP"
             />
 
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <span className="text-xs text-[#5B6475] truncate">
-                {isDefaultLogo ? 'Official SamaXon logo active' : 'Custom uploaded logo active'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
-                onClick={handleRestoreOfficialLogo}
-                className="text-xs font-semibold text-[#5146D6] hover:underline shrink-0 cursor-pointer"
+                onClick={() => handleOpenBgRemover()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#EEF2FF] text-[#4F46E5] border border-indigo-200/80 hover:bg-indigo-100 transition-colors cursor-pointer"
               >
-                Restore Official Logo
+                <Sparkles className="w-3.5 h-3.5" />
+                Remove White Background
               </button>
+              <div className="flex items-center gap-3">
+                {previousLogoSnapshot && (
+                  <button
+                    type="button"
+                    onClick={handleRestorePreviousLogo}
+                    className="text-xs font-semibold text-[#4A5264] hover:text-[#171A24] hover:underline shrink-0 cursor-pointer"
+                  >
+                    Restore Previous
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRestoreOfficialLogo}
+                  className="text-xs font-semibold text-[#5146D6] hover:underline shrink-0 cursor-pointer"
+                >
+                  Restore Official Logo
+                </button>
+              </div>
             </div>
+            <p className="text-[11px] text-[#7C8598]">
+              {isDefaultLogo ? 'Official SamaXon logo active.' : 'Custom uploaded logo active.'} Uploaded files auto-fit safely so no edge clips.
+            </p>
           </div>
         </div>
 
         {/* Right Column: Precision CustomSliders & Brand Identity */}
-        <div className="xl:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6">
           <div className="bg-white rounded-[26px] p-5 sm:p-6 border border-slate-900/[0.06] shadow-[0_12px_28px_-10px_rgba(15,23,42,0.06),inset_0_1px_0_#FFFFFF] space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-slate-900/[0.06]">
               <div>
@@ -757,83 +1174,105 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
 
             {activePlacement !== 'favicon' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-5">
-                <CustomSlider
-                  id={`logo-size-${activePlacement}`}
-                  label="Container Size"
-                  min={activeMeta.sizeRange?.[0] ?? 28}
-                  max={activeMeta.sizeRange?.[1] ?? 64}
-                  step={1}
-                  value={currentPlacement.sizePx}
-                  unit="px"
-                  minLabel={`${activeMeta.sizeRange?.[0] ?? 28}px`}
-                  maxLabel={`${activeMeta.sizeRange?.[1] ?? 64}px`}
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { sizePx: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-size-${activePlacement}`}
+                    label="Logo Frame Size"
+                    min={activeMeta.sizeRange?.[0] ?? 28}
+                    max={activeMeta.sizeRange?.[1] ?? 64}
+                    step={1}
+                    value={currentPlacement.sizePx}
+                    unit="px"
+                    minLabel={`${activeMeta.sizeRange?.[0] ?? 28}px (Small)`}
+                    maxLabel={`${activeMeta.sizeRange?.[1] ?? 64}px (Large)`}
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { sizePx: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">
+                    Recommended: <strong className="text-[#4F46E5]">{activeMeta.defaultSizeLabel || '40px'}</strong> (px = screen dot height; higher number looks bigger).
+                  </p>
+                </div>
 
-                <CustomSlider
-                  id={`logo-zoom-${activePlacement}`}
-                  label="Inner Logo Zoom"
-                  min={0.5}
-                  max={2.4}
-                  step={0.05}
-                  value={currentPlacement.zoom}
-                  formatValue={(v) => `${Math.round(v * 100)}%`}
-                  minLabel="50%"
-                  maxLabel="240%"
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { zoom: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-zoom-${activePlacement}`}
+                    label="Inner Logo Zoom"
+                    min={0.5}
+                    max={2.4}
+                    step={0.05}
+                    value={currentPlacement.zoom}
+                    formatValue={(v) => `${Math.round(v * 100)}%`}
+                    minLabel="50% (Smaller)"
+                    maxLabel="240% (Closer)"
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { zoom: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">
+                    Recommended: <strong className="text-[#4F46E5]">100%</strong>. Keep under 130% if a solid background box is ON.
+                  </p>
+                </div>
 
-                <CustomSlider
-                  id={`logo-offset-x-${activePlacement}`}
-                  label="Horizontal Offset (X)"
-                  min={-24}
-                  max={24}
-                  step={1}
-                  value={currentPlacement.offsetX}
-                  formatValue={(v) => `${v > 0 ? `+${v}` : v}px`}
-                  minLabel="-24px"
-                  maxLabel="+24px"
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { offsetX: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-offset-x-${activePlacement}`}
+                    label="Move Left / Right"
+                    min={-24}
+                    max={24}
+                    step={1}
+                    value={currentPlacement.offsetX}
+                    formatValue={(v) => `${v > 0 ? `+${v}` : v}px`}
+                    minLabel="Left"
+                    maxLabel="Right"
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { offsetX: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">0 means centered left-to-right.</p>
+                </div>
 
-                <CustomSlider
-                  id={`logo-offset-y-${activePlacement}`}
-                  label="Vertical Offset (Y)"
-                  min={-24}
-                  max={24}
-                  step={1}
-                  value={currentPlacement.offsetY}
-                  formatValue={(v) => `${v > 0 ? `+${v}` : v}px`}
-                  minLabel="-24px"
-                  maxLabel="+24px"
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { offsetY: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-offset-y-${activePlacement}`}
+                    label="Move Up / Down"
+                    min={-24}
+                    max={24}
+                    step={1}
+                    value={currentPlacement.offsetY}
+                    formatValue={(v) => `${v > 0 ? `+${v}` : v}px`}
+                    minLabel="Up"
+                    maxLabel="Down"
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { offsetY: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">0 means centered top-to-bottom.</p>
+                </div>
 
-                <CustomSlider
-                  id={`logo-padding-${activePlacement}`}
-                  label="Container Padding"
-                  min={0}
-                  max={20}
-                  step={1}
-                  value={currentPlacement.paddingPx}
-                  unit="px"
-                  minLabel="0px"
-                  maxLabel="20px"
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { paddingPx: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-padding-${activePlacement}`}
+                    label="Inner Breathing Space"
+                    min={0}
+                    max={20}
+                    step={1}
+                    value={currentPlacement.paddingPx}
+                    unit="px"
+                    minLabel="Tight (0)"
+                    maxLabel="Spacious (20)"
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { paddingPx: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">Adds clear space around the logo edge so nothing cuts off.</p>
+                </div>
 
-                <CustomSlider
-                  id={`logo-radius-${activePlacement}`}
-                  label="Corner Radius"
-                  min={0}
-                  max={Math.round(currentPlacement.sizePx / 2)}
-                  step={1}
-                  value={Math.min(currentPlacement.borderRadiusPx, Math.round(currentPlacement.sizePx / 2))}
-                  unit="px"
-                  minLabel="Square"
-                  maxLabel="Circle"
-                  onChange={(val) => updateStandardPlacement(currentStandardKey, { borderRadiusPx: val })}
-                />
+                <div>
+                  <CustomSlider
+                    id={`logo-radius-${activePlacement}`}
+                    label="Corner Roundness"
+                    min={0}
+                    max={Math.round(currentPlacement.sizePx / 2)}
+                    step={1}
+                    value={Math.min(currentPlacement.borderRadiusPx, Math.round(currentPlacement.sizePx / 2))}
+                    unit="px"
+                    minLabel="Square"
+                    maxLabel="Circle"
+                    onChange={(val) => updateStandardPlacement(currentStandardKey, { borderRadiusPx: val })}
+                  />
+                  <p className="text-[10.5px] text-[#6B7280] mt-1">0 = sharp corners, max = full circle badge.</p>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-5">
@@ -1308,6 +1747,213 @@ export default function NavbarStudio({ showToast }: NavbarStudioProps) {
           </button>
         </div>
       </div>
+
+      {/* BEFORE/AFTER WHITE BACKGROUND REMOVER MODAL (B3) */}
+      {bgRemoveState.open && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-[28px] border border-white shadow-2xl w-full max-w-2xl p-6 space-y-5 text-left max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+              <div>
+                <h3 className="font-display font-bold text-lg text-[#14171F]">Remove White Background</h3>
+                <p className="text-xs text-[#5B6475] mt-0.5">Turns white or near-white corners transparent so your logo sits cleanly on any background.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBgRemoveState((prev) => ({ ...prev, open: false }))}
+                className="p-2 rounded-xl bg-[#F6F7FA] hover:bg-slate-200 cursor-pointer"
+                aria-label="Close background remover"
+              >
+                <X className="w-4 h-4 text-[#14171F]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-[#5B6475]">Before (Current)</span>
+                <div className="h-44 rounded-2xl border border-slate-200 flex items-center justify-center p-4" style={CHECKERBOARD_STYLE}>
+                  <img src={bgRemoveState.beforeUrl} alt="Logo before background removal" className="max-h-full max-w-full object-contain" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-[#4F46E5]">After (Transparent PNG)</span>
+                <div className="h-44 rounded-2xl border border-indigo-200 flex items-center justify-center p-4" style={CHECKERBOARD_STYLE}>
+                  {bgRemoveState.processing ? (
+                    <span className="text-xs font-semibold text-[#4F46E5]">Cleaning background...</span>
+                  ) : bgRemoveState.afterUrl ? (
+                    <img src={bgRemoveState.afterUrl} alt="Logo after background removal" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-xs text-rose-600 text-center">{bgRemoveState.error || 'Preview unavailable'}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <CustomSlider
+              id="bg-remove-tolerance"
+              label="Removal Strength (Higher removes light grey too)"
+              min={12}
+              max={90}
+              step={4}
+              value={bgRemoveState.tolerance}
+              minLabel="Gentle"
+              maxLabel="Strong"
+              onChange={(val) => handleOpenBgRemover(val)}
+            />
+
+            {bgRemoveState.error && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                {bgRemoveState.error}
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2.5 pt-2 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={() => setBgRemoveState((prev) => ({ ...prev, open: false }))}
+                className="s3d-btn-secondary px-4 py-2.5 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={bgRemoveState.processing || !bgRemoveState.afterBlob}
+                onClick={handleApplyRemovedBg}
+                className="s3d-btn-primary px-5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Use Transparent Logo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PRE-SAVE LARGE DESKTOP + MOBILE SIDE-BY-SIDE PREVIEW MODAL (B5) */}
+      {showPreSaveModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-[28px] border border-white shadow-2xl w-full max-w-4xl p-6 space-y-5 text-left max-h-[92vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+              <div>
+                <h3 className="font-display font-bold text-lg text-[#14171F]">Final Desktop &amp; Mobile Preview</h3>
+                <p className="text-xs text-[#5B6475] mt-0.5">Check both views together before publishing your logo live across the site.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreSaveModal(false)}
+                className="p-2 rounded-xl bg-[#F6F7FA] hover:bg-slate-200 cursor-pointer"
+                aria-label="Close preview"
+              >
+                <X className="w-4 h-4 text-[#14171F]" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-[#14171F] flex items-center gap-1.5">
+                  <Monitor className="w-3.5 h-3.5 text-[#5146D6]" /> Desktop Navbar View
+                </span>
+                <div className="rounded-2xl bg-[#E9ECF1] p-5 flex items-center justify-center">
+                  <div className="w-full rounded-full bg-[#F6F7FA] px-5 py-2.5 border border-white shadow-md flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {renderPlacedLogo('navbar', {
+                        sizeMultiplier: 1,
+                        useSoft3DOrb: config.useSoft3DOrb && config.showSoft3DBackground,
+                      })}
+                      <div className="min-w-0">
+                        <span className="font-display font-extrabold text-[17px] text-[#171A24] leading-none block truncate">
+                          {config.brandName || 'SamaXon'}
+                        </span>
+                        {config.showTagline && (
+                          <span className="text-[11px] font-semibold text-[#5B6475] leading-none mt-1 block truncate">
+                            {config.tagline || 'Digital Solutions'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-[#5B6475]">
+                      <span>Home</span><span>Work</span><span>Services</span><span>Tools</span><span>Pricing</span>
+                    </div>
+                    <span className="px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#5146D6] shrink-0">
+                      Start a Project
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-[#14171F] flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-[#5146D6]" /> Mobile Navbar View
+                  </span>
+                  <div className="rounded-2xl bg-[#E9ECF1] p-5 flex items-center justify-center">
+                    <div className="w-full max-w-xs rounded-full bg-[#F6F7FA] px-4 py-2.5 border border-white shadow-md flex items-center justify-between">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {renderPlacedLogo('navbar', {
+                          sizeMultiplier: 0.9,
+                          useSoft3DOrb: config.useSoft3DOrb && config.showSoft3DBackground,
+                        })}
+                        <span className="font-display font-extrabold text-[15px] text-[#171A24] truncate">
+                          {config.brandName || 'SamaXon'}
+                        </span>
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-white border border-slate-200 flex flex-col items-center justify-center gap-1">
+                        <span className="w-3.5 h-0.5 bg-[#171A24] rounded-full" />
+                        <span className="w-3.5 h-0.5 bg-[#171A24] rounded-full" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <span className="text-xs font-bold text-[#14171F]">Footer &amp; Browser Tab</span>
+                  <div className="rounded-2xl bg-[#E9ECF1] p-5 space-y-3">
+                    <div className="flex items-center gap-3 bg-white rounded-xl p-2.5">
+                      {renderPlacedLogo('footer', { sizeMultiplier: 0.9 })}
+                      <span className="font-display font-bold text-sm text-[#171A24]">{config.brandName || 'SamaXon'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 bg-[#14171F] text-white rounded-xl px-3 py-2 text-xs">
+                      {renderFaviconPreview(18)}
+                      <span className="truncate">{config.brandName || 'SamaXon'} — Browser Tab</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200">
+              {previousLogoSnapshot ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPreSaveModal(false);
+                    handleRestorePreviousLogo();
+                  }}
+                  className="text-xs font-semibold text-[#5146D6] hover:underline cursor-pointer flex items-center gap-1"
+                >
+                  <History className="w-3.5 h-3.5" /> Restore Previous Logo Instead
+                </button>
+              ) : <span />}
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowPreSaveModal(false)}
+                  className="s3d-btn-secondary px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  Keep Adjusting
+                </button>
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={handleSaveAndPublish}
+                  className="s3d-btn-primary px-5 py-2.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  {isSaving ? 'Publishing...' : 'Publish Live Everywhere'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
 import CustomSelect from '../CustomSelect';
 import CustomSlider from '../ui/CustomSlider';
 import CustomDropzone from '../ui/CustomDropzone';
+import { createSamplePngFile } from '../../utils/sampleImagePreset';
 
 interface PresetItem {
   name: string;
@@ -278,6 +279,19 @@ export default function PhotoResizer() {
             label="Upload an image to resize, crop & rotate"
             sublabel="Supports JPG, PNG, WebP, and AVIF (max 25 MB). Resize by pixels, cm, mm, inch, percentage, or common dimension presets."
           />
+
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={async () => {
+                const sample = await createSamplePngFile('sample-resize.png');
+                handleImageUpload(sample);
+              }}
+              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#6355E8]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
+            >
+              Try Sample Image
+            </button>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
