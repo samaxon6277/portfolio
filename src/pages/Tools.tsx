@@ -335,8 +335,15 @@ export default function Tools() {
   const currentToolContent = activeTab !== 'overview' ? getToolSeoContent(activeTab) : null;
   const baseUrl = 'https://samaxon.site';
 
-  const seoTitle = currentToolContent?.pageTitle || currentToolSeo.pageTitle;
-  const seoDescription = currentToolContent?.metaDescription || currentToolSeo.metaDescription;
+  const dynamicVisibleCount = toolsConfig.filter(isToolPubliclyVisible).length || 26;
+  const seoTitle =
+    activeTab === 'overview'
+      ? `${dynamicVisibleCount} Free Web, SEO, PDF, Image & Business Power Tools | SamaXon`
+      : currentToolContent?.pageTitle || currentToolSeo.pageTitle;
+  const seoDescription =
+    activeTab === 'overview'
+      ? `Access ${dynamicVisibleCount} curated web utilities for founders, marketers, and developers: Website Analyzer, SEO Audit, Image Compressor, PDF Suite, GST Invoice Generator, and more.`
+      : currentToolContent?.metaDescription || currentToolSeo.metaDescription;
   const seoCanonicalPath = activeTab !== 'overview' ? `/tools/${activeTab}` : currentToolSeo.urlPath;
   const seoKeywords = currentToolContent?.keywords || currentToolSeo.topMetaKeywords;
   const seoOgImage = activeTab !== 'overview' ? `/assets/tools/${activeTab}.webp` : undefined;

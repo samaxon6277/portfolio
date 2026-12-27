@@ -42,13 +42,13 @@ if (typeof window !== 'undefined') {
     setTimeout(warmAdminDb, 400);
   }
 
-  // Purge legacy SW caches so fresh CSS/JS is always used and register v4 PWA Service Worker
+  // Purge legacy SW caches so fresh CSS/JS is always used and register v6 PWA Service Worker
   if (typeof caches !== 'undefined') {
     caches
       .keys()
       .then((keys) => {
         keys.forEach((k) => {
-          if (k !== 'samaxon-pwa-v4') {
+          if (k !== 'samaxon-pwa-v6') {
             caches.delete(k).catch(() => {});
           }
         });

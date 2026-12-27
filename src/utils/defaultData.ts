@@ -180,56 +180,64 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [];
 export const DEFAULT_PRICING: PricingPlan[] = [
   {
     id: 'price-starter',
-    name: 'Starter Website',
+    name: 'Starter Business Website',
+    eyebrow: 'Launch & Local Lead-Gen',
     price: 'From ₹15,000',
-    subtitle: 'Fast Business Website & Lead Capture',
+    priceRange: 'Typical range: ₹15,000 – ₹30,000',
+    subtitle: 'Ideal for clinics, consultants, studios, and local businesses needing a fast, high-trust online presence.',
     features: [
-      '48-hour clickable preview before kickoff',
-      'Up to 5 custom mobile-first pages',
-      'Optimized for quick mobile loading',
-      'Direct WhatsApp & inquiry form routing',
-      'Search-friendly titles, sitemap & business page data',
-      'Full source code & domain handover'
+      '48-hour clickable live preview before commitment',
+      'Up to 5 custom mobile-first responsive pages',
+      'Built-in technical SEO, OpenGraph & Schema.org markup',
+      'Direct contact form + one-tap WhatsApp routing',
+      'Domain connection, SSL & 100% source code handover'
     ],
     popular: false,
     deliveryTime: '48h Demo · 7–10 Days Launch',
+    ctaLabel: 'Request Starter Demo',
+    budgetParam: '₹15k–₹30k',
     sortOrder: 1,
     category: 'website'
   },
   {
     id: 'price-growth',
-    name: 'Growth Business Platform',
+    name: 'Growth / Custom Web System',
+    eyebrow: 'Growing Businesses',
     price: 'From ₹35,000',
-    subtitle: 'Multi-Page Website, Booking Flows & Content Controls',
+    priceRange: 'Typical range: ₹35,000 – ₹75,000',
+    subtitle: 'Multi-page platform with custom booking flows, lead routing, payment gateway, and admin content controls.',
     features: [
-      '48-hour clickable preview before kickoff',
-      '5–10 custom pages & interactive calculators or forms',
-      'Simple admin screen to update leads & content',
+      '48-hour clickable live preview before commitment',
+      'Up to 12 custom pages & interactive calculators or forms',
+      'Custom admin panel to update leads & content',
       'Instant WhatsApp, Telegram & email lead alerts',
-      'Technical SEO & structured data for search and AI answers',
-      'Home-screen install support when needed',
-      'Full source code & database account handover'
+      'Core Web Vitals speed tuning + 30 days post-launch support'
     ],
     popular: true,
     deliveryTime: '48h Demo · 2–3 Weeks Launch',
+    ctaLabel: 'Request Growth Demo',
+    budgetParam: '₹35k–₹75k',
     sortOrder: 2,
     category: 'website'
   },
   {
     id: 'price-custom',
-    name: 'Custom Web App & AI System',
+    name: 'Web App / Mobile App / AI Automation',
+    eyebrow: 'Full-Stack & AI',
     price: 'From ₹80,000',
-    subtitle: 'Full-Stack Web Apps, Portals & Workflow Automation',
+    priceRange: 'Typical range: ₹80,000 – ₹2,00,000+',
+    subtitle: 'Cross-platform mobile apps, multi-role SaaS portals, or custom AI workflow pipelines built for scale.',
     features: [
       '48-hour interactive screen & flow prototype',
       'Custom web or mobile-ready app with cloud database',
-      'User sign-in, client portals & team dashboards',
-      'Booking flows, invoicing & CRM sync automations',
-      'AI inquiry helpers & messaging bot workflows',
-      '30-day post-launch bug-fix support'
+      'User sign-in, client portals & role-based dashboards',
+      'Payment gateways, API integrations & AI workflow automations',
+      '30-day post-launch engineering warranty'
     ],
     popular: false,
-    deliveryTime: '48h Demo · 3–6 Weeks Launch',
+    deliveryTime: '48h Prototype · 4–6 Weeks',
+    ctaLabel: 'Discuss Custom Scope',
+    budgetParam: '₹80k+',
     sortOrder: 3,
     category: 'app'
   }

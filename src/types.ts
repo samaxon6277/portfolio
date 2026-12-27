@@ -249,10 +249,14 @@ export interface PricingPlan {
   id: string;
   name: string;
   price: string;
+  priceRange?: string;
+  eyebrow?: string;
   subtitle: string;
   features: string[];
   popular?: boolean;
   deliveryTime: string;
+  ctaLabel?: string;
+  budgetParam?: string;
   sortOrder: number;
   category?: string;
 }

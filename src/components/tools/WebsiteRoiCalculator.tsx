@@ -465,7 +465,15 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                 step={5}
                 value={expectedUpliftPercent}
                 onChange={setExpectedUpliftPercent}
-                label="Assumed Conversion Uplift (Moderate)"
+                label={`Expected Conversion Uplift (${
+                  activeScenario === 'conservative'
+                    ? 'Conservative'
+                    : activeScenario === 'optimistic'
+                    ? 'Optimistic'
+                    : activeScenario === 'moderate'
+                    ? 'Moderate'
+                    : 'Custom'
+                })`}
                 unit="%"
                 minLabel="+5%"
                 maxLabel="+450%"

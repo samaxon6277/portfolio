@@ -67,7 +67,7 @@ const SAMPLE_LEADS = [
     name: 'Vikramaditya Rao',
     company: 'FinEdge Advisory',
     inquiry: 'Corporate Web Platform + SEO Calculator Suite',
-    budget: '₹45,000',
+    budget: '₹35,000',
     stage: 'Approved',
   },
 ];

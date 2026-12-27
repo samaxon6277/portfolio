@@ -306,7 +306,8 @@ function MainAppContent() {
             <Route path="/start-project" element={<Navigate to="/contact" replace />} />
             <Route path="/privacy" element={<LegalPages type="privacy" />} />
             <Route path="/terms" element={<LegalPages type="terms" />} />
-            <Route path="/refund" element={<LegalPages type="refund" />} />
+            <Route path="/refund-policy" element={<LegalPages type="refund" />} />
+            <Route path="/refund" element={<Navigate to="/refund-policy" replace />} />
 
             <Route path="/founder" element={<Founder />} />
             <Route path="/team" element={<Team />} />

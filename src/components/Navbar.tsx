@@ -183,9 +183,14 @@ export default function Navbar({}: NavbarProps) {
 
     const updateHeroBlend = () => {
       rafId = 0;
+      if (location.pathname.startsWith('/admin')) {
+        setOverDarkHero((prev) => (prev ? false : prev));
+        return;
+      }
       const heroEl = findDarkHero();
       if (!heroEl) {
-        setOverDarkHero((prev) => (prev ? false : prev));
+        const atTop = (window.scrollY || document.documentElement.scrollTop || 0) < 48;
+        setOverDarkHero((prev) => (prev === atTop ? prev : atTop));
         return;
       }
       const rect = heroEl.getBoundingClientRect();

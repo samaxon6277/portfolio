@@ -781,10 +781,16 @@ export default function ContentSettingsTab({
                       )}
                     </div>
 
+                    {plan.eyebrow && (
+                      <div className="text-[11px] font-semibold text-[#4F46E5]">{plan.eyebrow}</div>
+                    )}
                     <h4 className="font-display font-bold text-base text-[#14171F]">{plan.name}</h4>
                     <div className="text-xl font-display font-extrabold text-[#4F46E5]">
                       {plan.price}
                     </div>
+                    {plan.priceRange && (
+                      <p className="text-[11.5px] font-semibold text-[#4A5264]">{plan.priceRange}</p>
+                    )}
                     <p className="text-xs text-[#5B6475] font-medium">{plan.deliveryTime}</p>
                     <p className="text-xs text-[#4A5264] leading-relaxed">{plan.subtitle}</p>
 
@@ -1019,6 +1025,17 @@ export default function ContentSettingsTab({
                   <div>
                     <label className="text-xs font-semibold text-[#4A5264] block mb-1">Price Label</label>
                     <input type="text" value={editingPlan.price} onChange={e => setEditingPlan({ ...editingPlan, price: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Homepage Eyebrow Label</label>
+                    <input type="text" value={editingPlan.eyebrow || ''} onChange={e => setEditingPlan({ ...editingPlan, eyebrow: e.target.value })} placeholder="e.g. Growing Businesses" className="s3d-input w-full px-3 py-2" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Typical Range</label>
+                    <input type="text" value={editingPlan.priceRange || ''} onChange={e => setEditingPlan({ ...editingPlan, priceRange: e.target.value })} placeholder="e.g. Typical range: ₹35,000 – ₹75,000" className="s3d-input w-full px-3 py-2" />
                   </div>
                 </div>
 

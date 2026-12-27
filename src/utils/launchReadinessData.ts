@@ -25,130 +25,130 @@ export interface ChecklistItem {
 }
 
 export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
-  // A. Core Functionality
+  // A. Core Functionality (10)
   {
     id: 'func-nav',
-    title: 'Navigation & Internal Routing',
-    description: 'All primary and secondary navigation links, mobile drawer links, and dropdown menus route to existing pages without 404 errors.',
+    title: 'Every Menu Link Opens the Right Page',
+    description: 'All top menu links, dropdown items, footer links, and mobile menu links open real pages without showing a "Page Not Found" error.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Run an automated link scan and manually test all desktop and mobile navigation routes.'
+    suggestedFix: 'Click through every desktop and mobile menu link before launch and fix any broken destination.'
   },
   {
     id: 'func-buttons',
-    title: 'Interactive Buttons & CTA Triggers',
-    description: 'Every call-to-action button produces a tangible user-facing event (modal, anchor scroll, or navigation) with no silent clicks.',
+    title: 'All Buttons Respond Properly',
+    description: 'Every main action button on the site does something clear when clicked — such as opening a form, scrolling to a section, or opening a page.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Verify click listeners on all CTA buttons and ensure disabled states reflect pending operations.'
+    suggestedFix: 'Tap each button on key pages and confirm it reacts immediately and shows a loading state when waiting.'
   },
   {
     id: 'func-forms',
-    title: 'Form Submission & Lead Routing',
-    description: 'Inquiry and contact forms validate client inputs, handle server errors gracefully, and deliver notifications to the intended mailbox/CRM.',
+    title: 'Contact & Inquiry Forms Deliver Messages',
+    description: 'Forms check for missing details, show friendly error messages if something goes wrong, and send inquiries straight to your inbox or lead board.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Submit a live test lead and verify delivery in email inboxes and database tables.'
+    suggestedFix: 'Send one test inquiry on your live site and confirm it arrives in your email or admin dashboard.'
   },
   {
     id: 'func-search',
-    title: 'Search & Filtering Functionality',
-    description: 'Search inputs return accurate results, highlight keywords, and display an intuitive empty state when no results match.',
+    title: 'Search & Filter Boxes Work Clearly',
+    description: 'Search bars return matching items accurately, handle small typos or blank searches smoothly, and show a helpful message when nothing matches.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Test fuzzy search queries, empty strings, and special characters.'
+    suggestedFix: 'Try searching normal words, short words, blank text, and nonsense text to verify helpful results.'
   },
   {
     id: 'func-auth',
-    title: 'User Authentication & Session Recovery',
-    description: 'Login, registration, password reset, and logout flows function securely across devices with appropriate session timeouts.',
+    title: 'Sign-In & Password Reset Work Safely',
+    description: 'If your site has accounts, signing up, logging in, resetting a forgotten password, and logging out all work smoothly on phones and computers.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Execute sign-up and password reset tests using disposable email accounts.'
+    suggestedFix: 'Test creating an account, resetting the password, and signing back out with a test email address.'
   },
   {
     id: 'func-booking',
-    title: 'Booking & Scheduling Engine',
-    description: 'Calendar pickers, time-slot selectors, and automated confirmation dispatches operate without timezone conflicts.',
+    title: 'Booking Calendar & Confirmations Are Accurate',
+    description: 'Appointment pickers, available time slots, and confirmation messages show the correct dates and local times.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Confirm appointment triggers across multiple browser timezones.'
+    suggestedFix: 'Book a sample slot and double-check that the confirmation time matches what you picked.'
   },
   {
     id: 'func-checkout',
-    title: 'Checkout & Payment Processing',
-    description: 'Online payment checkout works smoothly with clear currency display, confirmation notices, and a secure connection.',
+    title: 'Online Payments Work End-to-End',
+    description: 'Checkout displays the right currency and total, runs over a secure connection, and sends a clear receipt after payment.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Run a test payment before launch and verify order confirmation emails arrive properly.'
+    suggestedFix: 'Complete a small test payment before launch and verify the confirmation message and email receipt.'
   },
   {
     id: 'func-errors',
-    title: 'Custom Error Pages (404 & 500 Handling)',
-    description: 'Branded 404 and 500 error boundaries exist with clear navigation paths back to the home page or help center.',
+    title: 'Helpful Error Pages for Broken Links',
+    description: 'If a visitor mistypes a web address or a page fails to load, they see a friendly branded page with a clear button back home.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Navigate to an intentional non-existent URL (e.g. /broken-route-test) to verify the 404 view.'
+    suggestedFix: 'Visit a made-up address like /test-missing-page to confirm a clean "Page Not Found" screen appears.'
   },
   {
     id: 'func-success',
-    title: 'Success Feedback & Confirmation Banners',
-    description: 'Successful actions trigger unambiguous visual feedback without leaving the user questioning transaction status.',
+    title: 'Clear Confirmation Messages After Actions',
+    description: 'Submitting a form, saving settings, or sending a request shows a clear confirmation notice so visitors know it worked.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Review all submission states to ensure success modals or banners are displayed.'
+    suggestedFix: 'Check every form and action button to make sure a clear success message appears when finished.'
   },
   {
     id: 'func-contact',
-    title: 'Direct Contact Details & Click-to-Call',
-    description: 'Phone numbers (tel:), emails (mailto:), WhatsApp links, and physical addresses are verified and active.',
+    title: 'Phone, Email & WhatsApp Links Work',
+    description: 'Your phone number, email link, WhatsApp button, and business address are accurate and open the right app when tapped.',
     category: 'Core Functionality',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Tap all tel: and mailto: links on mobile to verify dialing and mailing apps open properly.'
+    suggestedFix: 'Tap your phone, email, and WhatsApp links on a real phone to make sure each one opens properly.'
   },
 
-  // B. Responsive Design
+  // B. Responsive Design (7)
   {
     id: 'resp-mobile',
-    title: 'Mobile Viewport Usability (320px–428px)',
-    description: 'Layout renders flawlessly on compact mobile screens without text clipping, overlap, or broken layouts.',
+    title: 'Clean Layout on Small & Large Phones',
+    description: 'Pages look crisp and readable on phone screens without cut-off words, overlapping buttons, or cramped spacing.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Test on physical iOS and Android devices or Chrome DevTools device mode.'
+    suggestedFix: 'Open your site on an actual phone (both narrow and wide screens) and scroll every main page.'
   },
   {
     id: 'resp-tablet',
-    title: 'Tablet Viewport Layout (768px–1024px)',
-    description: 'Grid systems adapt cleanly between portrait and landscape tablet orientations without awkward whitespace.',
+    title: 'Clean Layout on Tablets',
+    description: 'Cards, menus, and columns adjust smoothly on tablets held upright or sideways without awkward gaps.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Audit layouts at 768px and 1024px to check column breaks.'
+    suggestedFix: 'Check how grids and headings wrap at typical tablet widths (portrait and landscape).'
   },
   {
     id: 'resp-desktop',
-    title: 'Ultra-Wide Desktop Constraints (1440px+)',
-    description: 'Content is constrained with max-width wrappers preventing typography from stretching uncontrollably across wide displays.',
+    title: 'Comfortable Reading Width on Large Monitors',
+    description: 'Text and sections stay neatly centered on wide laptop and desktop screens instead of stretching edge to edge.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Limit wide desktop content widths so lines of text stay comfortable to read across large monitors.'
+    suggestedFix: 'Limit wide content sections so paragraphs remain easy to scan on large monitors.'
   },
   {
     id: 'resp-overflow',
-    title: 'No Horizontal Scroll Overflow',
-    description: 'Pages never force visitors to scroll sideways or accidentally pan horizontally on any screen size.',
+    title: 'No Sideways Scrolling on Any Screen',
+    description: 'Pages never force visitors to scroll sideways or accidentally slide left and right on phones.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'critical',
@@ -156,8 +156,8 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'resp-touch',
-    title: 'Touch Target Sizing (Min 44x44px)',
-    description: 'All tap targets, buttons, and navigation icons are large enough to tap comfortably on phones (at least 44 × 44 pixels).',
+    title: 'Buttons Easy to Tap on Phones',
+    description: 'All tap areas, buttons, and menu icons are large enough to press comfortably with a thumb (at least 44 by 44 pixels).',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
@@ -165,54 +165,54 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'resp-text',
-    title: 'Base Font Legibility & Contrast',
-    description: 'Body text and form fields are at least 16px on mobile so they stay readable and stop phones from auto-zooming on inputs.',
+    title: 'Readable Text Size Without Zooming',
+    description: 'Body text and form boxes are at least 16px on phones so they stay comfortable to read and stop phones from auto-zooming while typing.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Keep mobile body and form-field text at least 16px so visitors can read and type without zooming.'
+    suggestedFix: 'Keep mobile body and form-box text at least 16px so visitors can read and type without pinching to zoom.'
   },
   {
     id: 'resp-images',
-    title: 'Responsive Images & Fluid Aspect Ratios',
-    description: 'Images scale smoothly to fit phones, tablets, and desktops without stretching or jumping the layout while loading.',
+    title: 'Images Resize Smoothly Without Jumping',
+    description: 'Photos scale smoothly to fit phones, tablets, and desktops without stretching or shifting text around while loading.',
     category: 'Responsive Design',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Reserve space for each image before it loads and make sure images resize cleanly with the screen width.'
+    suggestedFix: 'Reserve space for each image before it loads and make sure photos keep their natural shape.'
   },
 
-  // C. SEO
+  // C. SEO (8)
   {
     id: 'seo-title',
-    title: 'Unique Page Titles & Title Tags',
-    description: 'Each public route features an accurate, descriptive <title> tag between 30 and 60 characters with primary brand keywords.',
+    title: 'Unique Browser Tab Title on Every Page',
+    description: 'Every public page has its own clear title (around 30–60 characters) describing what that page offers and including your business name.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Check page titles across all routes to make sure each is unique and descriptive.'
+    suggestedFix: 'Check each page tab title to ensure no two pages repeat the same generic title.'
   },
   {
     id: 'seo-desc',
-    title: 'Descriptive Meta Descriptions',
-    description: 'Compelling meta descriptions (120–160 characters) present on every indexable page summarizing core offerings.',
+    title: 'Clear Search Summary on Every Page',
+    description: 'Each public page has a short 1–2 sentence summary (around 120–160 characters) that encourages people on Google to click.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Provide concise summaries encouraging search click-through.'
+    suggestedFix: 'Write a concise, honest summary for each main page explaining what visitors will find.'
   },
   {
     id: 'seo-h1',
-    title: 'Single H1 Heading Per Page',
-    description: 'Exactly one logical <h1> heading exists per page reflecting the primary topic of the document.',
+    title: 'One Clear Main Headline Per Page',
+    description: 'Each page has one main top headline that sums up the page topic, with smaller section headings underneath it in order.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Ensure main hero headings use <h1> and subsequent section headers use <h2> and <h3> in hierarchy.'
+    suggestedFix: 'Keep one top-level page headline per page and use smaller subheadings for sections below.'
   },
   {
     id: 'seo-canonical',
-    title: 'Preferred Web Address Set on Every Page',
+    title: 'Official Web Address Set on Every Page',
     description: 'Each page tells search engines its single official web address so duplicate links do not split your search rankings.',
     category: 'SEO',
     status: 'not_checked',
@@ -221,7 +221,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   },
   {
     id: 'seo-sitemap',
-    title: 'Page Directory & Search Engine Guide Files',
+    title: 'Page Directory & Search Guide Files Live',
     description: 'Your site includes a complete list of public pages (sitemap.xml) and clear instructions for search engines (robots.txt).',
     category: 'SEO',
     status: 'not_checked',
@@ -240,49 +240,49 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'seo-og',
     title: 'WhatsApp, LinkedIn & Social Share Previews',
-    description: 'Sharing a link shows the right title, short summary, and crisp preview image (1200×630px).',
+    description: 'Sharing a link shows the right title, short summary, and a crisp preview image (1200 by 630 pixels).',
     category: 'SEO',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Paste your website link into WhatsApp or a social preview tool to verify the title, text, and photo.'
+    suggestedFix: 'Paste your website link into WhatsApp or a link preview tool to verify the title, summary, and photo.'
   },
   {
     id: 'seo-schema',
-    title: 'Business Details for Rich Search Results',
-    description: 'Search engines can read your business name, hours, contact info, and FAQs cleanly for enhanced search listings.',
+    title: 'Business Details Readable by Search Engines',
+    description: 'Your site shares structured business details (name, opening hours, contact info, FAQs) so Google can show richer search results.',
     category: 'SEO',
     status: 'not_checked',
     priority: 'medium',
     suggestedFix: 'Check your live page in Google’s Rich Results Test to confirm your business details appear without errors.'
   },
 
-  // D. Performance
+  // D. Performance (5)
   {
     id: 'perf-images',
-    title: 'Modern Image Formats (WebP/AVIF)',
-    description: 'Heavy photographic assets are compressed and served in WebP or AVIF formats under 200KB per image.',
+    title: 'Lightweight, Fast-Loading Photos',
+    description: 'Large photos are compressed into modern fast formats (WebP or AVIF), ideally under 200 KB each so pages open quickly on mobile data.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Run batch compression on hero and gallery images using modern encoders.'
+    suggestedFix: 'Compress oversized hero and gallery photos before uploading them to your site.'
   },
   {
     id: 'perf-lazy',
-    title: 'Deferred Loading for Below-the-Fold Media',
+    title: 'Lower-Page Media Loads on Scroll',
     description: 'Images and embedded videos lower down the page wait to load until a visitor scrolls near them, helping the page open faster.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Load off-screen images and embeds on scroll so the top of the page appears immediately.'
+    suggestedFix: 'Load off-screen images and embeds only when needed so the top of the page appears immediately.'
   },
   {
     id: 'perf-fonts',
-    title: 'Optimized Font Loading & Preconnect',
-    description: 'Web fonts use font-display: swap, preconnect origins, and only load necessary weights.',
+    title: 'Fast Text Fonts Without Slow Blank Screens',
+    description: 'Custom fonts load only the styles you need and let readable fallback text appear immediately while the font finishes loading.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Add <link rel="preconnect"> for font CDNs and eliminate unused font families.'
+    suggestedFix: 'Remove unused font weights so headlines and body text appear quickly on slower connections.'
   },
   {
     id: 'perf-cwv',
@@ -291,45 +291,45 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     category: 'Performance',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Compress large top-of-page images, trim unused scripts, and reserve space for media so nothing shifts.'
+    suggestedFix: 'Compress large top-of-page images, trim unused extras, and reserve space for media so nothing shifts.'
   },
   {
     id: 'perf-console',
-    title: 'No Uncaught Browser Errors',
-    description: 'Browser console reports no uncaught errors, crashes, or missing file (404) warnings.',
+    title: 'No Hidden Script Errors or Missing Files',
+    description: 'The browser reports no unexpected errors, crashes, or missing file warnings while visitors browse your site.',
     category: 'Performance',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Open Developer Tools Console and navigate through the app to confirm clean execution.'
+    suggestedFix: 'Open your browser’s inspection panel and click through main pages to check for red error warnings.'
   },
 
-  // E. Accessibility
+  // E. Accessibility (5)
   {
     id: 'a11y-keyboard',
-    title: 'Keyboard Navigation & Tab Order',
-    description: 'All interactive elements are reachable via Tab key in a logical visual sequence without keyboard traps.',
+    title: 'Site Works Using Only a Keyboard',
+    description: 'Visitors can move through menus, buttons, and forms using the Tab and Enter keys without getting stuck anywhere.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Navigate through entire pages using Tab, Shift+Tab, Enter, and Spacebar only.'
+    suggestedFix: 'Try browsing a full page using only Tab, Shift+Tab, Enter, and Spacebar to make sure every control works.'
   },
   {
     id: 'a11y-focus',
-    title: 'Visible Focus Ring Indicators',
+    title: 'Visible Highlight When Tabbing',
     description: 'Buttons and links show a clear outline when visitors move through the page using a keyboard.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Make sure every button and link displays a clear, high-contrast highlight when selected with the Tab key.'
+    suggestedFix: 'Make sure every button and link displays a clear, high-contrast outline when selected with the Tab key.'
   },
   {
     id: 'a11y-contrast',
-    title: 'Color Contrast Compliance (WCAG AA 4.5:1)',
-    description: 'All body text achieves at least 4.5:1 contrast against backgrounds; large text achieves at least 3:1.',
+    title: 'Clear Text Contrast Against Backgrounds',
+    description: 'Text stands out clearly from its background so it is easy to read outdoors, on dim screens, and for visitors with low vision.',
     category: 'Accessibility',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Verify foreground text color against container backgrounds using contrast checkers.'
+    suggestedFix: 'Darken pale grey text or lighten dark backgrounds wherever words feel faint or hard to read.'
   },
   {
     id: 'a11y-lang',
@@ -350,24 +350,24 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     suggestedFix: 'Ensure moving banners and transitions pause or simplify when reduced motion is enabled on a device.'
   },
 
-  // F. Security
+  // F. Security (4)
   {
     id: 'sec-https',
-    title: 'Enforced HTTPS & SSL/TLS Configuration',
-    description: 'All HTTP traffic automatically redirects to HTTPS with an active, valid TLS 1.3 certificate.',
+    title: 'Secure Padlock Connection Always On',
+    description: 'All visitors are automatically sent to the secure https:// version of your site with a valid security certificate.',
     category: 'Security',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Enable automatic HTTP-to-HTTPS redirect on web server and CDN settings.'
+    suggestedFix: 'Turn on automatic secure (HTTPS) redirect in your domain and hosting settings.'
   },
   {
     id: 'sec-secrets',
-    title: 'No Client-Side Secret Exposure',
-    description: 'No private API keys (OpenAI, Stripe secret keys, database credentials) appear in frontend bundles or Git repositories.',
+    title: 'No Private Passwords or Keys Exposed',
+    description: 'Private service keys (email, payment, or database passwords) stay strictly on your server and never appear in public page files.',
     category: 'Security',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Proxy third-party integrations through backend API routes (/api/*) and check client build chunks.'
+    suggestedFix: 'Keep secret keys in your hosting provider’s private settings — never paste them inside website code.'
   },
   {
     id: 'sec-headers',
@@ -376,7 +376,7 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     category: 'Security',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Enable standard security rules in your hosting settings so browsers enforce safe connections and block clickjacking.'
+    suggestedFix: 'Enable standard browser safety rules in your hosting settings to block fake framing and enforce secure connections.'
   },
   {
     id: 'sec-input',
@@ -385,10 +385,10 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
     category: 'Security',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Verify that submitted messages display safely as plain text and never execute formatting or scripts.'
+    suggestedFix: 'Verify that submitted messages display safely as plain text and never run unexpected scripts.'
   },
 
-  // G. Analytics and Operations
+  // G. Analytics and Operations (4)
   {
     id: 'ops-analytics',
     title: 'Visitor & Inquiry Tracking Working',
@@ -419,48 +419,48 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   {
     id: 'ops-env',
     title: 'Live Hosting Keys & Settings Complete',
-    description: 'All required service settings (email alerts, database links, and API keys) are filled in safely on your live host.',
+    description: 'All required service settings (email alerts, database links, and secret keys) are filled in safely on your live host.',
     category: 'Analytics & Operations',
     status: 'not_checked',
     priority: 'critical',
     suggestedFix: 'Double-check every required setting in your hosting dashboard before launching.'
   },
 
-  // H. Legal and Content
+  // H. Legal and Content (4)
   {
     id: 'legal-privacy',
-    title: 'Published Privacy Policy & Contact',
-    description: 'Compliant privacy policy published detailing data collection, cookie usage, user rights, and contact details.',
+    title: 'Clear Privacy Policy & Contact Info',
+    description: 'A real, up-to-date Privacy Policy explains what info you collect, how browser tools and forms handle data, and how to request deletion.',
     category: 'Legal & Content',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Link an updated Privacy Policy in the website footer.'
+    suggestedFix: 'Link your updated Privacy Policy in the website footer and confirm the contact email works.'
   },
   {
     id: 'legal-terms',
-    title: 'Terms of Service / Terms & Conditions',
-    description: 'Standard terms governing platform usage, intellectual property, liability, and dispute jurisdiction are accessible.',
+    title: 'Clear Terms of Service Page',
+    description: 'Your Terms of Service clearly explain project scope, ownership, tool usage limits, and refund rules in plain language.',
     category: 'Legal & Content',
     status: 'not_checked',
     priority: 'high',
-    suggestedFix: 'Link Terms of Service from site footer and checkout/inquiry touchpoints.'
+    suggestedFix: 'Link Terms of Service and Refund Policy cleanly from the footer and inquiry pages.'
   },
   {
     id: 'legal-copyright',
-    title: 'Dynamic Copyright Year & Business Identity',
-    description: 'Footer displays correct registered legal entity name and current year without outdated hardcoded timestamps.',
+    title: 'Up-to-Date Business Name & Copyright Year',
+    description: 'The footer shows your accurate business name and the current year automatically so the site never looks outdated.',
     category: 'Legal & Content',
     status: 'not_checked',
     priority: 'medium',
-    suggestedFix: 'Configure the footer copyright year to update automatically each year so it never looks outdated.'
+    suggestedFix: 'Set the footer copyright year to update automatically each year.'
   },
   {
     id: 'legal-claims',
-    title: 'Content Accuracy & Fact Verification',
-    description: 'All pricing figures, deliverable promises, team credentials, and case study statistics are verified as accurate.',
+    title: 'Honest, Verified Pricing & Claims',
+    description: 'All prices, delivery timelines, team details, reviews, and results listed on the site are true and match what you actually deliver.',
     category: 'Legal & Content',
     status: 'not_checked',
     priority: 'critical',
-    suggestedFix: 'Perform an editorial pass over all public pages to verify claims.'
+    suggestedFix: 'Read through every public page once more to remove outdated numbers, placeholder text, or exaggerated claims.'
   }
 ];

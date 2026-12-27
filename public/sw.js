@@ -1,5 +1,5 @@
 // SamaXon Digital Solutions — Production-Safe Service Worker (PWA Installability & Network-First Code/CSS)
-const CACHE_VERSION = 'samaxon-pwa-v5';
+const CACHE_VERSION = 'samaxon-pwa-v6';
 const SHELL_ASSETS = [
   '/',
   '/site.webmanifest',

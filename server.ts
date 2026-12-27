@@ -3112,6 +3112,7 @@ Do not wrap in markdown quotes if possible, output pure parseable JSON.`;
       '/contact',
       '/privacy',
       '/terms',
+      '/refund-policy',
       '/refund',
       '/founder',
       '/team',

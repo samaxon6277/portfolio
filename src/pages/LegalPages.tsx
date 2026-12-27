@@ -170,7 +170,7 @@ export default function LegalPages({ type }: LegalPagesProps) {
           <SEO
             title="Refund Policy | SamaXon Digital Solutions"
             description="Demo-first protection and transparent milestone refund terms at SamaXon Digital Solutions."
-            canonicalPath="/refund"
+            canonicalPath="/refund-policy"
           />
           <PageHeroBanner maxWidthClass="max-w-4xl" innerClassName="space-y-2">
             <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9EC1FF] block">

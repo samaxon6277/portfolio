@@ -31,69 +31,6 @@ import {
   useLiveShowcaseProjects,
 } from '../utils/useLiveSiteData';
 
-const PRICING_TIERS = [
-  {
-    id: 'starter-web',
-    name: 'Starter Business Website',
-    tagline: 'Launch & Local Lead-Gen',
-    badge: '',
-    priceHeadline: 'From ₹15,000',
-    priceRange: 'Typical range: ₹15,000 – ₹30,000',
-    deliveryTime: '7–10 Days',
-    description:
-      'High-speed custom website built for clinics, consultants, educators, and local businesses that need immediate credibility and WhatsApp leads.',
-    features: [
-      '48-Hour clickable live demo before commitment',
-      'Up to 5 custom mobile-first pages',
-      'Direct WhatsApp & lead capture forms',
-      'Technical SEO & Google Business schema',
-      '100% source code & domain handover',
-    ],
-    ctaLabel: 'Request Starter Demo',
-    highlighted: false,
-  },
-  {
-    id: 'growth-platform',
-    name: 'Growth / Custom Web System',
-    tagline: 'Most Popular for Scaling Brands',
-    badge: 'Most Popular',
-    priceHeadline: 'From ₹35,000',
-    priceRange: 'Typical range: ₹35,000 – ₹75,000',
-    deliveryTime: '2–3 Weeks',
-    description:
-      'Full-stack React/Next.js platform with custom admin dashboard, dynamic CMS, payment gateway integration, and automated lead routing.',
-    features: [
-      '48-Hour clickable live demo before commitment',
-      'Custom React + TypeScript frontend & admin panel',
-      'Razorpay / Stripe payments & booking flows',
-      'Automated WhatsApp & email notifications',
-      'Core Web Vitals & AEO/GEO search optimization',
-    ],
-    ctaLabel: 'Request Growth Demo',
-    highlighted: true,
-  },
-  {
-    id: 'custom-app-ai',
-    name: 'Web App / Mobile App / AI Automation',
-    tagline: 'End-to-End Product Engineering',
-    badge: 'Full Product',
-    priceHeadline: 'From ₹80,000',
-    priceRange: 'Typical range: ₹80,000 – ₹2,00,000+',
-    deliveryTime: '4–6 Weeks',
-    description:
-      'Cross-platform iOS/Android apps, multi-role SaaS portals, or custom AI automation systems engineered for high volume and scale.',
-    features: [
-      '48-Hour interactive architecture prototype',
-      'iOS & Android builds or multi-tenant web SaaS',
-      'Custom AI agents, RAG & workflow automation',
-      'Role-based access, database & API security',
-      '30-day post-launch engineering warranty',
-    ],
-    ctaLabel: 'Discuss Custom Architecture',
-    highlighted: false,
-  },
-];
-
 const FAQS_DATA = [
   {
     q: 'How does the 48-hour live demo work?',
@@ -616,7 +553,7 @@ export default function Home() {
               <div className="px-1.5 sm:px-6 min-w-0">
                 <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
                   <span className="font-semibold text-white/90 text-[0.84em] mr-0.5">From </span>
-                  <RollingNumber value={15000} prefix="₹" animateOnMount durationMs={760} staggerMs={40} />
+                  <span>₹15,000</span>
                 </div>
                 <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
                   Starter websites
@@ -727,18 +664,18 @@ export default function Home() {
 
                     <div className="flex flex-col justify-between flex-1 gap-4 min-w-0">
                       <div className="space-y-2.5">
-                        <div className="flex items-start justify-between gap-2 min-w-0">
-                          <span className="inline-flex items-center gap-2 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 min-w-0">
+                          <span className="inline-flex items-center gap-2 min-w-0 max-w-full">
                             <span
                               className={`w-8 h-8 rounded-[10px] ${service.pillStyle} flex items-center justify-center shrink-0`}
                             >
                               <IconComponent className="w-4 h-4" strokeWidth={1.9} />
                             </span>
-                            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#596273] whitespace-nowrap">
+                            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#596273] leading-tight">
                               {service.category}
                             </span>
                           </span>
-                          <span className="text-[12px] font-semibold text-[#5146D6] whitespace-nowrap shrink-0 tabular-nums pt-1.5">
+                          <span className="text-[12px] font-semibold text-[#5146D6] leading-tight tabular-nums shrink-0">
                             {service.priceLabel}
                           </span>
                         </div>
@@ -1207,27 +1144,22 @@ export default function Home() {
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {livePricingPlans.map((plan) => {
-              const nameLower = (plan.name || '').toLowerCase();
-              const staticMatch =
-                plan.id === 'price-custom' || plan.category === 'app' || nameLower.includes('app') || nameLower.includes('ai')
-                  ? PRICING_TIERS[2]
-                  : plan.id === 'price-growth' || plan.popular || nameLower.includes('growth')
-                  ? PRICING_TIERS[1]
-                  : PRICING_TIERS[0];
-              const priceRange = staticMatch.priceRange;
+              const priceRange = plan.priceRange || '';
               const badgeLabel = plan.popular ? 'Most Popular' : '';
               const tagline =
-                plan.category === 'app'
+                plan.eyebrow ||
+                (plan.category === 'app'
                   ? 'Full-Stack & AI'
                   : plan.popular
                   ? 'Growing Businesses'
-                  : 'Launch & Lead-Gen';
+                  : 'Launch & Lead-Gen');
               const ctaLabel =
-                plan.category === 'app'
+                plan.ctaLabel ||
+                (plan.category === 'app'
                   ? 'Discuss Custom Scope'
                   : plan.popular
                   ? 'Request Growth Demo'
-                  : 'Request Starter Demo';
+                  : 'Request Starter Demo');
               return (
                 <StaggerItem key={plan.id} className="h-full">
                   <div
@@ -1256,9 +1188,11 @@ export default function Home() {
                             {plan.price}
                           </span>
                         </div>
-                        <div className="text-[12.5px] font-semibold text-[#4B5565] mt-1">
-                          {priceRange}
-                        </div>
+                        {priceRange && (
+                          <div className="text-[12.5px] font-semibold text-[#4B5565] mt-1">
+                            {priceRange}
+                          </div>
+                        )}
                         <div className="text-[12.5px] font-medium text-[#596273] mt-1.5 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                           <span>{`Typical delivery: ${plan.deliveryTime}`}</span>

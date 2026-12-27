@@ -184,6 +184,42 @@ const ROUTES = [
     )
   },
   {
+    route: '/privacy',
+    title: 'Privacy Policy | SamaXon Digital Solutions',
+    description:
+      'How SamaXon Digital Solutions handles inquiry details, browser tools, server-side page fetches, AI features, local storage, and data deletion requests.',
+    canonical: `${DOMAIN}/privacy`,
+    bodyHtml: wrapSoftShell(
+      'Legal',
+      'Privacy Policy',
+      'How SamaXon Digital Solutions handles inquiry records, browser-local utilities, website-checking requests, AI features, and deletion requests.'
+    )
+  },
+  {
+    route: '/terms',
+    title: 'Terms of Service | SamaXon Digital Solutions',
+    description:
+      'Project terms, 48-hour live preview scope, source code ownership, partner terms, and free tool usage terms for SamaXon Digital Solutions.',
+    canonical: `${DOMAIN}/terms`,
+    bodyHtml: wrapSoftShell(
+      'Legal',
+      'Terms of Service',
+      'Clear milestone terms, 48-hour live demo scope, 100% source code ownership, partner terms, and free browser tool guidance.'
+    )
+  },
+  {
+    route: '/refund-policy',
+    title: 'Refund Policy | SamaXon Digital Solutions',
+    description:
+      'Demo-first protection and transparent milestone refund terms at SamaXon Digital Solutions.',
+    canonical: `${DOMAIN}/refund-policy`,
+    bodyHtml: wrapSoftShell(
+      'Legal',
+      'Refund Policy',
+      'You review a clickable live preview before paying a kickoff milestone, and unfulfilled milestone commitments are covered by our transparent refund policy.'
+    )
+  },
+  {
     route: '/admin',
     title: 'Studio Operations Console | SamaXon Digital Solutions',
     description: 'Protected SamaXon Studio administrative workspace.',

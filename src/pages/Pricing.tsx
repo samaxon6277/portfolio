@@ -8,63 +8,6 @@ import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 import { useLivePricingPlans } from '../utils/useLiveSiteData';
 
-const PRICING_TIERS = [
-  {
-    id: 'starter',
-    name: 'Starter Business Website',
-    price: 'From ₹15,000',
-    priceRange: 'Typical range: ₹15,000 – ₹30,000',
-    subtitle: 'Ideal for clinics, consultants, studios, and local businesses needing a fast, high-trust online presence.',
-    featured: false,
-    timeline: '48h live demo · 7–10 days launch',
-    features: [
-      'Up to 5 custom-designed responsive pages',
-      'Mobile-first UI built on React & Tailwind CSS',
-      'Built-in technical SEO, OpenGraph & Schema.org markup',
-      'Direct contact form + one-tap WhatsApp routing',
-      'Domain connection, SSL & 100% source code handover'
-    ],
-    ctaLabel: 'Request Starter Demo',
-    budgetParam: '₹15k–₹30k'
-  },
-  {
-    id: 'growth',
-    name: 'Growth / Custom Web System',
-    price: 'From ₹35,000',
-    priceRange: 'Typical range: ₹35,000 – ₹75,000',
-    subtitle: 'Designed for hospitality brands, multi-service companies, and teams needing interactive booking or lead systems.',
-    featured: true,
-    timeline: '48h live demo · 2–3 weeks launch',
-    features: [
-      'Up to 12 custom pages & dynamic showcase sections',
-      'Interactive estimators, slot selectors, or custom inquiry flows',
-      'Automated lead alerts to WhatsApp, Telegram, or Google Sheets',
-      'Clean admin content controls or CMS integration',
-      'Core Web Vitals speed tuning + 30 days post-launch support'
-    ],
-    ctaLabel: 'Request Growth Demo',
-    budgetParam: '₹35k–₹75k'
-  },
-  {
-    id: 'custom-app',
-    name: 'Web App / Mobile App / AI Automation',
-    price: 'From ₹80,000',
-    priceRange: 'Typical range: ₹80,000 – ₹2,00,000+',
-    subtitle: 'For founders building SaaS MVPs, customer dashboards, mobile apps, or custom AI workflow pipelines.',
-    featured: false,
-    timeline: '48h clickable prototype · 4–6 weeks',
-    features: [
-      'Custom React / TypeScript web or cross-platform mobile apps',
-      'Database design, authentication & role-based dashboards',
-      'Payment gateways, API integrations & AI automation agents',
-      'Milestone-based delivery with full repository access from Day 1',
-      'Direct engineering communication — zero agency markups'
-    ],
-    ctaLabel: 'Discuss Custom Scope',
-    budgetParam: '₹80k+'
-  }
-];
-
 const PRICING_FAQS = [
   {
     q: 'Is the 48-hour live demo really free?',
@@ -122,16 +65,15 @@ export default function Pricing() {
         <section aria-label="Pricing tiers">
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
             {livePricingPlans.map((plan) => {
-              const nameLower = (plan.name || '').toLowerCase();
-              const staticMatch =
-                plan.id === 'price-custom' || plan.category === 'app' || nameLower.includes('app') || nameLower.includes('ai')
-                  ? PRICING_TIERS[2]
-                  : plan.id === 'price-growth' || plan.popular || nameLower.includes('growth')
-                  ? PRICING_TIERS[1]
-                  : PRICING_TIERS[0];
-              const priceRange = staticMatch.priceRange;
-              const budgetParam = staticMatch.budgetParam;
-              const ctaLabel = staticMatch.ctaLabel;
+              const priceRange = plan.priceRange || '';
+              const budgetParam = plan.budgetParam || '';
+              const ctaLabel =
+                plan.ctaLabel ||
+                (plan.category === 'app'
+                  ? 'Discuss Custom Scope'
+                  : plan.popular
+                  ? 'Request Growth Demo'
+                  : 'Request Starter Demo');
               return (
                 <StaggerItem key={plan.id} className="h-full">
                   <article
@@ -143,7 +85,7 @@ export default function Pricing() {
                   >
                     <div className="space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                        <span className="font-semibold text-[#4B5565]">{plan.deliveryTime}</span>
+                        <span className="font-semibold text-[#4B5565]">{plan.eyebrow || plan.deliveryTime}</span>
                         {plan.popular && (
                           <span className="px-2.5 py-0.5 rounded-full bg-[#5146D6]/12 text-[#5146D6] border border-[#5146D6]/20 text-[11px] font-bold whitespace-nowrap">
                             Most Popular
@@ -158,8 +100,13 @@ export default function Pricing() {
                         <div className="text-[28px] sm:text-[30px] font-bold text-[#171A24] tracking-tight tabular-nums">
                           {plan.price}
                         </div>
-                        <div className="text-[12.5px] font-semibold text-[#5146D6]">
-                          {priceRange}
+                        {priceRange && (
+                          <div className="text-[12.5px] font-semibold text-[#5146D6]">
+                            {priceRange}
+                          </div>
+                        )}
+                        <div className="text-[12px] font-medium text-[#596273]">
+                          {plan.deliveryTime}
                         </div>
                         <p className="text-[14.5px] text-[#4B5565] leading-relaxed">
                           {plan.subtitle}

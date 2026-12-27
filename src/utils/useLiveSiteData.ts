@@ -15,8 +15,34 @@ export const SERVICES_UPDATED_EVENT = 'samaxon_services_updated';
 export const PORTFOLIO_UPDATED_EVENT = 'samaxon_portfolio_updated';
 export const PRICING_UPDATED_EVENT = 'samaxon_pricing_updated';
 export const PRICING_STORAGE_KEY = 'samaxon_pricing_plans';
+export const PRICING_CACHE_VERSION_KEY = 'samaxon_pricing_cache_version';
+export const PRICING_CACHE_VERSION = 'v3-official-15-35-80';
 export const SERVICES_STORAGE_KEY = 'samaxon_services';
+export const SERVICES_CACHE_VERSION_KEY = 'samaxon_services_cache_version';
+export const SERVICES_CACHE_VERSION = 'v3-clean-labels';
 export const PORTFOLIO_STORAGE_KEY = 'samaxon_portfolio_projects';
+
+function normalizeServiceLabel(raw?: string): string {
+  if (!raw) return '';
+  return raw.replace(/\bGraphic Designing\b/gi, 'Graphic Design').trim();
+}
+
+function truncateWithEllipsis(text: string, maxLen: number): string {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const safe = lastSpace > maxLen * 0.55 ? sliced.slice(0, lastSpace) : sliced;
+  return `${safe.replace(/[.,;:\-–—]+$/, '')}…`;
+}
+
+function isLegacyBadPricing(plans: PricingPlan[]): boolean {
+  return plans.some((p) =>
+    /28,?000|55,?000|45,?000|Starter Package|Professional Package|Bot Suite/i.test(
+      `${p?.name || ''} ${p?.price || ''} ${p?.priceRange || ''} ${p?.subtitle || ''}`
+    )
+  );
+}
 
 function mapAdminCategoryToLive(cat?: string): ServiceItem['category'] {
   const c = (cat || '').toLowerCase();
@@ -105,14 +131,15 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
     const delivs = Array.isArray(srv.deliverables) ? srv.deliverables.filter(Boolean) : [];
 
     if (base) {
+      const cleanTitle = normalizeServiceLabel(srv.title) || base.title;
       result.push({
         ...base,
-        title: srv.title || base.title,
-        shortTitle: srv.title || base.shortTitle,
+        title: cleanTitle,
+        shortTitle: cleanTitle,
         category: srv.category ? mapAdminCategoryToLive(srv.category) : base.category,
-        benefit: srv.headline || base.benefit,
-        summary: srv.solutionCopy || base.summary,
-        bestFor: srv.painPoint || base.bestFor,
+        benefit: normalizeServiceLabel(srv.headline) || base.benefit,
+        summary: normalizeServiceLabel(srv.solutionCopy) || base.summary,
+        bestFor: normalizeServiceLabel(srv.painPoint) || base.bestFor,
         included: delivs.length > 0 ? delivs : base.included,
         ctaLabel: srv.ctaText || base.ctaLabel,
         priceLabel: srv.priceLabel || bp[0] || base.priceLabel,
@@ -123,14 +150,15 @@ function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
       });
     } else {
       const idx = result.length + 1;
+      const cleanCustomTitle = normalizeServiceLabel(srv.title) || 'Custom Service';
       result.push({
         id: srv.id,
         number: idx < 10 ? `0${idx}` : String(idx),
         category: mapAdminCategoryToLive(srv.category),
-        title: srv.title || 'Custom Service',
-        shortTitle: srv.title || 'Custom Service',
-        benefit: srv.headline || srv.solutionCopy || 'Custom digital engineering service.',
-        summary: srv.solutionCopy || srv.headline || 'Tailored digital engineering scope.',
+        title: cleanCustomTitle,
+        shortTitle: cleanCustomTitle,
+        benefit: normalizeServiceLabel(srv.headline || srv.solutionCopy) || 'Custom digital engineering service.',
+        summary: normalizeServiceLabel(srv.solutionCopy || srv.headline) || 'Tailored digital engineering scope.',
         priceLabel: srv.priceLabel || bp[0] || 'Custom quote',
         priceNote: srv.priceNote !== undefined ? srv.priceNote : bp.length > 1 ? bp[1] : undefined,
         icon: Layers,
@@ -224,13 +252,13 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
               ...base.mockup,
               domain: displayDomain,
               heroHeading: base.mockup.heroHeading,
-              heroSub: p.problem ? p.problem.slice(0, 90) : base.mockup.heroSub,
+              heroSub: p.problem ? truncateWithEllipsis(p.problem, 88) : base.mockup.heroSub,
               primaryBadge: resolvedStatus,
             }
           : {
               domain: displayDomain,
               heroHeading: p.title,
-              heroSub: (p.result || p.problem || 'Custom digital build').slice(0, 88),
+              heroSub: truncateWithEllipsis(p.result || p.problem || 'Custom digital build', 84),
               primaryBadge: resolvedStatus,
               metrics: [
                 { label: 'Category', value: p.type || 'Custom' },
@@ -246,6 +274,12 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
 function getCachedAdminServices(): Service[] {
   if (typeof window === 'undefined') return [];
   try {
+    const version = localStorage.getItem(SERVICES_CACHE_VERSION_KEY);
+    if (version !== SERVICES_CACHE_VERSION) {
+      localStorage.removeItem(SERVICES_STORAGE_KEY);
+      localStorage.setItem(SERVICES_CACHE_VERSION_KEY, SERVICES_CACHE_VERSION);
+      return [];
+    }
     const raw = localStorage.getItem(SERVICES_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
@@ -275,6 +309,7 @@ export async function fetchServicesFromSupabase(): Promise<Service[]> {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(SERVICES_STORAGE_KEY, JSON.stringify(remote.data));
+        localStorage.setItem(SERVICES_CACHE_VERSION_KEY, SERVICES_CACHE_VERSION);
       } catch {}
     }
     return remote.data;
@@ -453,15 +488,38 @@ export function useLiveShowcaseProjects(): ShowcaseProject[] {
   return projects;
 }
 
+function normalizePricingPlans(plans: PricingPlan[]): PricingPlan[] {
+  const defaultById = new Map<string, PricingPlan>(DEFAULT_PRICING.map((p) => [p.id, p]));
+  return [...plans]
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((plan, idx) => {
+      const base = defaultById.get(plan.id) || DEFAULT_PRICING[idx];
+      return {
+        ...plan,
+        eyebrow: plan.eyebrow ?? base?.eyebrow,
+        priceRange: plan.priceRange ?? base?.priceRange,
+        ctaLabel: plan.ctaLabel ?? base?.ctaLabel,
+        budgetParam: plan.budgetParam ?? base?.budgetParam,
+      };
+    });
+}
+
 export function getStoredPricingPlans(): PricingPlan[] {
   if (typeof window === 'undefined') return DEFAULT_PRICING;
   try {
+    const cachedVersion = localStorage.getItem(PRICING_CACHE_VERSION_KEY);
+    if (cachedVersion !== PRICING_CACHE_VERSION) {
+      localStorage.removeItem(PRICING_STORAGE_KEY);
+      localStorage.setItem(PRICING_CACHE_VERSION_KEY, PRICING_CACHE_VERSION);
+      return DEFAULT_PRICING;
+    }
     const raw = localStorage.getItem(PRICING_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return [...parsed].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      if (Array.isArray(parsed) && parsed.length > 0 && !isLegacyBadPricing(parsed)) {
+        return normalizePricingPlans(parsed);
       }
+      localStorage.removeItem(PRICING_STORAGE_KEY);
     }
   } catch {
     // Ignore storage read errors
@@ -470,10 +528,11 @@ export function getStoredPricingPlans(): PricingPlan[] {
 }
 
 export function savePricingPlansLocal(plans: PricingPlan[]): PricingPlan[] {
-  const sorted = [...plans].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const sorted = normalizePricingPlans(plans);
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(PRICING_STORAGE_KEY, JSON.stringify(sorted));
+      localStorage.setItem(PRICING_CACHE_VERSION_KEY, PRICING_CACHE_VERSION);
       window.dispatchEvent(new CustomEvent(PRICING_UPDATED_EVENT, { detail: sorted }));
     } catch {
       // Ignore quota errors
@@ -488,7 +547,7 @@ export async function fetchPricingPlansFromSupabase(): Promise<PricingPlan[]> {
     dedicatedRowId: 'active_plans',
     apiPath: '/api/site-config/pricing',
   });
-  if (remote.found && Array.isArray(remote.data) && remote.data.length > 0) {
+  if (remote.found && Array.isArray(remote.data) && remote.data.length > 0 && !isLegacyBadPricing(remote.data)) {
     return savePricingPlansLocal(remote.data);
   }
   return getStoredPricingPlans();
@@ -497,7 +556,7 @@ export async function fetchPricingPlansFromSupabase(): Promise<PricingPlan[]> {
 export async function savePricingPlansEverywhere(
   plans: PricingPlan[]
 ): Promise<ConfigSaveResult<PricingPlan[]>> {
-  const sorted = [...plans].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  const sorted = normalizePricingPlans(plans);
   const result = await writeSiteSettingToSupabase<PricingPlan[]>('pricing', sorted, {
     dedicatedTable: 'pricing_plans',
     dedicatedRowId: 'active_plans',

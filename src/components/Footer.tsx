@@ -437,7 +437,7 @@ export default function Footer({}: FooterProps) {
                 <span>Terms of Service</span>
               </Link>
               <Link
-                to="/refund"
+                to="/refund-policy"
                 className="hover:text-[#171A24] text-xs flex items-center gap-1.5 transition-colors"
               >
                 <Scale className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />

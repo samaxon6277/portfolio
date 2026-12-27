@@ -646,7 +646,7 @@ const TOOLS_HUB_SEO: ToolSeoDefinition = {
   shortName: 'Tools',
   urlPath: '/tools',
   alternativePaths: ['/tools'],
-  pageTitle: 'Free Web, SEO, PDF, Image & Business Tools | SamaXon Digital Solutions',
+  pageTitle: '26 Free Web, SEO, PDF, Image & Business Power Tools | SamaXon',
   metaDescription: 'Explore SamaXon browser tools for website audits, speed checks, image compression and resizing, PDF editing, QR codes, invoices, and everyday business workflows.',
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'All (Web, Windows, macOS, Linux, iOS, Android)',
