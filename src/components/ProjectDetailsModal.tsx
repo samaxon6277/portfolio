@@ -179,17 +179,17 @@ export default function ProjectDetailsModal({
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[13.5px] font-semibold items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                    className="group/live hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[13.5px] font-semibold items-center gap-1.5 whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
                   >
                     <span>Live Site</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" strokeWidth={2} />
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close project details"
-                  className="min-w-[44px] min-h-[44px] px-3 sm:px-3.5 rounded-full bg-[#EEF0F4] hover:bg-[#E2E6EE] text-[#171A24] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                  className="min-w-[44px] min-h-[44px] px-3 sm:px-3.5 rounded-full bg-[#EEF0F4] hover:bg-[#E2E6EE] text-[#171A24] text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[transform,background-color,color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
                 >
                   <X className="w-5 h-5 shrink-0" strokeWidth={2.4} />
                   <span className="hidden sm:inline">Close</span>
@@ -249,10 +249,10 @@ export default function ProjectDetailsModal({
                         href={liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[46px] px-6 py-2.5 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                        className="group/live min-h-[46px] px-6 py-2.5 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_12px_24px_-8px_rgba(23,26,36,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
                       >
                         <span>Live Site</span>
-                        <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                        <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" strokeWidth={2.2} />
                       </a>
                     </div>
                   )}

@@ -247,7 +247,7 @@ export default function ScreenshotLightbox({
                 onClose();
               }}
               aria-label="Close photo viewer"
-              className="pointer-events-auto min-w-[44px] min-h-[44px] px-3.5 sm:px-4 rounded-full bg-white text-[#0B1120] hover:bg-slate-100 active:scale-95 text-[13.5px] font-bold shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="pointer-events-auto min-w-[44px] min-h-[44px] px-3.5 sm:px-4 rounded-full bg-white text-[#0B1120] hover:bg-slate-100 hover:scale-[1.04] active:scale-95 text-[13.5px] font-bold shadow-[0_10px_28px_-6px_rgba(0,0,0,0.65)] inline-flex items-center justify-center gap-1.5 transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <X className="w-5 h-5 shrink-0" strokeWidth={2.4} />
               <span className="hidden sm:inline">Close</span>
@@ -274,7 +274,7 @@ export default function ScreenshotLightbox({
                   goPrev();
                 }}
                 aria-label="Previous photo"
-                className="hidden sm:flex absolute left-1 lg:left-3 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/14 hover:bg-white/26 active:scale-95 text-white items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="hidden sm:flex absolute left-1 lg:left-3 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/14 hover:bg-white/26 hover:scale-[1.06] active:scale-95 text-white items-center justify-center transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <ChevronLeft className="w-6 h-6" strokeWidth={2.2} />
               </button>
@@ -355,7 +355,7 @@ export default function ScreenshotLightbox({
                   goNext();
                 }}
                 aria-label="Next photo"
-                className="hidden sm:flex absolute right-1 lg:right-3 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/14 hover:bg-white/26 active:scale-95 text-white items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="hidden sm:flex absolute right-1 lg:right-3 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/14 hover:bg-white/26 hover:scale-[1.06] active:scale-95 text-white items-center justify-center transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <ChevronRight className="w-6 h-6" strokeWidth={2.2} />
               </button>

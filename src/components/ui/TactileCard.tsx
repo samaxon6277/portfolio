@@ -88,7 +88,7 @@ export const TactileCard: React.FC<TactileCardProps> = ({
       ref={cardRef}
       onMouseMove={canTilt ? handleMouseMove : undefined}
       onMouseLeave={canTilt ? handleMouseLeave : undefined}
-      whileHover={interactive && !prefersReduced ? { y: -4 } : undefined}
+      whileHover={interactive && !prefersReduced ? { y: -4, scale: 1.008 } : undefined}
       animate={
         canTilt
           ? {

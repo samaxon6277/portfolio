@@ -43,7 +43,13 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
 
   return (
     <>
-      <article className="group flex flex-col h-full rounded-[22px] bg-white border border-slate-900/[0.07] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.12)] hover:shadow-[0_22px_46px_-18px_rgba(15,23,42,0.18)] transition-shadow duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden text-left">
+      <article
+        className={`group flex flex-col h-full rounded-[22px] bg-white border border-slate-900/[0.07] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.12)] overflow-hidden text-left ${
+          prefersReduced
+            ? ''
+            : 'transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.008] hover:border-[#6355E8]/22 hover:shadow-[0_26px_52px_-16px_rgba(15,23,42,0.2)]'
+        }`}
+      >
         {/* Full-Bleed Landscape Hero Photo — Clicking Opens Play Store Viewer directly */}
         <button
           type="button"
@@ -58,39 +64,39 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
             canOpenViewer ? 'cursor-pointer' : 'cursor-default'
           }`}
         >
-          {hasCardImage ? (
-            <FadeImage
-              src={cardImageUrl!}
-              alt={project.imageAlt || project.title}
-              loading={eager ? 'eager' : 'lazy'}
-              decoding="async"
-              fetchPriority={eager ? 'high' : undefined}
-              onError={() => setImgFailed(true)}
-              className={`absolute inset-0 w-full h-full object-cover object-top block ${
-                prefersReduced ? '' : 'group-hover:scale-[1.035]'
-              }`}
-            />
-          ) : (
-            <div
-              className={`w-full h-full ${
-                prefersReduced
-                  ? ''
-                  : 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]'
-              }`}
-            >
+          <div
+            className={`w-full h-full will-change-transform ${
+              prefersReduced
+                ? ''
+                : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]'
+            }`}
+          >
+            {hasCardImage ? (
+              <FadeImage
+                src={cardImageUrl!}
+                alt={project.imageAlt || project.title}
+                loading={eager ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchPriority={eager ? 'high' : undefined}
+                onError={() => setImgFailed(true)}
+                className="w-full h-full object-cover object-top block"
+              />
+            ) : (
               <TypographicProjectCover
                 title={project.title}
                 sector={project.sector}
                 accentTheme={project.accentTheme}
               />
-            </div>
-          )}
+            )}
+          </div>
 
           {canOpenViewer && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0B1120]/78 text-white flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 ${
-                prefersReduced ? '' : 'transition-opacity duration-200'
+              className={`pointer-events-none absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0B1120]/78 text-white flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 ${
+                prefersReduced
+                  ? ''
+                  : 'transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]'
               }`}
             >
               <Expand className="w-4 h-4" strokeWidth={2} />
@@ -133,7 +139,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
             <button
               type="button"
               onClick={() => setDetailsOpen(true)}
-              className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+              className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(23,26,36,0.38)] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
             >
               View Details
             </button>
@@ -143,10 +149,13 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+                className="group/live min-h-[44px] px-4 py-2.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 transition-[transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(79,70,229,0.28)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
               >
                 <span>Live Site</span>
-                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                <ArrowUpRight
+                  className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5"
+                  strokeWidth={2}
+                />
               </a>
             )}
           </div>

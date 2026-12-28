@@ -92,11 +92,11 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
 
   return (
     <motion.button
-      whileHover={!isDisabled && !prefersReduced ? { y: -1.5 } : undefined}
+      whileHover={!isDisabled && !prefersReduced ? { y: -2, scale: 1.02 } : undefined}
       whileTap={!isDisabled && !prefersReduced ? { scale: 0.97 } : undefined}
-      transition={{ duration: 0.12, ease: EASING.outQuint }}
+      transition={{ duration: DURATION.micro, ease: EASING.outQuint }}
       disabled={isDisabled}
-      className={`group inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-150 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${
+      className={`group inline-flex items-center justify-center font-semibold tracking-tight transition-[background-color,border-color,color,box-shadow,filter] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
       {...props}

@@ -645,7 +645,7 @@ export default function Home() {
                         title={service.shortTitle}
                         icon={IconComponent}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                       />
                     </Link>
 

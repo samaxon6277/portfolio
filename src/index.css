@@ -305,16 +305,16 @@
     border: 1px solid var(--border-hairline);
     box-shadow: var(--elev-card);
     backface-visibility: hidden;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .soft-card-hover:hover,
     .soft-card-elevated:hover,
     .card-elevated:hover {
-      transform: translate3d(0, -3px, 0);
+      transform: translate3d(0, -4px, 0) scale(1.008);
       box-shadow: var(--elev-card-hover);
-      border-color: rgba(99, 85, 232, 0.2);
+      border-color: rgba(99, 85, 232, 0.22);
     }
   }
 
@@ -453,16 +453,16 @@
     border: 1px solid var(--border-hairline);
     box-shadow: var(--elev-pill);
     backface-visibility: hidden;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .soft-pill:hover,
     .soft-pill-secondary:hover,
     .pill:hover {
-      transform: translate3d(0, -1px, 0);
+      transform: translate3d(0, -1.5px, 0) scale(1.02);
       box-shadow: var(--elev-card-hover);
-      border-color: rgba(99, 85, 232, 0.18);
+      border-color: rgba(99, 85, 232, 0.2);
     }
   }
 
@@ -486,13 +486,14 @@
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: var(--shadow-dark-cta);
     backface-visibility: hidden;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .soft-cta-dark:hover {
-      transform: translate3d(0, -1.5px, 0);
+      transform: translate3d(0, -2px, 0) scale(1.025);
       filter: brightness(1.06);
+      box-shadow: 0 14px 28px -8px rgba(23, 26, 36, 0.34), inset 0 1.5px 0 0 rgba(255, 255, 255, 0.24);
     }
   }
 
@@ -514,13 +515,13 @@
     border: 1px solid rgba(255, 255, 255, 0.25);
     box-shadow: var(--elev-accent-indigo);
     backface-visibility: hidden;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.16s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .soft-cta-indigo:hover,
     .soft-pill-primary:hover {
-      transform: translate3d(0, -1.5px, 0);
+      transform: translate3d(0, -2px, 0) scale(1.025);
       filter: brightness(1.05);
     }
   }
@@ -673,12 +674,12 @@
   }
 
   .subtle-lift {
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  @media (hover: hover) and (pointer: fine) {
+  @media (hover: hover) {
     .subtle-lift:hover {
-      transform: translate3d(0, -2px, 0);
+      transform: translate3d(0, -3px, 0) scale(1.01);
     }
   }
 }
@@ -1097,15 +1098,15 @@ input[type="number"] {
   box-shadow: 0 0 0 3px rgba(99, 85, 232, 0.22);
 }
 
-/* Reduced Motion Accessibility Safeguard */
+/* Reduced Motion Safeguard — disables continuous loops, shakes & smooth-scroll jumps without snapping subtle UI/hover/navbar transitions to 0ms */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
+  }
+  .animate-floating,
+  .animate-sx-shake,
+  .sx-shimmer-bone::after {
+    animation: none !important;
   }
 }
 

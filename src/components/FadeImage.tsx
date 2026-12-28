@@ -49,7 +49,7 @@ export default function FadeImage({
   const opacityClass = prefersReduced || loaded ? 'opacity-100' : 'opacity-0';
   const transitionClass = prefersReduced
     ? ''
-    : 'transition-[opacity,transform] duration-150 ease-out';
+    : 'transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]';
 
   const imgEl = (
     <img
