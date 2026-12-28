@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Eye,
   Gauge,
   Globe,
   Handshake,
@@ -18,10 +17,9 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
-import { ShowcaseProject } from '../data/projects';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { getToolsConfig, getVisibleToolsCount, fetchToolsStatusFromServer } from '../utils/toolsConfig';
-import { ProjectMockupFrame, ProjectPreviewModal } from '../components/ProjectMockupPreview';
+import PortfolioCard from '../components/PortfolioCard';
 import RollingNumber from '../components/ui/RollingNumber';
 import ServiceImage from '../components/ui/ServiceImage';
 import { usePrefersReducedMotion } from '../utils/motion';
@@ -99,7 +97,6 @@ function isValidScanDomain(input: string): string | null {
 export default function Home() {
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [activePreviewProject, setActivePreviewProject] = useState<ShowcaseProject | null>(null);
   const [quickScanUrl, setQuickScanUrl] = useState<string>('');
   const [quickScanError, setQuickScanError] = useState<string>('');
   const heroWrapRef = useRef<HTMLDivElement>(null);
@@ -743,62 +740,10 @@ export default function Home() {
             </Link>
           </ScrollReveal>
 
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
             {liveProjects.slice(0, 3).map((project) => (
               <StaggerItem key={project.id} className="h-full">
-                <article className="group bento-surface soft-card-hover p-5 sm:p-6 flex flex-col justify-between text-left gap-5 h-full">
-                  <div className="space-y-4">
-                    <ProjectMockupFrame project={project} />
-
-                    <div className="space-y-2 pt-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#596273]">
-                        <span className="font-semibold text-[#171A24]">
-                          {project.statusLabel}
-                        </span>
-                        <span className="font-medium">{project.sector}</span>
-                      </div>
-
-                      <h3 className="text-xl font-bold text-[#171A24] leading-snug">
-                        {project.title}
-                      </h3>
-                      <p className="text-[14px] text-[#4B5565] leading-relaxed">
-                        {project.summary}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-auto space-y-4 pt-3 border-t border-slate-900/[0.07]">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] font-medium text-[#596273]">
-                      {project.techStack.map((tech, idx) => (
-                        <span key={tech} className="inline-flex items-center gap-2.5">
-                          <span>{tech}</span>
-                          {idx < project.techStack.length - 1 && (
-                            <span aria-hidden="true">·</span>
-                          )}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setActivePreviewProject(project)}
-                        className="soft-pill min-h-[40px] px-4 py-2 text-[13px] cursor-pointer whitespace-nowrap"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
-                        <span>Inspect Architecture</span>
-                      </button>
-
-                      <Link
-                        to={`/contact?project=${encodeURIComponent(project.title)}`}
-                        className="min-h-[40px] text-[13px] font-semibold text-[#5146D6] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        <span>Request Similar</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
+                <PortfolioCard project={project} />
               </StaggerItem>
             ))}
           </StaggerContainer>
@@ -1339,11 +1284,6 @@ export default function Home() {
           </div>
         </ScrollReveal>
       </section>
-
-      <ProjectPreviewModal
-        project={activePreviewProject}
-        onClose={() => setActivePreviewProject(null)}
-      />
     </div>
   );
 }

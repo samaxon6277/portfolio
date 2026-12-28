@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { 
-  ArrowLeft, CheckCircle, TrendingUp, Award, Clock, Cpu, 
-  Lightbulb, AlertTriangle, ShieldCheck, ChevronRight, MessageSquare 
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, TrendingUp, Award, Cpu,
+  AlertTriangle, ShieldCheck, ChevronRight
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 import NotFound from './NotFound';
+import { useLiveShowcaseProjects } from '../utils/useLiveSiteData';
+import { getProjectScreenshots, getValidLiveUrl } from '../data/projects';
+import DeviceScreenshotFrame, { TypographicProjectCover } from '../components/DeviceScreenshotFrame';
+import ScreenshotLightbox from '../components/ScreenshotLightbox';
 
 interface CaseStudyDetails {
   id: string;
@@ -243,6 +246,278 @@ const DETAILED_CASE_STUDIES: Record<string, CaseStudyDetails> = {
 export default function CaseStudyDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const liveProjects = useLiveShowcaseProjects();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const decodedId = id ? decodeURIComponent(id) : '';
+  const liveProject = decodedId
+    ? liveProjects.find((p) => p.id === decodedId)
+    : undefined;
+
+  if (liveProject) {
+    const screenshots = getProjectScreenshots(liveProject);
+    const heroShot = screenshots[0];
+    const galleryShots = screenshots.slice(1);
+    const liveUrl = getValidLiveUrl(liveProject.liveUrl);
+
+    // Combine highlights and solution lines into a clean, concise "What We Built" list
+    const featureBullets: string[] = [];
+    const seenBullet = new Set<string>();
+    const addBullet = (text: string) => {
+      const clean = text.replace(/^[-*•]\s*/, '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seenBullet.has(key)) return;
+      seenBullet.add(key);
+      featureBullets.push(clean);
+    };
+    liveProject.highlights.forEach(addBullet);
+    if (liveProject.solution) {
+      liveProject.solution
+        .split(/\n+|\s*·\s*/)
+        .forEach(addBullet);
+    }
+
+    const domainLabel = liveUrl
+      ? (() => {
+          try {
+            return new URL(liveUrl).hostname.replace(/^www\./i, '');
+          } catch {
+            return liveProject.sector;
+          }
+        })()
+      : liveProject.sector;
+
+    return (
+      <div
+        className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
+        id={`project-detail-${liveProject.id}`}
+      >
+        <SEO
+          title={`${liveProject.title} — Case Study | SamaXon Digital Solutions`}
+          description={liveProject.summary || `${liveProject.title} built by SamaXon Digital Solutions.`}
+          canonicalPath={`/projects/${encodeURIComponent(liveProject.id)}`}
+        />
+
+        {/* Hero Header Banner */}
+        <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-6">
+          <div>
+            <Link
+              to="/projects"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-white/[0.10] hover:bg-white/[0.18] border border-white/[0.16] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
+              <span>Back to Projects</span>
+            </Link>
+          </div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#BFD4FF]">
+                <span>{liveProject.sector}</span>
+                <span aria-hidden="true">·</span>
+                <span>{liveProject.statusLabel}</span>
+                {screenshots.length > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">
+                      {screenshots.length} {screenshots.length === 1 ? 'Screenshot' : 'Screenshots'}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <h1 className="text-[30px] sm:text-[42px] lg:text-[48px] font-bold text-white leading-[1.1] tracking-[-0.025em] [text-wrap:balance]">
+                {liveProject.title}
+              </h1>
+
+              {liveProject.summary && (
+                <p className="text-[15.5px] sm:text-[17px] text-[#D1DFFF] leading-relaxed max-w-2xl">
+                  {liveProject.summary}
+                </p>
+              )}
+            </div>
+
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[54px] px-7 py-3.5 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[15px] font-bold shadow-[0_18px_36px_-10px_rgba(3,9,24,0.5)] hover:-translate-y-0.5 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 self-start lg:self-end whitespace-nowrap shrink-0"
+              >
+                <span>Open Live Demo</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+              </a>
+            )}
+          </div>
+        </PageHeroBanner>
+
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14 sm:space-y-16">
+          {/* 1. Hero Screenshot (framed in laptop/browser or phone frame) */}
+          <section aria-label="Primary screenshot">
+            {heroShot ? (
+              <DeviceScreenshotFrame
+                screenshot={heroShot}
+                projectTitle={liveProject.title}
+                sector={liveProject.sector}
+                domainLabel={domainLabel}
+                accentTheme={liveProject.accentTheme}
+                index={0}
+                total={screenshots.length}
+                eager={true}
+                onOpenLightbox={() => setLightboxIndex(0)}
+              />
+            ) : (
+              <div className="rounded-[24px] overflow-hidden aspect-[16/9] shadow-[0_24px_54px_-18px_rgba(15,23,42,0.22)]">
+                <TypographicProjectCover
+                  title={liveProject.title}
+                  sector={liveProject.sector}
+                  accentTheme={liveProject.accentTheme}
+                  large
+                />
+              </div>
+            )}
+          </section>
+
+          {/* 2. Short "What Was Built / Features" List from Admin Description */}
+          {(featureBullets.length > 0 || liveProject.result || liveProject.techStack.length > 0) && (
+            <section
+              aria-label="Project overview and features"
+              className="bento-surface p-6 sm:p-10 space-y-7"
+            >
+              <div className="space-y-1.5 border-b border-slate-900/[0.07] pb-5">
+                <span className="section-eyebrow block">Project Breakdown</span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
+                  What was built
+                </h2>
+              </div>
+
+              {featureBullets.length > 0 && (
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {featureBullets.slice(0, 10).map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-3 text-[15px] text-[#171A24] leading-relaxed"
+                    >
+                      <CheckCircle2
+                        className="w-5 h-5 text-[#0D8A65] shrink-0 mt-0.5"
+                        strokeWidth={1.9}
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {liveProject.result && (
+                <div className="pt-5 border-t border-slate-900/[0.07] space-y-1">
+                  <span className="text-[12.5px] font-semibold text-[#596273] block">
+                    Outcome &amp; Details
+                  </span>
+                  <p className="text-[15px] text-[#171A24] leading-relaxed">
+                    {liveProject.result}
+                  </p>
+                </div>
+              )}
+
+              {liveProject.techStack.length > 0 && (
+                <div className="pt-5 border-t border-slate-900/[0.07] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px] text-[#596273]">
+                  <span className="font-semibold text-[#171A24] mr-1">Built with</span>
+                  {liveProject.techStack.map((tech, idx) => (
+                    <span key={tech} className="inline-flex items-center gap-3">
+                      <span>{tech}</span>
+                      {idx < liveProject.techStack.length - 1 && (
+                        <span aria-hidden="true">·</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* 3. Full Screenshot Gallery (EVERY remaining screenshot uploaded in admin) */}
+          {galleryShots.length > 0 && (
+            <section aria-label="Full screenshot gallery" className="space-y-12 sm:space-y-14">
+              <div className="space-y-1.5 text-left px-1">
+                <span className="section-eyebrow block">Visual Walkthrough</span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
+                  All screens &amp; views
+                </h2>
+                <p className="text-[14.5px] text-[#4B5565]">
+                  Tap any screenshot to open it full screen and swipe or use arrow keys to browse.
+                </p>
+              </div>
+
+              <div className="space-y-12 sm:space-y-16">
+                {galleryShots.map((shot, idx) => (
+                  <DeviceScreenshotFrame
+                    key={shot.id}
+                    screenshot={shot}
+                    projectTitle={liveProject.title}
+                    sector={liveProject.sector}
+                    domainLabel={domainLabel}
+                    accentTheme={liveProject.accentTheme}
+                    index={idx + 1}
+                    total={screenshots.length}
+                    eager={false}
+                    onOpenLightbox={() => setLightboxIndex(idx + 1)}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 4. Bottom Action Bar with Big "Open Live Demo" Button */}
+          <section className="soft-card p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-1.5 max-w-xl">
+              <h2 className="text-2xl sm:text-[26px] font-bold text-[#171A24] [text-wrap:balance]">
+                {liveUrl
+                  ? 'Explore the live build in a new tab.'
+                  : 'Want a custom build like this for your business?'}
+              </h2>
+              <p className="text-[15px] text-[#4B5565]">
+                Share your goals and we will send a custom clickable preview built around your brand within 48 hours.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              {liveUrl && (
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="soft-cta-indigo min-h-[52px] px-7 py-3.5 text-[15px] whitespace-nowrap"
+                >
+                  <span>Open Live Demo</span>
+                  <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                </a>
+              )}
+              <Link
+                to={`/contact?project=${encodeURIComponent(liveProject.title)}`}
+                className={`${
+                  liveUrl ? 'soft-pill' : 'soft-cta-dark'
+                } min-h-[52px] px-6 py-3.5 text-[14.5px] whitespace-nowrap`}
+              >
+                <span>Request Similar Build</span>
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+              </Link>
+            </div>
+          </section>
+        </div>
+
+        {/* Custom Fullscreen Lightbox */}
+        <ScreenshotLightbox
+          screenshots={screenshots}
+          activeIndex={lightboxIndex}
+          projectTitle={liveProject.title}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      </div>
+    );
+  }
+
   const study = id ? DETAILED_CASE_STUDIES[id] : null;
 
   if (!study) {
