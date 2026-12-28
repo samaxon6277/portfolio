@@ -4,11 +4,12 @@ import {
   FolderEdit, Sparkles, Check, Trash2, Plus, Edit2, Copy, Globe, EyeOff, Info, Award, FileText,
   Smartphone, X, Link as LinkIcon, RotateCcw, ChevronLeft, ChevronRight, History, Upload, AlertTriangle
 } from 'lucide-react';
-import { Service, PortfolioProject, Testimonial, BlogPost, PricingPlan } from '../../types';
+import { Service, PortfolioProject, ProjectScreenshot, Testimonial, BlogPost, PricingPlan } from '../../types';
 import { DEFAULT_PRICING } from '../../utils/defaultData';
 import { getStoredPricingPlans, fetchPricingPlansFromSupabase, savePricingPlansEverywhere } from '../../utils/useLiveSiteData';
 import { PageSectionContent, WebsiteSettings } from '../../utils/mockAdminData';
-import { compressImage, cropAndCompressImage } from '../../utils/imageCompressor';
+import { compressImage, cropAndCompressImage, compressScreenshot } from '../../utils/imageCompressor';
+import { getValidLiveUrl } from '../../data/projects';
 import CustomSelect from '../../components/CustomSelect';
 import { useCustomUi } from '../../context/CustomUiContext';
 import { DEFAULT_LEGAL_PAGES } from '../../data/defaultLegalPages';
@@ -268,9 +269,51 @@ export default function ContentSettingsTab({
   
   // Custom aspect-ratio image cropper states
   const [rawUploadedImage, setRawUploadedImage] = useState<string | null>(null);
+  const [croppingShotId, setCroppingShotId] = useState<string | null>(null);
   const [selectedCropRatio, setSelectedCropRatio] = useState<'16:9' | '9:16' | '3:4' | '1:1' | 'original'>('16:9');
   const [isProcessingCrop, setIsProcessingCrop] = useState<boolean>(false);
-  const [editingImageIsPortrait, setEditingImageIsPortrait] = useState<boolean>(false);
+  const [isUploadingShots, setIsUploadingShots] = useState<boolean>(false);
+  const [newShotUrlInput, setNewShotUrlInput] = useState<string>('');
+
+  const normalizeProjectScreenshots = (proj: PortfolioProject): ProjectScreenshot[] => {
+    const out: ProjectScreenshot[] = [];
+    const seen = new Set<string>();
+    const push = (shot: ProjectScreenshot) => {
+      const url = (shot.url || '').trim();
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      out.push({
+        id: shot.id || `shot-${Date.now()}-${out.length}`,
+        url,
+        caption: shot.caption || '',
+        device: shot.device || 'auto',
+      });
+    };
+    if (Array.isArray(proj.screenshots)) {
+      proj.screenshots.forEach(push);
+    }
+    if (proj.thumbnailUrl && proj.thumbnailUrl.trim() && !seen.has(proj.thumbnailUrl.trim())) {
+      out.unshift({
+        id: `${proj.id}-cover`,
+        url: proj.thumbnailUrl.trim(),
+        caption: '',
+        device: 'auto',
+      });
+    }
+    return out;
+  };
+
+  const applyProjectScreenshots = (nextShots: ProjectScreenshot[]) => {
+    setEditingProject((prev) =>
+      prev
+        ? {
+            ...prev,
+            screenshots: nextShots,
+            thumbnailUrl: nextShots[0]?.url || '',
+          }
+        : prev
+    );
+  };
   
   // Create entity drafts — NEVER instant-publish to live site until user clicks Save!
   const handleAddService = () => {
@@ -349,9 +392,12 @@ export default function ContentSettingsTab({
       highlights: ['Sub-second mobile page load', 'Custom React & TypeScript architecture'],
       techStack: ['React', 'TypeScript', 'Tailwind CSS'],
       liveUrl: '',
+      thumbnailUrl: '',
+      screenshots: [],
       visualTag: category,
       accentColor: '#6355E8'
     };
+    setNewShotUrlInput('');
     setIsNewProjectDraft(true);
     setEditingProject(newProj);
   };
@@ -450,41 +496,114 @@ export default function ContentSettingsTab({
     reader.readAsDataURL(file);
   };
 
-  const handleThumbnailFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          setRawUploadedImage(reader.result);
-          if (editingProject) {
-            const cat = editingProject.category;
-            if (cat === 'apps' || cat === 'bots') {
-              setSelectedCropRatio('3:4');
-            } else {
-              setSelectedCropRatio('16:9');
-            }
-          } else {
-            setSelectedCropRatio('16:9');
-          }
-        }
-      };
-      reader.readAsDataURL(file);
+  const handleMultiScreenshotUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []) as File[];
+    if (files.length === 0 || !editingProject) return;
+    setIsUploadingShots(true);
+    try {
+      const readAsDataUrl = (file: File) =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => (typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Read failed')));
+          reader.onerror = () => reject(new Error('Read failed'));
+          reader.readAsDataURL(file);
+        });
+
+      const currentShots = normalizeProjectScreenshots(editingProject);
+      const added: ProjectScreenshot[] = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file.type.startsWith('image/')) continue;
+        const raw = await readAsDataUrl(file);
+        const compressed = await compressScreenshot(raw, 1440, 0.80);
+        const cleanLabel = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+        added.push({
+          id: `shot-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+          url: compressed,
+          caption: cleanLabel,
+          device: 'auto',
+        });
+      }
+
+      if (added.length > 0) {
+        applyProjectScreenshots([...currentShots, ...added]);
+        showToast(
+          `Added ${added.length} ${added.length === 1 ? 'screenshot' : 'screenshots'} (auto-optimized). Save to publish.`,
+          'success'
+        );
+      } else {
+        showToast('No supported image files were selected.', 'error');
+      }
+    } catch {
+      showToast('Could not read one of the selected images. Please try again.', 'error');
+    } finally {
+      setIsUploadingShots(false);
+      e.target.value = '';
     }
+  };
+
+  const handleAddScreenshotByUrl = () => {
+    if (!editingProject) return;
+    const url = newShotUrlInput.trim();
+    if (!url || (!/^https?:\/\//i.test(url) && !url.startsWith('/') && !url.startsWith('data:image/'))) {
+      showToast('Enter a valid image link starting with https:// or /assets/.', 'error');
+      return;
+    }
+    const currentShots = normalizeProjectScreenshots(editingProject);
+    const nextShots: ProjectScreenshot[] = [
+      ...currentShots,
+      {
+        id: `shot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        url,
+        caption: '',
+        device: 'auto',
+      },
+    ];
+    applyProjectScreenshots(nextShots);
+    setNewShotUrlInput('');
+    showToast('Screenshot link added to gallery.', 'success');
+  };
+
+  const handleMoveScreenshot = (idx: number, direction: -1 | 1) => {
+    if (!editingProject) return;
+    const currentShots = [...normalizeProjectScreenshots(editingProject)];
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= currentShots.length) return;
+    const [moved] = currentShots.splice(idx, 1);
+    currentShots.splice(targetIdx, 0, moved);
+    applyProjectScreenshots(currentShots);
+  };
+
+  const handleMakeCoverScreenshot = (idx: number) => {
+    if (!editingProject || idx <= 0) return;
+    const currentShots = [...normalizeProjectScreenshots(editingProject)];
+    const [chosen] = currentShots.splice(idx, 1);
+    currentShots.unshift(chosen);
+    applyProjectScreenshots(currentShots);
+    showToast('Cover screenshot updated.', 'info');
   };
 
   const handleApplyCrop = async () => {
     if (!rawUploadedImage || !editingProject) return;
     setIsProcessingCrop(true);
     try {
-      const croppedBase64 = await cropAndCompressImage(rawUploadedImage, selectedCropRatio, 1920, 0.95);
-      setEditingProject({
-        ...editingProject,
-        thumbnailUrl: croppedBase64
-      });
+      const croppedBase64 = await cropAndCompressImage(rawUploadedImage, selectedCropRatio, 1600, 0.88);
+      const currentShots = normalizeProjectScreenshots(editingProject);
+      if (croppingShotId && currentShots.some((s) => s.id === croppingShotId)) {
+        applyProjectScreenshots(
+          currentShots.map((s) => (s.id === croppingShotId ? { ...s, url: croppedBase64 } : s))
+        );
+      } else {
+        applyProjectScreenshots([
+          { id: `shot-${Date.now()}`, url: croppedBase64, caption: '', device: 'auto' },
+          ...currentShots,
+        ]);
+      }
       setRawUploadedImage(null);
-    } catch (err) {
-      console.warn('Error processing high-res crop client-side:', err);
+      setCroppingShotId(null);
+    } catch {
+      showToast('Could not crop that image. Please try another screenshot.', 'error');
     } finally {
       setIsProcessingCrop(false);
     }
@@ -688,46 +807,80 @@ export default function ContentSettingsTab({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
             {portfolioProjects
               .filter(p => portfolioCategory === 'all' || p.category === portfolioCategory)
-              .map(proj => (
-                <div key={proj.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between transition-all">
-                  <div>
-                    <div className="flex items-start justify-between border-b border-[#E2E6EE] pb-3 mb-3">
-                      <div>
-                        <h4 className="font-display font-bold text-sm text-[#14171F]">{proj.title}</h4>
-                        <span className="text-[11px] font-mono text-[#7C8598] block mt-0.5">{proj.type}</span>
+              .map(proj => {
+                const shotCount = normalizeProjectScreenshots(proj).length;
+                const coverUrl = normalizeProjectScreenshots(proj)[0]?.url;
+                const hasLive = Boolean(getValidLiveUrl(proj.liveUrl));
+                return (
+                  <div key={proj.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between transition-all">
+                    <div>
+                      <div className="flex items-start justify-between gap-3 border-b border-[#E2E6EE] pb-3 mb-3">
+                        <div className="min-w-0">
+                          <h4 className="font-display font-bold text-sm text-[#14171F] truncate">{proj.title}</h4>
+                          <span className="text-[11px] text-[#5B6475] block mt-0.5 truncate">
+                            {proj.sector || proj.type} · {proj.category} · {shotCount} {shotCount === 1 ? 'screen' : 'screens'}
+                          </span>
+                        </div>
+                        <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0 ${
+                          hasLive ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-[#EEF2FF] text-[#4F46E5]'
+                        }`}>
+                          {hasLive ? 'Live URL Set' : proj.statusLabel || 'Draft'}
+                        </span>
                       </div>
-                      <span className="text-[10px] uppercase font-mono font-bold px-2.5 py-1 bg-[#EEF2FF] text-[#4F46E5] rounded-lg border border-[#4F46E5]/15">
-                        {proj.category}
-                      </span>
+
+                      {coverUrl ? (
+                        <SmartAdminThumbnail src={coverUrl} alt={proj.title} />
+                      ) : (
+                        <div className="w-full aspect-[16/10] h-32 rounded-xl bg-gradient-to-br from-[#1E1B4B] via-[#3730A3] to-[#0F172A] text-white flex flex-col justify-end p-4 mb-3">
+                          <span className="text-[11px] text-white/75">{proj.sector || proj.type}</span>
+                          <span className="font-display font-bold text-sm leading-tight truncate">{proj.title}</span>
+                        </div>
+                      )}
+
+                      <div className="space-y-1.5 text-xs text-[#4A5264]">
+                        <p className="line-clamp-2">{proj.problem || 'No description added yet.'}</p>
+                        {hasLive && (
+                          <a
+                            href={getValidLiveUrl(proj.liveUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#4F46E5] font-semibold hover:underline"
+                          >
+                            <Globe className="w-3.5 h-3.5" /> Open Live Demo
+                          </a>
+                        )}
+                      </div>
                     </div>
 
-                    {proj.thumbnailUrl && (
-                      <SmartAdminThumbnail src={proj.thumbnailUrl} alt={proj.title} />
-                    )}
-
-                    <div className="space-y-1.5 text-xs text-[#4A5264]">
-                      <p><strong>Problem:</strong> {proj.problem.slice(0, 110)}...</p>
-                      <p><strong>Result:</strong> {proj.result}</p>
+                    <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const hydratedShots = normalizeProjectScreenshots(proj);
+                          setNewShotUrlInput('');
+                          setIsNewProjectDraft(false);
+                          setEditingProject({
+                            ...proj,
+                            screenshots: hydratedShots,
+                            thumbnailUrl: hydratedShots[0]?.url || '',
+                          });
+                        }}
+                        className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Project
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProject(proj.id)}
+                        aria-label="Delete Case Study"
+                        className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2 pt-4 border-t border-[#E2E6EE]">
-                    <button 
-                      onClick={() => setEditingProject(proj)}
-                      className="s3d-btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Edit2 className="w-3 h-3 text-[#4F46E5]" /> Edit Case Study
-                    </button>
-                    <button 
-                      onClick={() => handleDeleteProject(proj.id)}
-                      aria-label="Delete Case Study"
-                      className="p-1.5 bg-[#F6F7FA] hover:bg-[#FEF2F2] border border-white text-[#7C8598] hover:text-[#DC2626] rounded-lg transition-colors cursor-pointer ml-auto"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
           </div>
         </div>
       )}
@@ -1415,24 +1568,33 @@ export default function ContentSettingsTab({
         {/* EDITING OUTCOME PORTFOLIO MODAL */}
         {editingProject && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => setEditingProject(null)} className="fixed inset-0 bg-slate-950/40" />
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} exit={{ opacity: 0 }} onClick={() => { setEditingProject(null); setIsNewProjectDraft(false); }} className="fixed inset-0 bg-slate-950/40" />
             
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl space-y-4 text-left my-8 z-10">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white border border-white rounded-3xl p-6 w-full max-w-3xl shadow-2xl space-y-4 text-left my-8 z-10">
               <div className="flex items-center justify-between border-b border-[#E2E6EE] pb-3">
-                <h4 className="font-display font-bold text-base text-[#14171F]">Update Portfolio Case Study</h4>
+                <div>
+                  <h4 className="font-display font-bold text-base text-[#14171F]">
+                    {isNewProjectDraft ? 'New Project (Draft)' : 'Edit Project & Gallery'}
+                  </h4>
+                  {isNewProjectDraft && (
+                    <p className="text-[11px] text-amber-700 mt-0.5">
+                      Draft only — nothing goes live until you click Publish Project.
+                    </p>
+                  )}
+                </div>
                 <button 
                   type="button"
-                  onClick={() => setEditingProject(null)}
+                  onClick={() => { setEditingProject(null); setIsNewProjectDraft(false); }}
                   className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
               
-              <div className="space-y-3.5 text-xs max-h-[65vh] overflow-y-auto pr-1">
+              <div className="space-y-4 text-xs max-h-[68vh] overflow-y-auto pr-1">
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Name</label>
-                  <input type="text" value={editingProject.title} onChange={e => setEditingProject({ ...editingProject, title: e.target.value })} className="s3d-input w-full px-3 py-2" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Project Name *</label>
+                  <input type="text" value={editingProject.title} onChange={e => setEditingProject({ ...editingProject, title: e.target.value })} placeholder="e.g. Kasauli Crest Hotel" className="s3d-input w-full px-3 py-2" />
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1473,98 +1635,207 @@ export default function ContentSettingsTab({
                   </div>
                 </div>
 
-                {/* --- IMAGE THUMBNAIL UPLOADER + URL --- */}
-                <div className="space-y-2.5 border border-[#E2E6EE] bg-[#F6F7FA] p-3.5 rounded-2xl">
-                  <span className="text-xs font-semibold text-[#4F46E5] block">Project Showcase Image</span>
-                  
-                  {editingProject.thumbnailUrl ? (
-                    <div className="space-y-2">
-                      <div className={`relative rounded-xl overflow-hidden border border-slate-200 group transition-all duration-300 ${
-                        editingImageIsPortrait
-                          ? 'aspect-[3/4] h-60 mx-auto'
-                          : 'aspect-[16/9] h-40 w-full'
-                      }`}>
-                        <img 
-                          src={editingProject.thumbnailUrl} 
-                          alt="Cover Preview" 
-                          className="w-full h-full object-cover" 
-                          onLoad={e => setEditingImageIsPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05)} 
-                        />
-                        <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                          <label className="px-3 py-1.5 bg-white text-[#14171F] text-xs font-semibold rounded-lg shadow hover:bg-slate-100 transition-colors cursor-pointer">
-                            Replace
-                            <input type="file" accept="image/*" onChange={handleThumbnailFileChange} className="sr-only" />
-                          </label>
-                          <button 
-                            type="button" 
-                            onClick={() => setEditingProject({ ...editingProject, thumbnailUrl: undefined })}
-                            className="px-3 py-1.5 bg-rose-600 text-white text-xs font-semibold rounded-lg shadow hover:bg-rose-700 transition-colors cursor-pointer"
-                          >
-                            Remove
-                          </button>
+                {/* --- MULTI-SCREENSHOT GALLERY MANAGER --- */}
+                {(() => {
+                  const galleryShots = normalizeProjectScreenshots(editingProject);
+                  return (
+                    <div className="space-y-3 border border-[#E2E6EE] bg-[#F6F7FA] p-4 rounded-2xl">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-bold text-[#14171F] block">
+                            Project Screenshots ({galleryShots.length})
+                          </span>
+                          <span className="text-[11px] text-[#5B6475]">
+                            First screenshot is the card cover. Upload multiple screenshots — desktop &amp; phone frames are detected automatically.
+                          </span>
                         </div>
+                        <label className="s3d-btn-primary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>{isUploadingShots ? 'Optimizing...' : 'Upload Screenshots'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            disabled={isUploadingShots}
+                            onChange={handleMultiScreenshotUpload}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+
+                      {galleryShots.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {galleryShots.map((shot, idx) => (
+                            <div
+                              key={shot.id}
+                              className="bg-white border border-slate-200/80 rounded-xl p-2.5 space-y-2"
+                            >
+                              <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-slate-100">
+                                <img
+                                  src={shot.url}
+                                  alt={shot.caption || `Screenshot ${idx + 1}`}
+                                  className="w-full h-full object-contain bg-slate-900/5"
+                                />
+                                <span className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                                  idx === 0 ? 'bg-[#4F46E5] text-white' : 'bg-slate-900/75 text-white'
+                                }`}>
+                                  {idx === 0 ? 'Card Cover' : `#${idx + 1}`}
+                                </span>
+                                <div className="absolute top-1.5 right-1.5 flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={idx === 0}
+                                    onClick={() => handleMoveScreenshot(idx, -1)}
+                                    title="Move earlier"
+                                    aria-label="Move screenshot earlier"
+                                    className="w-6 h-6 rounded-md bg-white/95 hover:bg-white text-slate-800 disabled:opacity-35 flex items-center justify-center shadow-xs cursor-pointer disabled:cursor-not-allowed"
+                                  >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={idx === galleryShots.length - 1}
+                                    onClick={() => handleMoveScreenshot(idx, 1)}
+                                    title="Move later"
+                                    aria-label="Move screenshot later"
+                                    className="w-6 h-6 rounded-md bg-white/95 hover:bg-white text-slate-800 disabled:opacity-35 flex items-center justify-center shadow-xs cursor-pointer disabled:cursor-not-allowed"
+                                  >
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = galleryShots.filter((s) => s.id !== shot.id);
+                                      applyProjectScreenshots(next);
+                                    }}
+                                    title="Remove screenshot"
+                                    aria-label="Remove screenshot"
+                                    className="w-6 h-6 rounded-md bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xs cursor-pointer"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+
+                              <input
+                                type="text"
+                                value={shot.caption || ''}
+                                onChange={(e) => {
+                                  const next = galleryShots.map((s) =>
+                                    s.id === shot.id ? { ...s, caption: e.target.value } : s
+                                  );
+                                  applyProjectScreenshots(next);
+                                }}
+                                placeholder="Short caption (e.g. Mobile booking flow)"
+                                className="s3d-input w-full px-2.5 py-1.5 text-[11px]"
+                              />
+
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <div className="inline-flex items-center rounded-lg bg-[#EEF0F4] p-0.5 text-[10px] font-semibold">
+                                  {(['auto', 'desktop', 'mobile'] as const).map((dev) => (
+                                    <button
+                                      key={dev}
+                                      type="button"
+                                      onClick={() => {
+                                        const next = galleryShots.map((s) =>
+                                          s.id === shot.id ? { ...s, device: dev } : s
+                                        );
+                                        applyProjectScreenshots(next);
+                                      }}
+                                      className={`px-2 py-1 rounded-md capitalize cursor-pointer transition-colors ${
+                                        (shot.device || 'auto') === dev
+                                          ? 'bg-white text-[#14171F] shadow-xs'
+                                          : 'text-[#5B6475] hover:text-[#14171F]'
+                                      }`}
+                                    >
+                                      {dev}
+                                    </button>
+                                  ))}
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  {idx > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleMakeCoverScreenshot(idx)}
+                                      className="text-[11px] font-semibold text-[#4F46E5] hover:underline cursor-pointer"
+                                    >
+                                      Set Cover
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setCroppingShotId(shot.id);
+                                      setRawUploadedImage(shot.url);
+                                      setSelectedCropRatio(shot.device === 'mobile' ? '3:4' : '16:9');
+                                    }}
+                                    className="text-[11px] font-semibold text-[#5B6475] hover:text-[#14171F] cursor-pointer"
+                                  >
+                                    Crop
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <label className="border border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors">
+                          <Smartphone className="w-6 h-6 text-[#4F46E5] mb-1.5" />
+                          <span className="text-xs font-bold text-[#14171F]">Select one or multiple screenshots</span>
+                          <span className="text-[11px] text-[#5B6475] mt-0.5">All uploaded images save in order and appear on the case study page</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            disabled={isUploadingShots}
+                            onChange={handleMultiScreenshotUpload}
+                            className="sr-only"
+                          />
+                        </label>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        <input
+                          type="text"
+                          value={newShotUrlInput}
+                          onChange={(e) => setNewShotUrlInput(e.target.value)}
+                          placeholder="Add screenshot URL (/assets/work/... or https://...)"
+                          className="s3d-input sm:col-span-2 w-full px-3 py-2"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddScreenshotByUrl}
+                          className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
+                          Add URL
+                        </button>
                       </div>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-2">
-                      <label className="border border-dashed border-indigo-300 hover:border-indigo-500 bg-white rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group">
-                        <Smartphone className="w-6 h-6 text-[#4F46E5] mb-1" />
-                        <span className="text-xs font-bold text-[#14171F]">Upload mockup screenshot</span>
-                        <span className="text-[11px] text-[#7C8598]">Click to browse local image (with crop assistant)</span>
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          onChange={handleThumbnailFileChange} 
-                          className="sr-only" 
-                        />
-                      </label>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
-                      type="text"
-                      value={editingProject.thumbnailUrl || ''}
-                      onChange={e => setEditingProject({ ...editingProject, thumbnailUrl: e.target.value })}
-                      placeholder="/assets/work/... or https://..."
-                      className="s3d-input sm:col-span-2 w-full px-3 py-2"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleThumbnailUrlSubmit}
-                      className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
-                      Set URL
-                    </button>
-                  </div>
-                </div>
+                  );
+                })()}
 
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Live / Demo URL</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Live Demo URL (optional)</label>
                   <input
                     type="text"
                     value={editingProject.liveUrl || ''}
                     onChange={e => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
-                    placeholder="https://demo.example.com or /contact"
+                    placeholder="https://your-demo-site.com"
                     className="s3d-input w-full px-3 py-2"
                   />
+                  <span className="text-[11px] text-[#5B6475] mt-1 block">
+                    Enter a full https:// link to show the Live Demo button on cards &amp; case study. Leave blank to hide the button completely.
+                  </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Problem / Public Summary</label>
-                  <textarea rows={2} value={editingProject.problem} onChange={e => setEditingProject({ ...editingProject, problem: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Short Summary (shown on card &amp; case study)</label>
+                  <textarea rows={2} value={editingProject.problem} onChange={e => setEditingProject({ ...editingProject, problem: e.target.value })} placeholder="One clear sentence describing what you built." className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Solution</label>
-                  <textarea rows={2} value={editingProject.solution} onChange={e => setEditingProject({ ...editingProject, solution: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Result / Metrics Label</label>
-                  <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Architecture Highlights (one per line)</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">What Was Built / Features (one per line)</label>
                   <textarea
                     rows={3}
                     value={(editingProject.highlights || []).join('\n')}
@@ -1574,9 +1845,17 @@ export default function ContentSettingsTab({
                         highlights: e.target.value.split('\n').map(line => line.trim()).filter(Boolean),
                       })
                     }
-                    placeholder="Sub-second mobile page load"
+                    placeholder="Direct booking flow with instant WhatsApp inquiry"
                     className="s3d-input w-full px-3 py-2 outline-none"
                   />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Extra Details / Solution (optional)</label>
+                  <textarea rows={2} value={editingProject.solution} onChange={e => setEditingProject({ ...editingProject, solution: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Outcome / Result (optional)</label>
+                  <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-[#4A5264] block mb-1">Tech Stack (comma-separated)</label>
@@ -1604,20 +1883,29 @@ export default function ContentSettingsTab({
                       showToast('Project Name is required before saving.', 'error');
                       return;
                     }
-                    const exists = portfolioProjects.some(p => p.id === editingProject.id);
+                    const shots = normalizeProjectScreenshots(editingProject);
+                    const cleanedLive = getValidLiveUrl(editingProject.liveUrl) || '';
+                    const toSave: PortfolioProject = {
+                      ...editingProject,
+                      title: editingProject.title.trim(),
+                      liveUrl: cleanedLive,
+                      screenshots: shots,
+                      thumbnailUrl: shots[0]?.url || '',
+                    };
+                    const exists = portfolioProjects.some(p => p.id === toSave.id);
                     if (isNewProjectDraft || !exists) {
-                      onUpdatePortfolio([editingProject, ...portfolioProjects]);
-                      showToast('Case study published live!', 'success');
+                      onUpdatePortfolio([toSave, ...portfolioProjects]);
+                      showToast('Project published live!', 'success');
                     } else {
-                      onUpdatePortfolio(portfolioProjects.map(p => p.id === editingProject.id ? editingProject : p));
-                      showToast('Case study updated!', 'success');
+                      onUpdatePortfolio(portfolioProjects.map(p => p.id === toSave.id ? toSave : p));
+                      showToast('Project updated!', 'success');
                     }
                     setEditingProject(null);
                     setIsNewProjectDraft(false);
                   }} 
                   className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
-                  {isNewProjectDraft ? 'Publish Case Study' : 'Save Case Study'}
+                  {isNewProjectDraft ? 'Publish Project' : 'Save Changes'}
                 </button>
               </div>
             </motion.div>
