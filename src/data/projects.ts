@@ -1,5 +1,12 @@
 export type ShowcaseCategory = 'websites' | 'web-apps' | 'concept-demos';
 
+export interface ProjectScreenshotItem {
+  id: string;
+  url: string;
+  caption?: string;
+  device?: 'auto' | 'desktop' | 'mobile';
+}
+
 export interface ShowcaseProject {
   id: string;
   title: string;
@@ -7,6 +14,8 @@ export interface ShowcaseProject {
   category: ShowcaseCategory;
   statusLabel: 'Live Demo' | 'Concept Build' | 'Client Deployment';
   summary: string;
+  solution?: string;
+  result?: string;
   highlights: string[];
   techStack: string[];
   accentTheme: 'indigo' | 'sky' | 'mint' | 'amber';
@@ -14,6 +23,7 @@ export interface ShowcaseProject {
   liveUrl?: string;
   image?: string;
   imageAlt?: string;
+  screenshots: ProjectScreenshotItem[];
   mockup: {
     domain: string;
     heroHeading: string;
@@ -22,6 +32,42 @@ export interface ShowcaseProject {
     metrics: { label: string; value: string }[];
     ctaLabel: string;
   };
+}
+
+export function getValidLiveUrl(raw?: string): string | undefined {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return undefined;
+  if (!/^https?:\/\//i.test(trimmed)) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+export function getProjectScreenshots(project: ShowcaseProject): ProjectScreenshotItem[] {
+  const list: ProjectScreenshotItem[] = [];
+  const seen = new Set<string>();
+  const push = (item: ProjectScreenshotItem) => {
+    const url = (item.url || '').trim();
+    if (!url || seen.has(url)) return;
+    seen.add(url);
+    list.push({ ...item, url });
+  };
+  if (Array.isArray(project.screenshots)) {
+    project.screenshots.forEach(push);
+  }
+  if (project.image) {
+    push({
+      id: `${project.id}-cover`,
+      url: project.image,
+      caption: `${project.title} — Cover`,
+      device: 'auto',
+    });
+  }
+  return list;
 }
 
 export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
@@ -43,6 +89,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     previewRoute: '/select-direction',
     image: '/assets/work/kasauli-crest-retreat.webp',
     imageAlt: 'Kasauli Crest Hotel & Retreat hospitality website concept preview',
+    screenshots: [
+      {
+        id: 'kasauli-crest-s1',
+        url: '/assets/work/kasauli-crest-retreat.webp',
+        caption: 'Direct booking homepage & suite showcase',
+        device: 'desktop',
+      },
+    ],
     mockup: {
       domain: 'Example layout · Hospitality',
       heroHeading: 'Hillside suites designed for quiet weekends.',
@@ -74,6 +128,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     previewRoute: '/select-direction',
     image: '/assets/work/atelier-verma-interiors.webp',
     imageAlt: 'Atelier Verma Architecture & Interiors portfolio concept preview',
+    screenshots: [
+      {
+        id: 'atelier-verma-s1',
+        url: '/assets/work/atelier-verma-interiors.webp',
+        caption: 'Editorial architecture & interiors showcase',
+        device: 'desktop',
+      },
+    ],
     mockup: {
       domain: 'Example layout · Studio',
       heroHeading: 'Calm residential architecture across Delhi-NCR.',
@@ -105,6 +167,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     previewRoute: '/clinic-website-design',
     image: '/assets/work/meridian-care-clinic.webp',
     imageAlt: 'Meridian Dental & Ortho Clinic healthcare website concept preview',
+    screenshots: [
+      {
+        id: 'meridian-clinic-s1',
+        url: '/assets/work/meridian-care-clinic.webp',
+        caption: 'Patient-first clinic homepage & booking flow',
+        device: 'desktop',
+      },
+    ],
     mockup: {
       domain: 'Example layout · Clinic',
       heroHeading: 'Dental care with simple online appointments.',
@@ -136,6 +206,14 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     previewRoute: '/contact',
     image: '/assets/work/pulseflow-lead-desk.webp',
     imageAlt: 'PulseFlow Booking & Lead Desk web app dashboard concept preview',
+    screenshots: [
+      {
+        id: 'pulseflow-s1',
+        url: '/assets/work/pulseflow-lead-desk.webp',
+        caption: 'Lead desk dashboard & automation overview',
+        device: 'desktop',
+      },
+    ],
     mockup: {
       domain: 'Example layout · Web App',
       heroHeading: 'Every business inquiry organized in one place.',
