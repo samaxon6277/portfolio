@@ -82,22 +82,29 @@ export default function InvoiceGenerator() {
     return `${currencySymbol}${num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
-  // Validate numeric fields honestly without silently rewriting user entries
+  // Validate required invoice fields honestly so an empty invoice cannot be printed
   const validationErrors = useMemo(() => {
     const errs: string[] = [];
     const discountNum = Number(discountInput);
     const shippingNum = Number(shippingInput);
 
+    if (!fromName.trim()) {
+      errs.push('Enter your business name (From).');
+    }
+    if (!toName.trim()) {
+      errs.push('Enter the client name (Bill To).');
+    }
+    if (!invoiceNumber.trim()) {
+      errs.push('Invoice number is required.');
+    }
     if (discountInput.trim() === '' || Number.isNaN(discountNum) || discountNum < 0 || discountNum > 100) {
       errs.push('Discount % must be between 0 and 100.');
     }
     if (shippingInput.trim() === '' || Number.isNaN(shippingNum) || shippingNum < 0) {
       errs.push('Shipping / extra fee must be 0 or higher.');
     }
-    if (!invoiceNumber.trim()) {
-      errs.push('Invoice number is required.');
-    }
 
+    let hasBillableItem = false;
     items.forEach((item, idx) => {
       const qty = Number(item.quantity);
       const price = Number(item.unitPrice);
@@ -111,10 +118,17 @@ export default function InvoiceGenerator() {
       if (item.taxPercent.trim() === '' || Number.isNaN(tax) || tax < 0 || tax > 100) {
         errs.push(`Item #${idx + 1}: Tax % must be between 0 and 100.`);
       }
+      if (item.description.trim() !== '' && !Number.isNaN(qty) && qty >= 1 && !Number.isNaN(price) && price > 0) {
+        hasBillableItem = true;
+      }
     });
 
+    if (!hasBillableItem) {
+      errs.push('Add at least one line item with a description and price above 0.');
+    }
+
     return errs;
-  }, [discountInput, shippingInput, invoiceNumber, items]);
+  }, [fromName, toName, discountInput, shippingInput, invoiceNumber, items]);
 
   const discountError = useMemo(() => {
     const n = Number(discountInput);

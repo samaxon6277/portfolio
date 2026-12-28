@@ -24,7 +24,7 @@ const PROJECT_TYPES = [
   'Graphic Design'
 ];
 
-const BUDGET_RANGES = ['₹15k–₹35k', '₹35k–₹80k', '₹80k+', 'Not sure yet'];
+const BUDGET_RANGES = ['₹15k–₹30k', '₹35k–₹75k', '₹80k+', 'Not sure yet'];
 
 function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -60,20 +60,64 @@ export default function Contact() {
 
     if (serviceParam) {
       const normalized = serviceParam.trim().toLowerCase();
-      const matched = PROJECT_TYPES.find(
+      let matched = PROJECT_TYPES.find(
         (t) =>
           t.toLowerCase() === normalized ||
           t.toLowerCase().includes(normalized) ||
-          normalized.includes(t.toLowerCase()) ||
-          (normalized.includes('graphic') && t === 'Graphic Design') ||
-          ((normalized.includes('seo') || normalized.includes('gbp') || normalized.includes('google business')) &&
-            t === 'SEO / Google Business Profile')
+          normalized.includes(t.toLowerCase())
       );
+
+      if (!matched) {
+        if (
+          normalized.includes('starter') ||
+          normalized.includes('growth') ||
+          normalized.includes('custom web system') ||
+          normalized.includes('business website')
+        ) {
+          matched = 'Custom Business Website';
+        } else if (
+          normalized.includes('web app') ||
+          normalized.includes('mobile app') ||
+          normalized.includes('saas') ||
+          normalized.includes('portal')
+        ) {
+          matched = 'Web / Mobile App';
+        } else if (
+          normalized.includes('ai') ||
+          normalized.includes('automation') ||
+          normalized.includes('workflow')
+        ) {
+          matched = 'AI & Workflow Automation';
+        } else if (normalized.includes('redesign') || normalized.includes('revamp')) {
+          matched = 'Website Redesign';
+        } else if (normalized.includes('graphic') || normalized.includes('design')) {
+          matched = 'Graphic Design';
+        } else if (
+          normalized.includes('seo') ||
+          normalized.includes('gbp') ||
+          normalized.includes('google business')
+        ) {
+          matched = 'SEO / Google Business Profile';
+        }
+      }
+
       if (matched) setProjectType(matched);
     }
 
-    if (budgetParam && BUDGET_RANGES.includes(budgetParam)) {
-      setBudgetRange(budgetParam);
+    if (budgetParam) {
+      const rawBudget = budgetParam.trim();
+      const normBudget = rawBudget.toLowerCase().replace(/[\s–—-]/g, '');
+      if (BUDGET_RANGES.includes(rawBudget)) {
+        setBudgetRange(rawBudget);
+      } else if (normBudget.includes('15k') || normBudget.includes('30k') || normBudget.includes('35k') && normBudget.includes('15')) {
+        setBudgetRange('₹15k–₹30k');
+      } else if (normBudget.includes('35k') || normBudget.includes('75k') || (normBudget.includes('35') && normBudget.includes('80'))) {
+        setBudgetRange('₹35k–₹75k');
+      } else if (normBudget.includes('80k') || normBudget.includes('80,000') || normBudget.includes('1,00,000')) {
+        setBudgetRange('₹80k+');
+      } else if (normBudget.includes('notsure')) {
+        setBudgetRange('Not sure yet');
+      }
     }
 
     if (projectParam) {
@@ -207,7 +251,7 @@ export default function Contact() {
               <SuccessRewardCard
                 badge="Brief Received • 48h Studio Queue"
                 title="Brief received — we are on it."
-                subtitle={`Thank you, ${name}. We usually reply within 2 hours during IST business hours (10 AM – 8 PM). Want an even faster response? Open your pre-filled brief directly on WhatsApp below.`}
+                subtitle={`Thank you, ${name}. We usually reply within 2 hours during IST business hours (9 AM – 9 PM). Want an even faster response? Open your pre-filled brief directly on WhatsApp below.`}
                 metadataItems={[
                   { label: 'Project Scope', value: projectType },
                   { label: 'Budget Tier', value: budgetRange },
@@ -463,7 +507,7 @@ export default function Contact() {
 
               <div className="relative z-10 rounded-2xl bg-white/80 border border-slate-900/[0.06] px-4 py-3.5 flex items-center gap-2.5 text-[13.5px] text-[#5A6475]">
                 <Clock className="w-4 h-4 text-[#5B7CFA] shrink-0" strokeWidth={1.75} />
-                <span>Usually replies within 2 hours (10 AM – 8 PM IST).</span>
+                <span>Usually replies within 2 hours (9 AM – 9 PM IST).</span>
               </div>
             </div>
           </aside>

@@ -25,7 +25,7 @@
     <meta name="ICBM" content="28.6280, 77.3649" />
     
     <!-- Primary Meta Title & Description -->
-    <title>SamaXon Digital Solutions — 48h Demo Web, App &amp; AI Studio</title>
+    <title>SamaXon Digital Solutions — Custom Websites, Apps &amp; AI Automation</title>
     <meta name="description" content="SamaXon Digital Solutions is a founder-led digital engineering studio in Delhi-NCR, India building high-performance web platforms, mobile apps, workflow automations, and interactive prototypes in 48 hours." />
     <meta name="keywords" content="SamaXon Digital Solutions, Custom Web Development India, 48-Hour Prototype Studio, Delhi NCR Software Studio, B2B Workflow Automation, Full-Stack App Engineering, Free SEO Audit Tools" />
     <link rel="canonical" href="https://samaxon.site/" id="canonical-link" />
@@ -240,19 +240,29 @@
           animation: none;
         }
       }
+      .sx-sk-hero-wrap {
+        margin: -14px -16px 24px;
+        padding: 14px 16px 36px;
+        background: linear-gradient(135deg, #050E24 0%, #0A1F4D 62%, #102B68 100%);
+      }
       .sx-sk-nav {
         max-width: 1240px;
         margin: 0 auto 24px;
         height: 58px;
         border-radius: 9999px;
-        background: #F6F7FA;
-        border: 1.5px solid rgba(255, 255, 255, 0.95);
-        box-shadow: 0 22px 48px -12px rgba(23, 26, 36, 0.065), inset 0 2px 0 0 #FFFFFF;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 20px;
         box-sizing: border-box;
+      }
+      .sx-sk-nav .sx-sk-bone {
+        background-color: rgba(255, 255, 255, 0.16);
+      }
+      .sx-sk-nav .sx-sk-bone::after {
+        background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.25) 50%, transparent 80%);
       }
       .sx-sk-container {
         max-width: 1240px;
@@ -311,19 +321,21 @@
   <body style="margin:0;background-color:#EEF0F4;color:#171A24;">
     <!-- Zero-Millisecond YouTube-Style Soft-3D Page Skeleton Overlay (Crossfades out the instant React mounts) -->
     <div id="samaxon-boot-skeleton" aria-hidden="true">
-      <!-- Floating Rounded Navbar Skeleton Pill Bar -->
-      <div class="sx-sk-nav">
-        <div style="display:flex;align-items:center;gap:12px;">
-          <img src="/assets/brand/samaxon-logo.webp?v=5" alt="" width="38" height="38" style="width:38px;height:38px;object-fit:contain;display:block;" />
-          <div class="sx-sk-bone" style="width:108px;height:18px;"></div>
+      <!-- Deep-Blue Header Band matching real hero so white navbar is always legible -->
+      <div class="sx-sk-hero-wrap">
+        <div class="sx-sk-nav">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="/assets/brand/samaxon-logo.webp?v=5" alt="" width="38" height="38" style="width:38px;height:38px;object-fit:contain;display:block;" />
+            <div class="sx-sk-bone" style="width:108px;height:18px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="sx-sk-bone" style="width:64px;height:30px;"></div>
+            <div class="sx-sk-bone" style="width:68px;height:30px;"></div>
+            <div class="sx-sk-bone" style="width:74px;height:30px;"></div>
+            <div class="sx-sk-bone" style="width:64px;height:30px;"></div>
+          </div>
+          <div class="sx-sk-bone" style="width:142px;height:36px;"></div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="sx-sk-bone sx-sk-bone-bento" style="width:64px;height:30px;"></div>
-          <div class="sx-sk-bone sx-sk-bone-bento" style="width:68px;height:30px;"></div>
-          <div class="sx-sk-bone sx-sk-bone-bento" style="width:74px;height:30px;"></div>
-          <div class="sx-sk-bone sx-sk-bone-bento" style="width:64px;height:30px;"></div>
-        </div>
-        <div class="sx-sk-bone" style="width:142px;height:36px;"></div>
       </div>
 
       <!-- Hero 2-Column Bento Skeleton -->

@@ -536,17 +536,17 @@ export default function Tools() {
             <div className="pb-4 border-b border-white/[0.12]">{breadcrumbBar}</div>
 
             {/* Active Tool Workspace Header */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 min-w-0">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 min-w-0 max-w-full">
                 <Link
                   to={toolCategory ? `/tools/category/${toolCategory.slug}` : '/tools'}
                   onClick={() => {
                     if (!toolCategory) resetScrollToTop();
                   }}
-                  className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors self-start shrink-0 whitespace-nowrap"
+                  className="rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-white px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 transition-colors self-start shrink-0 max-w-full"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD]" strokeWidth={2} />
-                  <span>{toolCategory ? toolCategory.name : 'All Tools'}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#93C5FD] shrink-0" strokeWidth={2} />
+                  <span className="truncate">{toolCategory ? toolCategory.name : 'All Tools'}</span>
                 </Link>
 
                 <div className="min-w-0">

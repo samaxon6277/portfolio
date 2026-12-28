@@ -201,6 +201,74 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
   }
 
   const defaultById = new Map<string, ShowcaseProject>(SHOWCASE_PROJECTS.map((p) => [p.id, p]));
+  const defaultByTitle = new Map<string, ShowcaseProject>(
+    SHOWCASE_PROJECTS.map((p) => [p.title.trim().toLowerCase().replace(/\s+/g, ' '), p])
+  );
+  const findCuratedFallback = (cleanId: string, normTitle: string): ShowcaseProject | undefined => {
+    const exact = defaultById.get(cleanId) || defaultByTitle.get(normTitle);
+    if (exact) return exact;
+    const hay = `${cleanId} ${normTitle}`.toLowerCase();
+    if (hay.includes('kasauli')) return defaultById.get('kasauli-crest-retreat');
+    if (hay.includes('atelier') || hay.includes('verma')) return defaultById.get('atelier-verma-interiors');
+    if (hay.includes('meridian') || (hay.includes('dental') && hay.includes('clinic'))) {
+      return defaultById.get('meridian-care-clinic');
+    }
+    if (hay.includes('pulseflow') || hay.includes('lead desk')) {
+      return defaultById.get('pulseflow-lead-desk');
+    }
+    return undefined;
+  };
+
+  const extractRawScreenshotEntries = (rawProj: Record<string, any>): ProjectScreenshotItem[] => {
+    const candidates: unknown[] = [
+      rawProj.screenshots,
+      rawProj.gallery,
+      rawProj.images,
+      rawProj.screenshotUrls,
+      rawProj.media,
+    ];
+    const items: ProjectScreenshotItem[] = [];
+    for (const candidate of candidates) {
+      let parsed: unknown = candidate;
+      if (typeof parsed === 'string') {
+        const trimmed = parsed.trim();
+        if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch {
+            continue;
+          }
+        } else if (/^(https?:\/\/|\/|data:image\/)/i.test(trimmed)) {
+          items.push({ id: '', url: trimmed, device: 'auto' });
+          continue;
+        } else {
+          continue;
+        }
+      }
+      if (!Array.isArray(parsed)) continue;
+      for (const entry of parsed) {
+        if (typeof entry === 'string') {
+          const url = entry.trim();
+          if (url) items.push({ id: '', url, device: 'auto' });
+        } else if (entry && typeof entry === 'object') {
+          const obj = entry as Record<string, unknown>;
+          const rawUrl = obj.url ?? obj.src ?? obj.imageUrl ?? obj.publicUrl ?? obj.image;
+          if (typeof rawUrl === 'string' && rawUrl.trim()) {
+            const dev =
+              obj.device === 'mobile' || obj.device === 'desktop' ? obj.device : 'auto';
+            items.push({
+              id: typeof obj.id === 'string' ? obj.id : '',
+              url: rawUrl.trim(),
+              caption: typeof obj.caption === 'string' ? obj.caption : undefined,
+              device: dev,
+            });
+          }
+        }
+      }
+    }
+    return items;
+  };
+
   const accentThemes: ShowcaseProject['accentTheme'][] = ['indigo', 'amber', 'mint', 'sky'];
   const seenIds = new Set<string>();
   const seenTitles = new Set<string>();
@@ -217,7 +285,7 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
     seenIds.add(cleanId);
     seenTitles.add(normTitle);
 
-    const base = defaultById.get(cleanId);
+    const base = findCuratedFallback(cleanId, normTitle);
     const theme: ShowcaseProject['accentTheme'] = base
       ? base.accentTheme
       : p.accentColor?.includes('0284') || p.accentColor?.includes('38BD')
@@ -228,7 +296,11 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
       ? 'amber'
       : accentThemes[idx % accentThemes.length];
 
-    const sectorLabel = (p.sector || p.type || base?.sector || 'Custom Project').trim();
+    const rawSector = (p.sector || p.type || base?.sector || 'Custom Project').trim();
+    const sectorLabel =
+      rawSector
+        .replace(/\s*(?:Concept\s*Build|Live\s*Demo|Concept)\s*$/i, '')
+        .trim() || rawSector;
     const validLiveUrl = getValidLiveUrl(p.liveUrl);
     const displayDomain = validLiveUrl
       ? (() => {
@@ -239,7 +311,11 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
           }
         })()
       : sectorLabel;
-    const resolvedStatus = p.statusLabel || base?.statusLabel || (validLiveUrl ? 'Live Demo' : 'Concept Build');
+    const rawStatus = p.statusLabel || base?.statusLabel || (validLiveUrl ? 'Live Demo' : 'Concept Build');
+    const resolvedStatus =
+      !validLiveUrl && rawStatus.toLowerCase() === 'live demo'
+        ? 'Concept Build'
+        : rawStatus;
 
     const parsedHighlights =
       Array.isArray(p.highlights) && p.highlights.filter(Boolean).length > 0
@@ -260,40 +336,37 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
     // Build deduplicated screenshot list — uploaded gallery first, then thumbnailUrl, then curated asset fallback
     const gallery: ProjectScreenshotItem[] = [];
     const seenUrls = new Set<string>();
+    const usedIds = new Set<string>();
     const addShot = (shot: ProjectScreenshotItem) => {
       const url = (shot.url || '').trim();
       if (!url || seenUrls.has(url)) return;
       seenUrls.add(url);
+      let uniqueId = (shot.id || '').trim() || `${cleanId}-shot-${gallery.length + 1}`;
+      if (usedIds.has(uniqueId)) {
+        uniqueId = `${uniqueId}-${gallery.length + 1}`;
+      }
+      usedIds.add(uniqueId);
       gallery.push({
-        id: shot.id || `${cleanId}-shot-${gallery.length + 1}`,
+        id: uniqueId,
         url,
         caption: shot.caption?.trim() || undefined,
         device: shot.device || 'auto',
       });
     };
 
-    if (Array.isArray(p.screenshots)) {
-      p.screenshots.forEach((s, sIdx) => {
-        if (s && typeof s.url === 'string' && s.url.trim()) {
-          addShot({
-            id: s.id || `${cleanId}-s${sIdx + 1}`,
-            url: s.url,
-            caption: s.caption,
-            device: s.device || 'auto',
-          });
-        }
-      });
-    }
+    extractRawScreenshotEntries(p as unknown as Record<string, any>).forEach(addShot);
 
     if (p.thumbnailUrl && p.thumbnailUrl.trim()) {
       const thumb = p.thumbnailUrl.trim();
       if (!seenUrls.has(thumb)) {
         // Prepend thumbnailUrl as cover if screenshots did not already include it
         seenUrls.add(thumb);
+        const coverId = `${cleanId}-cover`;
+        usedIds.add(coverId);
         gallery.unshift({
-          id: `${cleanId}-cover`,
+          id: coverId,
           url: thumb,
-          caption: `${p.title} — Cover`,
+          caption: undefined,
           device: 'auto',
         });
       }

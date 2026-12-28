@@ -235,7 +235,7 @@ export const DEFAULT_PRICING: PricingPlan[] = [
       '30-day post-launch engineering warranty'
     ],
     popular: false,
-    deliveryTime: '48h Prototype · 4–6 Weeks',
+    deliveryTime: '48h Prototype · 3–6 Weeks',
     ctaLabel: 'Discuss Custom Scope',
     budgetParam: '₹80k+',
     sortOrder: 3,

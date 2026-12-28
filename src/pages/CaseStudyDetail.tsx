@@ -260,15 +260,39 @@ export default function CaseStudyDetail() {
     const galleryShots = screenshots.slice(1);
     const liveUrl = getValidLiveUrl(liveProject.liveUrl);
 
-    // Combine highlights and solution lines into a clean, concise "What We Built" list
+    // Combine highlights and solution lines into a clean, concise "What We Built" list without duplicates
     const featureBullets: string[] = [];
     const seenBullet = new Set<string>();
+    const bulletTokens: Set<string>[] = [];
+    const normalizeWords = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]+/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 2);
     const addBullet = (text: string) => {
       const clean = text.replace(/^[-*•]\s*/, '').trim();
       if (!clean) return;
-      const key = clean.toLowerCase();
+      const key = clean.toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '');
       if (seenBullet.has(key)) return;
+      // Skip if exact substring of or contains an already-added bullet
+      for (const existing of seenBullet) {
+        if (existing.includes(key) || key.includes(existing)) return;
+      }
+      // Skip near-duplicates sharing >= 65% meaningful words
+      const words = new Set(normalizeWords(clean));
+      if (words.size >= 3) {
+        for (const prev of bulletTokens) {
+          if (prev.size === 0) continue;
+          let overlap = 0;
+          words.forEach((w) => {
+            if (prev.has(w)) overlap++;
+          });
+          if (overlap / Math.min(words.size, prev.size) >= 0.65) return;
+        }
+      }
       seenBullet.add(key);
+      bulletTokens.push(words);
       featureBullets.push(clean);
     };
     liveProject.highlights.forEach(addBullet);
@@ -377,6 +401,45 @@ export default function CaseStudyDetail() {
                 />
               </div>
             )}
+
+            {screenshots.length > 1 && (
+              <div className="mt-6 space-y-2.5">
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <span className="text-[13px] font-semibold text-[#171A24] tabular-nums">
+                    All {screenshots.length} screenshots
+                  </span>
+                  <a
+                    href="#all-screens"
+                    className="text-[13px] font-semibold text-[#4F46E5] hover:underline whitespace-nowrap"
+                  >
+                    Scroll to gallery
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-1 px-0.5">
+                  {screenshots.map((shot, idx) => (
+                    <button
+                      key={`${shot.id}-strip-${idx}`}
+                      type="button"
+                      onClick={() => setLightboxIndex(idx)}
+                      aria-label={`Open screenshot ${idx + 1}: ${shot.caption || liveProject.title}`}
+                      className="group relative h-16 sm:h-20 w-24 sm:w-32 rounded-xl overflow-hidden bg-white border border-slate-900/[0.08] shadow-xs hover:border-[#4F46E5] transition-colors shrink-0 cursor-pointer"
+                    >
+                      <img
+                        src={shot.url}
+                        alt={shot.caption || `${liveProject.title} thumbnail ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#0B1120]/75 text-white text-[10px] font-semibold tabular-nums">
+                        {idx + 1}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* 2. Short "What Was Built / Features" List from Admin Description */}
@@ -438,11 +501,11 @@ export default function CaseStudyDetail() {
 
           {/* 3. Full Screenshot Gallery (EVERY remaining screenshot uploaded in admin) */}
           {galleryShots.length > 0 && (
-            <section aria-label="Full screenshot gallery" className="space-y-12 sm:space-y-14">
+            <section id="all-screens" aria-label="Full screenshot gallery" className="space-y-12 sm:space-y-14 scroll-mt-24">
               <div className="space-y-1.5 text-left px-1">
                 <span className="section-eyebrow block">Visual Walkthrough</span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
-                  All screens &amp; views
+                  All screens &amp; views ({screenshots.length})
                 </h2>
                 <p className="text-[14.5px] text-[#4B5565]">
                   Tap any screenshot to open it full screen and swipe or use arrow keys to browse.
@@ -452,7 +515,7 @@ export default function CaseStudyDetail() {
               <div className="space-y-12 sm:space-y-16">
                 {galleryShots.map((shot, idx) => (
                   <DeviceScreenshotFrame
-                    key={shot.id}
+                    key={`${shot.id}-gallery-${idx + 1}`}
                     screenshot={shot}
                     projectTitle={liveProject.title}
                     sector={liveProject.sector}

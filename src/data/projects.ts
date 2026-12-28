@@ -63,7 +63,7 @@ export function getProjectScreenshots(project: ShowcaseProject): ProjectScreensh
     push({
       id: `${project.id}-cover`,
       url: project.image,
-      caption: `${project.title} — Cover`,
+      caption: undefined,
       device: 'auto',
     });
   }

@@ -352,9 +352,9 @@ Generated via https://samaxon.site/tools/roi-calculator`;
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left Column: Inputs */}
-        <div className="lg:col-span-5 soft-card-elevated p-5 sm:p-8 space-y-6 scroll-mt-28">
+        <div className="lg:col-span-5 min-w-0 relative soft-card-elevated p-5 sm:p-8 space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-4">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Your Inputs</span>
@@ -508,11 +508,11 @@ Generated via https://samaxon.site/tools/roi-calculator`;
         </div>
 
         {/* Right Column: Estimates & Chart */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 min-w-0 relative space-y-6">
           {isExampleLoaded && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
-              <Info className="w-4 h-4 text-amber-600 shrink-0" />
-              <span><strong>Example numbers — enter yours</strong> on the left to see an estimate for your own website.</span>
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5 leading-relaxed">
+              <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span className="min-w-0"><strong>Example numbers — enter yours</strong> in the form to see an estimate for your own website.</span>
             </div>
           )}
 

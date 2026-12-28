@@ -157,31 +157,37 @@ export default function DashboardTab({
     }).length;
   }, [leads, cutoffMs]);
 
+  const classifyLeadBudget = (l: Lead): { tier: 'starter' | 'growth' | 'custom'; valueInr: number } => {
+    const budget = `${l.budgetRange || ''} ${l.serviceNeeded || ''}`.toLowerCase();
+    const isCustom =
+      budget.includes('80k') ||
+      budget.includes('80,000') ||
+      budget.includes('1,00,000') ||
+      budget.includes('2,00,000') ||
+      budget.includes('custom') ||
+      budget.includes('enterprise') ||
+      budget.includes('web app') ||
+      budget.includes('mobile app');
+    const isStarter =
+      budget.includes('15k') ||
+      budget.includes('15,000') ||
+      budget.includes('25,000') ||
+      budget.includes('30k') ||
+      budget.includes('30,000') ||
+      budget.includes('starter');
+    const tier: 'starter' | 'growth' | 'custom' = isCustom
+      ? 'custom'
+      : isStarter
+      ? 'starter'
+      : 'growth';
+    const defaultVal = tier === 'custom' ? 80000 : tier === 'starter' ? 15000 : 35000;
+    const valueInr =
+      l.estimated_min_price && l.estimated_min_price > 0 ? l.estimated_min_price : defaultVal;
+    return { tier, valueInr };
+  };
+
   const pipelineValuation = useMemo(() => {
-    let totalEst = 0;
-    filteredLeads.forEach((l) => {
-      if (l.estimated_min_price && l.estimated_min_price > 0) {
-        totalEst += l.estimated_min_price;
-        return;
-      }
-      const budget = (l.budgetRange || '').toLowerCase();
-      if (
-        budget.includes('80,000') ||
-        budget.includes('1,00,000') ||
-        budget.includes('2,00,000') ||
-        budget.includes('custom') ||
-        budget.includes('enterprise')
-      ) {
-        totalEst += 80000;
-      } else if (budget.includes('35,000') || budget.includes('50,000') || budget.includes('growth')) {
-        totalEst += 35000;
-      } else if (budget.includes('15,000') || budget.includes('25,000') || budget.includes('starter')) {
-        totalEst += 15000;
-      } else {
-        totalEst += 35000;
-      }
-    });
-    return totalEst;
+    return filteredLeads.reduce((sum, l) => sum + classifyLeadBudget(l).valueInr, 0);
   }, [filteredLeads]);
 
   // KPI metrics (Honest Live vs Preview Mode)
@@ -363,48 +369,54 @@ export default function DashboardTab({
     ];
   }, [auditHistory]);
 
-  // CHART 5: Budget Tier & Pipeline Revenue Distribution (Synced with ₹15k / ₹35k / ₹80k+ tiers)
+  // CHART 5: Budget Tier & Pipeline Revenue Distribution (Synced 1:1 with KPI Card 4)
   const budgetTierData = useMemo(() => {
     if (showPreviewData && filteredLeads.length === 0) {
       return [
-        { tier: 'Starter (₹15k+)', leads: 5, valueInThousands: 75, color: '#0EA5E9' },
-        { tier: 'Growth (₹35k+)', leads: 8, valueInThousands: 280, color: '#6355E8' },
-        { tier: 'Custom / App (₹80k+)', leads: 4, valueInThousands: 380, color: '#10B981' },
+        { tier: 'Starter (₹15k)', leads: 5, valueInThousands: 75, color: '#0EA5E9' },
+        { tier: 'Growth (₹35k)', leads: 8, valueInThousands: 280, color: '#6355E8' },
+        { tier: 'Custom (₹80k+)', leads: 4, valueInThousands: 380, color: '#10B981' },
       ];
     }
 
     let starterCount = 0;
+    let starterTotal = 0;
     let growthCount = 0;
+    let growthTotal = 0;
     let customCount = 0;
+    let customTotal = 0;
 
     filteredLeads.forEach((l) => {
-      const b = `${l.budgetRange || ''} ${l.serviceNeeded || ''}`.toLowerCase();
-      if (b.includes('80,000') || b.includes('1,00,000') || b.includes('2,00,000') || b.includes('app')) {
+      const { tier, valueInr } = classifyLeadBudget(l);
+      if (tier === 'custom') {
         customCount++;
-      } else if (b.includes('15,000') || b.includes('25,000') || b.includes('starter')) {
+        customTotal += valueInr;
+      } else if (tier === 'starter') {
         starterCount++;
+        starterTotal += valueInr;
       } else {
         growthCount++;
+        growthTotal += valueInr;
       }
     });
 
     return [
       {
-        tier: 'Starter (₹15k+)',
+        tier: 'Starter (₹15k)',
         leads: starterCount,
-        valueInThousands: starterCount * 15,
+        valueInThousands: Math.round(starterTotal / 1000),
         color: '#0EA5E9',
       },
       {
-        tier: 'Growth (₹35k+)',
+        tier: 'Growth (₹35k)',
         leads: growthCount,
-        valueInThousands: growthCount * 35,
+        valueInThousands: Math.round(growthTotal / 1000),
         color: '#6355E8',
       },
       {
-        tier: 'Custom / App (₹80k+)',
+        tier: 'Custom (₹80k+)',
         leads: customCount,
-        valueInThousands: customCount * 80,
+        valueInThousands: Math.round(customTotal / 1000),
         color: '#10B981',
       },
     ];
@@ -943,10 +955,12 @@ export default function DashboardTab({
 
           <div className="w-full h-52 my-auto">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={budgetTierData} margin={{ top: 10, right: 8, left: -16, bottom: 0 }}>
+              <BarChart data={budgetTierData} margin={{ top: 10, right: 24, left: -12, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="tier"
+                  interval={0}
+                  padding={{ left: 14, right: 14 }}
                   tick={{ fontSize: 10, fill: '#475569' }}
                   axisLine={false}
                   tickLine={false}
@@ -1002,7 +1016,10 @@ export default function DashboardTab({
               onClick={() => onNavigateTo('leads')}
               className="px-3.5 py-1.5 rounded-full bg-[#F6F7FA] hover:bg-[#E9ECF1] text-xs font-semibold text-[#171A24] transition-colors flex items-center gap-1 cursor-pointer"
             >
-              <span>View all ({realLeads.length})</span>
+              <span>
+                View all ({filteredLeads.length}
+                {realLeads.length !== filteredLeads.length ? ` of ${realLeads.length}` : ''})
+              </span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>

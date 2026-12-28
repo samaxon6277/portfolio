@@ -101,12 +101,13 @@ export default function CustomSelect<T = string>({
     const rect = triggerRef.current.getBoundingClientRect();
     const viewportHeight = window.innerHeight;
     const viewportWidth = window.innerWidth;
-    const spaceBelow = viewportHeight - rect.bottom - 12;
-    const spaceAbove = rect.top - 12;
-    const openUpward = spaceBelow < 200 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(160, Math.min(280, openUpward ? spaceAbove - 8 : spaceBelow - 8));
+    const spaceBelow = viewportHeight - rect.bottom - 20;
+    const spaceAbove = rect.top - 20;
+    const openUpward = spaceBelow < 220 && spaceAbove > spaceBelow;
+    const available = openUpward ? spaceAbove - 12 : spaceBelow - 12;
+    const maxHeight = Math.max(150, Math.min(320, available));
 
-    const clampedWidth = Math.min(rect.width, viewportWidth - 16);
+    const clampedWidth = Math.min(Math.max(rect.width, 180), viewportWidth - 16);
     const clampedLeft = Math.max(8, Math.min(rect.left, viewportWidth - clampedWidth - 8));
 
     setGeometry({
@@ -359,7 +360,7 @@ export default function CustomSelect<T = string>({
                 <div
                   data-lenis-prevent
                   style={{ maxHeight: `${geometry.maxHeight}px` }}
-                  className="overflow-y-auto overscroll-contain touch-pan-y p-1.5 space-y-0.5 bg-[#FFFFFF]"
+                  className="overflow-y-auto overscroll-contain touch-pan-y p-1.5 pb-3 scroll-pb-3 space-y-0.5 bg-[#FFFFFF]"
                 >
                   {filteredOptions.length === 0 ? (
                     <div className="py-6 px-3 text-center text-xs text-[#8C96A8] bg-[#FFFFFF]">

@@ -12,21 +12,45 @@ import PageHeroBanner from '../components/ui/PageHeroBanner';
 
 type FilterTab = 'all' | ShowcaseCategory;
 
-const FILTERS: { id: FilterTab; label: string }[] = [
+const BASE_FILTERS: { id: FilterTab; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'websites', label: 'Websites' },
   { id: 'web-apps', label: 'Web Apps' },
-  { id: 'concept-demos', label: 'Concept Demos' },
+  { id: 'concept-demos', label: 'Concept Builds' },
 ];
+
+function matchesFilter(project: { category: ShowcaseCategory; statusLabel?: string }, filter: FilterTab): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'concept-demos') {
+    return (
+      project.category === 'concept-demos' ||
+      (project.statusLabel || '').toLowerCase() === 'concept build'
+    );
+  }
+  return project.category === filter;
+}
 
 export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const liveProjects = useLiveShowcaseProjects();
 
-  const visibleProjects =
-    activeFilter === 'all'
-      ? liveProjects
-      : liveProjects.filter((project) => project.category === activeFilter);
+  const filtersWithCounts = BASE_FILTERS.map((f) => ({
+    id: f.id,
+    label: f.label,
+    badge: (
+      <span
+        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full leading-none tabular-nums ${
+          activeFilter === f.id
+            ? 'bg-[#0B1736]/10 text-[#0B1736] font-bold'
+            : 'bg-white/15 text-blue-100'
+        }`}
+      >
+        {liveProjects.filter((p) => matchesFilter(p, f.id)).length}
+      </span>
+    ),
+  }));
+
+  const visibleProjects = liveProjects.filter((project) => matchesFilter(project, activeFilter));
 
   return (
     <div className="min-h-screen bg-[#EEF0F4] text-[#161922] pb-12 sm:pb-16 overflow-x-clip" id="work-page">
@@ -52,7 +76,7 @@ export default function Portfolio() {
 
         {/* Interactive Category Filter Control */}
         <SlidingPillTrack
-          items={FILTERS}
+          items={filtersWithCounts}
           activeId={activeFilter}
           onChange={setActiveFilter}
           ariaLabel="Filter projects by category"

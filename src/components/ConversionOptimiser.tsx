@@ -39,6 +39,7 @@ export default function ConversionOptimiser() {
   const [hideOnFooter, setHideOnFooter] = useState<boolean>(false);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Sync prepared-answer config from server & Admin live updates
@@ -80,7 +81,14 @@ export default function ConversionOptimiser() {
   }, [isOpen, messages.length, chatConfig.welcomeEn]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!isOpen) return;
+    const el = threadRef.current;
+    if (!el) return;
+    if (messages.length <= 1) {
+      el.scrollTop = 0;
+    } else {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, isOpen]);
 
   useEffect(() => {
@@ -300,7 +308,7 @@ export default function ConversionOptimiser() {
               </div>
 
               {/* Message Thread */}
-              <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#F4F6FA]">
+              <div ref={threadRef} className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 bg-[#F4F6FA]">
                 {messages.map((msg) => (
                   <div
                     key={msg.id}

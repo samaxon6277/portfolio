@@ -1,12 +1,60 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Expand, Globe } from 'lucide-react';
 import { ProjectScreenshotItem, ShowcaseProject } from '../data/projects';
 
-const THEME_GRADIENTS: Record<ShowcaseProject['accentTheme'], string> = {
-  indigo: 'linear-gradient(145deg, #1E1B4B 0%, #3730A3 52%, #0F172A 100%)',
-  sky: 'linear-gradient(145deg, #0C254A 0%, #0369A1 54%, #081A33 100%)',
-  mint: 'linear-gradient(145deg, #06372C 0%, #0D8A65 54%, #041F1A 100%)',
-  amber: 'linear-gradient(145deg, #3B1F06 0%, #B45309 54%, #1C130B 100%)',
+const THEME_STYLES: Record<
+  ShowcaseProject['accentTheme'],
+  {
+    bg: string;
+    orb: string;
+    accent: string;
+    accentSoft: string;
+    bar: string;
+    text: string;
+    muted: string;
+    border: string;
+  }
+> = {
+  indigo: {
+    bg: 'linear-gradient(145deg, #EEF2FF 0%, #E0E7FF 48%, #F8FAFC 100%)',
+    orb: 'radial-gradient(circle, rgba(99,85,232,0.28) 0%, rgba(99,85,232,0) 70%)',
+    accent: '#4F46E5',
+    accentSoft: '#E0E7FF',
+    bar: '#6366F1',
+    text: '#1E1B4B',
+    muted: '#4B5578',
+    border: 'rgba(79,70,229,0.14)',
+  },
+  sky: {
+    bg: 'linear-gradient(145deg, #ECFEFF 0%, #E0F2FE 48%, #F8FAFC 100%)',
+    orb: 'radial-gradient(circle, rgba(2,132,199,0.26) 0%, rgba(2,132,199,0) 70%)',
+    accent: '#0369A1',
+    accentSoft: '#BAE6FD',
+    bar: '#0EA5E9',
+    text: '#0C254A',
+    muted: '#3B5C78',
+    border: 'rgba(2,132,199,0.14)',
+  },
+  mint: {
+    bg: 'linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 50%, #F8FAFC 100%)',
+    orb: 'radial-gradient(circle, rgba(13,138,101,0.26) 0%, rgba(13,138,101,0) 70%)',
+    accent: '#047857',
+    accentSoft: '#A7F3D0',
+    bar: '#10B981',
+    text: '#06372C',
+    muted: '#356054',
+    border: 'rgba(5,150,105,0.14)',
+  },
+  amber: {
+    bg: 'linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 48%, #F8FAFC 100%)',
+    orb: 'radial-gradient(circle, rgba(217,119,6,0.24) 0%, rgba(217,119,6,0) 70%)',
+    accent: '#B45309',
+    accentSoft: '#FDE68A',
+    bar: '#F59E0B',
+    text: '#451A03',
+    muted: '#78502C',
+    border: 'rgba(217,119,6,0.16)',
+  },
 };
 
 export function TypographicProjectCover({
@@ -20,47 +68,79 @@ export function TypographicProjectCover({
   accentTheme: ShowcaseProject['accentTheme'];
   large?: boolean;
 }) {
+  const palette = THEME_STYLES[accentTheme] || THEME_STYLES.indigo;
+
   return (
     <div
-      className="relative w-full h-full flex flex-col justify-between p-6 sm:p-8 text-left text-white overflow-hidden select-none"
-      style={{ background: THEME_GRADIENTS[accentTheme] }}
+      className="relative w-full h-full flex flex-col justify-between p-5 sm:p-7 text-left overflow-hidden select-none"
+      style={{ background: palette.bg }}
     >
       {/* Subtle architectural hairline grid */}
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.14]"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.42]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <pattern id={`sx-grid-${accentTheme}`} width="36" height="36" patternUnits="userSpaceOnUse">
-            <path d="M 36 0 L 0 0 0 36" fill="none" stroke="white" strokeWidth="0.7" />
+          <pattern id={`sx-light-grid-${accentTheme}`} width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke={palette.border} strokeWidth="1" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill={`url(#sx-grid-${accentTheme})`} />
+        <rect width="100%" height="100%" fill={`url(#sx-light-grid-${accentTheme})`} />
       </svg>
 
-      {/* Subtle diagonal sheen */}
+      {/* Soft ambient accent orb */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full opacity-25"
-        style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.45) 0%, transparent 70%)' }}
+        className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full"
+        style={{ background: palette.orb }}
       />
 
-      <div className="relative z-10 text-[12px] sm:text-[13px] font-medium text-white/80">
-        {sector}
+      {/* Top sector label */}
+      <div className="relative z-10 flex items-center justify-between gap-3">
+        <span
+          className="text-[12px] sm:text-[12.5px] font-semibold truncate"
+          style={{ color: palette.accent }}
+        >
+          {sector}
+        </span>
+        <span
+          aria-hidden="true"
+          className="w-8 h-1.5 rounded-full shrink-0"
+          style={{ background: palette.bar, opacity: 0.7 }}
+        />
       </div>
 
-      <div className="relative z-10 space-y-2 max-w-xl">
-        <div
-          className={`font-display font-bold tracking-[-0.03em] leading-[1.06] text-white [text-wrap:balance] ${
-            large ? 'text-2xl sm:text-4xl lg:text-5xl' : 'text-2xl sm:text-[28px]'
-          }`}
-        >
-          {title}
+      {/* Elevated Soft-3D Mini Interface Card Preview */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mt-auto rounded-2xl bg-white/92 backdrop-blur-sm border border-white p-4 sm:p-5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.14),0_2px_6px_-2px_rgba(15,23,42,0.06)] space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-900/[0.06]">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-slate-300" />
+            <span className="w-2 h-2 rounded-full bg-slate-300" />
+            <span className="w-2 h-2 rounded-full bg-slate-300" />
+          </div>
+          <div className="h-2 w-20 rounded-full" style={{ background: palette.accentSoft }} />
+        </div>
+
+        <div className="space-y-1.5">
+          <div
+            className={`font-display font-bold tracking-[-0.025em] leading-[1.12] [text-wrap:balance] ${
+              large ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-[19px] sm:text-[22px]'
+            }`}
+            style={{ color: palette.text }}
+          >
+            {title}
+          </div>
+          <div className="flex items-center gap-2 pt-1.5">
+            <span className="h-2 rounded-full w-24" style={{ background: palette.bar, opacity: 0.85 }} />
+            <span className="h-2 rounded-full w-14 bg-slate-200" />
+            <span className="h-2 rounded-full w-9 bg-slate-100" />
+          </div>
         </div>
       </div>
-
-      <div className="relative z-10 h-px w-16 bg-white/35" aria-hidden="true" />
     </div>
   );
 }
@@ -90,6 +170,11 @@ export default function DeviceScreenshotFrame({
 }: DeviceScreenshotFrameProps) {
   const [autoPortrait, setAutoPortrait] = useState<boolean>(false);
   const [imgFailed, setImgFailed] = useState<boolean>(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setAutoPortrait(false);
+  }, [screenshot.url]);
 
   const isMobileFrame =
     screenshot.device === 'mobile'
@@ -147,10 +232,10 @@ export default function DeviceScreenshotFrame({
                 />
               )}
 
-              {/* Subtle Expand Hint on Hover */}
+              {/* Subtle Expand Hint */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#131620]/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-sm"
+                className="pointer-events-none absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#131620]/75 text-white flex items-center justify-center opacity-85 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-sm"
               >
                 <Expand className="w-4 h-4" strokeWidth={1.9} />
               </span>

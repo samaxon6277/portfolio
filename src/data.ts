@@ -135,50 +135,82 @@ export const PORTFOLIO_DATA: PortfolioProject[] = [
   {
     id: 'kasauli-crest-retreat',
     title: 'Kasauli Crest Hotel & Retreat',
-    type: 'Hospitality Live Demo',
+    type: 'Hospitality & Resort',
     category: 'websites',
     problem: 'Boutique hospitality venues lose up to 20% in OTA commissions when their direct website feels slow or cluttered on mobile.',
     solution: 'Built a lightweight direct-booking website with suite comparison cards, seasonal tariff estimator, and one-tap WhatsApp inquiry routing.',
     result: 'Clean 2-step mobile booking flow engineered for direct guest reservations with zero platform commission fees.',
     visualTag: 'Live Demo',
     accentColor: '#5B7CFA',
-    thumbnailUrl: ''
+    thumbnailUrl: '/assets/work/kasauli-crest-retreat.webp',
+    screenshots: [
+      {
+        id: 'kasauli-crest-s1',
+        url: '/assets/work/kasauli-crest-retreat.webp',
+        caption: 'Direct booking homepage & suite showcase',
+        device: 'desktop',
+      },
+    ],
   },
   {
     id: 'atelier-verma-interiors',
     title: 'Atelier Verma Architecture & Interiors',
-    type: 'Architecture Concept Build',
+    type: 'Architecture Studio',
     category: 'websites',
     problem: 'Design studios often rely on generic themes that dilute spatial photography and fail to qualify residential vs. commercial leads.',
     solution: 'Engineered an editorial Soft-3D portfolio with space-type filtering, clear project scopes, and a 4-field consultation brief.',
     result: 'Focused portfolio presentation optimized for local Delhi-NCR discovery and fast mobile browsing.',
     visualTag: 'Concept Build',
     accentColor: '#F59E0B',
-    thumbnailUrl: ''
+    thumbnailUrl: '/assets/work/atelier-verma-interiors.webp',
+    screenshots: [
+      {
+        id: 'atelier-verma-s1',
+        url: '/assets/work/atelier-verma-interiors.webp',
+        caption: 'Editorial architecture & interiors showcase',
+        device: 'desktop',
+      },
+    ],
   },
   {
     id: 'meridian-care-clinic',
     title: 'Meridian Dental & Ortho Clinic',
-    type: 'Healthcare Live Demo',
+    type: 'Healthcare Clinic',
     category: 'websites',
     problem: 'Local clinics lose patients when mobile websites bury doctor profiles, clinic directions, and appointment booking behind complex menus.',
     solution: 'Created an accessible, mobile-first healthcare website with clear treatment explainers and instant WhatsApp appointment confirmation.',
     result: 'Fast, legible patient experience built for local search visibility and immediate mobile appointment requests.',
     visualTag: 'Live Demo',
     accentColor: '#27C393',
-    thumbnailUrl: ''
+    thumbnailUrl: '/assets/work/meridian-care-clinic.webp',
+    screenshots: [
+      {
+        id: 'meridian-clinic-s1',
+        url: '/assets/work/meridian-care-clinic.webp',
+        caption: 'Patient-first clinic homepage & booking flow',
+        device: 'desktop',
+      },
+    ],
   },
   {
     id: 'pulseflow-lead-desk',
     title: 'PulseFlow Booking & Lead Desk',
-    type: 'Web App & Automation Concept',
+    type: 'Web App & Automation',
     category: 'automations',
     problem: 'Small business teams lose warm website leads when inquiries sit unnoticed in email inboxes or manual spreadsheets.',
     solution: 'Built a full-stack React + Supabase intake dashboard paired with instant WhatsApp and Telegram team alerts.',
     result: 'Every inquiry is logged centrally and routed to the right team member in seconds with 100% source code ownership.',
     visualTag: 'Concept Build',
     accentColor: '#38BDF8',
-    thumbnailUrl: ''
+    thumbnailUrl: '/assets/work/pulseflow-lead-desk.webp',
+    screenshots: [
+      {
+        id: 'pulseflow-s1',
+        url: '/assets/work/pulseflow-lead-desk.webp',
+        caption: 'Lead desk dashboard & automation overview',
+        device: 'desktop',
+      },
+    ],
   }
 ];
 

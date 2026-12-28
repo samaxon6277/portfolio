@@ -413,3 +413,61 @@ export async function uploadBrandLogoToStorage(file: File): Promise<{
     errorMessage: directError || 'Failed to upload logo to Supabase Storage (samaxon-media).',
   };
 }
+
+/**
+ * Uploads a compressed portfolio screenshot data URL to Supabase Storage (`samaxon-media/portfolio/...`).
+ * Returns a lightweight public HTTPS URL so multi-screenshot galleries stay small and reliable.
+ */
+export async function uploadPortfolioScreenshotToStorage(
+  dataUrl: string,
+  fileName = 'screenshot'
+): Promise<{ success: boolean; publicUrl?: string; errorMessage?: string }> {
+  if (!isSupabaseConfigured || !dataUrl.startsWith('data:image/')) {
+    return { success: false };
+  }
+  try {
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!match) return { success: false };
+    const contentType = match[1].toLowerCase();
+    const base64 = match[2];
+    const ext = contentType.includes('webp')
+      ? 'webp'
+      : contentType.includes('png')
+      ? 'png'
+      : 'jpg';
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: contentType });
+    const safeSlug = fileName
+      .toLowerCase()
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) || 'screen';
+    const filePath = `portfolio/${safeSlug}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('samaxon-media')
+      .upload(filePath, blob, {
+        cacheControl: '31536000',
+        contentType,
+        upsert: true,
+      });
+
+    if (uploadError) {
+      return { success: false, errorMessage: uploadError.message };
+    }
+
+    const { data: pubData } = supabase.storage.from('samaxon-media').getPublicUrl(filePath);
+    if (pubData?.publicUrl) {
+      return { success: true, publicUrl: pubData.publicUrl };
+    }
+    return { success: false };
+  } catch (err: any) {
+    return { success: false, errorMessage: err?.message || 'Upload failed' };
+  }
+}
+

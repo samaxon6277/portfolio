@@ -627,26 +627,16 @@ export default function Home() {
           </div>
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
-            {liveServices.map((service, idx) => {
+            {liveServices.map((service) => {
               const IconComponent = service.icon;
-              const isWideLastCard = liveServices.length % 3 === 2 && idx === liveServices.length - 1;
               return (
-                <StaggerItem
-                  key={service.id}
-                  className={`h-full ${isWideLastCard ? 'lg:col-span-2' : ''}`}
-                >
-                  <article
-                    className={`soft-card soft-card-hover p-4 sm:p-5 flex flex-col justify-between h-full text-left gap-4 sm:gap-5 ${
-                      isWideLastCard ? 'lg:flex-row lg:items-stretch lg:gap-6' : ''
-                    }`}
-                  >
+                <StaggerItem key={service.id} className="h-full">
+                  <article className="soft-card soft-card-hover p-4 sm:p-5 flex flex-col justify-between h-full text-left gap-4 sm:gap-5">
                     {/* Matched Deep-Blue Agency Visual (Lazy-loaded, Fixed Aspect Ratio = Zero CLS, Safe Fallback) */}
                     <Link
                       to={`/services#${service.id}`}
                       aria-label={`View ${service.title} details`}
-                      className={`group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] ${
-                        isWideLastCard ? 'w-full lg:w-[44%] lg:aspect-auto lg:min-h-[210px]' : 'w-full'
-                      }`}
+                      className="group relative block overflow-hidden rounded-[16px] bg-[#06132E] shrink-0 aspect-[16/9] w-full"
                     >
                       <ServiceImage
                         src={service.image}

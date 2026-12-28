@@ -9,6 +9,7 @@ import { DEFAULT_PRICING } from '../../utils/defaultData';
 import { getStoredPricingPlans, fetchPricingPlansFromSupabase, savePricingPlansEverywhere } from '../../utils/useLiveSiteData';
 import { PageSectionContent, WebsiteSettings } from '../../utils/mockAdminData';
 import { compressImage, cropAndCompressImage, compressScreenshot } from '../../utils/imageCompressor';
+import { uploadPortfolioScreenshotToStorage } from '../../utils/supabaseSiteConfig';
 import { getValidLiveUrl } from '../../data/projects';
 import CustomSelect from '../../components/CustomSelect';
 import { useCustomUi } from '../../context/CustomUiContext';
@@ -509,27 +510,48 @@ export default function ContentSettingsTab({
           reader.readAsDataURL(file);
         });
 
-      const currentShots = normalizeProjectScreenshots(editingProject);
       const added: ProjectScreenshot[] = [];
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        if (!file.type.startsWith('image/')) continue;
+        const isImage =
+          (file.type && file.type.startsWith('image/')) ||
+          /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name);
+        if (!isImage) continue;
+
         const raw = await readAsDataUrl(file);
-        const compressed = await compressScreenshot(raw, 1440, 0.80);
+        const compressed = await compressScreenshot(raw, 1280, 0.78);
+        const stored = await uploadPortfolioScreenshotToStorage(compressed, file.name);
+        const finalUrl = stored.success && stored.publicUrl ? stored.publicUrl : compressed;
         const cleanLabel = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+
         added.push({
           id: `shot-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
-          url: compressed,
+          url: finalUrl,
           caption: cleanLabel,
           device: 'auto',
         });
       }
 
       if (added.length > 0) {
-        applyProjectScreenshots([...currentShots, ...added]);
+        setEditingProject((prev) => {
+          if (!prev) return prev;
+          const merged = [...normalizeProjectScreenshots(prev)];
+          const existingUrls = new Set(merged.map((s) => s.url));
+          added.forEach((shot) => {
+            if (!existingUrls.has(shot.url)) {
+              existingUrls.add(shot.url);
+              merged.push(shot);
+            }
+          });
+          return {
+            ...prev,
+            screenshots: merged,
+            thumbnailUrl: merged[0]?.url || '',
+          };
+        });
         showToast(
-          `Added ${added.length} ${added.length === 1 ? 'screenshot' : 'screenshots'} (auto-optimized). Save to publish.`,
+          `Added ${added.length} ${added.length === 1 ? 'screenshot' : 'screenshots'}. Click Save to publish all of them.`,
           'success'
         );
       } else {
@@ -831,8 +853,8 @@ export default function ContentSettingsTab({
                       {coverUrl ? (
                         <SmartAdminThumbnail src={coverUrl} alt={proj.title} />
                       ) : (
-                        <div className="w-full aspect-[16/10] h-32 rounded-xl bg-gradient-to-br from-[#1E1B4B] via-[#3730A3] to-[#0F172A] text-white flex flex-col justify-end p-4 mb-3">
-                          <span className="text-[11px] text-white/75">{proj.sector || proj.type}</span>
+                        <div className="w-full aspect-[16/10] h-32 rounded-xl bg-gradient-to-br from-[#EEF2FF] via-[#E0E7FF] to-[#F8FAFC] border border-indigo-100 text-[#1E1B4B] flex flex-col justify-end p-4 mb-3">
+                          <span className="text-[11px] font-semibold text-[#4F46E5]">{proj.sector || proj.type}</span>
                           <span className="font-display font-bold text-sm leading-tight truncate">{proj.title}</span>
                         </div>
                       )}

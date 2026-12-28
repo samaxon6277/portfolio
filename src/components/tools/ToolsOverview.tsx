@@ -203,16 +203,16 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
           </div>
 
           {/* View Mode Switcher (Single search bar lives in filter panel below) */}
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center min-w-0 max-w-full overflow-x-auto scrollbar-none pb-0.5">
             <SlidingPillTrack
               items={viewModeItems}
               activeId={viewMode}
               onChange={setViewMode}
               ariaLabel="Tools hub view mode"
               insetY={6}
-              trackClassName="inline-flex rounded-full bg-white/[0.12] border border-white/[0.18] p-1.5 text-xs font-bold self-start sm:self-auto"
+              trackClassName="inline-flex rounded-full bg-white/[0.12] border border-white/[0.18] p-1.5 text-xs font-bold self-start sm:self-auto min-w-max"
               pillClassName="rounded-full bg-white shadow-[0_6px_14px_-4px_rgba(6,19,46,0.3)]"
-              buttonClassName="px-4 py-2 rounded-full text-xs font-bold"
+              buttonClassName="px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold"
               activeButtonClassName="text-[#0B1940]"
               inactiveButtonClassName="text-white/80 hover:text-white"
             />
