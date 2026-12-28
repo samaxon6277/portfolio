@@ -121,6 +121,13 @@ export interface Service {
   ctaUrl?: string;
 }
 
+export interface ProjectScreenshot {
+  id: string;
+  url: string;
+  caption?: string;
+  device?: 'auto' | 'desktop' | 'mobile';
+}
+
 export interface PortfolioProject {
   id: string;
   title: string;
@@ -132,6 +139,7 @@ export interface PortfolioProject {
   visualTag: string; // e.g. "Premium Business Website", "Luxury Brand Identity"
   accentColor?: string;
   thumbnailUrl?: string;
+  screenshots?: ProjectScreenshot[];
   liveUrl?: string;
   statusLabel?: 'Live Demo' | 'Concept Build' | 'Client Deployment';
   sector?: string;

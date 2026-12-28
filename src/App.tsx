@@ -297,8 +297,10 @@ function MainAppContent() {
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
             <Route path="/projects" element={<Portfolio />} />
+            <Route path="/projects/:id" element={<CaseStudyDetail />} />
             <Route path="/work" element={<Navigate to="/projects" replace />} />
             <Route path="/portfolio" element={<Portfolio />} />
+            <Route path="/portfolio/:id" element={<CaseStudyDetail />} />
             <Route path="/edge" element={<SamaXonEdge />} />
             <Route path="/control" element={<ClientControl />} />
             <Route path="/careers" element={<Careers />} />
