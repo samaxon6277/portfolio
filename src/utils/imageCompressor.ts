@@ -154,3 +154,60 @@ export async function cropAndCompressImage(
     };
   });
 }
+
+/**
+ * Compresses an uploaded project screenshot to lightweight WebP (with JPEG fallback)
+ * while preserving original orientation (desktop landscape OR mobile portrait).
+ */
+export async function compressScreenshot(
+  dataUrl: string,
+  maxDimension = 1440,
+  quality = 0.82
+): Promise<string> {
+  if (!dataUrl || !dataUrl.startsWith('data:')) {
+    return dataUrl;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      const longest = Math.max(width, height);
+
+      if (longest > maxDimension) {
+        const scale = maxDimension / longest;
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+
+      try {
+        const webp = canvas.toDataURL('image/webp', quality);
+        if (webp.startsWith('data:image/webp')) {
+          resolve(webp.length < dataUrl.length ? webp : dataUrl);
+          return;
+        }
+        const jpeg = canvas.toDataURL('image/jpeg', quality);
+        resolve(jpeg.length < dataUrl.length ? jpeg : dataUrl);
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}

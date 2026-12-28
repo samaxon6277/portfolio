@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Layers } from 'lucide-react';
 import { ALL_SERVICES, ServiceItem } from '../data/services';
-import { SHOWCASE_PROJECTS, ShowcaseCategory, ShowcaseProject } from '../data/projects';
+import {
+  SHOWCASE_PROJECTS,
+  ShowcaseCategory,
+  ShowcaseProject,
+  ProjectScreenshotItem,
+  getValidLiveUrl,
+} from '../data/projects';
 import { PortfolioProject, PricingPlan, Service } from '../types';
 import { supabaseService } from './supabaseService';
 import { DEFAULT_PRICING } from './defaultData';
@@ -85,30 +91,39 @@ export function defaultServicesAsAdmin(): Service[] {
 }
 
 export function defaultPortfolioAsAdmin(): PortfolioProject[] {
-  return SHOWCASE_PROJECTS.map((p) => ({
-    id: p.id,
-    title: p.title,
-    type: p.sector,
-    category: p.category,
-    problem: p.summary,
-    solution: p.highlights.join(' · '),
-    result: p.mockup.metrics.map((m) => `${m.label}: ${m.value}`).join(' · '),
-    visualTag: p.mockup.primaryBadge,
-    accentColor:
-      p.accentTheme === 'sky'
-        ? '#0284C7'
-        : p.accentTheme === 'mint'
-        ? '#0D8A65'
-        : p.accentTheme === 'amber'
-        ? '#D97706'
-        : '#6355E8',
-    thumbnailUrl: p.image,
-    liveUrl: p.liveUrl || p.previewRoute,
-    statusLabel: p.statusLabel,
-    sector: p.sector,
-    techStack: [...p.techStack],
-    highlights: [...p.highlights],
-  }));
+  return SHOWCASE_PROJECTS.map((p) => {
+    const validLive = getValidLiveUrl(p.liveUrl);
+    return {
+      id: p.id,
+      title: p.title,
+      type: p.sector,
+      category: p.category,
+      problem: p.summary,
+      solution: p.highlights.join('\n'),
+      result: p.mockup.metrics.map((m) => `${m.label}: ${m.value}`).join(' · '),
+      visualTag: p.mockup.primaryBadge,
+      accentColor:
+        p.accentTheme === 'sky'
+          ? '#0284C7'
+          : p.accentTheme === 'mint'
+          ? '#0D8A65'
+          : p.accentTheme === 'amber'
+          ? '#D97706'
+          : '#6355E8',
+      thumbnailUrl: p.image,
+      screenshots: (p.screenshots && p.screenshots.length > 0
+        ? p.screenshots
+        : p.image
+        ? [{ id: `${p.id}-s1`, url: p.image, caption: `${p.title} — Overview`, device: 'desktop' as const }]
+        : []
+      ).map((s) => ({ ...s })),
+      liveUrl: validLive || '',
+      statusLabel: p.statusLabel,
+      sector: p.sector,
+      techStack: [...p.techStack],
+      highlights: [...p.highlights],
+    };
+  });
 }
 
 function mergeServicesWithDefaults(adminServices: Service[]): ServiceItem[] {
@@ -187,88 +202,151 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
 
   const defaultById = new Map<string, ShowcaseProject>(SHOWCASE_PROJECTS.map((p) => [p.id, p]));
   const accentThemes: ShowcaseProject['accentTheme'][] = ['indigo', 'amber', 'mint', 'sky'];
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  const result: ShowcaseProject[] = [];
 
-  return adminProjects
-    .filter((p) => p && p.id && p.title)
-    .map((p, idx) => {
-      const base = defaultById.get(p.id);
-      const theme: ShowcaseProject['accentTheme'] = base
-        ? base.accentTheme
-        : p.accentColor?.includes('0284')
-        ? 'sky'
-        : p.accentColor?.includes('0D8A')
-        ? 'mint'
-        : p.accentColor?.includes('D977')
-        ? 'amber'
-        : accentThemes[idx % accentThemes.length];
+  for (let idx = 0; idx < adminProjects.length; idx++) {
+    const p = adminProjects[idx];
+    if (!p || !p.id || !p.title || !p.title.trim()) continue;
 
-      const sectorLabel = p.sector || p.type || base?.sector || 'Custom Project';
-      const displayDomain = (() => {
-        if (p.liveUrl && /^https?:\/\//i.test(p.liveUrl)) {
+    const cleanId = p.id.trim();
+    const normTitle = p.title.trim().toLowerCase().replace(/\s+/g, ' ');
+    // Strict deduplication so every project appears strictly once
+    if (seenIds.has(cleanId) || seenTitles.has(normTitle)) continue;
+    seenIds.add(cleanId);
+    seenTitles.add(normTitle);
+
+    const base = defaultById.get(cleanId);
+    const theme: ShowcaseProject['accentTheme'] = base
+      ? base.accentTheme
+      : p.accentColor?.includes('0284') || p.accentColor?.includes('38BD')
+      ? 'sky'
+      : p.accentColor?.includes('0D8A') || p.accentColor?.includes('27C3')
+      ? 'mint'
+      : p.accentColor?.includes('D977') || p.accentColor?.includes('F59E')
+      ? 'amber'
+      : accentThemes[idx % accentThemes.length];
+
+    const sectorLabel = (p.sector || p.type || base?.sector || 'Custom Project').trim();
+    const validLiveUrl = getValidLiveUrl(p.liveUrl);
+    const displayDomain = validLiveUrl
+      ? (() => {
           try {
-            return new URL(p.liveUrl).hostname.replace(/^www\./i, '');
+            return new URL(validLiveUrl).hostname.replace(/^www\./i, '');
           } catch {
-            // fallback below
+            return sectorLabel;
           }
+        })()
+      : sectorLabel;
+    const resolvedStatus = p.statusLabel || base?.statusLabel || (validLiveUrl ? 'Live Demo' : 'Concept Build');
+
+    const parsedHighlights =
+      Array.isArray(p.highlights) && p.highlights.filter(Boolean).length > 0
+        ? p.highlights.map((s) => s.trim()).filter(Boolean)
+        : p.solution
+        ? p.solution
+            .split(/\s*·\s*|\n+/)
+            .map((s) => s.replace(/^[-*•]\s*/, '').trim())
+            .filter(Boolean)
+            .slice(0, 8)
+        : base?.highlights || [];
+
+    const parsedStack =
+      Array.isArray(p.techStack) && p.techStack.filter(Boolean).length > 0
+        ? p.techStack.map((s) => s.trim()).filter(Boolean)
+        : base?.techStack || [];
+
+    // Build deduplicated screenshot list — uploaded gallery first, then thumbnailUrl, then curated asset fallback
+    const gallery: ProjectScreenshotItem[] = [];
+    const seenUrls = new Set<string>();
+    const addShot = (shot: ProjectScreenshotItem) => {
+      const url = (shot.url || '').trim();
+      if (!url || seenUrls.has(url)) return;
+      seenUrls.add(url);
+      gallery.push({
+        id: shot.id || `${cleanId}-shot-${gallery.length + 1}`,
+        url,
+        caption: shot.caption?.trim() || undefined,
+        device: shot.device || 'auto',
+      });
+    };
+
+    if (Array.isArray(p.screenshots)) {
+      p.screenshots.forEach((s, sIdx) => {
+        if (s && typeof s.url === 'string' && s.url.trim()) {
+          addShot({
+            id: s.id || `${cleanId}-s${sIdx + 1}`,
+            url: s.url,
+            caption: s.caption,
+            device: s.device || 'auto',
+          });
         }
-        return `Example · ${sectorLabel.split('&')[0].trim().slice(0, 16)}`;
-      })();
-      const resolvedStatus = p.statusLabel || base?.statusLabel || 'Concept Build';
+      });
+    }
 
-      const parsedHighlights =
-        Array.isArray(p.highlights) && p.highlights.length > 0
-          ? p.highlights.filter(Boolean)
-          : p.solution
-          ? p.solution
-              .split(/\s*·\s*|\n+/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .slice(0, 4)
-          : base?.highlights || ['Custom React & TypeScript architecture'];
+    if (p.thumbnailUrl && p.thumbnailUrl.trim()) {
+      const thumb = p.thumbnailUrl.trim();
+      if (!seenUrls.has(thumb)) {
+        // Prepend thumbnailUrl as cover if screenshots did not already include it
+        seenUrls.add(thumb);
+        gallery.unshift({
+          id: `${cleanId}-cover`,
+          url: thumb,
+          caption: `${p.title} — Cover`,
+          device: 'auto',
+        });
+      }
+    }
 
-      const parsedStack =
-        Array.isArray(p.techStack) && p.techStack.length > 0
-          ? p.techStack.filter(Boolean)
-          : base?.techStack || ['React', 'TypeScript', 'Tailwind CSS'];
+    if (gallery.length === 0 && base?.screenshots?.length) {
+      base.screenshots.forEach(addShot);
+    }
+    if (gallery.length === 0 && base?.image) {
+      addShot({
+        id: `${cleanId}-base`,
+        url: base.image,
+        caption: base.imageAlt || p.title,
+        device: 'desktop',
+      });
+    }
 
-      const liveHref = (p.liveUrl || '').trim();
+    const coverImage = gallery[0]?.url || undefined;
+    const summaryText = (p.problem || base?.summary || '').trim();
 
-      return {
-        id: p.id,
-        title: p.title,
-        sector: sectorLabel,
-        category: mapAdminPortfolioCategory(p.category),
-        statusLabel: resolvedStatus,
-        summary: p.problem || base?.summary || '',
-        highlights: parsedHighlights,
-        techStack: parsedStack,
-        accentTheme: theme,
-        previewRoute: liveHref || base?.previewRoute || '/contact',
-        liveUrl: liveHref || undefined,
-        image: p.thumbnailUrl && p.thumbnailUrl.trim() ? p.thumbnailUrl.trim() : base?.image,
-        imageAlt: base?.imageAlt || `${p.title} preview`,
-        mockup: base
-          ? {
-              ...base.mockup,
-              domain: displayDomain,
-              heroHeading: base.mockup.heroHeading,
-              heroSub: p.problem ? truncateWithEllipsis(p.problem, 88) : base.mockup.heroSub,
-              primaryBadge: resolvedStatus,
-            }
-          : {
-              domain: displayDomain,
-              heroHeading: p.title,
-              heroSub: truncateWithEllipsis(p.result || p.problem || 'Custom digital build', 84),
-              primaryBadge: resolvedStatus,
-              metrics: [
-                { label: 'Category', value: p.type || 'Custom' },
-                { label: 'Format', value: resolvedStatus === 'Live Demo' ? 'Live' : 'Concept' },
-                { label: 'Status', value: resolvedStatus },
-              ],
-              ctaLabel: resolvedStatus === 'Live Demo' ? 'Inspect Demo' : 'Preview Concept',
-            },
-      };
+    result.push({
+      id: cleanId,
+      title: p.title.trim(),
+      sector: sectorLabel,
+      category: mapAdminPortfolioCategory(p.category),
+      statusLabel: resolvedStatus,
+      summary: summaryText,
+      solution: (p.solution || '').trim() || undefined,
+      result: (p.result || '').trim() || undefined,
+      highlights: parsedHighlights,
+      techStack: parsedStack,
+      accentTheme: theme,
+      previewRoute: validLiveUrl || `/projects/${encodeURIComponent(cleanId)}`,
+      liveUrl: validLiveUrl,
+      image: coverImage,
+      imageAlt: `${p.title.trim()} preview`,
+      screenshots: gallery,
+      mockup: {
+        domain: displayDomain,
+        heroHeading: p.title.trim(),
+        heroSub: truncateWithEllipsis(summaryText || p.result || 'Custom digital build', 92),
+        primaryBadge: resolvedStatus,
+        metrics: base?.mockup.metrics || [
+          { label: 'Category', value: sectorLabel },
+          { label: 'Screens', value: gallery.length > 0 ? `${gallery.length}` : 'Preview' },
+          { label: 'Status', value: resolvedStatus },
+        ],
+        ctaLabel: validLiveUrl ? 'Live Demo' : 'View Case Study',
+      },
     });
+  }
+
+  return result.length > 0 ? result : SHOWCASE_PROJECTS;
 }
 
 function getCachedAdminServices(): Service[] {
