@@ -187,11 +187,19 @@ export default function ConversionOptimiser() {
       const hasExternalDialog = dialogs.some(
         (el) => !containerRef.current?.contains(el)
       );
+      if (hasExternalDialog) {
+        setIsOpen(false);
+      }
       setModalOpen(hasExternalDialog);
     };
     checkModals();
     const observer = new MutationObserver(checkModals);
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-modal-dialog', 'aria-modal'],
+    });
     return () => observer.disconnect();
   }, []);
 
@@ -265,9 +273,13 @@ export default function ConversionOptimiser() {
       <div
         ref={containerRef}
         aria-hidden={isHidden}
-        className={`fixed right-3 sm:right-5 z-40 flex flex-col items-end font-sans transition-[bottom,opacity,transform] duration-250 ease-out will-change-[transform,opacity] ${
+        className={`fixed right-3 sm:right-5 z-40 flex flex-col items-end font-sans transition-[bottom,opacity,transform,visibility] duration-200 ease-out will-change-[transform,opacity] ${
           cookieBarVisible ? 'bottom-[104px] sm:bottom-[64px]' : 'bottom-3 sm:bottom-5'
-        } ${isHidden ? 'opacity-0 translate-y-4 pointer-events-none' : 'opacity-100 translate-y-0'}`}
+        } ${
+          isHidden
+            ? 'invisible opacity-0 translate-y-4 pointer-events-none'
+            : 'visible opacity-100 translate-y-0'
+        }`}
         style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <AnimatePresence>

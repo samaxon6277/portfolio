@@ -1,4 +1,4 @@
-export type ShowcaseCategory = 'websites' | 'web-apps' | 'concept-demos';
+export type ShowcaseCategory = 'websites' | 'web-apps' | 'automations' | 'concept-demos';
 
 export interface ProjectScreenshotItem {
   id: string;
@@ -12,7 +12,7 @@ export interface ShowcaseProject {
   title: string;
   sector: string;
   category: ShowcaseCategory;
-  statusLabel: 'Live Demo' | 'Concept Build' | 'Client Deployment';
+  statusLabel: 'Live Site' | 'Live Demo' | 'Concept Build' | 'Client Deployment';
   summary: string;
   solution?: string;
   result?: string;
@@ -21,6 +21,9 @@ export interface ShowcaseProject {
   accentTheme: 'indigo' | 'sky' | 'mint' | 'amber';
   previewRoute: string;
   liveUrl?: string;
+  desktopHeroUrl?: string;
+  pageCount?: number;
+  pages?: string[];
   image?: string;
   imageAlt?: string;
   screenshots: ProjectScreenshotItem[];
@@ -47,15 +50,67 @@ export function getValidLiveUrl(raw?: string): string | undefined {
   }
 }
 
+export function resolveProjectStatusLabel(
+  rawStatus?: string,
+  liveUrl?: string
+): 'Live Site' | 'Concept Build' | 'Client Deployment' {
+  const validLive = getValidLiveUrl(liveUrl);
+  const norm = (rawStatus || '').trim().toLowerCase();
+  if (norm === 'client deployment') return 'Client Deployment';
+  if (norm === 'live site' || norm === 'live demo') {
+    return validLive ? 'Live Site' : 'Concept Build';
+  }
+  if (norm === 'concept build') return 'Concept Build';
+  return validLive ? 'Live Site' : 'Concept Build';
+}
+
+export function getValidImageUrl(raw?: string): string | undefined {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return undefined;
+  if (
+    /^https?:\/\//i.test(trimmed) ||
+    trimmed.startsWith('/') ||
+    /^data:image\//i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return undefined;
+}
+
+export function getProjectCardImage(project: ShowcaseProject): string | undefined {
+  const hero = getValidImageUrl(project.desktopHeroUrl);
+  if (hero) return hero;
+  const cover = getValidImageUrl(project.image);
+  if (cover) return cover;
+  if (Array.isArray(project.screenshots)) {
+    for (const shot of project.screenshots) {
+      const url = getValidImageUrl(shot?.url);
+      if (url) return url;
+    }
+  }
+  return undefined;
+}
+
 export function getProjectScreenshots(project: ShowcaseProject): ProjectScreenshotItem[] {
   const list: ProjectScreenshotItem[] = [];
   const seen = new Set<string>();
   const push = (item: ProjectScreenshotItem) => {
-    const url = (item.url || '').trim();
+    const url = getValidImageUrl(item.url);
     if (!url || seen.has(url)) return;
     seen.add(url);
     list.push({ ...item, url });
   };
+
+  const hero = getValidImageUrl(project.desktopHeroUrl);
+  if (hero) {
+    push({
+      id: `${project.id}-desktop-hero`,
+      url: hero,
+      caption: 'Desktop view',
+      device: 'desktop',
+    });
+  }
+
   if (Array.isArray(project.screenshots)) {
     project.screenshots.forEach(push);
   }
@@ -192,7 +247,7 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     id: 'pulseflow-lead-desk',
     title: 'PulseFlow Booking & Lead Desk',
     sector: 'Web App & Automation',
-    category: 'web-apps',
+    category: 'automations',
     statusLabel: 'Concept Build',
     summary:
       'Custom web application concept combining client intake forms, inquiry status boards, and automated WhatsApp/Telegram team alerts.',

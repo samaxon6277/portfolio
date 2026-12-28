@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, TrendingUp, Award, Cpu,
   AlertTriangle, ShieldCheck, ChevronRight
@@ -8,9 +8,19 @@ import SEO from '../components/SEO';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 import NotFound from './NotFound';
 import { useLiveShowcaseProjects } from '../utils/useLiveSiteData';
-import { getProjectScreenshots, getValidLiveUrl } from '../data/projects';
-import DeviceScreenshotFrame, { TypographicProjectCover } from '../components/DeviceScreenshotFrame';
+import {
+  ProjectScreenshotItem,
+  ShowcaseProject,
+  getProjectCardImage,
+  getProjectScreenshots,
+  getValidLiveUrl,
+  resolveProjectStatusLabel,
+} from '../data/projects';
+import { TypographicProjectCover } from '../components/DeviceScreenshotFrame';
+import PortfolioCard from '../components/PortfolioCard';
 import ScreenshotLightbox from '../components/ScreenshotLightbox';
+import FadeImage from '../components/FadeImage';
+import { usePrefersReducedMotion } from '../utils/motion';
 
 interface CaseStudyDetails {
   id: string;
@@ -243,11 +253,452 @@ const DETAILED_CASE_STUDIES: Record<string, CaseStudyDetails> = {
   }
 };
 
+function DetailsGalleryImage({
+  shot,
+  index,
+  total,
+  projectTitle,
+  onOpen,
+  eager,
+  prefersReduced,
+}: {
+  shot: ProjectScreenshotItem;
+  index: number;
+  total: number;
+  projectTitle: string;
+  onOpen: () => void;
+  eager: boolean;
+  prefersReduced: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  const [isPortrait, setIsPortrait] = useState(shot.device === 'mobile');
+
+  const resolvedPortrait =
+    shot.device === 'mobile' ? true : shot.device === 'desktop' ? false : isPortrait;
+
+  return (
+    <figure
+      className={`space-y-2.5 flex flex-col ${
+        resolvedPortrait ? '' : 'sm:col-span-2 lg:col-span-2'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Open photo ${index + 1} of ${total}: ${shot.caption || projectTitle}`}
+        className="group relative block w-full overflow-hidden rounded-2xl bg-white shadow-[0_14px_34px_-16px_rgba(15,23,42,0.18)] border border-slate-900/[0.06] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+      >
+        {failed ? (
+          <div className="aspect-[16/10] w-full flex flex-col items-center justify-center p-6 text-center bg-[#F6F7FA]">
+            <span className="text-sm font-semibold text-[#171A24]">
+              {shot.caption || `${projectTitle} — Photo ${index + 1}`}
+            </span>
+            <span className="text-xs text-[#4F5869] mt-1">
+              This image could not be loaded right now.
+            </span>
+          </div>
+        ) : (
+          <FadeImage
+            src={shot.url}
+            alt={shot.caption || `${projectTitle} screenshot ${index + 1}`}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={eager ? 'high' : undefined}
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget;
+              if (naturalWidth > 0 && naturalHeight > 0) {
+                setIsPortrait(naturalHeight > naturalWidth * 1.05);
+              }
+            }}
+            onError={() => setFailed(true)}
+            className={`w-full h-auto mx-auto block object-contain object-top ${
+              resolvedPortrait ? 'max-h-[720px]' : 'max-h-[680px]'
+            } ${prefersReduced ? '' : 'group-hover:scale-[1.015]'}`}
+          />
+        )}
+      </button>
+
+      <figcaption className="flex items-baseline justify-between gap-3 px-1 text-[13px]">
+        <span className="text-[#171A24] font-medium min-w-0 truncate">
+          {shot.caption || `Screenshot ${index + 1}`}
+        </span>
+        <span className="text-[#4F5869] tabular-nums shrink-0 whitespace-nowrap">
+          {index + 1} / {total}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function LiveProjectDetails({
+  project,
+  otherProjects,
+}: {
+  project: ShowcaseProject;
+  otherProjects: ShowcaseProject[];
+}) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const prefersReduced = usePrefersReducedMotion();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [heroFailed, setHeroFailed] = useState(false);
+
+  const heroImageUrl = getProjectCardImage(project);
+  const screenshots = getProjectScreenshots(project);
+  const liveUrl = getValidLiveUrl(project.liveUrl);
+  const safeStatus = resolveProjectStatusLabel(project.statusLabel, project.liveUrl);
+
+  // Deduplicate features from admin highlights only (never invent features)
+  const features: string[] = [];
+  const seenFeature = new Set<string>();
+  (project.highlights || []).forEach((item) => {
+    const clean = item.replace(/^[-*•]\s*/, '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '');
+    if (seenFeature.has(key)) return;
+    seenFeature.add(key);
+    features.push(clean);
+  });
+
+  // Show solution story only if non-empty and not an exact duplicate of the highlights list
+  const cleanSolution = (project.solution || '').trim();
+  const highlightsJoined = (project.highlights || []).join('\n').trim().toLowerCase();
+  const hasDistinctSolution =
+    Boolean(cleanSolution) &&
+    cleanSolution.toLowerCase() !== highlightsJoined &&
+    cleanSolution.toLowerCase() !== (project.summary || '').trim().toLowerCase();
+
+  const hasPageCount =
+    typeof project.pageCount === 'number' &&
+    Number.isFinite(project.pageCount) &&
+    project.pageCount > 0;
+
+  const facts: { label: string; value: string }[] = [];
+  if (screenshots.length > 0) {
+    facts.push({
+      label: screenshots.length === 1 ? 'Screenshot' : 'Screenshots',
+      value: String(screenshots.length),
+    });
+  }
+  if (features.length > 0) {
+    facts.push({
+      label: features.length === 1 ? 'Feature' : 'Features',
+      value: String(features.length),
+    });
+  }
+  if (hasPageCount) {
+    facts.push({
+      label: project.pageCount === 1 ? 'Page' : 'Pages',
+      value: String(project.pageCount),
+    });
+  }
+
+  const handleBackToProjects = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const state = location.state as { fromProjects?: boolean } | null;
+    if (state?.fromProjects && window.history.length > 1) {
+      e.preventDefault();
+      navigate(-1);
+    }
+  };
+
+  return (
+    <div
+      className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
+      id={`project-detail-${project.id}`}
+    >
+      <SEO
+        title={`${project.title} | SamaXon Digital Solutions`}
+        description={project.summary || `${project.title} built by SamaXon Digital Solutions.`}
+        canonicalPath={`/projects/${encodeURIComponent(project.id)}`}
+      />
+
+      {/* Deep-Blue Hero Banner with data-dark-hero so Navbar links stay crisp & readable at top (Navbar.tsx untouched) */}
+      <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-6">
+        <div>
+          <Link
+            to="/projects"
+            onClick={handleBackToProjects}
+            className="min-h-[44px] px-4 py-2 rounded-full bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.18] text-white text-[13.5px] font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0 text-[#C7D7FF]" strokeWidth={2} />
+            <span>Back to Projects</span>
+          </Link>
+        </div>
+
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-3xl min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-[#C7D7FF]">
+              <span>{project.sector}</span>
+              <span aria-hidden="true">·</span>
+              <span>{safeStatus}</span>
+            </div>
+
+            <h1 className="font-display text-[30px] sm:text-[42px] lg:text-[46px] font-bold text-white leading-[1.12] tracking-[-0.025em] [text-wrap:balance]">
+              {project.title}
+            </h1>
+
+            {project.summary && (
+              <p className="text-[16px] sm:text-[17px] text-[#DCE6FF] leading-relaxed max-w-2xl">
+                {project.summary}
+              </p>
+            )}
+          </div>
+
+          {liveUrl && (
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[48px] px-6 py-3 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 self-start lg:self-end whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <span>Live Site</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+            </a>
+          )}
+        </div>
+
+        {facts.length > 0 && (
+          <dl className="pt-5 border-t border-white/[0.14] flex flex-wrap gap-x-10 gap-y-4">
+            {facts.map((fact) => (
+              <div key={fact.label} className="space-y-0.5">
+                <dd className="font-display text-[26px] sm:text-[30px] font-bold text-white leading-none tabular-nums">
+                  {fact.value}
+                </dd>
+                <dt className="text-[13px] font-medium text-[#C7D7FF]">
+                  {fact.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
+        )}
+      </PageHeroBanner>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14 sm:space-y-16">
+        {/* Full-Width Landscape Desktop Hero Image */}
+        {heroImageUrl && !heroFailed && (
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(0)}
+            aria-label={`Open ${project.title} photo viewer`}
+            className="group relative block w-full aspect-[16/10] rounded-[24px] overflow-hidden bg-[#E9ECF2] border border-slate-900/[0.06] shadow-[0_18px_44px_-18px_rgba(15,23,42,0.22)] cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+          >
+            <FadeImage
+              src={heroImageUrl}
+              alt={project.imageAlt || project.title}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              onError={() => setHeroFailed(true)}
+              className={`absolute inset-0 w-full h-full object-cover object-top block ${
+                prefersReduced ? '' : 'group-hover:scale-[1.015]'
+              }`}
+            />
+          </button>
+        )}
+        {/* Project Details from Admin Only */}
+        {(features.length > 0 || hasDistinctSolution || project.result || project.techStack.length > 0) && (
+          <section
+            aria-label="Project details"
+            className="bg-white rounded-[24px] border border-slate-900/[0.07] shadow-[0_12px_30px_-18px_rgba(15,23,42,0.12)] p-6 sm:p-10 space-y-8"
+          >
+            {features.length > 0 && (
+              <div className="space-y-5">
+                <h2 className="font-display text-2xl font-bold text-[#171A24] tracking-[-0.02em]">
+                  Features &amp; highlights
+                </h2>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5">
+                  {features.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-3 text-[15px] text-[#171A24] leading-relaxed"
+                    >
+                      <CheckCircle2
+                        className="w-5 h-5 text-[#047857] shrink-0 mt-0.5"
+                        strokeWidth={2}
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {hasDistinctSolution && (
+              <div
+                className={`${
+                  features.length > 0 ? 'pt-7 border-t border-slate-900/[0.07]' : ''
+                } space-y-2`}
+              >
+                <h2 className="font-display text-lg font-bold text-[#171A24]">
+                  Approach &amp; details
+                </h2>
+                <p className="text-[15px] text-[#4B5565] leading-relaxed whitespace-pre-line max-w-3xl">
+                  {cleanSolution}
+                </p>
+              </div>
+            )}
+
+            {project.result && (
+              <div
+                className={`${
+                  features.length > 0 || hasDistinctSolution
+                    ? 'pt-7 border-t border-slate-900/[0.07]'
+                    : ''
+                } space-y-2`}
+              >
+                <h2 className="font-display text-lg font-bold text-[#171A24]">
+                  Notes &amp; outcome
+                </h2>
+                <p className="text-[15px] text-[#4B5565] leading-relaxed max-w-3xl">
+                  {project.result}
+                </p>
+              </div>
+            )}
+
+            {project.techStack.length > 0 && (
+              <div
+                className={`${
+                  features.length > 0 || hasDistinctSolution || project.result
+                    ? 'pt-7 border-t border-slate-900/[0.07]'
+                    : ''
+                } flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px] text-[#4F5869]`}
+              >
+                <span className="font-semibold text-[#171A24] mr-1">Built with</span>
+                {project.techStack.map((tech, idx) => (
+                  <span key={tech} className="inline-flex items-center gap-3">
+                    <span>{tech}</span>
+                    {idx < project.techStack.length - 1 && (
+                      <span aria-hidden="true">·</span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Screenshot Gallery — All Admin Photos, Uncropped, No Repeated Device Frames */}
+        <section aria-label="Project screenshots" className="space-y-6">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
+              Screenshots{screenshots.length > 0 ? ` (${screenshots.length})` : ''}
+            </h2>
+            {screenshots.length > 0 && (
+              <p className="text-[14.5px] text-[#4B5565]">
+                Tap any photo to open it full screen and swipe or use arrow keys to browse.
+              </p>
+            )}
+          </div>
+
+          {screenshots.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-start">
+              {screenshots.map((shot, idx) => (
+                <DetailsGalleryImage
+                  key={`${shot.id}-${idx}`}
+                  shot={shot}
+                  index={idx}
+                  total={screenshots.length}
+                  projectTitle={project.title}
+                  onOpen={() => setLightboxIndex(idx)}
+                  eager={idx < 4}
+                  prefersReduced={prefersReduced}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[22px] overflow-hidden aspect-[16/9] max-w-3xl border border-slate-900/[0.06]">
+              <TypographicProjectCover
+                title={project.title}
+                sector={project.sector}
+                accentTheme={project.accentTheme}
+                large
+              />
+            </div>
+          )}
+        </section>
+
+        {/* Bottom Action Row */}
+        <section className="bg-white rounded-[24px] border border-slate-900/[0.07] p-6 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#171A24] [text-wrap:balance]">
+              {liveUrl
+                ? 'Explore the live website in a new tab.'
+                : 'Want a custom build like this for your business?'}
+            </h2>
+            <p className="text-[15px] text-[#4B5565]">
+              Share your goals and we will send a private preview built around your brand within 48 hours.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[48px] px-6 py-3 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+              >
+                <span>Live Site</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+              </a>
+            )}
+            <Link
+              to={`/contact?project=${encodeURIComponent(project.title)}`}
+              className="min-h-[48px] px-6 py-3 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+            >
+              <span>Request Similar Build</span>
+              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+            </Link>
+          </div>
+        </section>
+
+        {/* More Projects — Same Card Design, Same Order as /projects, Excludes Current Project */}
+        {otherProjects.length > 0 && (
+          <section aria-label="More projects" className="space-y-6 pt-4 border-t border-slate-900/[0.08]">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
+                  More projects
+                </h2>
+                <p className="text-[14.5px] text-[#4B5565]">
+                  Click any photo to preview screenshots, or open full details.
+                </p>
+              </div>
+              <Link
+                to="/projects"
+                onClick={handleBackToProjects}
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#171A24] hover:text-[#3730A3] transition-colors whitespace-nowrap"
+              >
+                <span>All projects</span>
+                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+              {otherProjects.map((other) => (
+                <PortfolioCard key={other.id} project={other} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Play Store Style Full-Screen Photo Viewer */}
+      <ScreenshotLightbox
+        screenshots={screenshots}
+        activeIndex={lightboxIndex}
+        projectTitle={project.title}
+        onChangeIndex={setLightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+      />
+    </div>
+  );
+}
+
 export default function CaseStudyDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const liveProjects = useLiveShowcaseProjects();
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const decodedId = id ? decodeURIComponent(id) : '';
   const liveProject = decodedId
@@ -255,329 +706,13 @@ export default function CaseStudyDetail() {
     : undefined;
 
   if (liveProject) {
-    const screenshots = getProjectScreenshots(liveProject);
-    const heroShot = screenshots[0];
-    const galleryShots = screenshots.slice(1);
-    const liveUrl = getValidLiveUrl(liveProject.liveUrl);
-
-    // Combine highlights and solution lines into a clean, concise "What We Built" list without duplicates
-    const featureBullets: string[] = [];
-    const seenBullet = new Set<string>();
-    const bulletTokens: Set<string>[] = [];
-    const normalizeWords = (s: string) =>
-      s
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]+/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length > 2);
-    const addBullet = (text: string) => {
-      const clean = text.replace(/^[-*•]\s*/, '').trim();
-      if (!clean) return;
-      const key = clean.toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:]+$/, '');
-      if (seenBullet.has(key)) return;
-      // Skip if exact substring of or contains an already-added bullet
-      for (const existing of seenBullet) {
-        if (existing.includes(key) || key.includes(existing)) return;
-      }
-      // Skip near-duplicates sharing >= 65% meaningful words
-      const words = new Set(normalizeWords(clean));
-      if (words.size >= 3) {
-        for (const prev of bulletTokens) {
-          if (prev.size === 0) continue;
-          let overlap = 0;
-          words.forEach((w) => {
-            if (prev.has(w)) overlap++;
-          });
-          if (overlap / Math.min(words.size, prev.size) >= 0.65) return;
-        }
-      }
-      seenBullet.add(key);
-      bulletTokens.push(words);
-      featureBullets.push(clean);
-    };
-    liveProject.highlights.forEach(addBullet);
-    if (liveProject.solution) {
-      liveProject.solution
-        .split(/\n+|\s*·\s*/)
-        .forEach(addBullet);
-    }
-
-    const domainLabel = liveUrl
-      ? (() => {
-          try {
-            return new URL(liveUrl).hostname.replace(/^www\./i, '');
-          } catch {
-            return liveProject.sector;
-          }
-        })()
-      : liveProject.sector;
-
+    const otherProjects = liveProjects.filter((p) => p.id !== liveProject.id);
     return (
-      <div
-        className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] text-left overflow-x-clip"
-        id={`project-detail-${liveProject.id}`}
-      >
-        <SEO
-          title={`${liveProject.title} — Case Study | SamaXon Digital Solutions`}
-          description={liveProject.summary || `${liveProject.title} built by SamaXon Digital Solutions.`}
-          canonicalPath={`/projects/${encodeURIComponent(liveProject.id)}`}
-        />
-
-        {/* Hero Header Banner */}
-        <PageHeroBanner maxWidthClass="max-w-6xl" innerClassName="space-y-6">
-          <div>
-            <Link
-              to="/projects"
-              className="min-h-[40px] px-4 py-2 rounded-full bg-white/[0.10] hover:bg-white/[0.18] border border-white/[0.16] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#9EC1FF]" strokeWidth={2} />
-              <span>Back to Projects</span>
-            </Link>
-          </div>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#BFD4FF]">
-                <span>{liveProject.sector}</span>
-                <span aria-hidden="true">·</span>
-                <span>{liveProject.statusLabel}</span>
-                {screenshots.length > 0 && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">
-                      {screenshots.length} {screenshots.length === 1 ? 'Screenshot' : 'Screenshots'}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <h1 className="text-[30px] sm:text-[42px] lg:text-[48px] font-bold text-white leading-[1.1] tracking-[-0.025em] [text-wrap:balance]">
-                {liveProject.title}
-              </h1>
-
-              {liveProject.summary && (
-                <p className="text-[15.5px] sm:text-[17px] text-[#D1DFFF] leading-relaxed max-w-2xl">
-                  {liveProject.summary}
-                </p>
-              )}
-            </div>
-
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[54px] px-7 py-3.5 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[15px] font-bold shadow-[0_18px_36px_-10px_rgba(3,9,24,0.5)] hover:-translate-y-0.5 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 self-start lg:self-end whitespace-nowrap shrink-0"
-              >
-                <span>Open Live Demo</span>
-                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
-              </a>
-            )}
-          </div>
-        </PageHeroBanner>
-
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14 sm:space-y-16">
-          {/* 1. Hero Screenshot (framed in laptop/browser or phone frame) */}
-          <section aria-label="Primary screenshot">
-            {heroShot ? (
-              <DeviceScreenshotFrame
-                screenshot={heroShot}
-                projectTitle={liveProject.title}
-                sector={liveProject.sector}
-                domainLabel={domainLabel}
-                accentTheme={liveProject.accentTheme}
-                index={0}
-                total={screenshots.length}
-                eager={true}
-                onOpenLightbox={() => setLightboxIndex(0)}
-              />
-            ) : (
-              <div className="rounded-[24px] overflow-hidden aspect-[16/9] shadow-[0_24px_54px_-18px_rgba(15,23,42,0.22)]">
-                <TypographicProjectCover
-                  title={liveProject.title}
-                  sector={liveProject.sector}
-                  accentTheme={liveProject.accentTheme}
-                  large
-                />
-              </div>
-            )}
-
-            {screenshots.length > 1 && (
-              <div className="mt-6 space-y-2.5">
-                <div className="flex items-center justify-between gap-3 px-1">
-                  <span className="text-[13px] font-semibold text-[#171A24] tabular-nums">
-                    All {screenshots.length} screenshots
-                  </span>
-                  <a
-                    href="#all-screens"
-                    className="text-[13px] font-semibold text-[#4F46E5] hover:underline whitespace-nowrap"
-                  >
-                    Scroll to gallery
-                  </a>
-                </div>
-                <div className="flex items-center gap-2.5 overflow-x-auto scrollbar-none pb-1 px-0.5">
-                  {screenshots.map((shot, idx) => (
-                    <button
-                      key={`${shot.id}-strip-${idx}`}
-                      type="button"
-                      onClick={() => setLightboxIndex(idx)}
-                      aria-label={`Open screenshot ${idx + 1}: ${shot.caption || liveProject.title}`}
-                      className="group relative h-16 sm:h-20 w-24 sm:w-32 rounded-xl overflow-hidden bg-white border border-slate-900/[0.08] shadow-xs hover:border-[#4F46E5] transition-colors shrink-0 cursor-pointer"
-                    >
-                      <img
-                        src={shot.url}
-                        alt={shot.caption || `${liveProject.title} thumbnail ${idx + 1}`}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#0B1120]/75 text-white text-[10px] font-semibold tabular-nums">
-                        {idx + 1}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* 2. Short "What Was Built / Features" List from Admin Description */}
-          {(featureBullets.length > 0 || liveProject.result || liveProject.techStack.length > 0) && (
-            <section
-              aria-label="Project overview and features"
-              className="bento-surface p-6 sm:p-10 space-y-7"
-            >
-              <div className="space-y-1.5 border-b border-slate-900/[0.07] pb-5">
-                <span className="section-eyebrow block">Project Breakdown</span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
-                  What was built
-                </h2>
-              </div>
-
-              {featureBullets.length > 0 && (
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {featureBullets.slice(0, 10).map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-3 text-[15px] text-[#171A24] leading-relaxed"
-                    >
-                      <CheckCircle2
-                        className="w-5 h-5 text-[#0D8A65] shrink-0 mt-0.5"
-                        strokeWidth={1.9}
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {liveProject.result && (
-                <div className="pt-5 border-t border-slate-900/[0.07] space-y-1">
-                  <span className="text-[12.5px] font-semibold text-[#596273] block">
-                    Outcome &amp; Details
-                  </span>
-                  <p className="text-[15px] text-[#171A24] leading-relaxed">
-                    {liveProject.result}
-                  </p>
-                </div>
-              )}
-
-              {liveProject.techStack.length > 0 && (
-                <div className="pt-5 border-t border-slate-900/[0.07] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13.5px] text-[#596273]">
-                  <span className="font-semibold text-[#171A24] mr-1">Built with</span>
-                  {liveProject.techStack.map((tech, idx) => (
-                    <span key={tech} className="inline-flex items-center gap-3">
-                      <span>{tech}</span>
-                      {idx < liveProject.techStack.length - 1 && (
-                        <span aria-hidden="true">·</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* 3. Full Screenshot Gallery (EVERY remaining screenshot uploaded in admin) */}
-          {galleryShots.length > 0 && (
-            <section id="all-screens" aria-label="Full screenshot gallery" className="space-y-12 sm:space-y-14 scroll-mt-24">
-              <div className="space-y-1.5 text-left px-1">
-                <span className="section-eyebrow block">Visual Walkthrough</span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#171A24] tracking-[-0.02em]">
-                  All screens &amp; views ({screenshots.length})
-                </h2>
-                <p className="text-[14.5px] text-[#4B5565]">
-                  Tap any screenshot to open it full screen and swipe or use arrow keys to browse.
-                </p>
-              </div>
-
-              <div className="space-y-12 sm:space-y-16">
-                {galleryShots.map((shot, idx) => (
-                  <DeviceScreenshotFrame
-                    key={`${shot.id}-gallery-${idx + 1}`}
-                    screenshot={shot}
-                    projectTitle={liveProject.title}
-                    sector={liveProject.sector}
-                    domainLabel={domainLabel}
-                    accentTheme={liveProject.accentTheme}
-                    index={idx + 1}
-                    total={screenshots.length}
-                    eager={false}
-                    onOpenLightbox={() => setLightboxIndex(idx + 1)}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* 4. Bottom Action Bar with Big "Open Live Demo" Button */}
-          <section className="soft-card p-7 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-xl">
-              <h2 className="text-2xl sm:text-[26px] font-bold text-[#171A24] [text-wrap:balance]">
-                {liveUrl
-                  ? 'Explore the live build in a new tab.'
-                  : 'Want a custom build like this for your business?'}
-              </h2>
-              <p className="text-[15px] text-[#4B5565]">
-                Share your goals and we will send a custom clickable preview built around your brand within 48 hours.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              {liveUrl && (
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="soft-cta-indigo min-h-[52px] px-7 py-3.5 text-[15px] whitespace-nowrap"
-                >
-                  <span>Open Live Demo</span>
-                  <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
-                </a>
-              )}
-              <Link
-                to={`/contact?project=${encodeURIComponent(liveProject.title)}`}
-                className={`${
-                  liveUrl ? 'soft-pill' : 'soft-cta-dark'
-                } min-h-[52px] px-6 py-3.5 text-[14.5px] whitespace-nowrap`}
-              >
-                <span>Request Similar Build</span>
-                <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-              </Link>
-            </div>
-          </section>
-        </div>
-
-        {/* Custom Fullscreen Lightbox */}
-        <ScreenshotLightbox
-          screenshots={screenshots}
-          activeIndex={lightboxIndex}
-          projectTitle={liveProject.title}
-          onChangeIndex={setLightboxIndex}
-          onClose={() => setLightboxIndex(null)}
-        />
-      </div>
+      <LiveProjectDetails
+        key={liveProject.id}
+        project={liveProject}
+        otherProjects={otherProjects}
+      />
     );
   }
 

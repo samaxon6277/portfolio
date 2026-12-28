@@ -1,8 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
-import { ShowcaseProject, getProjectScreenshots, getValidLiveUrl } from '../data/projects';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Expand } from 'lucide-react';
+import {
+  ShowcaseProject,
+  getProjectCardImage,
+  getProjectScreenshots,
+  getValidLiveUrl,
+  resolveProjectStatusLabel,
+} from '../data/projects';
 import { TypographicProjectCover } from './DeviceScreenshotFrame';
+import ScreenshotLightbox from './ScreenshotLightbox';
+import ProjectDetailsModal from './ProjectDetailsModal';
+import FadeImage from './FadeImage';
 import { usePrefersReducedMotion } from '../utils/motion';
 
 interface PortfolioCardProps {
@@ -11,263 +19,155 @@ interface PortfolioCardProps {
 }
 
 export default function PortfolioCard({ project, eager = false }: PortfolioCardProps) {
-  const cardRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
-
-  const screenshots = getProjectScreenshots(project);
-  const primaryShot = screenshots[0];
-  const secondaryShot = screenshots[1];
-  const hasMultipleShots = screenshots.length > 1;
+  const cardImageUrl = getProjectCardImage(project);
+  const viewerScreenshots = getProjectScreenshots(project);
   const liveUrl = getValidLiveUrl(project.liveUrl);
+  const safeStatus = resolveProjectStatusLabel(project.statusLabel, project.liveUrl);
 
-  const [hovered, setHovered] = useState(false);
-  const [tapShowSecond, setTapShowSecond] = useState(false);
-  const [primaryFailed, setPrimaryFailed] = useState(false);
-  const [secondaryFailed, setSecondaryFailed] = useState(false);
-  const [primaryPortrait, setPrimaryPortrait] = useState(false);
-  const [secondaryPortrait, setSecondaryPortrait] = useState(false);
-
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const rafRef = useRef<number | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
-    setPrimaryFailed(false);
-    setSecondaryFailed(false);
-  }, [primaryShot?.url, secondaryShot?.url]);
+    setImgFailed(false);
+  }, [cardImageUrl]);
 
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, []);
+  const hasCardImage = Boolean(cardImageUrl) && !imgFailed;
+  const canOpenViewer = viewerScreenshots.length > 0;
 
-  const showSecond = hasMultipleShots && !secondaryFailed && (hovered || tapShowSecond);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (prefersReduced || !cardRef.current) return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-
-    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-    rafRef.current = window.requestAnimationFrame(() => {
-      setTilt({
-        rx: Number((-py * 4.5).toFixed(2)),
-        ry: Number((px * 5.2).toFixed(2)),
-      });
-    });
+  const handleOpenViewer = () => {
+    if (!canOpenViewer) return;
+    setViewerIndex(0);
   };
-
-  const handleMouseEnter = () => {
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      setHovered(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setHovered(false);
-    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-    setTilt({ rx: 0, ry: 0 });
-  };
-
-  const handleToggleSecondShot = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setTapShowSecond((prev) => !prev);
-  };
-
-  const caseStudyPath = `/projects/${encodeURIComponent(project.id)}`;
-  const hasPrimaryImage = Boolean(primaryShot?.url) && !primaryFailed;
-
-  const isShotPortrait = (shot: { device?: string } | undefined, detected: boolean) =>
-    shot?.device === 'mobile' ? true : shot?.device === 'desktop' ? false : detected;
-
-  const cardTransform =
-    prefersReduced || (tilt.rx === 0 && tilt.ry === 0)
-      ? 'perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)'
-      : `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translate3d(0, -4px, 0)`;
 
   return (
-    <article
-      ref={cardRef}
-      onMouseEnter={handleMouseEnter}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ transform: cardTransform }}
-      className="group relative flex flex-col h-full rounded-[24px] bg-white border border-slate-900/[0.06] shadow-[0_12px_30px_-14px_rgba(15,23,42,0.12)] hover:shadow-[0_26px_54px_-18px_rgba(15,23,42,0.22)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform overflow-hidden text-left"
-    >
-      {/* Full-Width Fixed-Aspect Showcase Image with Smooth Hover Crossfade + Zoom */}
-      <Link
-        to={caseStudyPath}
-        aria-label={`Open ${project.title} case study`}
-        className="relative block w-full aspect-[16/10] overflow-hidden bg-[#E9ECF2] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5146D6]"
-      >
-        {hasPrimaryImage ? (
-          <>
-            {/* Primary Screenshot */}
-            {isShotPortrait(primaryShot, primaryPortrait) ? (
-              <div className="absolute inset-0 bg-[#E6E9F2] flex items-center justify-center p-4">
-                <img
-                  src={primaryShot.url}
-                  alt={primaryShot.caption || project.imageAlt || project.title}
-                  loading={eager ? 'eager' : 'lazy'}
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onLoad={(e) => {
-                    setPrimaryPortrait(
-                      e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05
-                    );
-                  }}
-                  onError={() => setPrimaryFailed(true)}
-                  className={`h-full w-auto max-w-full object-contain rounded-xl shadow-[0_12px_28px_-8px_rgba(15,23,42,0.28)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    showSecond ? 'opacity-0 scale-[1.03]' : 'opacity-100 group-hover:scale-[1.035]'
-                  }`}
-                />
-              </div>
-            ) : (
-              <img
-                src={primaryShot.url}
-                alt={primaryShot.caption || project.imageAlt || project.title}
-                loading={eager ? 'eager' : 'lazy'}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onLoad={(e) => {
-                  setPrimaryPortrait(
-                    e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05
-                  );
-                }}
-                onError={() => setPrimaryFailed(true)}
-                className={`absolute inset-0 w-full h-full object-cover object-top transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  showSecond ? 'opacity-0 scale-[1.05]' : 'opacity-100 group-hover:scale-[1.045]'
-                }`}
-              />
-            )}
-
-            {/* Secondary Screenshot Crossfade Layer */}
-            {hasMultipleShots && secondaryShot && !secondaryFailed && (
-              isShotPortrait(secondaryShot, secondaryPortrait) ? (
-                <div
-                  aria-hidden={!showSecond}
-                  className={`absolute inset-0 bg-[#E6E9F2] flex items-center justify-center p-4 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    showSecond ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                  }`}
-                >
-                  <img
-                    src={secondaryShot.url}
-                    alt={secondaryShot.caption || `${project.title} second preview`}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onLoad={(e) => {
-                      setSecondaryPortrait(
-                        e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05
-                      );
-                    }}
-                    onError={() => setSecondaryFailed(true)}
-                    className={`h-full w-auto max-w-full object-contain rounded-xl shadow-[0_12px_28px_-8px_rgba(15,23,42,0.28)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      showSecond ? 'scale-[1.03]' : 'scale-100'
-                    }`}
-                  />
-                </div>
-              ) : (
-                <img
-                  src={secondaryShot.url}
-                  alt={secondaryShot.caption || `${project.title} second preview`}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  aria-hidden={!showSecond}
-                  onLoad={(e) => {
-                    setSecondaryPortrait(
-                      e.currentTarget.naturalHeight > e.currentTarget.naturalWidth * 1.05
-                    );
-                  }}
-                  onError={() => setSecondaryFailed(true)}
-                  className={`absolute inset-0 w-full h-full object-cover object-top transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    showSecond
-                      ? 'opacity-100 scale-[1.04]'
-                      : 'opacity-0 scale-100 pointer-events-none'
-                  }`}
-                />
-              )
-            )}
-          </>
-        ) : (
-          /* Intentional Editorial Typographic Cover — zero blank blue boxes */
-          <div className="w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
-            <TypographicProjectCover
-              title={project.title}
-              sector={project.sector}
-              accentTheme={project.accentTheme}
+    <>
+      <article className="group flex flex-col h-full rounded-[22px] bg-white border border-slate-900/[0.07] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.12)] hover:shadow-[0_22px_46px_-18px_rgba(15,23,42,0.18)] transition-shadow duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden text-left">
+        {/* Full-Bleed Landscape Hero Photo — Clicking Opens Play Store Viewer directly */}
+        <button
+          type="button"
+          onClick={handleOpenViewer}
+          disabled={!canOpenViewer}
+          aria-label={
+            canOpenViewer
+              ? `View screenshots for ${project.title}`
+              : `${project.title} preview`
+          }
+          className={`relative block w-full aspect-[16/10] overflow-hidden bg-[#E9ECF2] shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#4F46E5] ${
+            canOpenViewer ? 'cursor-pointer' : 'cursor-default'
+          }`}
+        >
+          {hasCardImage ? (
+            <FadeImage
+              src={cardImageUrl!}
+              alt={project.imageAlt || project.title}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchPriority={eager ? 'high' : undefined}
+              onError={() => setImgFailed(true)}
+              className={`absolute inset-0 w-full h-full object-cover object-top block ${
+                prefersReduced ? '' : 'group-hover:scale-[1.035]'
+              }`}
             />
-          </div>
-        )}
-
-        {/* Touch-Friendly Preview Switcher when 2+ Screenshots Exist */}
-        {hasMultipleShots && (
-          <button
-            type="button"
-            onClick={handleToggleSecondShot}
-            aria-label={showSecond ? 'Show first screenshot' : 'Preview second screenshot'}
-            className="absolute bottom-3 right-3 z-10 min-h-[34px] px-3 rounded-full bg-[#111520]/75 hover:bg-[#111520]/90 text-white text-[12px] font-medium backdrop-blur-sm inline-flex items-center gap-1.5 transition-opacity duration-200 cursor-pointer tabular-nums"
-          >
-            <span>{showSecond ? '2' : '1'} / {screenshots.length}</span>
-            <ChevronRight className="w-3.5 h-3.5 opacity-80" strokeWidth={2} />
-          </button>
-        )}
-      </Link>
-
-      {/* Clean Editorial Details Body — zero duplicate mockup, zero pill clutter */}
-      <div className="flex flex-col flex-1 justify-between p-5 sm:p-6 gap-5 min-w-0">
-        <div className="space-y-2 min-w-0">
-          <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#596273] min-w-0">
-            <span className="truncate">{project.sector}</span>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap shrink-0">{project.statusLabel}</span>
-          </div>
-
-          <Link
-            to={caseStudyPath}
-            className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6] rounded"
-          >
-            <h3 className="font-display text-[21px] sm:text-[23px] font-bold tracking-[-0.02em] leading-[1.2] text-[#171A24] group-hover:text-[#3730A3] transition-colors">
-              {project.title}
-            </h3>
-          </Link>
-
-          {project.summary && (
-            <p className="text-[14.5px] text-[#4B5565] leading-relaxed line-clamp-1">
-              {project.summary}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-auto pt-4 border-t border-slate-900/[0.07] flex items-center justify-between gap-3">
-          <Link
-            to={caseStudyPath}
-            className="min-h-[42px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors whitespace-nowrap"
-          >
-            <span>View Case Study</span>
-            <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} />
-          </Link>
-
-          {liveUrl && (
-            <a
-              href={liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="soft-cta-indigo min-h-[42px] px-4 sm:px-5 py-2 text-[13.5px] whitespace-nowrap shrink-0"
+          ) : (
+            <div
+              className={`w-full h-full ${
+                prefersReduced
+                  ? ''
+                  : 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]'
+              }`}
             >
-              <span>Live Demo</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
-            </a>
+              <TypographicProjectCover
+                title={project.title}
+                sector={project.sector}
+                accentTheme={project.accentTheme}
+              />
+            </div>
           )}
+
+          {canOpenViewer && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0B1120]/78 text-white flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                prefersReduced ? '' : 'transition-opacity duration-200'
+              }`}
+            >
+              <Expand className="w-4 h-4" strokeWidth={2} />
+            </span>
+          )}
+        </button>
+
+        {/* Clean Card Details Body */}
+        <div className="flex flex-col flex-1 justify-between p-5 sm:p-6 gap-5 min-w-0">
+          <div className="space-y-2 min-w-0">
+            <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#4F5869] min-w-0">
+              <span className="truncate">{project.sector}</span>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap shrink-0">{safeStatus}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setDetailsOpen(true)}
+              className="block w-full text-left rounded cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+            >
+              <h3 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] leading-[1.22] text-[#171A24] hover:text-[#3730A3] transition-colors">
+                {project.title}
+              </h3>
+            </button>
+
+            {project.summary && (
+              <p className="text-[14.5px] text-[#4B5565] leading-relaxed line-clamp-2">
+                {project.summary}
+              </p>
+            )}
+          </div>
+
+          {/* Two Side-by-Side Actions: View Details (opens in-page modal) + Live Site (new tab if valid URL) */}
+          <div
+            className={`mt-auto pt-4 border-t border-slate-900/[0.07] grid gap-2.5 ${
+              liveUrl ? 'grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setDetailsOpen(true)}
+              className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#171A24] hover:bg-[#2A2F40] text-white text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+            >
+              View Details
+            </button>
+
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#312E81] text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+              >
+                <span>Live Site</span>
+                <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+              </a>
+            )}
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+
+      {/* Play Store Viewer when clicking the card photo */}
+      <ScreenshotLightbox
+        screenshots={viewerScreenshots}
+        activeIndex={viewerIndex}
+        projectTitle={project.title}
+        onChangeIndex={setViewerIndex}
+        onClose={() => setViewerIndex(null)}
+      />
+
+      {/* In-Page Details Card Modal when clicking View Details or title */}
+      <ProjectDetailsModal
+        project={project}
+        isOpen={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+      />
+    </>
   );
 }

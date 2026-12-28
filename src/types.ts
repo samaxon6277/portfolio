@@ -139,9 +139,12 @@ export interface PortfolioProject {
   visualTag: string; // e.g. "Premium Business Website", "Luxury Brand Identity"
   accentColor?: string;
   thumbnailUrl?: string;
+  desktopHeroUrl?: string;
+  pageCount?: number;
+  pages?: string[];
   screenshots?: ProjectScreenshot[];
   liveUrl?: string;
-  statusLabel?: 'Live Demo' | 'Concept Build' | 'Client Deployment';
+  statusLabel?: 'Live Site' | 'Live Demo' | 'Concept Build' | 'Client Deployment';
   sector?: string;
   techStack?: string[];
   highlights?: string[];

@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, useNavigate, useNavigationType, Navigate } from 'react-router-dom';
 import { Wrench, RefreshCw } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -16,7 +16,7 @@ import {
 import TopRouteProgress from './components/ui/TopRouteProgress';
 import { analytics } from './utils/analytics';
 import ErrorBoundary from './components/ErrorBoundary';
-import { useSmoothInertiaScroll, resetScrollToTop, resizeSmoothScroll } from './utils/motion';
+import { useSmoothInertiaScroll, resetScrollToTop, resizeSmoothScroll, smoothScrollTo } from './utils/motion';
 import { dismissBootSkeleton } from './main';
 import AnnouncementBar from './components/ui/AnnouncementBar';
 import { fetchBrandNavbarConfigFromSupabase } from './utils/brandNavbarConfig';
@@ -84,8 +84,32 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
 
+const PROJECTS_SCROLL_KEY = 'samaxon_projects_scroll_pos';
+
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  const navType = useNavigationType();
+
+  // Save scroll position while browsing /projects so browser Back restores it cleanly
+  useEffect(() => {
+    if (pathname !== '/projects') return;
+    let rafId: number | null = null;
+    const savePos = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        try {
+          sessionStorage.setItem(PROJECTS_SCROLL_KEY, String(Math.round(window.scrollY || 0)));
+        } catch {}
+      });
+    };
+    window.addEventListener('scroll', savePos, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', savePos);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [pathname]);
+
   useLayoutEffect(() => {
     if (hash) {
       const targetId = hash.replace(/^#/, '');
@@ -109,13 +133,39 @@ function ScrollToTop() {
       resizeSmoothScroll();
       return;
     }
+
+    // Restore /projects scroll position on browser Back/Forward
+    if (pathname === '/projects' && navType === 'POP') {
+      let savedY = 0;
+      try {
+        savedY = Number.parseInt(sessionStorage.getItem(PROJECTS_SCROLL_KEY) || '0', 10) || 0;
+      } catch {
+        savedY = 0;
+      }
+      if (savedY > 0) {
+        smoothScrollTo(savedY, true);
+        const raf = window.requestAnimationFrame(() => {
+          smoothScrollTo(savedY, true);
+          resizeSmoothScroll();
+        });
+        const t = window.setTimeout(() => {
+          smoothScrollTo(savedY, true);
+          resizeSmoothScroll();
+        }, 120);
+        return () => {
+          window.cancelAnimationFrame(raf);
+          window.clearTimeout(t);
+        };
+      }
+    }
+
     resetScrollToTop();
     const raf = window.requestAnimationFrame(() => {
       resetScrollToTop();
       resizeSmoothScroll();
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [pathname, hash]);
+  }, [pathname, hash, navType]);
   return null;
 }
 

@@ -6,7 +6,9 @@ import {
   ShowcaseCategory,
   ShowcaseProject,
   ProjectScreenshotItem,
+  getValidImageUrl,
   getValidLiveUrl,
+  resolveProjectStatusLabel,
 } from '../data/projects';
 import { PortfolioProject, PricingPlan, Service } from '../types';
 import { supabaseService } from './supabaseService';
@@ -62,7 +64,10 @@ function mapAdminCategoryToLive(cat?: string): ServiceItem['category'] {
 
 function mapAdminPortfolioCategory(cat?: string): ShowcaseCategory {
   const c = (cat || '').toLowerCase();
-  if (c === 'web-apps' || c === 'apps' || c === 'automations' || c === 'bots' || c === 'admin-ready') {
+  if (c === 'automations' || c === 'bots') {
+    return 'automations';
+  }
+  if (c === 'web-apps' || c === 'apps' || c === 'admin-ready') {
     return 'web-apps';
   }
   if (c === 'concept-demos' || c === 'brand-identity' || c === 'graphics') {
@@ -111,6 +116,9 @@ export function defaultPortfolioAsAdmin(): PortfolioProject[] {
           ? '#D97706'
           : '#6355E8',
       thumbnailUrl: p.image,
+      desktopHeroUrl: p.desktopHeroUrl || '',
+      pageCount: typeof p.pageCount === 'number' && p.pageCount > 0 ? p.pageCount : undefined,
+      pages: Array.isArray(p.pages) && p.pages.length > 0 ? [...p.pages] : undefined,
       screenshots: (p.screenshots && p.screenshots.length > 0
         ? p.screenshots
         : p.image
@@ -311,11 +319,10 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
           }
         })()
       : sectorLabel;
-    const rawStatus = p.statusLabel || base?.statusLabel || (validLiveUrl ? 'Live Demo' : 'Concept Build');
-    const resolvedStatus =
-      !validLiveUrl && rawStatus.toLowerCase() === 'live demo'
-        ? 'Concept Build'
-        : rawStatus;
+    const resolvedStatus = resolveProjectStatusLabel(
+      p.statusLabel || base?.statusLabel,
+      validLiveUrl
+    );
 
     const parsedHighlights =
       Array.isArray(p.highlights) && p.highlights.filter(Boolean).length > 0
@@ -384,7 +391,40 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
       });
     }
 
-    const coverImage = gallery[0]?.url || undefined;
+    const validDesktopHeroUrl = getValidImageUrl(
+      (p as unknown as Record<string, unknown>).desktopHeroUrl as string | undefined
+    );
+    const rawPageCount = (p as unknown as Record<string, unknown>).pageCount;
+    const parsedPageCount = (() => {
+      if (typeof rawPageCount === 'number' && Number.isFinite(rawPageCount) && rawPageCount > 0) {
+        return Math.floor(rawPageCount);
+      }
+      if (typeof rawPageCount === 'string' && rawPageCount.trim()) {
+        const n = Number.parseInt(rawPageCount.trim(), 10);
+        if (Number.isFinite(n) && n > 0) return n;
+      }
+      return undefined;
+    })();
+
+    const rawPages = (p as unknown as Record<string, unknown>).pages;
+    const parsedPages: string[] = [];
+    const seenPages = new Set<string>();
+    const addPage = (entry: unknown) => {
+      if (typeof entry !== 'string') return;
+      const clean = entry.replace(/^[-*•]\s*/, '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seenPages.has(key)) return;
+      seenPages.add(key);
+      parsedPages.push(clean);
+    };
+    if (Array.isArray(rawPages)) {
+      rawPages.forEach(addPage);
+    } else if (typeof rawPages === 'string' && rawPages.trim()) {
+      rawPages.split(/[\n,]+/).forEach(addPage);
+    }
+
+    const coverImage = validDesktopHeroUrl || gallery[0]?.url || undefined;
     const summaryText = (p.problem || base?.summary || '').trim();
 
     result.push({
@@ -401,6 +441,9 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
       accentTheme: theme,
       previewRoute: validLiveUrl || `/projects/${encodeURIComponent(cleanId)}`,
       liveUrl: validLiveUrl,
+      desktopHeroUrl: validDesktopHeroUrl,
+      pageCount: parsedPageCount,
+      pages: parsedPages.length > 0 ? parsedPages : undefined,
       image: coverImage,
       imageAlt: `${p.title.trim()} preview`,
       screenshots: gallery,
@@ -414,7 +457,7 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
           { label: 'Screens', value: gallery.length > 0 ? `${gallery.length}` : 'Preview' },
           { label: 'Status', value: resolvedStatus },
         ],
-        ctaLabel: validLiveUrl ? 'Live Demo' : 'View Case Study',
+        ctaLabel: validLiveUrl ? 'Live Site' : 'View Details',
       },
     });
   }

@@ -140,7 +140,7 @@ export const PORTFOLIO_DATA: PortfolioProject[] = [
     problem: 'Boutique hospitality venues lose up to 20% in OTA commissions when their direct website feels slow or cluttered on mobile.',
     solution: 'Built a lightweight direct-booking website with suite comparison cards, seasonal tariff estimator, and one-tap WhatsApp inquiry routing.',
     result: 'Clean 2-step mobile booking flow engineered for direct guest reservations with zero platform commission fees.',
-    visualTag: 'Live Demo',
+    visualTag: 'Live Site',
     accentColor: '#5B7CFA',
     thumbnailUrl: '/assets/work/kasauli-crest-retreat.webp',
     screenshots: [
@@ -180,7 +180,7 @@ export const PORTFOLIO_DATA: PortfolioProject[] = [
     problem: 'Local clinics lose patients when mobile websites bury doctor profiles, clinic directions, and appointment booking behind complex menus.',
     solution: 'Created an accessible, mobile-first healthcare website with clear treatment explainers and instant WhatsApp appointment confirmation.',
     result: 'Fast, legible patient experience built for local search visibility and immediate mobile appointment requests.',
-    visualTag: 'Live Demo',
+    visualTag: 'Live Site',
     accentColor: '#27C393',
     thumbnailUrl: '/assets/work/meridian-care-clinic.webp',
     screenshots: [

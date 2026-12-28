@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEO from '../components/SEO';
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import { StaggerContainer, StaggerItem } from '../components/ui/StaggerContainer';
-import { ShowcaseCategory } from '../data/projects';
+import { ShowcaseCategory, getProjectCardImage } from '../data/projects';
 import { useLiveShowcaseProjects } from '../utils/useLiveSiteData';
 import PortfolioCard from '../components/PortfolioCard';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
@@ -16,23 +16,50 @@ const BASE_FILTERS: { id: FilterTab; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'websites', label: 'Websites' },
   { id: 'web-apps', label: 'Web Apps' },
+  { id: 'automations', label: 'AI & Automation' },
   { id: 'concept-demos', label: 'Concept Builds' },
 ];
 
-function matchesFilter(project: { category: ShowcaseCategory; statusLabel?: string }, filter: FilterTab): boolean {
+function matchesFilter(project: { category: ShowcaseCategory }, filter: FilterTab): boolean {
   if (filter === 'all') return true;
-  if (filter === 'concept-demos') {
-    return (
-      project.category === 'concept-demos' ||
-      (project.statusLabel || '').toLowerCase() === 'concept build'
-    );
-  }
   return project.category === filter;
 }
 
 export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
   const liveProjects = useLiveShowcaseProjects();
+
+  // Preload first 4 visible card hero images immediately on page arrival
+  useEffect(() => {
+    const urls = Array.from(
+      new Set(
+        liveProjects
+          .slice(0, 4)
+          .map((p) => getProjectCardImage(p)?.trim() || '')
+          .filter((url) => url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/'))
+      )
+    );
+    if (urls.length === 0) return;
+
+    const links: HTMLLinkElement[] = [];
+    urls.forEach((href) => {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = href;
+      link.referrerPolicy = 'no-referrer';
+      link.setAttribute('fetchpriority', 'high');
+      link.dataset.sxPortfolioPreload = 'true';
+      document.head.appendChild(link);
+      links.push(link);
+    });
+
+    return () => {
+      links.forEach((link) => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+      });
+    };
+  }, [liveProjects]);
 
   const filtersWithCounts = BASE_FILTERS.map((f) => ({
     id: f.id,
@@ -111,10 +138,13 @@ export default function Portfolio() {
               </div>
             </div>
           ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8 items-stretch">
+            <StaggerContainer
+              key={activeFilter}
+              className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8 items-stretch"
+            >
               {visibleProjects.map((project, index) => (
                 <StaggerItem key={project.id} className="h-full">
-                  <PortfolioCard project={project} eager={index < 2} />
+                  <PortfolioCard project={project} eager={index < 4} />
                 </StaggerItem>
               ))}
             </StaggerContainer>

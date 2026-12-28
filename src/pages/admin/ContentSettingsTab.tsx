@@ -275,6 +275,9 @@ export default function ContentSettingsTab({
   const [isProcessingCrop, setIsProcessingCrop] = useState<boolean>(false);
   const [isUploadingShots, setIsUploadingShots] = useState<boolean>(false);
   const [newShotUrlInput, setNewShotUrlInput] = useState<string>('');
+  const [isUploadingDesktopHero, setIsUploadingDesktopHero] = useState<boolean>(false);
+  const [desktopHeroUrlInput, setDesktopHeroUrlInput] = useState<string>('');
+  const [pagesInput, setPagesInput] = useState<string>('');
 
   const normalizeProjectScreenshots = (proj: PortfolioProject): ProjectScreenshot[] => {
     const out: ProjectScreenshot[] = [];
@@ -385,7 +388,7 @@ export default function ContentSettingsTab({
       title: '',
       type,
       sector: type,
-      statusLabel: category === 'concept-demos' ? 'Concept Build' : 'Live Demo',
+      statusLabel: category === 'concept-demos' ? 'Concept Build' : 'Live Site',
       category,
       problem: '',
       solution: '',
@@ -394,11 +397,16 @@ export default function ContentSettingsTab({
       techStack: ['React', 'TypeScript', 'Tailwind CSS'],
       liveUrl: '',
       thumbnailUrl: '',
+      desktopHeroUrl: '',
+      pageCount: undefined,
+      pages: [],
       screenshots: [],
       visualTag: category,
       accentColor: '#6355E8'
     };
     setNewShotUrlInput('');
+    setDesktopHeroUrlInput('');
+    setPagesInput('');
     setIsNewProjectDraft(true);
     setEditingProject(newProj);
   };
@@ -585,6 +593,52 @@ export default function ContentSettingsTab({
     applyProjectScreenshots(nextShots);
     setNewShotUrlInput('');
     showToast('Screenshot link added to gallery.', 'success');
+  };
+
+  const handleDesktopHeroUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingProject) return;
+    const isImage =
+      (file.type && file.type.startsWith('image/')) ||
+      /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name);
+    if (!isImage) {
+      showToast('Please select a valid image file (PNG, JPG, or WebP).', 'error');
+      e.target.value = '';
+      return;
+    }
+    setIsUploadingDesktopHero(true);
+    try {
+      const raw = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Read failed'));
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.readAsDataURL(file);
+      });
+      const compressed = await compressScreenshot(raw, 1600, 0.85);
+      const stored = await uploadPortfolioScreenshotToStorage(compressed, `hero-${file.name}`);
+      const finalUrl = stored.success && stored.publicUrl ? stored.publicUrl : compressed;
+      setEditingProject((prev) => (prev ? { ...prev, desktopHeroUrl: finalUrl } : prev));
+      setDesktopHeroUrlInput('');
+      showToast('Desktop hero screenshot uploaded. Click Save to publish.', 'success');
+    } catch {
+      showToast('Could not upload that desktop hero image. Please try again.', 'error');
+    } finally {
+      setIsUploadingDesktopHero(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSetDesktopHeroByUrl = () => {
+    if (!editingProject) return;
+    const url = desktopHeroUrlInput.trim();
+    if (!url || (!/^https?:\/\//i.test(url) && !url.startsWith('/') && !url.startsWith('data:image/'))) {
+      showToast('Enter a valid image link starting with https:// or /assets/.', 'error');
+      return;
+    }
+    setEditingProject({ ...editingProject, desktopHeroUrl: url });
+    setDesktopHeroUrlInput('');
+    showToast('Desktop hero link updated. Click Save to publish.', 'success');
   };
 
   const handleMoveScreenshot = (idx: number, direction: -1 | 1) => {
@@ -831,7 +885,9 @@ export default function ContentSettingsTab({
               .filter(p => portfolioCategory === 'all' || p.category === portfolioCategory)
               .map(proj => {
                 const shotCount = normalizeProjectScreenshots(proj).length;
-                const coverUrl = normalizeProjectScreenshots(proj)[0]?.url;
+                const coverUrl =
+                  (proj.desktopHeroUrl || '').trim() ||
+                  normalizeProjectScreenshots(proj)[0]?.url;
                 const hasLive = Boolean(getValidLiveUrl(proj.liveUrl));
                 return (
                   <div key={proj.id} className="s3d-card p-5 space-y-4 flex flex-col justify-between transition-all">
@@ -868,7 +924,7 @@ export default function ContentSettingsTab({
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-[#4F46E5] font-semibold hover:underline"
                           >
-                            <Globe className="w-3.5 h-3.5" /> Open Live Demo
+                            <Globe className="w-3.5 h-3.5" /> Open Live Site
                           </a>
                         )}
                       </div>
@@ -880,9 +936,13 @@ export default function ContentSettingsTab({
                         onClick={() => {
                           const hydratedShots = normalizeProjectScreenshots(proj);
                           setNewShotUrlInput('');
+                          setDesktopHeroUrlInput('');
+                          setPagesInput(Array.isArray(proj.pages) ? proj.pages.join('\n') : '');
                           setIsNewProjectDraft(false);
                           setEditingProject({
                             ...proj,
+                            desktopHeroUrl: (proj.desktopHeroUrl || '').trim(),
+                            pages: Array.isArray(proj.pages) ? proj.pages : [],
                             screenshots: hydratedShots,
                             thumbnailUrl: hydratedShots[0]?.url || '',
                           });
@@ -1646,14 +1706,81 @@ export default function ContentSettingsTab({
                   <div>
                     <label className="text-xs font-semibold text-[#4A5264] block mb-1">Status Label</label>
                     <CustomSelect
-                      value={editingProject.statusLabel || 'Concept Build'}
+                      value={
+                        editingProject.statusLabel === 'Live Demo'
+                          ? 'Live Site'
+                          : editingProject.statusLabel || 'Concept Build'
+                      }
                       onChange={val => setEditingProject({ ...editingProject, statusLabel: val as PortfolioProject['statusLabel'] })}
                       options={[
-                        { value: 'Live Demo', label: 'Live Demo' },
+                        { value: 'Live Site', label: 'Live Site' },
                         { value: 'Concept Build', label: 'Concept Build' },
                         { value: 'Client Deployment', label: 'Client Deployment' },
                       ]}
                     />
+                  </div>
+                </div>
+
+                {/* --- DESKTOP HERO SCREENSHOT (CARD COVER) --- */}
+                <div className="space-y-3 border border-[#E2E6EE] bg-[#F6F7FA] p-4 rounded-2xl">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold text-[#14171F] block">
+                        Desktop hero screenshot
+                      </span>
+                      <span className="text-[11px] text-[#5B6475]">
+                        Landscape PC hero shown full-bleed on project cards. Falls back to the first screenshot if left empty.
+                      </span>
+                    </div>
+                    <label className="s3d-btn-primary px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{isUploadingDesktopHero ? 'Uploading...' : editingProject.desktopHeroUrl ? 'Replace Hero' : 'Upload Hero'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isUploadingDesktopHero}
+                        onChange={handleDesktopHeroUpload}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+
+                  {editingProject.desktopHeroUrl ? (
+                    <div className="relative aspect-[16/10] max-w-md rounded-xl overflow-hidden bg-slate-200 border border-slate-200">
+                      <img
+                        src={editingProject.desktopHeroUrl}
+                        alt={`${editingProject.title || 'Project'} desktop hero preview`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditingProject({ ...editingProject, desktopHeroUrl: '' })}
+                        title="Remove desktop hero"
+                        aria-label="Remove desktop hero screenshot"
+                        className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-xs cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ) : null}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input
+                      type="text"
+                      value={desktopHeroUrlInput}
+                      onChange={(e) => setDesktopHeroUrlInput(e.target.value)}
+                      placeholder="Or paste desktop hero URL (https://... or /assets/...)"
+                      className="s3d-input sm:col-span-2 w-full px-3 py-2"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSetDesktopHeroByUrl}
+                      className="s3d-btn-secondary w-full py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <LinkIcon className="w-3.5 h-3.5 text-[#4F46E5]" />
+                      Set Hero URL
+                    </button>
                   </div>
                 </div>
 
@@ -1838,17 +1965,59 @@ export default function ContentSettingsTab({
                   );
                 })()}
 
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Live Site URL (optional)</label>
+                    <input
+                      type="text"
+                      value={editingProject.liveUrl || ''}
+                      onChange={e => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
+                      placeholder="https://your-live-site.com"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                    <span className="text-[11px] text-[#5B6475] mt-1 block">
+                      Enter a full https:// link to show the Live Site button on cards and details page. Leave blank to hide it.
+                    </span>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#4A5264] block mb-1">Pages count (optional)</label>
+                    <input
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={editingProject.pageCount ?? ''}
+                      onChange={e => {
+                        const raw = e.target.value.trim();
+                        if (!raw) {
+                          setEditingProject({ ...editingProject, pageCount: undefined });
+                          return;
+                        }
+                        const parsed = Number.parseInt(raw, 10);
+                        setEditingProject({
+                          ...editingProject,
+                          pageCount: Number.isFinite(parsed) && parsed > 0 ? parsed : undefined,
+                        });
+                      }}
+                      placeholder="e.g. 5"
+                      className="s3d-input w-full px-3 py-2"
+                    />
+                    <span className="text-[11px] text-[#5B6475] mt-1 block">
+                      Shown on details page only when filled.
+                    </span>
+                  </div>
+                </div>
+
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Live Demo URL (optional)</label>
-                  <input
-                    type="text"
-                    value={editingProject.liveUrl || ''}
-                    onChange={e => setEditingProject({ ...editingProject, liveUrl: e.target.value })}
-                    placeholder="https://your-demo-site.com"
-                    className="s3d-input w-full px-3 py-2"
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Pages Included (one per line, optional)</label>
+                  <textarea
+                    rows={3}
+                    value={pagesInput}
+                    onChange={e => setPagesInput(e.target.value)}
+                    placeholder={'Home\nAbout\nServices\nContact'}
+                    className="s3d-input w-full px-3 py-2 outline-none"
                   />
                   <span className="text-[11px] text-[#5B6475] mt-1 block">
-                    Enter a full https:// link to show the Live Demo button on cards &amp; case study. Leave blank to hide the button completely.
+                    Shown inside the project details card. Leave blank if you only want to show the page count or omit pages.
                   </span>
                 </div>
 
@@ -1880,7 +2049,7 @@ export default function ContentSettingsTab({
                   <input type="text" value={editingProject.result} onChange={e => setEditingProject({ ...editingProject, result: e.target.value })} className="s3d-input w-full px-3 py-2 outline-none" />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Tech Stack (comma-separated)</label>
+                  <label className="text-xs font-semibold text-[#4A5264] block mb-1">Language / Tech Used (comma-separated)</label>
                   <input
                     type="text"
                     value={(editingProject.techStack || []).join(', ')}
@@ -1897,7 +2066,7 @@ export default function ContentSettingsTab({
               </div>
 
               <div className="flex justify-end gap-3 pt-3.5 border-t border-[#E2E6EE]">
-                <button type="button" onClick={() => { setEditingProject(null); setIsNewProjectDraft(false); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => { setEditingProject(null); setIsNewProjectDraft(false); setPagesInput(''); }} className="s3d-btn-secondary px-4 py-2 text-xs font-semibold cursor-pointer">Cancel</button>
                 <button 
                   type="button"
                   onClick={() => {
@@ -1907,12 +2076,33 @@ export default function ContentSettingsTab({
                     }
                     const shots = normalizeProjectScreenshots(editingProject);
                     const cleanedLive = getValidLiveUrl(editingProject.liveUrl) || '';
+                    const cleanedHero = (editingProject.desktopHeroUrl || '').trim();
+                    const cleanedPageCount =
+                      typeof editingProject.pageCount === 'number' &&
+                      Number.isFinite(editingProject.pageCount) &&
+                      editingProject.pageCount > 0
+                        ? Math.floor(editingProject.pageCount)
+                        : undefined;
+                    const seenPageKeys = new Set<string>();
+                    const cleanedPages = pagesInput
+                      .split(/\n+/)
+                      .map(line => line.replace(/^[-*•]\s*/, '').trim())
+                      .filter(line => {
+                        if (!line) return false;
+                        const key = line.toLowerCase();
+                        if (seenPageKeys.has(key)) return false;
+                        seenPageKeys.add(key);
+                        return true;
+                      });
                     const toSave: PortfolioProject = {
                       ...editingProject,
                       title: editingProject.title.trim(),
                       liveUrl: cleanedLive,
+                      desktopHeroUrl: cleanedHero,
+                      pageCount: cleanedPageCount,
+                      pages: cleanedPages.length > 0 ? cleanedPages : undefined,
                       screenshots: shots,
-                      thumbnailUrl: shots[0]?.url || '',
+                      thumbnailUrl: shots[0]?.url || cleanedHero || '',
                     };
                     const exists = portfolioProjects.some(p => p.id === toSave.id);
                     if (isNewProjectDraft || !exists) {
@@ -1924,6 +2114,7 @@ export default function ContentSettingsTab({
                     }
                     setEditingProject(null);
                     setIsNewProjectDraft(false);
+                    setPagesInput('');
                   }} 
                   className="s3d-btn-primary px-5 py-2 text-xs font-semibold cursor-pointer"
                 >
