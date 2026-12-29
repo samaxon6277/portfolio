@@ -25,10 +25,23 @@ function getNodeEnv(key: string): string {
 
 // IMPORTANT: Always use literal `process.env.NEXT_PUBLIC_*` dot-property accesses
 // so Next.js statically inlines them in the client bundle.
-export const SUPABASE_URL =
+function normalizeSupabaseUrl(value: string): string {
+  const v = value.trim().replace(/\/$/, '');
+  if (!v) return '';
+  const withProtocol = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  try {
+    const u = new URL(withProtocol);
+    return u.hostname.includes('.') ? withProtocol : '';
+  } catch {
+    return '';
+  }
+}
+
+export const SUPABASE_URL = normalizeSupabaseUrl(
   cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_URL) ||
   getNodeEnv('NEXT_PUBLIC_SUPABASE_URL') ||
-  getNodeEnv('VITE_SUPABASE_URL');
+  getNodeEnv('VITE_SUPABASE_URL')
+);
 
 export const SUPABASE_ANON_KEY =
   cleanEnvValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
