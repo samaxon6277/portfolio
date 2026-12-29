@@ -32,6 +32,7 @@ import RollingNumber from '../components/ui/RollingNumber';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import SlidingPillTrack from '../components/ui/SlidingPillTrack';
 import ScrollReveal from '../components/ui/ScrollReveal';
+import CustomSelect from '../components/ui/CustomSelect';
 import { Lead } from '../types';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
 
@@ -679,23 +680,15 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="partner-channel" className="text-[13px] font-semibold text-[#171A24] block">
-                      How Will You Refer Clients?
-                    </label>
-                    <select
+                    <CustomSelect
                       id="partner-channel"
+                      label="How Will You Refer Clients?"
                       value={partnerForm.referralChannel}
-                      onChange={(e) =>
-                        setPartnerForm({ ...partnerForm, referralChannel: e.target.value })
+                      onChange={(val) =>
+                        setPartnerForm({ ...partnerForm, referralChannel: String(val) })
                       }
-                      className="soft-input cursor-pointer"
-                    >
-                      {REFERRAL_CHANNELS.map((ch) => (
-                        <option key={ch} value={ch}>
-                          {ch}
-                        </option>
-                      ))}
-                    </select>
+                      options={REFERRAL_CHANNELS.map((ch) => ({ value: ch, label: ch }))}
+                    />
                   </div>
                 </div>
 

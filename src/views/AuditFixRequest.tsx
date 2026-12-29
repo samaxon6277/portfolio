@@ -19,6 +19,7 @@ import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import SEO from '../components/SEO';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
+import CustomSelect from '../components/ui/CustomSelect';
 
 export default function AuditFixRequest() {
   const location = useLocation();
@@ -532,20 +533,19 @@ export default function AuditFixRequest() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-[13px] font-semibold text-[#171A24] block">
-                      Audit Type *
-                    </label>
-                    <select
+                    <CustomSelect
+                      label="Audit Type"
+                      required
                       value={auditType}
-                      onChange={(e) => setAuditType(e.target.value)}
-                      className="soft-input bg-white cursor-pointer"
-                    >
-                      <option value="Full SEO, Speed & Security Audit">Full SEO, Speed &amp; Security Audit</option>
-                      <option value="Technical SEO Audit">Technical SEO Audit</option>
-                      <option value="Speed & Core Web Vitals">Speed &amp; Core Web Vitals</option>
-                      <option value="Security Headers & HTTPS">Security Headers &amp; HTTPS</option>
-                      <option value="Google Business Profile Audit">Google Business Profile Audit</option>
-                    </select>
+                      onChange={(val) => setAuditType(String(val))}
+                      options={[
+                        { value: 'Full SEO, Speed & Security Audit', label: 'Full SEO, Speed & Security Audit' },
+                        { value: 'Technical SEO Audit', label: 'Technical SEO Audit' },
+                        { value: 'Speed & Core Web Vitals', label: 'Speed & Core Web Vitals' },
+                        { value: 'Security Headers & HTTPS', label: 'Security Headers & HTTPS' },
+                        { value: 'Google Business Profile Audit', label: 'Google Business Profile Audit' },
+                      ]}
+                    />
                   </div>
                 </div>
 

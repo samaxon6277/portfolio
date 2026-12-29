@@ -38,7 +38,7 @@ const SAMPLE_HTML_FLAWED = `<!DOCTYPE html>
       <svg width="20" height="20"><path d="M0 0h20v20H0z"/></svg>
     </button>
     
-    <form>
+    <form noValidate>
       <input type="email" placeholder="Your Email Address">
       <button type="submit">Send</button>
     </form>
@@ -71,7 +71,7 @@ const SAMPLE_HTML_ACCESSIBLE = `<!DOCTYPE html>
     </section>
     <section>
       <h2>Initiate Your Consultation</h2>
-      <form>
+      <form noValidate>
         <label for="client-email">Business Email Address</label>
         <input id="client-email" type="email" required autocomplete="email">
         <button type="submit">Request 48-Hour Demo</button>
@@ -343,7 +343,7 @@ export default function WebsiteAccessibilityAuditor() {
         </div>
 
         {inputMode === 'url' ? (
-          <form onSubmit={handleUrlAudit} className="space-y-3">
+          <form onSubmit={handleUrlAudit} className="space-y-3" noValidate>
             <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"

@@ -272,7 +272,7 @@ export default function WebsiteContentBriefGenerator() {
       </div>
 
       {/* Input Parameters Form */}
-      <form onSubmit={handleGenerate} className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-6">
+      <form onSubmit={handleGenerate} className="p-6 sm:p-8 rounded-3xl soft-bento-card space-y-6" noValidate>
         <div className="border-b border-black/[0.06] pb-3">
           <h3 className="font-display text-base font-bold text-[#151821]">
             Page Strategy & Keyword Anchors

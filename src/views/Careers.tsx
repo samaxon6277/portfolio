@@ -91,6 +91,7 @@ export default function Careers() {
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
+  const [applyMode, setApplyMode] = useState<'form' | 'resume'>('form');
 
   const allOpenJobs = jobsList.filter((j) => j.status === 'Open');
   const openJobs = allOpenJobs.filter(
@@ -140,6 +141,57 @@ export default function Careers() {
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    // Resume-only mode: just the PDF, no name/WhatsApp/details.
+    if (applyMode === 'resume') {
+      if (!rawResumeFile) {
+        setFormError('Please add your PDF resume first — drag & drop it above, or click to browse.');
+        setSendButtonState('error');
+        setTimeout(() => setSendButtonState('idle'), 2500);
+        return;
+      }
+      setSendButtonState('processing');
+      try {
+        let finalResumeData = formData.resumeBase64;
+        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile);
+        if (uploadedUrl) finalResumeData = uploadedUrl;
+        const appliedRole =
+          formData.positionApplied || selectedJob?.title || 'General Application';
+        const newApplication: JobApplication = {
+          id: `app-${Date.now()}`,
+          full_name: 'Resume Upload (details in CV)',
+          gender: 'Not Specified',
+          age: '',
+          city: '',
+          phone: '',
+          whatsapp: '',
+          email: '',
+          education: 'See attached resume',
+          experience: '',
+          languages: '',
+          position: appliedRole,
+          expected_salary: 'Open',
+          why_hire: `Resume-only application — ${rawResumeFile.name}`,
+          voice_sample_link: '',
+          resume_url: finalResumeData,
+          status: 'New',
+          created_at: new Date().toISOString(),
+        };
+        const existingStr = localStorage.getItem('samaxon_job_applications');
+        const existingApps: JobApplication[] = existingStr ? JSON.parse(existingStr) : [];
+        localStorage.setItem(
+          'samaxon_job_applications',
+          JSON.stringify([newApplication, ...existingApps])
+        );
+        await supabaseService.upsertJobApplication(newApplication);
+        setSendButtonState('success');
+        setTimeout(() => setApplicationSubmitted(true), 600);
+      } catch {
+        setSendButtonState('error');
+        setTimeout(() => setSendButtonState('idle'), 2500);
+      }
+      return;
+    }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const errs: Record<string, boolean> = {
@@ -498,7 +550,11 @@ export default function Careers() {
             <SuccessRewardCard
               badge="Builder Profile Logged"
               title="Application received!"
-              subtitle={`Thank you, ${formData.fullName}. Your portfolio and resume have been logged for our team review. If your work aligns with our current sprint needs, we will reach out within 3–5 business days.`}
+              subtitle={
+                applyMode === 'resume'
+                  ? 'Thank you! Your resume has been logged for our team review. If your profile aligns with our current sprint needs, we will reach out using the contact details in your CV within 3–5 business days.'
+                  : `Thank you, ${formData.fullName}. Your portfolio and resume have been logged for our team review. If your work aligns with our current sprint needs, we will reach out within 3–5 business days.`
+              }
               metadataItems={[
                 {
                   label: 'Role Applied',
@@ -539,6 +595,80 @@ export default function Careers() {
                   {formError}
                 </div>
               )}
+
+              {/* Apply mode toggle: full form OR resume-only */}
+              <div
+                role="tablist"
+                aria-label="How would you like to apply?"
+                className="grid grid-cols-2 gap-1.5 p-1.5 rounded-[18px] bg-[#E9ECF1] border border-slate-900/[0.06] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05)]"
+              >
+                {(
+                  [
+                    { id: 'form', title: 'Fill the Form', sub: 'Details + optional CV' },
+                    { id: 'resume', title: 'Resume Only', sub: 'Just upload your PDF' },
+                  ] as const
+                ).map((tab) => {
+                  const active = applyMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        setApplyMode(tab.id);
+                        setFormError('');
+                      }}
+                      className={`px-3 py-2.5 rounded-[14px] text-center cursor-pointer transition-[background-color,color,box-shadow,transform] duration-200 active:scale-[0.98] ${
+                        active
+                          ? 'bg-[linear-gradient(135deg,#6C60EB,#5146D6)] text-white shadow-[0_10px_22px_-8px_rgba(81,70,214,0.55)]'
+                          : 'text-[#5B6475] hover:bg-white/70 hover:text-[#171A24]'
+                      }`}
+                    >
+                      <span className="block text-[13px] font-bold leading-tight">{tab.title}</span>
+                      <span className={`block text-[11px] leading-tight mt-0.5 ${active ? 'text-white/85' : 'text-[#8C96A8]'}`}>
+                        {tab.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {applyMode === 'resume' ? (
+                <div className="space-y-4">
+                  <p className="text-[13px] text-[#5B6475] leading-relaxed">
+                    No form, no details — just drop your PDF resume below and hit submit.
+                    We will read your name and contact details from your CV.
+                  </p>
+                  <CustomDropzone
+                    accept="application/pdf"
+                    maxSizeMB={4}
+                    label="Your Resume / CV (PDF, Max 4MB)"
+                    sublabel="Drag & drop your PDF resume here, or click to browse"
+                    selectedFile={rawResumeFile}
+                    onFilesSelected={(files) => {
+                      if (files[0]) processSelectedFile(files[0]);
+                    }}
+                    onClear={() => {
+                      setRawResumeFile(null);
+                      setFormData((prev) => ({ ...prev, resumeFileName: '', resumeBase64: '' }));
+                    }}
+                  />
+                  <div className="pt-1">
+                    <SendButton
+                      type="submit"
+                      state={sendButtonState}
+                      idleText="Submit Resume"
+                      processingText="Uploading Resume..."
+                      successText="Resume Logged!"
+                      errorText="Please Add Your PDF"
+                      size="lg"
+                      fullWidth
+                    />
+                  </div>
+                </div>
+              ) : (
+              <>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -617,22 +747,17 @@ export default function Careers() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="cand-role" className="text-[13px] font-semibold text-[#171A24] block">
-                    Role Applying For *
-                  </label>
-                  <select
+                  <CustomSelect
                     id="cand-role"
+                    label="Role Applying For"
+                    required
                     value={formData.positionApplied || selectedJob?.title || (allOpenJobs[0]?.title ?? 'General Application')}
-                    onChange={(e) => setFormData({ ...formData, positionApplied: e.target.value })}
-                    className="soft-input cursor-pointer"
-                  >
-                    {allOpenJobs.map((j) => (
-                      <option key={j.id} value={j.title}>
-                        {j.title}
-                      </option>
-                    ))}
-                    <option value="General Application">General Application (Future Roles)</option>
-                  </select>
+                    onChange={(val) => setFormData({ ...formData, positionApplied: String(val) })}
+                    options={[
+                      ...allOpenJobs.map((j) => ({ value: j.title, label: j.title })),
+                      { value: 'General Application', label: 'General Application (Future Roles)' },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -744,6 +869,8 @@ export default function Careers() {
                   fullWidth
                 />
               </div>
+              </>
+              )}
             </form>
           )}
         </div>

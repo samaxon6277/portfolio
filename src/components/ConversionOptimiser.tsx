@@ -400,8 +400,7 @@ export default function ConversionOptimiser() {
               {/* Input Row */}
               <form
                 onSubmit={handleSubmit}
-                className="p-2.5 bg-white border-t border-slate-900/[0.06] flex items-center gap-2 shrink-0"
-              >
+                className="p-2.5 bg-white border-t border-slate-900/[0.06] flex items-center gap-2 shrink-0" noValidate>
                 <input
                   type="text"
                   value={inputValue}

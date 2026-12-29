@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCustomUi } from '../../context/CustomUiContext';
 import CustomSelect from '../ui/CustomSelect';
+import CustomColorPicker from '../ui/CustomColorPicker';
 import CustomTabs from '../ui/CustomTabs';
 import CustomCopyButton from '../ui/CustomCopyButton';
 import FormField from '../ui/FormField';
@@ -883,23 +884,11 @@ export default function OpenGraphPreviewDesigner() {
                 <label htmlFor="og-accent-input" className="block text-[11px] font-bold text-[#5B6475] mb-1">
                   Accent Color
                 </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    aria-label="Pick banner accent color"
-                    value={accentColor}
-                    onChange={(e) => updateField('brandColor', e.target.value)}
-                    className="w-9 h-8 rounded cursor-pointer border border-[#E3E6EE]"
-                  />
-                  <input
-                    id="og-accent-input"
-                    type="text"
-                    value={meta.brandColor}
-                    onChange={(e) => updateField('brandColor', e.target.value)}
-                    placeholder="#5146D6"
-                    className="soft-input flex-1 min-w-0 h-8 px-2.5 text-xs font-mono rounded-lg"
-                  />
-                </div>
+                <CustomColorPicker
+                  value={accentColor}
+                  onChange={(hex) => updateField('brandColor', hex)}
+                  placeholder="#5146D6"
+                />
                 {!isHexColorValid && (
                   <span className="text-[10px] text-rose-600 block mt-0.5">Use a valid hex color (e.g. #5146D6).</span>
                 )}

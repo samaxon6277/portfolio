@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { CustomTooltip } from '../ui/CustomTooltip';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Clock, CheckCircle2, ShieldCheck, Code2, 
@@ -253,22 +254,26 @@ export const DeliveryProgressTracker: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setIsRunning(!isRunning)}
-                className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                title={isRunning ? 'Pause Clock' : 'Resume Clock'}
-              >
-                {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 text-emerald-400" />}
-              </button>
-              <button
-                type="button"
-                onClick={handleResetSprint}
-                className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                title="Reset Sprint to Hour 0"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              <CustomTooltip content={isRunning ? 'Pause Clock' : 'Resume Clock'}>
+                <button
+                  type="button"
+                  onClick={() => setIsRunning(!isRunning)}
+                  aria-label={isRunning ? 'Pause Clock' : 'Resume Clock'}
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 text-emerald-400" />}
+                </button>
+              </CustomTooltip>
+              <CustomTooltip content="Reset Sprint to Hour 0">
+                <button
+                  type="button"
+                  onClick={handleResetSprint}
+                  aria-label="Reset Sprint to Hour 0"
+                  className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </CustomTooltip>
             </div>
           </div>
 

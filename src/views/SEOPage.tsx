@@ -1210,7 +1210,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleLeadSubmit} className="space-y-4" id="seo-niche-form">
+              <form onSubmit={handleLeadSubmit} className="space-y-4" id="seo-niche-form" noValidate>
                 
                 <div className="flex flex-col gap-1">
                   <label className="text-[9px] font-mono uppercase text-neutral-600 font-bold">Your Name *</label>

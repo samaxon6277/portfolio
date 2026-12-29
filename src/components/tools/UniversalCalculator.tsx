@@ -10,6 +10,7 @@ import {
 import SleekLuxurySlider from './SleekLuxurySlider';
 import CustomUnitDropdown from './CustomUnitDropdown';
 import { CustomCheckbox } from '../ui/CustomCheckbox';
+import CustomDatePicker from '../ui/CustomDatePicker';
 
 type CalcMode = 'scientific' | 'financial' | 'units' | 'programmer' | 'date';
 
@@ -1889,12 +1890,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   1. Date of Birth (DOB)
                 </label>
-                <input
-                  type="date"
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
-                />
+                <CustomDatePicker value={birthDate} onChange={setBirthDate} ariaLabel="Date of Birth" />
               </div>
 
               {/* Quick presets */}
@@ -1943,12 +1939,7 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                     Reset to Today
                   </button>
                 </div>
-                <input
-                  type="date"
-                  value={asOfDate}
-                  onChange={(e) => setAsOfDate(e.target.value)}
-                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
-                />
+                <CustomDatePicker value={asOfDate} onChange={setAsOfDate} ariaLabel="Calculate As Of" />
                 <p className="text-[11px] font-mono text-[#5A6275] mt-1">
                   *Crucial for Govt Exam Age Cutoffs (e.g. UPSC, SSC CGL 01-08-2024 or 01-01-2025).
                 </p>
@@ -2074,24 +2065,14 @@ function DateAgeCalculator({ soundEnabled }: { soundEnabled: boolean }) {
                 <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   Start Date
                 </label>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
-                />
+                <CustomDatePicker value={startDate} onChange={setStartDate} ariaLabel="Start Date" />
               </div>
 
               <div>
                 <label className="text-xs font-mono uppercase font-bold text-[#14171F] block mb-1">
                   End Date
                 </label>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full px-4 py-3 soft-input rounded-2xl font-mono text-base font-bold text-[#14171F] focus:outline-none"
-                />
+                <CustomDatePicker value={endDate} onChange={setEndDate} ariaLabel="End Date" />
               </div>
 
               <div className="pt-2">

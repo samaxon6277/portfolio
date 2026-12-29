@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import CustomDatePicker from './CustomDatePicker';
 
 export interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -30,6 +31,32 @@ export default function CustomInput({
   disabled,
   ...props
 }: CustomInputProps) {
+  // Native date/time pickers are browser-default UI — always render the custom calendar.
+  if (props.type === 'date' || props.type === 'datetime-local') {
+    const { type: _t, value, onChange, min, max, placeholder, ...rest } = props as any;
+    return (
+      <div className={`w-full text-left ${containerClassName}`}>
+        {label && (
+          <label htmlFor={id} className="block text-xs font-semibold text-[#171A24] tracking-tight mb-1.5">
+            {label} {required && <span className="text-[#5146D6]">*</span>}
+          </label>
+        )}
+        <CustomDatePicker
+          id={id}
+          value={String(value ?? '')}
+          withTime={props.type === 'datetime-local'}
+          min={min ? String(min) : undefined}
+          max={max ? String(max) : undefined}
+          placeholder={placeholder || (props.type === 'datetime-local' ? 'Select date & time' : 'Select date')}
+          disabled={disabled}
+          ariaLabel={label}
+          onChange={(v) => onChange?.({ target: { value: v } } as any)}
+        />
+        {error && <p className="mt-1.5 text-[11px] font-medium text-rose-600">{error}</p>}
+      </div>
+    );
+  }
+
   const resolvedLeftIcon = leftIcon || startIcon;
   const resolvedRightElement = rightElement || endIcon;
   const isError = Boolean(error) || hasError;

@@ -152,6 +152,40 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [removeToast]
   );
 
+  // Browser-default validation bubbles are banned site-wide: intercept every
+  // native `invalid` event, show a custom toast + ring, focus the field.
+  useEffect(() => {
+    let lastShown = 0;
+    const onInvalid = (e: Event) => {
+      e.preventDefault();
+      const el = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (!el || typeof el.focus !== 'function') return;
+      el.classList.add('sx-invalid-field');
+      const clear = () => el.classList.remove('sx-invalid-field');
+      el.addEventListener('input', clear, { once: true });
+      el.addEventListener('change', clear, { once: true });
+      const now = Date.now();
+      if (now - lastShown > 1200) {
+        lastShown = now;
+        const label =
+          el.getAttribute('aria-label') ||
+          el.getAttribute('placeholder') ||
+          (el.id ? document.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim() : '') ||
+          'This field';
+        const validity = (el as HTMLInputElement).validity;
+        const message = validity?.valueMissing
+          ? `${label} is required. Please fill it in.`
+          : validity?.typeMismatch
+          ? `${label} doesn't look right. Please check it.`
+          : `Please check ${label}.`;
+        showToast(message, 'error', 'One small thing');
+        setTimeout(() => { try { el.focus({ preventScroll: false }); } catch { el.focus(); } }, 60);
+      }
+    };
+    document.addEventListener('invalid', onInvalid, true);
+    return () => document.removeEventListener('invalid', onInvalid, true);
+  }, [showToast]);
+
   const confirmDialog = useCallback((options: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       confirmResolverRef.current = resolve;

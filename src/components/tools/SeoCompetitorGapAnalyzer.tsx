@@ -215,7 +215,7 @@ export default function SeoCompetitorGapAnalyzer() {
       </div>
 
       {/* URL Inputs Form */}
-      <form onSubmit={handleRunComparison} className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-6">
+      <form onSubmit={handleRunComparison} className="soft-card-elevated p-6 sm:p-8 rounded-3xl space-y-6" noValidate>
         <div className="border-b border-[#E3E6EE] pb-3">
           <h3 className="font-display text-base font-bold text-[#181A20]">
             Target Domain Inputs

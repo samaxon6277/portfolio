@@ -405,7 +405,7 @@ export default function InternalLinkPlanner() {
       </div>
 
       {/* Add Page Form */}
-      <form onSubmit={handleAddPage} className="soft-card-elevated p-5 sm:p-6 rounded-3xl space-y-4">
+      <form onSubmit={handleAddPage} className="soft-card-elevated p-5 sm:p-6 rounded-3xl space-y-4" noValidate>
         <h4 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider">
           + Add New Page to Link Architecture
         </h4>

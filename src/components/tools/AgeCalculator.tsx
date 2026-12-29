@@ -6,6 +6,7 @@ import {
   ShieldCheck, AlertCircle, ChevronDown, ChevronUp, Copy, Check
 } from 'lucide-react';
 import { useCustomUi } from '../../context/CustomUiContext';
+import CustomDatePicker from '../ui/CustomDatePicker';
 
 interface AgeBreakdown {
   years: number;
@@ -240,13 +241,12 @@ export default function AgeCalculator() {
               Date of Birth <span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <input
+              <CustomDatePicker
                 id="birth-date"
-                type="date"
                 value={birthDateStr}
                 max={todayStr}
-                onChange={(e) => setBirthDateStr(e.target.value)}
-                className="w-full px-4 py-3 soft-input rounded-xl font-mono text-sm sm:text-base text-[#1A1D24] focus:outline-none"
+                onChange={setBirthDateStr}
+                ariaLabel="Date of Birth"
               />
             </div>
             {calculation && (
@@ -271,12 +271,11 @@ export default function AgeCalculator() {
               </button>
             </div>
             <div className="relative">
-              <input
+              <CustomDatePicker
                 id="ref-date"
-                type="date"
                 value={referenceDateStr}
-                onChange={(e) => setReferenceDateStr(e.target.value)}
-                className="w-full px-4 py-3 soft-input rounded-xl font-mono text-sm sm:text-base text-[#1A1D24] focus:outline-none"
+                onChange={setReferenceDateStr}
+                ariaLabel="Calculate Age On"
               />
             </div>
             {calculation && (

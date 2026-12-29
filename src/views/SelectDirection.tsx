@@ -394,7 +394,7 @@ ${formData.name}`;
                     Contact & Routing Channels
                   </h3>
 
-                  <form onSubmit={handleSubscribedThroughSite} className="space-y-5">
+                  <form onSubmit={handleSubscribedThroughSite} className="space-y-5" noValidate>
                     
                     {/* Name field */}
                     <div className="space-y-1.5">

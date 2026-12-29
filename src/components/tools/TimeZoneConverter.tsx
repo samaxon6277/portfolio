@@ -9,6 +9,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useCustomUi } from '../../context/CustomUiContext';
 import CustomSelect from '../CustomSelect';
+import CustomDatePicker from '../ui/CustomDatePicker';
 
 interface TimeZoneItem {
   id: string; // IANA identifier, e.g. "America/New_York"
@@ -374,12 +375,7 @@ export default function TimeZoneConverter() {
               <Calendar className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Date</span>
             </label>
-            <input
-              type="date"
-              value={dateStr}
-              onChange={(e) => setDateStr(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-mono soft-input rounded-xl focus:outline-none"
-            />
+            <CustomDatePicker value={dateStr} onChange={setDateStr} ariaLabel="Date" />
           </div>
 
           {/* Hour Selector */}
