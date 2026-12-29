@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Eye, CheckCircle2, AlertTriangle, XCircle, Wrench } from 'lucide-react';
 import { ComprehensiveAuditReport } from '../../../utils/auditEngine/types';

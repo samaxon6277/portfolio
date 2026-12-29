@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'motion/react';
 import { Search, Globe, Star, MoreVertical, ShieldCheck, Sparkles, ExternalLink } from 'lucide-react';

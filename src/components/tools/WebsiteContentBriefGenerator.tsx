@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import { 
   FileEdit, Sparkles, Copy, Download, Printer, RotateCcw, 

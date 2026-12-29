@@ -38,7 +38,7 @@
 
     // Intercept Object.defineProperty to ensure any future definitions of fetch include a setter
     const originalDefineProperty = Object.defineProperty;
-    Object.defineProperty = function (obj: any, prop: PropertyKey, descriptor: PropertyDescriptor & ThisType<any>) {
+    Object.defineProperty = function (obj: any, prop: PropertyKey, descriptor: PropertyDescriptor & ThisType<any>): any {
       try {
         if ((obj === window || (typeof Window !== 'undefined' && obj === Window.prototype)) && prop === 'fetch') {
           if (descriptor && descriptor.get && !descriptor.set && descriptor.configurable !== false) {

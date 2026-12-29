@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
@@ -449,7 +451,7 @@ export default function Navbar({}: NavbarProps) {
 
   const handleNavPrefetch = (path: string) => {
     if (path.startsWith('/tools')) {
-      import('../pages/Tools').catch(() => {});
+      import('../views/Tools').catch(() => {});
     }
   };
 

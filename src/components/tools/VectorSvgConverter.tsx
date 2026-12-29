@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { 
   Download, Copy, Check, Eye, Sliders, 

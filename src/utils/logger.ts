@@ -1,8 +1,4 @@
-const isDev = !!(
-  typeof import.meta !== 'undefined' &&
-  (import.meta as any).env &&
-  (import.meta as any).env.DEV
-);
+const isDev = process.env.NODE_ENV !== 'production';
 
 export const logger = {
   log: (...args: any[]) => {

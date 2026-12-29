@@ -1,3 +1,5 @@
+'use client';
+
 import React, { ReactNode, useState, useRef } from 'react';
 import { motion, HTMLMotionProps } from 'motion/react';
 import { usePrefersReducedMotion, useIsMobile, DURATION, EASING } from '../../utils/motion';

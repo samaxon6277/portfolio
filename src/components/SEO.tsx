@@ -1,4 +1,6 @@
-import { useLayoutEffect } from 'react';
+'use client';
+
+import { useEffect } from 'react';
 import { SITE_CONFIG } from '../config/siteConfig';
 
 interface SEOProps {
@@ -24,7 +26,7 @@ export default function SEO({
   ogImage,
   noindex = false
 }: SEOProps) {
-  useLayoutEffect(() => {
+  useEffect(() => { // useEffect (not useLayoutEffect) to avoid SSR warnings in Next.js
     // 1. Dynamic document title — always include brand exactly once
     const cleanedTitle = title
       .replace(/\s*[|—–-]\s*SamaXon(?:\s+(?:Digital\s+Solutions|Digital|Studio))?\s*$/gi, '')

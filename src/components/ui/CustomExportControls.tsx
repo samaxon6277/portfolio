@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Download, FileText, Code2, Printer, Table } from 'lucide-react';
 import CustomCopyButton from './CustomCopyButton';

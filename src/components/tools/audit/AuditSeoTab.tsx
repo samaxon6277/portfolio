@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { 
   Search, Share2, Wrench, Bot, Sparkles, Brain, HelpCircle

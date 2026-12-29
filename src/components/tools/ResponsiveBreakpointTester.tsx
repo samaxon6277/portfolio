@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef } from 'react';
 import { 
   Smartphone, Tablet, Monitor, RotateCw, ZoomIn, ZoomOut, 

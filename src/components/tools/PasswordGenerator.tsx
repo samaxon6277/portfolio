@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { 
   KeyRound, Copy, RefreshCw, Download, ShieldCheck, Eye, EyeOff, 

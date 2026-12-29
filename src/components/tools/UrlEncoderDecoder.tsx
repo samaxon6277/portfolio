@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import { 
   Link, ArrowRightLeft, Copy, Download, Trash2, Check, 

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { 
   Sparkles, CheckCircle2, Copy, Check, Download, 

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   FileText, Download, CheckCircle2, ShieldCheck, PenTool, 
@@ -6,7 +8,7 @@ import {
 } from 'lucide-react';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+const pdfWorkerUrl = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 import SleekLuxurySlider from './SleekLuxurySlider';
 import { useCustomUi } from '../../context/CustomUiContext';
 import { CustomDropzone } from '../ui/CustomDropzone';

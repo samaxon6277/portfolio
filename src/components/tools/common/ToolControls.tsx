@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { Copy, Check, Terminal } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';

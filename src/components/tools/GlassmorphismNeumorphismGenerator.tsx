@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import { 
   Sparkles, Layers, Sliders, Copy, Download, RotateCcw, 
