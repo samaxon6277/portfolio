@@ -99,7 +99,7 @@ export function CustomDropzone({
       {selectedFile ? (
         <div className="p-4 rounded-[18px] bg-white border border-slate-900/[0.07] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-[14px] bg-[#6355E8]/10 text-[#6355E8] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-[14px] bg-[#5146D6]/10 text-[#5146D6] flex items-center justify-center shrink-0">
               <FileCheck className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="min-w-0 text-left">
@@ -140,15 +140,15 @@ export function CustomDropzone({
             disabled
               ? 'opacity-50 cursor-not-allowed bg-[#E9ECF1]/50 border-slate-300'
               : isDragging
-              ? 'bg-white border-[#6355E8] shadow-[0_0_0_4px_rgba(99,85,232,0.12),0_18px_36px_-8px_rgba(23,26,36,0.08)] scale-[1.005]'
-              : 'bg-[#E9ECF1]/75 hover:bg-white border-slate-900/[0.12] hover:border-[#6355E8]/40 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]'
+              ? 'bg-white border-[#5146D6] shadow-[0_0_0_4px_rgba(81,70,214,0.12),0_18px_36px_-8px_rgba(23,26,36,0.08)] scale-[1.005]'
+              : 'bg-[#E9ECF1]/75 hover:bg-white border-slate-900/[0.12] hover:border-[#5146D6]/40 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-6px_rgba(23,26,36,0.05)]'
           }`}
         >
           <div
             className={`w-13 h-13 rounded-full flex items-center justify-center mb-3.5 transition-all duration-200 ${
               isDragging
-                ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38)]'
-                : 'bg-white text-[#6355E8] border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.06)]'
+                ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_10px_22px_-6px_rgba(81,70,214,0.38)]'
+                : 'bg-white text-[#5146D6] border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.06)]'
             }`}
           >
             <Upload className="w-5 h-5" strokeWidth={1.85} />
@@ -157,7 +157,7 @@ export function CustomDropzone({
           <p className="text-xs sm:text-sm font-bold text-[#171A24]">{displayLabel}</p>
           <p className="text-xs text-[#5B6475] mt-1">{displaySublabel}</p>
           {buttonLabel ? (
-            <span className="mt-3 px-4 py-1.5 rounded-full bg-white text-xs font-semibold text-[#6355E8] border border-slate-900/[0.08] shadow-2xs">
+            <span className="mt-3 px-4 py-1.5 rounded-full bg-white text-xs font-semibold text-[#5146D6] border border-slate-900/[0.08] shadow-2xs">
               {buttonLabel}
             </span>
           ) : (
@@ -209,7 +209,7 @@ export function UploadButton({
         onClick={() => inputRef.current?.click()}
         className="px-3.5 py-2 rounded-full bg-white hover:bg-[#F6F7FA] border border-slate-900/[0.08] text-xs font-semibold text-[#171A24] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.05)] flex items-center gap-1.5 transition-all cursor-pointer"
       >
-        <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
+        <Upload className="w-3.5 h-3.5 text-[#5146D6]" />
         <span>{label}</span>
       </button>
     </div>

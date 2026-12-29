@@ -21,7 +21,7 @@ export function triggerTopProgressDone() {
 /**
  * YouTube / Linear-style 2.5px Top Hairline Route & Async Progress Bar
  * - Fixed at top: 0 across the viewport (z-[9999], pointer-events: none)
- * - Soft Indigo-to-Sky gradient (#6355E8 -> #5298FA) with a glowing leading tip
+ * - Soft Indigo-to-Sky gradient (#5146D6 -> #5298FA) with a glowing leading tip
  * - Smoothly crawls 0% -> 82%, then snaps to 100% and fades out in 180ms
  */
 export const TopRouteProgress: React.FC = () => {
@@ -110,7 +110,7 @@ export const TopRouteProgress: React.FC = () => {
       <div
         className="h-full w-full origin-left relative"
         style={{
-          background: 'linear-gradient(90deg, #6355E8 0%, #7C6FF6 55%, #5298FA 100%)',
+          background: 'linear-gradient(90deg, #5146D6 0%, #7C6FF6 55%, #5298FA 100%)',
           transform: `scaleX(${Math.max(0, Math.min(100, progress)) / 100})`,
           transition:
             progress === 0

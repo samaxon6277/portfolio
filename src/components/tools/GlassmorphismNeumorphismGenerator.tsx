@@ -283,7 +283,7 @@ export default function GlassmorphismNeumorphismGenerator() {
         <div className="lg:col-span-5 soft-card-elevated p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
             <h2 className="text-sm font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#6355E8]" />
+              <Sliders className="w-4 h-4 text-[#5146D6]" />
               {mode === 'glassmorphism' ? 'Glass Attributes' : 'Neumorphic Attributes'}
             </h2>
             <span className="text-[10px] font-mono text-[#5B6475] uppercase">Live Controls</span>
@@ -509,7 +509,7 @@ export default function GlassmorphismNeumorphismGenerator() {
           <div className="soft-card-elevated p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-3">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <Eye className="w-4 h-4 text-[#5146D6]" />
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24]">
                   Real-time Component Preview
                 </span>
@@ -644,7 +644,7 @@ export default function GlassmorphismNeumorphismGenerator() {
           {/* Generated Code Panel */}
           <div className="soft-bento-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6]">
                 Generated Code Output
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -657,7 +657,7 @@ export default function GlassmorphismNeumorphismGenerator() {
             {/* Standard CSS Snippet */}
             <div className="space-y-1.5">
               <div className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Vanilla CSS</div>
-              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto selection:bg-[#6355E8]/20">
+              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto selection:bg-[#5146D6]/20">
                 {generatedCss}
               </pre>
             </div>
@@ -665,7 +665,7 @@ export default function GlassmorphismNeumorphismGenerator() {
             {/* Tailwind Classes Snippet */}
             <div className="space-y-1.5">
               <div className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Tailwind CSS Classes</div>
-              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#6355E8] overflow-x-auto whitespace-pre-wrap selection:bg-[#6355E8]/20">
+              <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#5146D6] overflow-x-auto whitespace-pre-wrap selection:bg-[#5146D6]/20">
                 {generatedTailwind}
               </pre>
             </div>
@@ -677,7 +677,7 @@ export default function GlassmorphismNeumorphismGenerator() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
         <div className="soft-card-elevated p-6 space-y-3">
           <h3 className="text-xs font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-[#6355E8]" />
+            <HelpCircle className="w-4 h-4 text-[#5146D6]" />
             How Glassmorphism Works
           </h3>
           <p className="text-xs text-[#5B6475] leading-relaxed">
@@ -687,7 +687,7 @@ export default function GlassmorphismNeumorphismGenerator() {
 
         <div className="soft-card-elevated p-6 space-y-3">
           <h3 className="text-xs font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#6355E8]" />
+            <Layers className="w-4 h-4 text-[#5146D6]" />
             How Neumorphism Works
           </h3>
           <p className="text-xs text-[#5B6475] leading-relaxed">

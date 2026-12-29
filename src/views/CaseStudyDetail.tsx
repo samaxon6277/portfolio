@@ -869,7 +869,7 @@ export default function CaseStudyDetail() {
             {study.detailedStory.map((sec, idx) => (
               <div key={idx} className="soft-card p-6 space-y-3">
                 <h4 className="font-bold text-lg text-[#171A24] flex items-center gap-2">
-                  <ChevronRight className="w-4 h-4 text-[#6355E8]" />
+                  <ChevronRight className="w-4 h-4 text-[#5146D6]" />
                   <span>{sec.sectionHeading}</span>
                 </h4>
                 <div className="space-y-3 text-[14.5px] text-[#5B6475] leading-relaxed">
@@ -884,7 +884,7 @@ export default function CaseStudyDetail() {
           {/* Tech Stack Block */}
           <div className="pt-4 border-t border-slate-900/[0.06] space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8C96A8] flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[#6355E8]" />
+              <Cpu className="w-4 h-4 text-[#5146D6]" />
               <span>System Stack &amp; Libraries</span>
             </h4>
             <div className="flex flex-wrap gap-2">

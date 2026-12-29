@@ -49,8 +49,8 @@ export default function CustomRadioGroup<T extends string | number = string>({
             key={String(opt.value)}
             className={`relative flex items-start gap-3 p-3.5 rounded-[16px] border transition-all duration-200 cursor-pointer select-none text-left ${
               isSelected
-                ? 'bg-white border-[#6355E8] text-[#171A24] shadow-[0_0_0_3px_rgba(99,85,232,0.12),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
-                : 'bg-[#F6F7FA] border-slate-900/[0.06] text-[#171A24] hover:border-[#6355E8]/30 hover:bg-white shadow-[0_2px_6px_-1px_rgba(23,26,36,0.03)]'
+                ? 'bg-white border-[#5146D6] text-[#171A24] shadow-[0_0_0_3px_rgba(81,70,214,0.12),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
+                : 'bg-[#F6F7FA] border-slate-900/[0.06] text-[#171A24] hover:border-[#5146D6]/30 hover:bg-white shadow-[0_2px_6px_-1px_rgba(23,26,36,0.03)]'
             }`}
           >
             <input
@@ -66,12 +66,12 @@ export default function CustomRadioGroup<T extends string | number = string>({
             <div
               className={`w-4 h-4 rounded-full border shrink-0 mt-0.5 flex items-center justify-center transition-all ${
                 isSelected
-                  ? 'border-[#6355E8] bg-[#6355E8]/10'
+                  ? 'border-[#5146D6] bg-[#5146D6]/10'
                   : 'border-[#8C96A8]/60 bg-[#E9ECF1]'
               }`}
             >
               {isSelected && (
-                <div className="w-2 h-2 rounded-full bg-[#6355E8]" />
+                <div className="w-2 h-2 rounded-full bg-[#5146D6]" />
               )}
             </div>
 
@@ -84,7 +84,7 @@ export default function CustomRadioGroup<T extends string | number = string>({
                   <span
                     className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                       isSelected
-                        ? 'bg-[#6355E8] text-white'
+                        ? 'bg-[#5146D6] text-white'
                         : 'bg-[#E9ECF1] text-[#5B6475]'
                     }`}
                   >

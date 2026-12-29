@@ -259,7 +259,7 @@ export default function PdfToWordConverter() {
       {/* 1. Header & Limits */}
       <div className="soft-bento-card p-6 sm:p-8 space-y-3">
         <div className="flex items-center gap-3">
-          <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
+          <span className="p-2.5 bg-indigo-50 text-[#5146D6] rounded-xl border border-indigo-200/70">
             <FileText className="w-5 h-5" />
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#141720] font-display">
@@ -293,7 +293,7 @@ export default function PdfToWordConverter() {
           {/* Document Header & Overview */}
           <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200/70 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/60">
+              <div className="p-2.5 bg-indigo-50 text-[#5146D6] rounded-xl border border-indigo-200/60">
                 <FileCheck className="w-5 h-5" />
               </div>
               <div>
@@ -319,7 +319,7 @@ export default function PdfToWordConverter() {
           {/* Loading Indicator */}
           {isConverting && (
             <div className="p-8 text-center space-y-3 bg-[#E9ECF1] rounded-2xl border border-slate-200/70">
-              <Loader2 className="w-8 h-8 animate-spin text-[#6355E8] mx-auto" />
+              <Loader2 className="w-8 h-8 animate-spin text-[#5146D6] mx-auto" />
               <p className="text-sm font-mono text-[#141720]">{conversionProgress}</p>
             </div>
           )}
@@ -391,7 +391,7 @@ export default function PdfToWordConverter() {
                     {extractedPages.map((page) => (
                       <div key={page.pageNumber} className="space-y-2 border-b border-slate-200/80 pb-4 last:border-b-0">
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 bg-white border border-slate-200/80 rounded-lg text-[10px] font-mono font-bold text-[#6355E8]">
+                          <span className="px-2.5 py-0.5 bg-white border border-slate-200/80 rounded-lg text-[10px] font-mono font-bold text-[#5146D6]">
                             Page {page.pageNumber}
                           </span>
                         </div>

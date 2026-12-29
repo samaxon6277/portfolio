@@ -225,7 +225,7 @@ export default function TextDiffChecker() {
       {/* Header & Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
+          <span className="px-3 py-1 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             TEXT & CODE REVISION ENGINE
           </span>
           <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
@@ -322,7 +322,7 @@ export default function TextDiffChecker() {
               onClick={handleLoadSample}
               className="px-3 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Load Sample</span>
             </button>
 
@@ -332,7 +332,7 @@ export default function TextDiffChecker() {
               className="p-2 soft-pill-secondary rounded-xl transition-colors cursor-pointer"
               aria-label="Swap Texts"
             >
-              <ArrowRightLeft className="w-4 h-4 text-[#6355E8]" />
+              <ArrowRightLeft className="w-4 h-4 text-[#5146D6]" />
             </button>
 
             <button
@@ -423,7 +423,7 @@ export default function TextDiffChecker() {
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono font-bold text-[#1A1D24] uppercase flex items-center gap-1.5">
-              <GitCompare className="w-4 h-4 text-[#6355E8]" />
+              <GitCompare className="w-4 h-4 text-[#5146D6]" />
               Diff Comparison Result
             </span>
 
@@ -434,7 +434,7 @@ export default function TextDiffChecker() {
                 disabled={diffResult.items.length === 0}
                 className="px-3 py-1.5 soft-pill-secondary disabled:opacity-40 text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#6355E8]" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#5146D6]" />}
                 <span>{copied ? 'Copied Diff!' : 'Copy Diff'}</span>
               </button>
 
@@ -514,13 +514,13 @@ export default function TextDiffChecker() {
 
       {/* Related Tools Recommendations */}
       <div className="soft-bento-card p-6 space-y-3">
-        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Text & Document Tools</span>
+        <span className="text-xs font-mono text-[#5146D6] font-bold uppercase tracking-wider">Related Text & Document Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
             to="/tools/word-counter"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Word Counter & Analyzer</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -531,7 +531,7 @@ export default function TextDiffChecker() {
             to="/tools/json-formatter-validator"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>JSON Formatter & Validator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -542,7 +542,7 @@ export default function TextDiffChecker() {
             to="/tools/website-privacy-policy-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Privacy Policy Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>

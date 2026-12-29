@@ -134,7 +134,7 @@ export default function UrlEncoderDecoder() {
       {/* Header & Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
+          <span className="px-3 py-1 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             STANDARD URL ENCODING
           </span>
           <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
@@ -193,7 +193,7 @@ export default function UrlEncoderDecoder() {
               onClick={handleLoadSampleRaw}
               className="px-2.5 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Sample URL</span>
             </button>
 
@@ -212,7 +212,7 @@ export default function UrlEncoderDecoder() {
               className="p-2 soft-pill-secondary disabled:opacity-30 rounded-xl transition-colors cursor-pointer"
               aria-label="Swap Input and Output"
             >
-              <ArrowRightLeft className="w-4 h-4 text-[#6355E8]" />
+              <ArrowRightLeft className="w-4 h-4 text-[#5146D6]" />
             </button>
 
             <button
@@ -269,7 +269,7 @@ export default function UrlEncoderDecoder() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-[#1A1D24] font-mono flex items-center gap-1.5">
-              <Code2 className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Code2 className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>
                 {mode === 'decode' ? 'Decoded Result' : mode === 'encodeComponent' ? 'Encoded Component Result' : 'Encoded Full URI Result'}
               </span>
@@ -337,7 +337,7 @@ export default function UrlEncoderDecoder() {
       {/* Common ASCII Percent-Encoding Reference Table */}
       <div className="soft-card-elevated p-6 sm:p-7 space-y-4">
         <div className="flex items-center gap-2">
-          <Table className="w-4 h-4 text-[#6355E8]" />
+          <Table className="w-4 h-4 text-[#5146D6]" />
           <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono">
             Common ASCII Percent-Encoding Cheat Sheet
           </h3>
@@ -347,7 +347,7 @@ export default function UrlEncoderDecoder() {
           {COMMON_ENCODINGS.map(item => (
             <div key={item.char} className="p-2.5 bg-[#F6F7FA] border border-[#E1E5EC] rounded-xl flex items-center justify-between">
               <span className="text-[#5C6475] font-bold">{item.char}</span>
-              <span className="text-[#6355E8] font-bold">{item.code}</span>
+              <span className="text-[#5146D6] font-bold">{item.code}</span>
             </div>
           ))}
         </div>
@@ -380,13 +380,13 @@ export default function UrlEncoderDecoder() {
 
       {/* Related Tools Recommendations */}
       <div className="soft-bento-card p-6 space-y-3">
-        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Developer Tools</span>
+        <span className="text-xs font-mono text-[#5146D6] font-bold uppercase tracking-wider">Related Developer Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <RouterLink
             to="/tools/utm-campaign-url-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>UTM Campaign URL Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -397,7 +397,7 @@ export default function UrlEncoderDecoder() {
             to="/tools/canonical-url-validator"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Canonical URL Validator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -408,7 +408,7 @@ export default function UrlEncoderDecoder() {
             to="/tools/api-request-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>API Request Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>

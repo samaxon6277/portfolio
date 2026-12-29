@@ -72,10 +72,10 @@ export default function CustomCopyButton({
   const variantStyles = {
     primary: copied
       ? 'bg-[linear-gradient(180deg,#3EE09B_0%,#10B981_100%)] text-white shadow-[0_8px_18px_-4px_rgba(16,185,129,0.32)]'
-      : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_8px_18px_-4px_rgba(23,26,36,0.22)]',
+      : 'bg-white hover:bg-[#FAFBFD] text-[#5146D6] border border-[#5146D6]/25 shadow-[0_4px_10px_-2px_rgba(81,70,214,0.10)]',
     secondary: copied
       ? 'badge-tint-mint'
-      : 'bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#6355E8]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]',
+      : 'bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#5146D6]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]',
     ghost: copied
       ? 'text-[#065F46] bg-emerald-50/80'
       : 'text-[#5B6475] hover:text-[#171A24] hover:bg-[#E9ECF1]/70',

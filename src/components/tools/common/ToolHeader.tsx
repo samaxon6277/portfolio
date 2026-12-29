@@ -20,7 +20,7 @@ export const ToolHeader: React.FC<ToolHeaderProps> = ({
   return (
     <div className="soft-bento-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
       <div className="flex items-start gap-4">
-        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white text-[#6355E8] flex items-center justify-center shrink-0 border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)]">
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white text-[#5146D6] flex items-center justify-center shrink-0 border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)]">
           <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.85} />
         </div>
         <div className="space-y-1.5 max-w-3xl">

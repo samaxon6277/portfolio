@@ -289,14 +289,14 @@ export default function PhotoResizer() {
                 const sample = await createSamplePngFile('sample-resize.png');
                 handleImageUpload(sample);
               }}
-              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#6355E8]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#5146D6]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
             >
               Try Sample Image
             </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#5146D6]/20 text-[#5146D6] text-[10px] font-mono font-bold uppercase rounded-full">
               <Crop className="w-3.5 h-3.5" />
               Common Size Presets
             </span>
@@ -357,7 +357,7 @@ export default function PhotoResizer() {
                   onClick={() => setResizeMode('presets')}
                   className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'presets'
-                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      ? 'bg-white text-[#5146D6] shadow-xs'
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
@@ -368,7 +368,7 @@ export default function PhotoResizer() {
                   onClick={() => setResizeMode('dimensions')}
                   className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'dimensions'
-                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      ? 'bg-white text-[#5146D6] shadow-xs'
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
@@ -379,7 +379,7 @@ export default function PhotoResizer() {
                   onClick={() => setResizeMode('percentage')}
                   className={`py-2 px-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     resizeMode === 'percentage'
-                      ? 'bg-white text-[#6355E8] shadow-xs'
+                      ? 'bg-white text-[#5146D6] shadow-xs'
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
@@ -403,15 +403,15 @@ export default function PhotoResizer() {
                         onClick={() => applyPreset(preset)}
                         className={`p-3 rounded-xl border text-left flex items-center justify-between cursor-pointer transition-all ${
                           isSelected
-                            ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-sm'
-                            : 'bg-[#F6F7FA] border-[#E3E7EE] hover:border-[#6355E8]/40 text-[#171A24]'
+                            ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-sm'
+                            : 'bg-[#F6F7FA] border-[#E3E7EE] hover:border-[#5146D6]/40 text-[#171A24]'
                         }`}
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-xs">{preset.name}</span>
                             <span className={`text-[8px] font-mono uppercase px-1.5 py-0.5 rounded font-bold ${
-                              isSelected ? 'bg-white text-[#6355E8]' : 'bg-[#EEEBFF] text-[#6355E8]'
+                              isSelected ? 'bg-white text-[#5146D6]' : 'bg-[#EEEBFF] text-[#5146D6]'
                             }`}>
                               {preset.badge}
                             </span>
@@ -446,7 +446,7 @@ export default function PhotoResizer() {
                         onClick={() => setUnit(u)}
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
                           unit === u
-                            ? 'bg-[#6355E8] text-white'
+                            ? 'bg-[#5146D6] text-white'
                             : 'bg-white text-[#5B6475] border border-[#E3E7EE]'
                         }`}
                       >
@@ -505,7 +505,7 @@ export default function PhotoResizer() {
                   <button
                     type="button"
                     onClick={handleSwapDimensions}
-                    className="text-[10px] font-mono font-bold text-[#6355E8] hover:underline cursor-pointer"
+                    className="text-[10px] font-mono font-bold text-[#5146D6] hover:underline cursor-pointer"
                   >
                     Swap (W ⇄ H)
                   </button>
@@ -535,8 +535,8 @@ export default function PhotoResizer() {
                       onClick={() => handlePercentageChange(p)}
                       className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-xl border transition-all cursor-pointer ${
                         percentage === p
-                          ? 'bg-[#6355E8] text-white border-[#6355E8]'
-                          : 'bg-white text-[#5B6475] border-[#E3E7EE] hover:border-[#6355E8]/40'
+                          ? 'bg-[#5146D6] text-white border-[#5146D6]'
+                          : 'bg-white text-[#5B6475] border-[#E3E7EE] hover:border-[#5146D6]/40'
                       }`}
                     >
                       {p}%
@@ -563,8 +563,8 @@ export default function PhotoResizer() {
                     onClick={() => setFitMode(m.id as any)}
                     className={`py-2 px-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                       fitMode === m.id
-                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
-                        : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE] hover:border-[#6355E8]/40'
+                        ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs'
+                        : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE] hover:border-[#5146D6]/40'
                     }`}
                   >
                     <span className="block text-[11px] font-bold leading-tight">{m.label}</span>
@@ -591,7 +591,7 @@ export default function PhotoResizer() {
                   onClick={() => setRotation((r) => (r - 90 + 360) % 360)}
                   className="p-2.5 bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] rounded-xl text-xs font-mono font-bold text-[#171A24] flex items-center gap-1.5 cursor-pointer transition-all"
                 >
-                  <RotateCcw className="w-4 h-4 text-[#6355E8]" />
+                  <RotateCcw className="w-4 h-4 text-[#5146D6]" />
                   <span>-90°</span>
                 </button>
 
@@ -601,7 +601,7 @@ export default function PhotoResizer() {
                   onClick={() => setRotation((r) => (r + 90) % 360)}
                   className="p-2.5 bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] rounded-xl text-xs font-mono font-bold text-[#171A24] flex items-center gap-1.5 cursor-pointer transition-all"
                 >
-                  <RotateCw className="w-4 h-4 text-[#6355E8]" />
+                  <RotateCw className="w-4 h-4 text-[#5146D6]" />
                   <span>+90°</span>
                 </button>
 
@@ -610,7 +610,7 @@ export default function PhotoResizer() {
                   aria-label="Flip Horizontal"
                   onClick={() => setFlipH(!flipH)}
                   className={`p-2.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                    flipH ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
+                    flipH ? 'bg-[#5146D6] text-white border-[#5146D6]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
                   }`}
                 >
                   <FlipHorizontal className="w-4 h-4" />
@@ -622,7 +622,7 @@ export default function PhotoResizer() {
                   aria-label="Flip Vertical"
                   onClick={() => setFlipV(!flipV)}
                   className={`p-2.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-all ${
-                    flipV ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
+                    flipV ? 'bg-[#5146D6] text-white border-[#5146D6]' : 'bg-[#F6F7FA] text-[#171A24] border-[#E3E7EE]'
                   }`}
                 >
                   <FlipVertical className="w-4 h-4" />
@@ -688,7 +688,7 @@ export default function PhotoResizer() {
                   )}
 
                   {isProcessing && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#6355E8] font-mono animate-pulse">
+                    <div className="flex items-center gap-1.5 text-xs text-[#5146D6] font-mono animate-pulse">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       Rendering...
                     </div>
@@ -708,7 +708,7 @@ export default function PhotoResizer() {
                   <div className="text-[#8C95A6] text-xs font-mono">Generating render...</div>
                 )}
 
-                <div className="absolute bottom-3 right-3 px-3 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#E3E7EE] shadow-xs">
+                <div className="absolute bottom-3 right-3 px-3 py-1 bg-white/90 backdrop-blur-md text-[#5146D6] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#E3E7EE] shadow-xs">
                   {targetWidth} × {targetHeight} PX · {fitMode.toUpperCase()}
                 </div>
               </div>
@@ -742,7 +742,7 @@ export default function PhotoResizer() {
 
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
-            <Zap className="w-4 h-4 text-[#6355E8]" />
+            <Zap className="w-4 h-4 text-[#5146D6]" />
             Smooth Browser Scaling
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">

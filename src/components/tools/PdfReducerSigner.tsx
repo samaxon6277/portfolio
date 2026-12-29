@@ -516,7 +516,7 @@ export default function PdfReducerSigner() {
       <div className="soft-bento-card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#6355E8] border border-indigo-200/70 text-[10px] font-mono uppercase font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#5146D6] border border-indigo-200/70 text-[10px] font-mono uppercase font-bold">
               {activeTab === 'signer' ? 'Visual Stamp' : 'Size Reducer'}
             </span>
             <span className="text-xs font-sans text-[#5C6475]">
@@ -540,7 +540,7 @@ export default function PdfReducerSigner() {
             onClick={() => setActiveTab('signer')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono uppercase font-bold transition-all cursor-pointer ${
               activeTab === 'signer'
-                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
+                ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60'
                 : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
@@ -552,7 +552,7 @@ export default function PdfReducerSigner() {
             onClick={() => setActiveTab('reducer')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono uppercase font-bold transition-all cursor-pointer ${
               activeTab === 'reducer'
-                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
+                ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60'
                 : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
@@ -593,7 +593,7 @@ export default function PdfReducerSigner() {
           )}
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-sans text-[#5C6475]">
             <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#5146D6]" />
               Processed in your browser
             </span>
             <span>·</span>
@@ -608,7 +608,7 @@ export default function PdfReducerSigner() {
           {/* File Meta Header Bar */}
           <div className="soft-card-elevated p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 truncate">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-[#6355E8] flex items-center justify-center shrink-0 border border-indigo-200/60">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-[#5146D6] flex items-center justify-center shrink-0 border border-indigo-200/60">
                 <FileText className="w-5 h-5" />
               </div>
               <div className="truncate">
@@ -646,7 +646,7 @@ export default function PdfReducerSigner() {
               <div className="lg:col-span-5 soft-card-elevated p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
                   <h4 className="font-display font-bold text-base text-[#141720] flex items-center gap-2">
-                    <PenTool className="w-4 h-4 text-[#6355E8]" />
+                    <PenTool className="w-4 h-4 text-[#5146D6]" />
                     <span>Create Your Signature</span>
                   </h4>
 
@@ -656,7 +656,7 @@ export default function PdfReducerSigner() {
                       type="button"
                       onClick={() => setSignatureMode('draw')}
                       className={`px-2.5 py-1 rounded-lg cursor-pointer ${
-                        signatureMode === 'draw' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5C6475]'
+                        signatureMode === 'draw' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5C6475]'
                       }`}
                     >
                       Draw
@@ -665,7 +665,7 @@ export default function PdfReducerSigner() {
                       type="button"
                       onClick={() => setSignatureMode('type')}
                       className={`px-2.5 py-1 rounded-lg cursor-pointer ${
-                        signatureMode === 'type' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5C6475]'
+                        signatureMode === 'type' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5C6475]'
                       }`}
                     >
                       Type
@@ -674,7 +674,7 @@ export default function PdfReducerSigner() {
                       type="button"
                       onClick={() => setSignatureMode('upload')}
                       className={`px-2.5 py-1 rounded-lg cursor-pointer ${
-                        signatureMode === 'upload' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5C6475]'
+                        signatureMode === 'upload' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5C6475]'
                       }`}
                     >
                       Upload
@@ -713,7 +713,7 @@ export default function PdfReducerSigner() {
                         {[
                           { color: '#141720', label: 'Black Ink' },
                           { color: '#0F2C59', label: 'Navy Ink' },
-                          { color: '#6355E8', label: 'Indigo Ink' }
+                          { color: '#5146D6', label: 'Indigo Ink' }
                         ].map(c => (
                           <button
                             key={c.color}
@@ -721,7 +721,7 @@ export default function PdfReducerSigner() {
                             onClick={() => setPenColor(c.color)}
                             aria-label={c.label}
                             className={`w-6 h-6 rounded-full border cursor-pointer transition-transform ${
-                              penColor === c.color ? 'scale-110 ring-2 ring-[#6355E8]' : 'opacity-80'
+                              penColor === c.color ? 'scale-110 ring-2 ring-[#5146D6]' : 'opacity-80'
                             }`}
                             style={{ backgroundColor: c.color }}
                           />
@@ -782,7 +782,7 @@ export default function PdfReducerSigner() {
                             onClick={() => setTypedFont(f.id as any)}
                             className={`p-2 rounded-xl border text-xs font-serif italic cursor-pointer transition-all ${
                               typedFont === f.id
-                                ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
+                                ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs'
                                 : 'border-slate-200/80 text-[#5C6475] hover:bg-[#F6F7FA]'
                             }`}
                           >
@@ -836,7 +836,7 @@ export default function PdfReducerSigner() {
               <div className="lg:col-span-7 soft-card-elevated p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 pb-3">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-[#6355E8]" />
+                    <Eye className="w-4 h-4 text-[#5146D6]" />
                     <h4 className="font-display font-bold text-sm sm:text-base text-[#141720]">
                       Live Sheet Preview (Page {currentPage}/{pageCount})
                     </h4>
@@ -853,7 +853,7 @@ export default function PdfReducerSigner() {
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-3 py-1 bg-indigo-50 text-[#6355E8] border border-indigo-200/70 rounded-xl font-bold">
+                    <span className="px-3 py-1 bg-indigo-50 text-[#5146D6] border border-indigo-200/70 rounded-xl font-bold">
                       {currentPage} / {pageCount}
                     </span>
                     <button
@@ -906,8 +906,8 @@ export default function PdfReducerSigner() {
                   {/* Rendering spinner overlay */}
                   {isRenderingPage && (
                     <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-xs z-10 pointer-events-none">
-                      <div className="flex items-center gap-2 px-3.5 py-2 bg-white text-[#6355E8] border border-indigo-200/80 rounded-xl text-xs font-mono font-bold shadow-md">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6355E8]" />
+                      <div className="flex items-center gap-2 px-3.5 py-2 bg-white text-[#5146D6] border border-indigo-200/80 rounded-xl text-xs font-mono font-bold shadow-md">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#5146D6]" />
                         <span>Rendering Page Content...</span>
                       </div>
                     </div>
@@ -944,7 +944,7 @@ export default function PdfReducerSigner() {
                         className="w-full object-contain filter drop-shadow-xs"
                       />
                     ) : (
-                      <div className="w-full py-3 border-2 border-dashed border-[#6355E8] text-[#6355E8] text-center font-mono text-[10px] font-bold rounded-lg bg-indigo-50/70">
+                      <div className="w-full py-3 border-2 border-dashed border-[#5146D6] text-[#5146D6] text-center font-mono text-[10px] font-bold rounded-lg bg-indigo-50/70">
                         Signature Box
                       </div>
                     )}
@@ -954,7 +954,7 @@ export default function PdfReducerSigner() {
                       <div className="mt-1 text-[8px] font-mono text-[#5C6475] leading-tight">
                         {includeDateStamp && <div>Signed by: {typedName || 'Client'}</div>}
                         {includeVerificationHash && (
-                          <div className="text-[#6355E8] font-bold">Visual Signature Stamp</div>
+                          <div className="text-[#5146D6] font-bold">Visual Signature Stamp</div>
                         )}
                       </div>
                     )}
@@ -972,7 +972,7 @@ export default function PdfReducerSigner() {
                     <span className="font-bold text-[#141720] uppercase tracking-wider text-[10px]">
                       Positioning Controls
                     </span>
-                    <span className="text-[#6355E8] font-bold">
+                    <span className="text-[#5146D6] font-bold">
                       X={sigPosition.xPercent}% · Y={sigPosition.yPercent}%
                     </span>
                   </div>
@@ -1037,7 +1037,7 @@ export default function PdfReducerSigner() {
               <div className="lg:col-span-6 soft-card-elevated p-6 sm:p-8 space-y-6">
                 <div className="space-y-1">
                   <h4 className="font-display font-bold text-lg text-[#141720] flex items-center gap-2">
-                    <ArrowDownCircle className="w-5 h-5 text-[#6355E8]" />
+                    <ArrowDownCircle className="w-5 h-5 text-[#5146D6]" />
                     <span>Select Compression Target</span>
                   </h4>
                   <p className="text-xs text-[#5C6475]">
@@ -1072,7 +1072,7 @@ export default function PdfReducerSigner() {
                       onClick={() => setCompressionMode(preset.id as any)}
                       className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                         compressionMode === preset.id
-                          ? 'bg-indigo-50/50 border-[#6355E8] ring-2 ring-indigo-500/15'
+                          ? 'bg-indigo-50/50 border-[#5146D6] ring-2 ring-indigo-500/15'
                           : 'border-slate-200/80 hover:border-indigo-300 bg-[#F6F7FA]'
                       }`}
                     >
@@ -1080,7 +1080,7 @@ export default function PdfReducerSigner() {
                         <span className="font-display font-bold text-sm text-[#141720]">
                           {preset.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono uppercase font-bold bg-indigo-50 text-[#6355E8] border border-indigo-200/70">
+                        <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono uppercase font-bold bg-indigo-50 text-[#5146D6] border border-indigo-200/70">
                           {preset.badge}
                         </span>
                       </div>
@@ -1169,7 +1169,7 @@ export default function PdfReducerSigner() {
                     </div>
                     <div className="w-full bg-white rounded-full h-2.5 overflow-hidden border border-slate-200/70">
                       <div 
-                        className="bg-[#6355E8] h-full rounded-full transition-all duration-500"
+                        className="bg-[#5146D6] h-full rounded-full transition-all duration-500"
                         style={{ width: `${Math.max(0, Math.min(100, Math.round(((fileSizeBytes - compressedSizeBytes) / fileSizeBytes) * 100)))}%` }}
                       />
                     </div>
@@ -1207,7 +1207,7 @@ export default function PdfReducerSigner() {
                 )}
 
                 <div className="p-4 rounded-2xl bg-[#F6F7FA] border border-slate-200/80 text-[11px] font-sans text-[#5C6475] space-y-1">
-                  <div className="flex items-center gap-1.5 text-[#6355E8] font-bold">
+                  <div className="flex items-center gap-1.5 text-[#5146D6] font-bold">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Processed in Your Browser</span>
                   </div>

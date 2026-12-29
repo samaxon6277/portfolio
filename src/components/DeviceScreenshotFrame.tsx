@@ -19,7 +19,7 @@ const THEME_STYLES: Record<
 > = {
   indigo: {
     bg: 'linear-gradient(145deg, #EEF2FF 0%, #E0E7FF 48%, #F8FAFC 100%)',
-    orb: 'radial-gradient(circle, rgba(99,85,232,0.28) 0%, rgba(99,85,232,0) 70%)',
+    orb: 'radial-gradient(circle, rgba(81,70,214,0.28) 0%, rgba(81,70,214,0) 70%)',
     accent: '#4F46E5',
     accentSoft: '#E0E7FF',
     bar: '#6366F1',

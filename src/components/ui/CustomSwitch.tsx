@@ -55,7 +55,7 @@ export default function CustomSwitch({
         <div
           className={`w-11 h-6 rounded-full transition-all duration-200 ease-in-out border ${
             checked
-              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#6355E8]/40 shadow-[0_4px_12px_-2px_rgba(99,85,232,0.35)]'
+              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#5146D6]/40 shadow-[0_4px_12px_-2px_rgba(81,70,214,0.35)]'
               : 'bg-[#E9ECF1] border-slate-900/[0.06] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.08)]'
           }`}
         >

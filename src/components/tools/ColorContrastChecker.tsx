@@ -204,7 +204,7 @@ export default function ColorContrastChecker() {
         <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#6355E8]" />
+              <Sliders className="w-4 h-4 text-[#5146D6]" />
               Color Pair Configuration
             </h3>
             <button
@@ -257,7 +257,7 @@ export default function ColorContrastChecker() {
           {/* Contrast Score Big Badge */}
           <div className="p-6 rounded-2xl bg-[#F6F7FA] text-[#171A24] text-center space-y-2 border border-slate-900/[0.08] shadow-inner">
             <span className="text-[10px] font-mono uppercase text-[#5B6475] font-bold">Contrast Ratio</span>
-            <div className={`font-display font-black text-4xl sm:text-5xl ${hasInvalidColor ? 'text-[#8C95A6]' : 'text-[#6355E8]'}`}>
+            <div className={`font-display font-black text-4xl sm:text-5xl ${hasInvalidColor ? 'text-[#8C95A6]' : 'text-[#5146D6]'}`}>
               {ratio === null ? '—' : `${ratio}:1`}
             </div>
             <p className="text-xs font-sans text-[#5B6475]">
@@ -299,7 +299,7 @@ export default function ColorContrastChecker() {
           {/* WCAG Compliance Matrix */}
           <div className="soft-card-elevated p-6 space-y-4">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
-              <ShieldCheck className="w-4 h-4 text-[#6355E8]" />
+              <ShieldCheck className="w-4 h-4 text-[#5146D6]" />
               WCAG 2.1 Criteria Check
             </span>
 
@@ -346,7 +346,7 @@ export default function ColorContrastChecker() {
           {/* Live Component Preview */}
           <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2 border-b border-slate-900/[0.06] pb-3">
-              <Eye className="w-4 h-4 text-[#6355E8]" />
+              <Eye className="w-4 h-4 text-[#5146D6]" />
               Live Component Preview
             </span>
 
@@ -388,7 +388,7 @@ export default function ColorContrastChecker() {
           <div className="soft-card-elevated p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.06] pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-                <Palette className="w-4 h-4 text-[#6355E8]" />
+                <Palette className="w-4 h-4 text-[#5146D6]" />
                 Harmony Swatches (check contrast before using)
               </span>
               <span className="text-[11px] font-sans text-[#5B6475]">Normal text needs ≥ 4.5:1</span>
@@ -420,7 +420,7 @@ export default function ColorContrastChecker() {
                         <button
                           type="button"
                           onClick={() => setFgColor(h.hex)}
-                          className="text-[10px] font-mono text-[#6355E8] hover:underline font-bold cursor-pointer"
+                          className="text-[10px] font-mono text-[#5146D6] hover:underline font-bold cursor-pointer"
                         >
                           Use color
                         </button>

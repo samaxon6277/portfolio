@@ -65,7 +65,7 @@ export default function Guides() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`px-4 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-all cursor-pointer border ${
+                className={`px-4 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer border ${
                   isActive
                     ? 'bg-white text-[#0B1736] border-white shadow-[0_8px_20px_-6px_rgba(3,9,24,0.4)]'
                     : 'bg-white/[0.08] border-white/[0.16] text-[#D6E3FF] hover:bg-white/[0.15] hover:text-white'
@@ -185,7 +185,7 @@ export default function Guides() {
                     key={row.who}
                     className={`rounded-2xl p-4 space-y-2.5 border ${
                       row.highlight
-                        ? 'bg-[#F6F7FA] border-[#6355E8]/35 shadow-[var(--elev-card)]'
+                        ? 'bg-[#F6F7FA] border-[#5146D6]/35 shadow-[var(--elev-card)]'
                         : 'bg-[#F6F7FA] border-slate-900/[0.06]'
                     }`}
                   >
@@ -197,7 +197,7 @@ export default function Guides() {
                         </span>
                       )}
                     </div>
-                    <div className="font-mono font-bold text-[14px] text-[#6355E8]">{row.cost}</div>
+                    <div className="font-mono font-bold text-[14px] text-[#5146D6]">{row.cost}</div>
                     <div className="text-xs text-[#5B6475] space-y-1 pt-1 border-t border-slate-900/[0.06]">
                       <div>
                         <strong className="text-[#171A24]">Best For:</strong> {row.bestFor}
@@ -239,7 +239,7 @@ export default function Guides() {
                     </tr>
                     <tr>
                       <td className="py-4 font-bold text-matte-black">Founder-Led Studio (SamaXon)</td>
-                      <td className="py-4 font-mono font-bold text-[#6355E8]">₹15k · ₹35k · ₹80k+ tiers</td>
+                      <td className="py-4 font-mono font-bold text-[#5146D6]">₹15k · ₹35k · ₹80k+ tiers</td>
                       <td className="py-4 text-[#52493E]">Growing businesses wanting fast custom code and a 48h preview</td>
                       <td className="py-4 text-[#2E8B57] font-bold">Custom coded with full repository handover</td>
                     </tr>
@@ -339,7 +339,7 @@ export default function Guides() {
             {/* Hidden Costs Warning */}
             <div className="bento-surface p-7 sm:p-10 space-y-6">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="w-6 h-6 text-[#6355E8] shrink-0" />
+                <AlertTriangle className="w-6 h-6 text-[#5146D6] shrink-0" />
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-[#171A24]">
                   Hidden Website Costs Nobody Warns You About
                 </h3>
@@ -415,7 +415,7 @@ export default function Guides() {
                     <div className="grid grid-cols-3 gap-2 text-xs pt-1 border-t border-slate-900/[0.06]">
                       <div>
                         <span className="text-[10.5px] uppercase text-[#8E98A8] block">India</span>
-                        <span className="font-mono font-bold text-[#6355E8]">{row.india}</span>
+                        <span className="font-mono font-bold text-[#5146D6]">{row.india}</span>
                       </div>
                       <div>
                         <span className="text-[10.5px] uppercase text-[#8E98A8] block">USA</span>
@@ -499,20 +499,20 @@ export default function Guides() {
                 Short Answer Summary
               </span>
               <p className="text-sm sm:text-base text-[#171A24] leading-relaxed">
-                Twelve essential matters: <span className="text-[#6355E8] font-bold">IP assignment</span>, domain and hosting ownership, a specific deliverables list, milestone-based payments, pre-agreed change rates, counted revision rounds, timeline with delay handling, a bug-fix warranty window, maintenance pricing, third-party licensing, a written handover runbook, and exit rights.
+                Twelve essential matters: <span className="text-[#5146D6] font-bold">IP assignment</span>, domain and hosting ownership, a specific deliverables list, milestone-based payments, pre-agreed change rates, counted revision rounds, timeline with delay handling, a bug-fix warranty window, maintenance pricing, third-party licensing, a written handover runbook, and exit rights.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5 border-t border-slate-900/[0.06] text-center">
                 <div className="soft-card p-4">
-                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">12</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-[#5146D6]">12</div>
                   <div className="text-xs text-[#5B6475]">Clauses to verify</div>
                 </div>
                 <div className="soft-card p-4">
-                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">10%</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-[#5146D6]">10%</div>
                   <div className="text-xs text-[#5B6475]">Retain until handover</div>
                 </div>
                 <div className="soft-card p-4">
-                  <div className="text-2xl sm:text-3xl font-bold text-[#6355E8]">30–90d</div>
+                  <div className="text-2xl sm:text-3xl font-bold text-[#5146D6]">30–90d</div>
                   <div className="text-xs text-[#5B6475]">Bug-fix window</div>
                 </div>
                 <div className="soft-card p-4">
@@ -883,7 +883,7 @@ export default function Guides() {
                     <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-900/[0.06]">
                       <div>
                         <span className="text-[10.5px] uppercase text-[#8E98A8] block">React Native</span>
-                        <span className="font-semibold text-[#6355E8]">{item.rn}</span>
+                        <span className="font-semibold text-[#5146D6]">{item.rn}</span>
                       </div>
                       <div>
                         <span className="text-[10.5px] uppercase text-[#8E98A8] block">Flutter</span>

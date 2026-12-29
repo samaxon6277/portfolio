@@ -268,9 +268,9 @@ export default function WebsiteAccessibilityAuditor() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="accessibility-auditor-tool">
       {/* Header Banner */}
       <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>WCAG 2.1 / 2.2 AA Compliance Engine</span>
           </div>
@@ -284,7 +284,7 @@ export default function WebsiteAccessibilityAuditor() {
 
           <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#5A6275]">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#5146D6]" />
               Safe sandboxed parsing: zero script execution
             </span>
             <span className="flex items-center gap-1.5 text-[#5A6275]">

@@ -28,7 +28,7 @@ export default function CustomExportControls({
   compact = false
 }: CustomExportControlsProps) {
   const pillBtnClass =
-    'px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#6355E8]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 cursor-pointer flex items-center gap-1.5';
+    'px-4 py-2 rounded-full text-xs font-semibold bg-white hover:bg-[#FAFBFD] text-[#171A24] border border-slate-900/[0.08] hover:border-[#5146D6]/30 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 cursor-pointer flex items-center gap-1.5';
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
@@ -47,7 +47,7 @@ export default function CustomExportControls({
           className={pillBtnClass}
           title="Download Markdown (.md)"
         >
-          <FileText className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+          <FileText className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
           <span>Markdown</span>
         </button>
       )}
@@ -59,7 +59,7 @@ export default function CustomExportControls({
           className={pillBtnClass}
           title="Download Structured JSON (.json)"
         >
-          <Code2 className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+          <Code2 className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
           <span>JSON</span>
         </button>
       )}
@@ -71,7 +71,7 @@ export default function CustomExportControls({
           className={pillBtnClass}
           title="Download Plain Text (.txt)"
         >
-          <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+          <Download className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
           <span>TXT</span>
         </button>
       )}
@@ -83,7 +83,7 @@ export default function CustomExportControls({
           className={pillBtnClass}
           title="Download Spreadsheet (.csv)"
         >
-          <Table className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+          <Table className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
           <span>CSV</span>
         </button>
       )}
@@ -95,7 +95,7 @@ export default function CustomExportControls({
           className={pillBtnClass}
           title="Print Friendly View"
         >
-          <Printer className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+          <Printer className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
           <span>Print</span>
         </button>
       )}

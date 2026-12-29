@@ -353,7 +353,7 @@ export default function InvoiceGenerator() {
         <div className="print:hidden lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Invoice Editor</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">Invoice Editor</span>
               <h3 className="font-display text-lg font-bold text-[#141720]">Invoice Details</h3>
             </div>
             <div className="flex items-center gap-1.5">
@@ -414,7 +414,7 @@ export default function InvoiceGenerator() {
 
           <div className="space-y-4 pt-2 border-t border-slate-200/70">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720] flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-[#6355E8]" />
+              <Building2 className="w-4 h-4 text-[#5146D6]" />
               <span>Seller / Your Business</span>
             </h4>
             <div className="space-y-2.5">
@@ -427,7 +427,7 @@ export default function InvoiceGenerator() {
 
           <div className="space-y-4 pt-2 border-t border-slate-200/70">
             <h4 className="text-xs font-bold uppercase tracking-wider text-[#141720] flex items-center gap-1.5">
-              <User className="w-4 h-4 text-[#6355E8]" />
+              <User className="w-4 h-4 text-[#5146D6]" />
               <span>Client / Bill To</span>
             </h4>
             <div className="space-y-2.5">
@@ -466,7 +466,7 @@ export default function InvoiceGenerator() {
                 return (
                   <div key={item.id} className="p-3 bg-[#F6F7FA] border border-slate-200/80 rounded-xl space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-[10px] text-[#6355E8]">#{idx + 1}</span>
+                      <span className="font-mono font-bold text-[10px] text-[#5146D6]">#{idx + 1}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveItem(item.id)}
@@ -630,7 +630,7 @@ export default function InvoiceGenerator() {
                     <img src={logoUrl} alt="Logo" className="h-10 object-contain mb-2" />
                   ) : (
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#6355E8] flex items-center justify-center text-white font-black text-xs font-display">
+                      <div className="w-7 h-7 rounded-lg bg-[#5146D6] flex items-center justify-center text-white font-black text-xs font-display">
                         {(fromName || 'B').charAt(0).toUpperCase()}
                       </div>
                       <span className="font-display font-black text-lg tracking-tight text-[#141720]">
@@ -640,14 +640,14 @@ export default function InvoiceGenerator() {
                   )}
                   {fromAddress && <p className="text-xs text-[#5C6475] leading-relaxed">{fromAddress}</p>}
                   {fromEmail && <p className="text-xs text-[#5C6475]">{fromEmail}</p>}
-                  {fromTaxId && <p className="text-[10.5px] font-mono text-[#6355E8] font-bold">{fromTaxId}</p>}
+                  {fromTaxId && <p className="text-[10.5px] font-mono text-[#5146D6] font-bold">{fromTaxId}</p>}
                 </div>
 
                 <div className="text-left sm:text-right space-y-1">
                   <span className="text-2xl sm:text-3xl font-display font-black uppercase tracking-widest text-[#141720] block">
                     INVOICE
                   </span>
-                  <p className="text-xs font-mono font-bold text-[#6355E8]">
+                  <p className="text-xs font-mono font-bold text-[#5146D6]">
                     Invoice #: {invoiceNumber || '—'}
                   </p>
                   <div className="pt-2 text-xs text-[#5C6475] space-y-0.5">
@@ -659,7 +659,7 @@ export default function InvoiceGenerator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold block">
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold block">
                     Billed To
                   </span>
                   <h4 className="font-display text-base font-bold text-[#141720]">
@@ -667,7 +667,7 @@ export default function InvoiceGenerator() {
                   </h4>
                   {toAddress && <p className="text-xs text-[#5C6475] leading-relaxed">{toAddress}</p>}
                   {toEmail && <p className="text-xs text-[#5C6475]">{toEmail}</p>}
-                  {toTaxId && <p className="text-[10.5px] font-mono text-[#6355E8]">{toTaxId}</p>}
+                  {toTaxId && <p className="text-[10.5px] font-mono text-[#5146D6]">{toTaxId}</p>}
                 </div>
               </div>
 
@@ -747,7 +747,7 @@ export default function InvoiceGenerator() {
 
                   <div className="flex justify-between border-t-2 border-[#141720] pt-2 text-sm font-bold text-[#141720]">
                     <span className="font-display">Total Balance Due:</span>
-                    <span className="font-mono text-base font-black text-[#6355E8]">
+                    <span className="font-mono text-base font-black text-[#5146D6]">
                       {formatAmount(calculations.grandTotal)}
                     </span>
                   </div>

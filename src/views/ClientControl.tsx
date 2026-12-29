@@ -161,7 +161,7 @@ export default function ClientControl() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                    className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                       active
                         ? 'soft-inset-active text-[#171A24]'
                         : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
@@ -189,7 +189,7 @@ export default function ClientControl() {
                         Sprint Timeline &amp; Staging Approvals
                       </h2>
                     </div>
-                    <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#6355E8]">
+                    <span className="soft-pill-inset px-3.5 py-1.5 text-[12px] font-semibold text-[#5146D6]">
                       48h Demo First
                     </span>
                   </div>
@@ -240,15 +240,15 @@ export default function ClientControl() {
                         <div
                           key={lead.id}
                           onClick={() => setSelectedLeadId(lead.id)}
-                          className={`p-4 rounded-[16px] border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          className={`p-4 rounded-[16px] border transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                             active
-                              ? 'bg-[#F6F7FA] border-[#6355E8]/40 shadow-xs'
+                              ? 'bg-[#F6F7FA] border-[#5146D6]/40 shadow-xs'
                               : 'bg-white border-slate-900/[0.06] hover:bg-[#FAFBFD]'
                           }`}
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-semibold text-[#6355E8]">
+                              <span className="font-mono text-xs font-semibold text-[#5146D6]">
                                 {lead.id}
                               </span>
                               <span className="text-[14.5px] font-bold text-[#171A24]">
@@ -318,7 +318,7 @@ export default function ClientControl() {
                         <button
                           type="button"
                           onClick={ctrl.toggle}
-                          className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all cursor-pointer shrink-0 ${
+                          className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer shrink-0 ${
                             ctrl.checked
                               ? 'soft-pill-mint text-white'
                               : 'soft-inset text-[#5B6475]'

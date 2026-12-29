@@ -152,7 +152,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-slate-900/[0.06]">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#E9ECF1] rounded-full text-xs font-mono font-medium text-[#5A6475] shadow-[inset_1px_1px_2px_rgba(15,23,42,0.06),inset_-1px_-1px_2px_rgba(255,255,255,0.8)]">
-              <span className="w-2 h-2 rounded-full bg-[#6355E8]" />
+              <span className="w-2 h-2 rounded-full bg-[#5146D6]" />
               <span>8-Pillar Category Breakdown</span>
               <span>·</span>
               <span>{new Date(report.analyzedAt).toLocaleTimeString()}</span>
@@ -160,7 +160,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
 
             <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#1A202C] tracking-tight">
               Technical &amp; Growth Breakdown for{' '}
-              <span className="text-[#6355E8]">{report.hostname}</span>
+              <span className="text-[#5146D6]">{report.hostname}</span>
             </h2>
 
             <p className="text-xs sm:text-sm text-[#5A6475] leading-relaxed">
@@ -209,7 +209,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 onClick={() => exportAuditAsJson(report)}
                 className="soft-pill-secondary px-3.5 py-2 rounded-xl text-xs font-medium text-[#1A202C] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Download className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>Export JSON</span>
               </button>
 
@@ -218,7 +218,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
                 onClick={() => setShowScoringMath((prev) => !prev)}
                 className="soft-pill-secondary px-3.5 py-2 rounded-xl text-xs font-medium text-[#1A202C] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Calculator className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Calculator className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>{showScoringMath ? 'Hide' : 'View'} Scoring Weights</span>
                 {showScoringMath ? (
                   <ChevronUp className="w-3.5 h-3.5" />
@@ -242,7 +242,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
             >
               <div className="p-5 soft-inset-well rounded-2xl space-y-4 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-[#1A202C]">
-                  <Calculator className="w-4 h-4 text-[#6355E8]" />
+                  <Calculator className="w-4 h-4 text-[#5146D6]" />
                   <span>Weighted Category Index Formula</span>
                 </div>
                 <p className="text-[#5A6475]">
@@ -313,10 +313,10 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-[#E9ECF1] flex items-center justify-center text-[#6355E8] group-hover:bg-[#6355E8] group-hover:text-white transition-colors shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#E9ECF1] flex items-center justify-center text-[#5146D6] group-hover:bg-[#5146D6] group-hover:text-white transition-colors shrink-0">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="text-xs font-display font-bold text-[#1A202C] group-hover:text-[#6355E8] transition-colors truncate">
+                    <span className="text-xs font-display font-bold text-[#1A202C] group-hover:text-[#5146D6] transition-colors truncate">
                       {cat.title}
                     </span>
                   </div>
@@ -353,7 +353,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       {/* Capabilities & Measurement Transparency Notice (Toned-down Check Icons instead of repeated ACTIVE pills) */}
       {report.capabilitiesDoc && Array.isArray(report.capabilitiesDoc) && (
         <div className="soft-bento-card p-6 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#6355E8]">
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#5146D6]">
             <Info className="w-4 h-4" />
             <span>Active Diagnostic Modules &amp; Verification Telemetry</span>
           </div>
@@ -381,7 +381,7 @@ export const AuditOverviewTab: React.FC<AuditOverviewTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6355E8]/10 text-[#6355E8] text-xs font-semibold">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5146D6]/10 text-[#5146D6] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Fix This With SamaXon Engineering</span>
             </div>

@@ -348,7 +348,7 @@ export default function Careers() {
                     key={dept.value}
                     type="button"
                     onClick={() => setActiveDept(dept.value)}
-                    className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer ${
+                    className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                       active
                         ? 'soft-inset-active text-[#171A24]'
                         : 'soft-pill text-[#5B6475] hover:text-[#171A24]'
@@ -385,7 +385,7 @@ export default function Careers() {
                   <div
                     key={job.id}
                     className={`soft-card soft-card-hover p-6 sm:p-7 flex flex-col justify-between space-y-6 ${
-                      isSelected ? 'ring-2 ring-[#6355E8]/35' : ''
+                      isSelected ? 'ring-2 ring-[#5146D6]/35' : ''
                     }`}
                   >
                     <div className="space-y-4">
@@ -440,7 +440,7 @@ export default function Careers() {
                               className="flex items-start gap-2 text-[13px] text-[#171A24]"
                             >
                               <CheckCircle2
-                                className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5"
+                                className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5"
                                 strokeWidth={1.9}
                               />
                               <span>{req}</span>

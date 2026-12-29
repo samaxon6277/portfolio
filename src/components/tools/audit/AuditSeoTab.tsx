@@ -61,7 +61,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Search className="w-4 h-4" />
               <span>Technical SEO, AEO, GEO &amp; Social Graph</span>
             </div>
@@ -120,7 +120,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
             <div className="soft-bento-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#6355E8]">
+                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#5146D6]">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
@@ -200,7 +200,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
                   <span className="text-[10px] font-mono uppercase text-[#7C8798] block">AEO Priorities:</span>
                   {aeo.recommendations.slice(0, 2).map((rec, idx) => (
                     <div key={idx} className="text-xs text-[#1A202C] flex items-start gap-2 soft-card-elevated p-2.5 rounded-xl">
-                      <HelpCircle className="w-3.5 h-3.5 text-[#6355E8] shrink-0 mt-0.5" />
+                      <HelpCircle className="w-3.5 h-3.5 text-[#5146D6] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </div>
                   ))}
@@ -213,7 +213,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
             <div className="soft-bento-card p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#6355E8]">
+                  <div className="p-2.5 bg-[#E9ECF1] rounded-xl text-[#5146D6]">
                     <Bot className="w-4 h-4" />
                   </div>
                   <div>
@@ -294,7 +294,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
                   <span className="text-[10px] font-mono uppercase text-[#7C8798] block">GEO Priorities:</span>
                   {geo.recommendations.slice(0, 2).map((rec, idx) => (
                     <div key={idx} className="text-xs text-[#1A202C] flex items-start gap-2 soft-card-elevated p-2.5 rounded-xl">
-                      <Brain className="w-3.5 h-3.5 text-[#6355E8] shrink-0 mt-0.5" />
+                      <Brain className="w-3.5 h-3.5 text-[#5146D6] shrink-0 mt-0.5" />
                       <span>{rec}</span>
                     </div>
                   ))}
@@ -349,7 +349,7 @@ export const AuditSeoTab: React.FC<AuditSeoTabProps> = ({
         <div className="soft-bento-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
             <h4 className="font-display font-bold text-sm text-[#1A202C] flex items-center gap-1.5">
-              <Share2 className="w-4 h-4 text-[#6355E8]" />
+              <Share2 className="w-4 h-4 text-[#5146D6]" />
               Social Card Preview (og:image &amp; Twitter)
             </h4>
             <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${

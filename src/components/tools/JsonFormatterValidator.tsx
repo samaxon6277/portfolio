@@ -363,7 +363,7 @@ export default function JsonFormatterValidator() {
       {/* Compact context bar (no duplicate H2 repeating the page hero H1) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F6F7FA] border border-slate-200/80">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-[11px] font-mono uppercase tracking-wider font-bold rounded-full">
+          <span className="px-3 py-1 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 text-[11px] font-mono uppercase tracking-wider font-bold rounded-full">
             Developer Utility
           </span>
           <span className="text-[11px] font-medium text-[#5C6475]">
@@ -394,7 +394,7 @@ export default function JsonFormatterValidator() {
               disabled={!inputJson.trim()}
               className="px-3.5 py-2 soft-pill-secondary disabled:opacity-40 text-xs font-mono font-semibold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <Minimize2 className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Minimize2 className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Minify</span>
             </button>
 
@@ -450,7 +450,7 @@ export default function JsonFormatterValidator() {
               onClick={handleLoadExample}
               className="px-3 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <FileJson className="w-3.5 h-3.5 text-[#6355E8]" />
+              <FileJson className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Load Example</span>
             </button>
 
@@ -526,10 +526,10 @@ export default function JsonFormatterValidator() {
         )}
 
         {/* Text Area Code Editor */}
-        <div className="relative rounded-2xl border border-[#D5DAE4] overflow-hidden bg-[#E9ECF1] focus-within:border-[#6355E8] transition-colors shadow-inner">
+        <div className="relative rounded-2xl border border-[#D5DAE4] overflow-hidden bg-[#E9ECF1] focus-within:border-[#5146D6] transition-colors shadow-inner">
           <div className="flex items-center justify-between px-4 py-2 bg-[#F6F7FA] text-[11px] font-mono text-[#5C6475] border-b border-[#E1E5EC]">
             <div className="flex items-center gap-2">
-              <Code2 className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Code2 className="w-3.5 h-3.5 text-[#5146D6]" />
               <span className="font-bold text-[#1A1D24]">JSON Input / Output Buffer</span>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
@@ -555,7 +555,7 @@ export default function JsonFormatterValidator() {
             spellCheck={false}
             rows={14}
             aria-label="JSON input editor"
-            className="w-full p-4 bg-transparent text-[#1A1D24] font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y selection:bg-[#6355E8]/20"
+            className="w-full p-4 bg-transparent text-[#1A1D24] font-mono text-xs sm:text-sm leading-relaxed focus:outline-none resize-y selection:bg-[#5146D6]/20"
           />
         </div>
 
@@ -568,7 +568,7 @@ export default function JsonFormatterValidator() {
               disabled={!inputJson.trim() || !stats.valid}
               className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              {copiedType === 'formatted' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#6355E8]" />}
+              {copiedType === 'formatted' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#5146D6]" />}
               <span>{copiedType === 'formatted' ? 'Copied Formatted!' : 'Copy Formatted'}</span>
             </button>
 
@@ -578,7 +578,7 @@ export default function JsonFormatterValidator() {
               disabled={!inputJson.trim() || !stats.valid}
               className="px-4 py-2.5 soft-pill-secondary disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer active:scale-95"
             >
-              {copiedType === 'minified' ? <Check className="w-4 h-4 text-emerald-600" /> : <Minimize2 className="w-4 h-4 text-[#6355E8]" />}
+              {copiedType === 'minified' ? <Check className="w-4 h-4 text-emerald-600" /> : <Minimize2 className="w-4 h-4 text-[#5146D6]" />}
               <span>{copiedType === 'minified' ? 'Copied Minified!' : 'Copy Minified'}</span>
             </button>
           </div>
@@ -623,7 +623,7 @@ export default function JsonFormatterValidator() {
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#5C6475] uppercase">Memory Footprint</span>
-          <p className="font-mono font-bold text-sm sm:text-base text-[#6355E8]">
+          <p className="font-mono font-bold text-sm sm:text-base text-[#5146D6]">
             {stats.sizeBytes > 0 ? `${stats.sizeBytes.toLocaleString()} bytes` : '0 bytes'}
           </p>
         </div>
@@ -633,7 +633,7 @@ export default function JsonFormatterValidator() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="soft-card-elevated p-6 space-y-4">
           <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-[#6355E8]" />
+            <HelpCircle className="w-4 h-4 text-[#5146D6]" />
             Common JSON Syntax Pitfalls
           </h3>
           <ul className="space-y-2.5 text-xs text-[#5C6475]">
@@ -658,7 +658,7 @@ export default function JsonFormatterValidator() {
 
         <div className="soft-card-elevated p-6 space-y-4">
           <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-[#6355E8]" />
+            <Code2 className="w-4 h-4 text-[#5146D6]" />
             Minify vs. Prettify
           </h3>
           <div className="space-y-3 text-xs text-[#5C6475] leading-relaxed">
@@ -702,13 +702,13 @@ export default function JsonFormatterValidator() {
 
       {/* Related Tools Recommendations */}
       <div className="soft-bento-card p-6 space-y-3">
-        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Developer Tools</span>
+        <span className="text-xs font-mono text-[#5146D6] font-bold uppercase tracking-wider">Related Developer Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
             to="/tools/website-launch-readiness"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Launch Readiness Checklist</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -719,7 +719,7 @@ export default function JsonFormatterValidator() {
             to="/tools/utm-campaign-url-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>UTM Campaign URL Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -730,7 +730,7 @@ export default function JsonFormatterValidator() {
             to="/tools/password-generator"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Password Generator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>

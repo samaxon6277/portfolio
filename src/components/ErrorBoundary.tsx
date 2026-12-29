@@ -46,17 +46,17 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FFFDF8] flex items-center justify-center p-6 text-center text-[#111111]" id="app-error-boundary-boundary">
-          <div className="max-w-md w-full bg-white border border-[#D6B46A]/30 rounded-3xl p-8 shadow-2xl space-y-6 text-left">
+        <div className="min-h-screen bg-white flex items-center justify-center p-6 text-center text-[#171A24]" id="app-error-boundary-boundary">
+          <div className="max-w-md w-full bg-white border border-[#5146D6]/30 rounded-3xl p-8 shadow-2xl space-y-6 text-left">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 shrink-0">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#BFA15A] font-bold block">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold block">
                   Studio System Notice
                 </span>
-                <h2 className="font-display text-lg font-black text-[#111111] uppercase tracking-tight">
+                <h2 className="font-display text-lg font-black text-[#171A24] uppercase tracking-tight">
                   {this.props.fallbackTitle || 'Runtime Handled Gracefully'}
                 </h2>
               </div>
@@ -76,14 +76,14 @@ export default class ErrorBoundary extends React.Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="flex-1 py-3 bg-[#111111] text-[#D6B46A] hover:text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                className="flex-1 py-3 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white hover:brightness-110 text-xs font-bold uppercase tracking-wider rounded-xl transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
                 <RefreshCw className="w-4 h-4" />
                 Reload Interface
               </button>
               <a
                 href="/"
-                className="py-3 px-4 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="py-3 px-4 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Home className="w-4 h-4" />
                 Home

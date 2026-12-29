@@ -297,7 +297,7 @@ export default function ConversionOptimiser() {
               aria-label="SamaXon Ready-Answer Chat"
             >
               {/* Deep-Blue Premium Header */}
-              <div className="bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0">
+              <div className="bg-[linear-gradient(135deg,#6C60EB_0%,#5146D6_100%)] text-white px-4 py-3.5 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-white/[0.12] border border-white/[0.18] flex items-center justify-center shrink-0">
                     <Sparkles className="w-4 h-4 text-[#9EC1FF]" />
@@ -331,7 +331,7 @@ export default function ConversionOptimiser() {
                     <div
                       className={`max-w-[88%] rounded-[18px] px-3.5 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-line ${
                         msg.sender === 'user'
-                          ? 'bg-[linear-gradient(135deg,#0A1F4D_0%,#133275_100%)] text-white rounded-br-md'
+                          ? 'bg-[linear-gradient(135deg,#6C60EB_0%,#5146D6_100%)] text-white rounded-br-md'
                           : 'bg-white text-[#171A24] border border-slate-900/[0.06] shadow-xs rounded-bl-md'
                       }`}
                     >
@@ -342,7 +342,7 @@ export default function ConversionOptimiser() {
                       <button
                         type="button"
                         onClick={() => handleRouteClick(msg.ctaPath!)}
-                        className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A1F4D] hover:bg-[#133275] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                        className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white text-[11px] font-semibold cursor-pointer transition-colors"
                       >
                         <span>{msg.ctaLabel}</span>
                         <ArrowRight className="w-3 h-3" />
@@ -362,7 +362,7 @@ export default function ConversionOptimiser() {
                         </a>
                         <a
                           href={phoneHref}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-900/[0.10] text-[#0A1F4D] text-[11px] font-semibold transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-900/[0.10] text-[#5146D6] text-[11px] font-semibold transition-colors"
                         >
                           <Phone className="w-3 h-3" />
                           <span>Call</span>
@@ -370,7 +370,7 @@ export default function ConversionOptimiser() {
                         <button
                           type="button"
                           onClick={() => handleRouteClick('/contact')}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0A1F4D] hover:bg-[#133275] text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white text-[11px] font-semibold cursor-pointer transition-colors"
                         >
                           <span>Request 48h Demo</span>
                         </button>
@@ -389,7 +389,7 @@ export default function ConversionOptimiser() {
                       key={chip.id}
                       type="button"
                       onClick={() => sendQuery(chip.quickChipLabel || chip.question)}
-                      className="px-3 py-1.5 rounded-full bg-[#EEF2FA] hover:bg-[#DCE5F7] text-[#0A1F4D] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-full bg-[#EEF2FA] hover:bg-[#DCE5F7] text-[#5146D6] text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                     >
                       {chip.quickChipLabel || chip.question}
                     </button>
@@ -408,12 +408,12 @@ export default function ConversionOptimiser() {
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Ask in English, Hinglish or हिंदी..."
                   aria-label="Type your question"
-                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#F1F4F9] focus:bg-white border border-slate-900/[0.07] focus:border-[#0A1F4D] text-[12.5px] text-[#171A24] placeholder:text-[#7A8499] outline-none"
+                  className="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-[#F1F4F9] focus:bg-white border border-slate-900/[0.07] focus:border-[#5146D6] text-[12.5px] text-[#171A24] placeholder:text-[#7A8499] outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Send message"
-                  className="w-10 h-10 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition-all"
+                  className="w-10 h-10 rounded-full bg-[linear-gradient(135deg,#6C60EB_0%,#5146D6_100%)] text-white flex items-center justify-center shrink-0 cursor-pointer hover:brightness-110 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter]"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -428,7 +428,7 @@ export default function ConversionOptimiser() {
           onClick={() => setIsOpen((prev) => !prev)}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.95 }}
-          className="relative h-10 w-10 sm:h-11 sm:w-auto px-0 sm:px-4 rounded-full bg-[linear-gradient(135deg,#050E24_0%,#0A1F4D_100%)] text-white flex items-center justify-center gap-0 sm:gap-2 shadow-[0_12px_26px_-8px_rgba(5,14,36,0.42)] border border-white/[0.16] cursor-pointer focus-visible:outline-none"
+          className="relative h-10 w-10 sm:h-11 sm:w-auto px-0 sm:px-4 rounded-full bg-[linear-gradient(135deg,#6C60EB_0%,#5146D6_100%)] text-white flex items-center justify-center gap-0 sm:gap-2 shadow-[0_12px_26px_-8px_rgba(81,70,214,0.42)] border border-white/[0.16] cursor-pointer focus-visible:outline-none"
           aria-label={isOpen ? 'Close SamaXon chat' : 'Open SamaXon quick answers chat'}
           aria-expanded={isOpen}
           tabIndex={isHidden ? -1 : 0}

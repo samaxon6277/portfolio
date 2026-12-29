@@ -38,7 +38,7 @@ export default function CustomTabs<T extends string = string>({
           {/* Locked bottom horizontal sliding underline indicator */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-[#6355E8] z-0 will-change-[transform,width]"
+            className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-[#5146D6] z-0 will-change-[transform,width]"
             style={{
               width: `${pill.width}px`,
               opacity: pill.visible ? 1 : 0,
@@ -74,7 +74,7 @@ export default function CustomTabs<T extends string = string>({
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold tabular-nums ${
                       isActive
-                        ? 'bg-[#6355E8]/12 text-[#6355E8]'
+                        ? 'bg-[#5146D6]/12 text-[#5146D6]'
                         : 'bg-[#E9ECF1] text-[#5B6475]'
                     }`}
                   >
@@ -122,7 +122,7 @@ export default function CustomTabs<T extends string = string>({
             }`}
           >
             {tab.icon && (
-              <span className={`w-3.5 h-3.5 ${isActive ? 'text-[#6355E8]' : 'text-[#5B6475]'}`}>
+              <span className={`w-3.5 h-3.5 ${isActive ? 'text-[#5146D6]' : 'text-[#5B6475]'}`}>
                 {tab.icon}
               </span>
             )}
@@ -131,7 +131,7 @@ export default function CustomTabs<T extends string = string>({
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold tabular-nums ${
                   isActive
-                    ? 'bg-[#6355E8]/12 text-[#6355E8]'
+                    ? 'bg-[#5146D6]/12 text-[#5146D6]'
                     : 'bg-white/75 text-[#5B6475]'
                 }`}
               >

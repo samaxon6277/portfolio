@@ -342,7 +342,7 @@ export default function FaviconGenerator() {
         <div className="lg:col-span-5 soft-card-elevated p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#6355E8]" />
+              <Sliders className="w-4 h-4 text-[#5146D6]" />
               Icon Source & Settings
             </h3>
             <div className="flex items-center gap-2">
@@ -424,8 +424,8 @@ export default function FaviconGenerator() {
                     onClick={() => setFitMode(mode)}
                     className={`py-2 rounded-xl text-xs font-mono font-bold capitalize transition-all cursor-pointer border ${
                       fitMode === mode
-                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
-                        : 'bg-[#F6F7FA] hover:border-[#6355E8]/40 text-[#5B6475] border-[#E3E7EE]'
+                        ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs'
+                        : 'bg-[#F6F7FA] hover:border-[#5146D6]/40 text-[#5B6475] border-[#E3E7EE]'
                     }`}
                   >
                     {mode}
@@ -455,7 +455,7 @@ export default function FaviconGenerator() {
           <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3E7EE] pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <Eye className="w-4 h-4 text-[#5146D6]" />
                 Icon Previews
               </span>
               <DownloadButton
@@ -528,7 +528,7 @@ export default function FaviconGenerator() {
           {/* HTML & WebManifest Snippet */}
           <div className="soft-card-elevated p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6]">
                 HTML &lt;head&gt; Tags (with site.webmanifest)
               </span>
               <CopyButton textToCopy={htmlSnippet} label="Copy HTML" disabled={!hasGeneratedPack} />

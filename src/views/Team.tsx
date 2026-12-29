@@ -75,7 +75,7 @@ export default function Team() {
                 key={dept.value}
                 type="button"
                 onClick={() => setActiveFilter(dept.value)}
-                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-all cursor-pointer border ${
+                className={`px-4 py-2 rounded-full text-[12.5px] font-semibold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer border ${
                   active
                     ? 'bg-white text-[#0B1736] border-white shadow-[0_6px_16px_-4px_rgba(3,9,24,0.35)]'
                     : 'bg-white/[0.08] border-white/[0.16] text-[#D6E3FF] hover:bg-white/[0.15] hover:text-white'
@@ -122,7 +122,7 @@ export default function Team() {
                   <div className="soft-card p-5 space-y-3">
                     <div className="space-y-1">
                       <h2 className="text-lg font-bold text-[#171A24]">{member.name}</h2>
-                      <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#6355E8]">
+                      <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#5146D6]">
                         <Award className="w-3.5 h-3.5" />
                         <span>{member.position}</span>
                         <span className="text-[#8C96A8]">&middot;</span>
@@ -149,7 +149,7 @@ export default function Team() {
                     {member.socialLinks?.email && (
                       <a
                         href={`mailto:${member.socialLinks.email}`}
-                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#6355E8] inline-flex items-center justify-center"
+                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#5146D6] inline-flex items-center justify-center"
                         aria-label={`Email ${member.name}`}
                       >
                         <Mail className="w-4 h-4" />
@@ -164,7 +164,7 @@ export default function Team() {
                         }
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#6355E8] inline-flex items-center justify-center"
+                        className="soft-pill w-11 h-11 p-0 text-[#5B6475] hover:text-[#5146D6] inline-flex items-center justify-center"
                         aria-label={`${member.name} on LinkedIn`}
                       >
                         <Linkedin className="w-4 h-4" />

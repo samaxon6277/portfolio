@@ -322,7 +322,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
           className="px-4 sm:px-7 py-3.5 sm:py-5 bg-white border-b border-slate-900/[0.06] flex items-center justify-between gap-3 shrink-0"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#E9ECF1] flex items-center justify-center text-[#6355E8] shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#E9ECF1] flex items-center justify-center text-[#5146D6] shrink-0">
               <GitCompare className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -377,7 +377,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   : 'text-[#5B6475] hover:text-[#171A24]'
               }`}
             >
-              <Globe className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+              <Globe className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
               <span className="truncate">Site A vs Site B</span>
             </button>
 
@@ -392,7 +392,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   : 'text-[#5B6475] hover:text-[#171A24]'
               }`}
             >
-              <Clock className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+              <Clock className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
               <span className="truncate">History ({sameDomainHistory.length})</span>
             </button>
           </div>
@@ -416,7 +416,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                           type="button"
                           disabled={scanningSiteB}
                           onClick={() => handleScanSiteB(undefined, preset)}
-                          className="px-2.5 py-0.5 rounded-full bg-white text-[#1A202C] hover:text-[#6355E8] font-semibold border border-slate-900/[0.06] shadow-2xs transition-colors cursor-pointer"
+                          className="px-2.5 py-0.5 rounded-full bg-white text-[#1A202C] hover:text-[#5146D6] font-semibold border border-slate-900/[0.06] shadow-2xs transition-colors cursor-pointer"
                         >
                           {preset}
                         </button>
@@ -430,7 +430,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   className="flex flex-col sm:flex-row gap-2.5"
                 >
                   <div className="relative flex-grow">
-                    <Globe className="w-4 h-4 text-[#6355E8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Globe className="w-4 h-4 text-[#5146D6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={siteBUrl}
@@ -484,8 +484,8 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                           }}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-all cursor-pointer border ${
                             isSelected
-                              ? 'bg-[#6355E8] text-white border-transparent shadow-xs'
-                              : 'bg-white text-[#1A202C] border-slate-900/[0.06] hover:border-[#6355E8]/40'
+                              ? 'bg-[#5146D6] text-white border-transparent shadow-xs'
+                              : 'bg-white text-[#1A202C] border-slate-900/[0.06] hover:border-[#5146D6]/40'
                           }`}
                         >
                           <span className="truncate max-w-[125px]">{snap.hostname}</span>
@@ -516,9 +516,9 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   {/* Site A vs Site B Header Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* Site A Card */}
-                    <div className="soft-card-elevated p-4 rounded-2xl border border-[#6355E8]/20 relative overflow-hidden">
+                    <div className="soft-card-elevated p-4 rounded-2xl border border-[#5146D6]/20 relative overflow-hidden">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-[#6355E8]/10 text-[#6355E8]">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-[#5146D6]/10 text-[#5146D6]">
                           Site A (Current)
                         </span>
                         {isSameDomainTie ? (
@@ -542,7 +542,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                         <h4 className="font-display font-bold text-base sm:text-lg text-[#1A202C] truncate">
                           {currentReport.hostname}
                         </h4>
-                        <span className="font-display font-extrabold text-xl sm:text-2xl text-[#6355E8] tabular-nums shrink-0">
+                        <span className="font-display font-extrabold text-xl sm:text-2xl text-[#5146D6] tabular-nums shrink-0">
                           {scoreA}/100
                         </span>
                       </div>
@@ -664,7 +664,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   {/* High-Converting CTA Banner */}
                   <div className="p-4 sm:p-5 soft-inset-well rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#6355E8]">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#5146D6]">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>
                           {isSameDomainTie
@@ -700,7 +700,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                 </div>
               ) : (
                 <div className="p-6 sm:p-8 soft-inset-well rounded-2xl text-center space-y-2">
-                  <Globe className="w-8 h-8 text-[#6355E8] mx-auto opacity-80" />
+                  <Globe className="w-8 h-8 text-[#5146D6] mx-auto opacity-80" />
                   <h4 className="font-display font-bold text-sm text-[#1A202C]">
                     Enter any second website URL above to run a live side-by-side benchmark
                   </h4>
@@ -734,7 +734,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setMode('competitor')}
-                    className="text-[#6355E8] font-bold underline cursor-pointer"
+                    className="text-[#5146D6] font-bold underline cursor-pointer"
                   >
                     Site A vs Site B
                   </button>{' '}
@@ -752,7 +752,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                       <span className="font-mono font-bold text-xs sm:text-sm text-[#1A202C] block truncate">
                         {historicalComparison.previousDate}
                       </span>
-                      <span className="block text-xs font-mono text-[#6355E8] font-semibold mt-0.5">
+                      <span className="block text-xs font-mono text-[#5146D6] font-semibold mt-0.5">
                         Score: {previousReport.scores?.overall || 0}/100
                       </span>
                     </div>
@@ -763,7 +763,7 @@ export const AuditCompareModal: React.FC<AuditCompareModalProps> = ({
                       <span className="font-mono font-bold text-xs sm:text-sm text-[#1A202C] block truncate">
                         {historicalComparison.currentDate}
                       </span>
-                      <span className="block text-xs font-mono text-[#6355E8] font-semibold mt-0.5">
+                      <span className="block text-xs font-mono text-[#5146D6] font-semibold mt-0.5">
                         Score: {currentReport.scores?.overall || 0}/100
                       </span>
                     </div>

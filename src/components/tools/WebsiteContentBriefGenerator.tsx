@@ -245,10 +245,10 @@ export default function WebsiteContentBriefGenerator() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="content-brief-generator-tool">
       {/* Header Banner */}
       <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
               <FileEdit className="w-3.5 h-3.5" />
               <span>Editorial Strategy & SEO Briefing</span>
             </div>
@@ -428,7 +428,7 @@ export default function WebsiteContentBriefGenerator() {
               Content Brief & Editorial Specification
             </h3>
             <p className="text-xs text-[#5A6275]">
-              Targeting: <span className="font-mono font-bold text-[#6355E8]">{inputs.primaryKeyword}</span>
+              Targeting: <span className="font-mono font-bold text-[#5146D6]">{inputs.primaryKeyword}</span>
             </p>
           </div>
 
@@ -471,7 +471,7 @@ export default function WebsiteContentBriefGenerator() {
               </div>
               <div className="p-4 rounded-2xl soft-card-elevated">
                 <span className="text-[10px] uppercase font-bold text-[#8E96A8]">Slug Target</span>
-                <p className="text-xs font-mono text-[#6355E8] font-bold mt-1 truncate">/{generatedBrief.slug}</p>
+                <p className="text-xs font-mono text-[#5146D6] font-bold mt-1 truncate">/{generatedBrief.slug}</p>
               </div>
             </div>
 
@@ -505,7 +505,7 @@ export default function WebsiteContentBriefGenerator() {
                   key={idx}
                   className={`p-4 rounded-2xl border transition-all ${
                     item.level === 'H1'
-                      ? 'soft-card-elevated border-[#6355E8]/30 bg-[#6355E8]/[0.04]'
+                      ? 'soft-card-elevated border-[#5146D6]/30 bg-[#5146D6]/[0.04]'
                       : item.level === 'H2'
                       ? 'soft-card-elevated border-white/90 ml-0 sm:ml-4'
                       : 'soft-input border-black/[0.04] ml-0 sm:ml-8'
@@ -514,9 +514,9 @@ export default function WebsiteContentBriefGenerator() {
                   <div className="flex items-center gap-2">
                     <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                       item.level === 'H1'
-                        ? 'bg-[#6355E8] text-white'
+                        ? 'bg-[#5146D6] text-white'
                         : item.level === 'H2'
-                        ? 'bg-[#6355E8]/15 text-[#6355E8]'
+                        ? 'bg-[#5146D6]/15 text-[#5146D6]'
                         : 'bg-white text-[#5A6275]'
                     }`}>
                       {item.level}
@@ -566,7 +566,7 @@ export default function WebsiteContentBriefGenerator() {
                 <div className="space-y-2">
                   {generatedBrief.questionsToAnswer.map((q, idx) => (
                     <div key={idx} className="p-3 rounded-xl soft-card-elevated text-xs flex items-center gap-2.5">
-                      <span className="w-5 h-5 rounded-full bg-[#6355E8]/15 text-[#6355E8] text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#5146D6]/15 text-[#5146D6] text-[10px] font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <span className="text-[#151821] font-medium">{q}</span>

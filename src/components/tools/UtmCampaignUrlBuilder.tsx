@@ -465,7 +465,7 @@ export default function UtmCampaignUrlBuilder() {
       {/* Tool Intro Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
+          <span className="px-3 py-1 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             MARKETING &amp; ATTRIBUTION LABS
           </span>
           <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full border border-emerald-200">
@@ -483,7 +483,7 @@ export default function UtmCampaignUrlBuilder() {
       <div className="soft-bento-card p-5 sm:p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-mono font-bold text-[#1A1D24] uppercase flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#6355E8]" />
+            <Sparkles className="w-4 h-4 text-[#5146D6]" />
             One-Click Channel Presets
           </span>
           <span className="text-[11px] font-mono text-[#5C6475]">Auto-fills standard Source & Medium</span>
@@ -498,7 +498,7 @@ export default function UtmCampaignUrlBuilder() {
               className="px-3 py-1.5 soft-pill-secondary text-xs font-mono font-medium rounded-xl transition-all cursor-pointer active:scale-95 flex items-center gap-1.5"
             >
               <span>{preset.label}</span>
-              <span className="text-[10px] text-[#6355E8] font-mono">({preset.medium})</span>
+              <span className="text-[10px] text-[#5146D6] font-mono">({preset.medium})</span>
             </button>
           ))}
         </div>
@@ -509,7 +509,7 @@ export default function UtmCampaignUrlBuilder() {
         {/* Top Action & Options Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E1E5EC]">
           <div className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-[#6355E8]" />
+            <Link2 className="w-4 h-4 text-[#5146D6]" />
             <span className="text-xs font-mono font-bold text-[#1A1D24] uppercase">
               Campaign Parameters Input
             </span>
@@ -537,7 +537,7 @@ export default function UtmCampaignUrlBuilder() {
               onClick={handleLoadExample}
               className="px-3 py-1.5 soft-pill-secondary text-xs font-mono font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <Wand2 className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Wand2 className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Load Example</span>
             </button>
 
@@ -625,7 +625,7 @@ export default function UtmCampaignUrlBuilder() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Globe className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>Website URL</span>
                 <span className="px-1.5 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-mono rounded font-bold">Required</span>
               </label>
@@ -695,7 +695,7 @@ export default function UtmCampaignUrlBuilder() {
                     key={s}
                     type="button"
                     onClick={() => handleChange('source', s)}
-                    className="px-1.5 py-0.5 bg-[#E9ECF1] hover:bg-[#6355E8]/15 text-[#1A1D24] text-[10px] font-mono rounded cursor-pointer transition-colors"
+                    className="px-1.5 py-0.5 bg-[#E9ECF1] hover:bg-[#5146D6]/15 text-[#1A1D24] text-[10px] font-mono rounded cursor-pointer transition-colors"
                   >
                     {s}
                   </button>
@@ -738,7 +738,7 @@ export default function UtmCampaignUrlBuilder() {
                     key={m}
                     type="button"
                     onClick={() => handleChange('medium', m)}
-                    className="px-1.5 py-0.5 bg-[#E9ECF1] hover:bg-[#6355E8]/15 text-[#1A1D24] text-[10px] font-mono rounded cursor-pointer transition-colors"
+                    className="px-1.5 py-0.5 bg-[#E9ECF1] hover:bg-[#5146D6]/15 text-[#1A1D24] text-[10px] font-mono rounded cursor-pointer transition-colors"
                   >
                     {m}
                   </button>
@@ -796,7 +796,7 @@ export default function UtmCampaignUrlBuilder() {
           {/* Optional Parameters (3-col Grid: ID, Term, Content) */}
           <div className="pt-4 border-t border-[#E1E5EC] space-y-3">
             <div className="flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#6355E8]" />
+              <Sliders className="w-4 h-4 text-[#5146D6]" />
               <span className="text-xs font-mono font-bold text-[#1A1D24] uppercase">
                 Optional Parameters (GA4 & Paid Search)
               </span>
@@ -940,7 +940,7 @@ export default function UtmCampaignUrlBuilder() {
         <div className="space-y-3 pt-4 border-t border-[#E1E5EC]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono font-bold text-[#1A1D24] uppercase flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#5146D6]" />
               Generated Encoded Campaign URL
             </span>
 
@@ -956,7 +956,7 @@ export default function UtmCampaignUrlBuilder() {
               {/* Formatted Code Block with Syntax Differentiation */}
               <div className="font-mono text-xs sm:text-sm text-[#1A1D24] break-all leading-relaxed p-3 bg-[#E9ECF1] rounded-xl border border-[#D5DAE4] select-all shadow-inner">
                 <span className="text-[#5C6475]">{generatedResult.baseUrl}</span>
-                <span className="text-[#6355E8] font-bold">?{generatedResult.queryString}</span>
+                <span className="text-[#5146D6] font-bold">?{generatedResult.queryString}</span>
                 {generatedResult.hash && (
                   <span className="text-amber-600 font-bold">{generatedResult.hash}</span>
                 )}
@@ -981,7 +981,7 @@ export default function UtmCampaignUrlBuilder() {
                     className="px-3 py-1.5 soft-pill-secondary text-xs font-mono rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Test Link</span>
-                    <ExternalLink className="w-3 h-3 text-[#6355E8]" />
+                    <ExternalLink className="w-3 h-3 text-[#5146D6]" />
                   </a>
 
                   {/* Copy Query String Only */}
@@ -991,7 +991,7 @@ export default function UtmCampaignUrlBuilder() {
                     aria-label="Copy only the query parameters"
                     className="px-3 py-1.5 soft-pill-secondary text-xs font-mono rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    {copiedParams ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Layers className="w-3.5 h-3.5 text-[#6355E8]" />}
+                    {copiedParams ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Layers className="w-3.5 h-3.5 text-[#5146D6]" />}
                     <span>{copiedParams ? 'Copied Params!' : 'Params Only'}</span>
                   </button>
 
@@ -1004,7 +1004,7 @@ export default function UtmCampaignUrlBuilder() {
                     aria-label="Open in QR Code Generator"
                     className="px-3 py-1.5 soft-pill-secondary text-xs font-mono rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <QrCode className="w-3.5 h-3.5 text-[#6355E8]" />
+                    <QrCode className="w-3.5 h-3.5 text-[#5146D6]" />
                     <span>Create QR</span>
                   </button>
 
@@ -1015,7 +1015,7 @@ export default function UtmCampaignUrlBuilder() {
                     aria-label="Download URL Text Report"
                     className="p-2 soft-pill-secondary rounded-xl transition-colors cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#6355E8]" />
+                    <Download className="w-4 h-4 text-[#5146D6]" />
                   </button>
 
                   {/* Primary 1-Click Copy Full URL */}
@@ -1054,7 +1054,7 @@ export default function UtmCampaignUrlBuilder() {
         <div className="soft-card-elevated p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-mono font-bold text-[#1A1D24] uppercase flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#6355E8]" />
+              <Layers className="w-4 h-4 text-[#5146D6]" />
               Parameter Breakdown & GA4 Attribution Mapping
             </h3>
             <span className="text-[11px] font-mono text-[#5C6475]">Exact values used in URL</span>
@@ -1079,26 +1079,26 @@ export default function UtmCampaignUrlBuilder() {
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-[#1A1D24]">Source</td>
-                  <td className="py-2.5 text-[#6355E8]">utm_source</td>
+                  <td className="py-2.5 text-[#5146D6]">utm_source</td>
                   <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.source}</td>
                   <td className="py-2.5 text-[#5C6475]">Traffic origin (referrer/platform)</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-[#1A1D24]">Medium</td>
-                  <td className="py-2.5 text-[#6355E8]">utm_medium</td>
+                  <td className="py-2.5 text-[#5146D6]">utm_medium</td>
                   <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.medium}</td>
                   <td className="py-2.5 text-[#5C6475]">Marketing medium / channel grouping</td>
                 </tr>
                 <tr>
                   <td className="py-2.5 font-bold text-[#1A1D24]">Campaign</td>
-                  <td className="py-2.5 text-[#6355E8]">utm_campaign</td>
+                  <td className="py-2.5 text-[#5146D6]">utm_campaign</td>
                   <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.campaign}</td>
                   <td className="py-2.5 text-[#5C6475]">Promotion or product name</td>
                 </tr>
                 {generatedResult.cleanParams?.id && (
                   <tr>
                     <td className="py-2.5 font-bold text-[#1A1D24]">Campaign ID</td>
-                    <td className="py-2.5 text-[#6355E8]">utm_id</td>
+                    <td className="py-2.5 text-[#5146D6]">utm_id</td>
                     <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.id}</td>
                     <td className="py-2.5 text-[#5C6475]">Custom ad data mapping ID</td>
                   </tr>
@@ -1106,7 +1106,7 @@ export default function UtmCampaignUrlBuilder() {
                 {generatedResult.cleanParams?.term && (
                   <tr>
                     <td className="py-2.5 font-bold text-[#1A1D24]">Term</td>
-                    <td className="py-2.5 text-[#6355E8]">utm_term</td>
+                    <td className="py-2.5 text-[#5146D6]">utm_term</td>
                     <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.term}</td>
                     <td className="py-2.5 text-[#5C6475]">Paid search keyword targeting</td>
                   </tr>
@@ -1114,7 +1114,7 @@ export default function UtmCampaignUrlBuilder() {
                 {generatedResult.cleanParams?.content && (
                   <tr>
                     <td className="py-2.5 font-bold text-[#1A1D24]">Content</td>
-                    <td className="py-2.5 text-[#6355E8]">utm_content</td>
+                    <td className="py-2.5 text-[#5146D6]">utm_content</td>
                     <td className="py-2.5 text-[#1A1D24] break-all">{generatedResult.cleanParams?.content}</td>
                     <td className="py-2.5 text-[#5C6475]">Link / creative variation for A/B testing</td>
                   </tr>
@@ -1128,7 +1128,7 @@ export default function UtmCampaignUrlBuilder() {
       {/* Recommended Naming Conventions Guide */}
       <div className="soft-card-elevated p-6 sm:p-7 space-y-4">
         <h3 className="text-xs font-mono font-bold text-[#1A1D24] uppercase tracking-wide flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-[#6355E8]" />
+          <HelpCircle className="w-4 h-4 text-[#5146D6]" />
           Best Practices & Recommended Naming Rules
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs text-[#5C6475]">
@@ -1192,13 +1192,13 @@ export default function UtmCampaignUrlBuilder() {
 
       {/* Related Tools Recommendations */}
       <div className="soft-bento-card p-6 space-y-3">
-        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Marketing Tools</span>
+        <span className="text-xs font-mono text-[#5146D6] font-bold uppercase tracking-wider">Related Marketing Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
             to="/tools/qr-generator"
             className="p-3.5 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>QR Code Studio</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -1209,7 +1209,7 @@ export default function UtmCampaignUrlBuilder() {
             to="/tools/website-seo-audit"
             className="p-3.5 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Website SEO Audit</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -1220,7 +1220,7 @@ export default function UtmCampaignUrlBuilder() {
             to="/tools/open-graph-preview-designer"
             className="p-3.5 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Open Graph Designer</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>

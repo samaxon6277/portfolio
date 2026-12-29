@@ -99,7 +99,7 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Shield className="w-4 h-4" />
               <span>Cryptographic Transport &amp; HTTP Security Headers</span>
             </div>
@@ -200,7 +200,7 @@ export const AuditSecurityTab: React.FC<AuditSecurityTabProps> = ({
                     <button
                       type="button"
                       onClick={() => copyConfigSnippet(header.name, `${header.name}: ${header.recommendedHeader}`)}
-                      className="shrink-0 text-[11px] font-mono text-[#6355E8] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+                      className="shrink-0 text-[11px] font-mono text-[#5146D6] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       {copiedHeader === header.name ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedHeader === header.name ? 'Copied' : 'Copy'}</span>

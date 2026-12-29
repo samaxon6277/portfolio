@@ -304,7 +304,7 @@ export default function VectorSvgConverter() {
       <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#5146D6] text-[10px] font-mono uppercase font-bold border border-[#5146D6]/15">
               <Sparkles className="w-3 h-3" />
               SVG Vectorizer
             </span>
@@ -373,7 +373,7 @@ export default function VectorSvgConverter() {
             {/* Mode Switcher */}
             <div className="soft-card-elevated p-6 space-y-4">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#6355E8]" />
+                <Layers className="w-4 h-4 text-[#5146D6]" />
                 <span>Vectorization Mode</span>
               </h4>
 
@@ -385,7 +385,7 @@ export default function VectorSvgConverter() {
                     recompute('color', colorLevels, threshold, curveSmoothing, minNoiseFilter);
                   }}
                   className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
-                    mode === 'color' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
+                    mode === 'color' ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#5146D6]/40'
                   }`}
                 >
                   <div>Multi-Color</div>
@@ -398,7 +398,7 @@ export default function VectorSvgConverter() {
                     recompute('monochrome', colorLevels, threshold, curveSmoothing, minNoiseFilter);
                   }}
                   className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
-                    mode === 'monochrome' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
+                    mode === 'monochrome' ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#5146D6]/40'
                   }`}
                 >
                   <div>Monochrome</div>
@@ -410,7 +410,7 @@ export default function VectorSvgConverter() {
             {/* Slider Settings */}
             <div className="soft-card-elevated p-6 space-y-5">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#6355E8]" />
+                <Sliders className="w-4 h-4 text-[#5146D6]" />
                 <span>Curve & Palette Precision</span>
               </h4>
 
@@ -499,7 +499,7 @@ export default function VectorSvgConverter() {
                   type="button"
                   onClick={() => setActiveView('preview')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer transition-all ${
-                    activeView === 'preview' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                    activeView === 'preview' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -509,7 +509,7 @@ export default function VectorSvgConverter() {
                   type="button"
                   onClick={() => setActiveView('code')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer transition-all ${
-                    activeView === 'code' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                    activeView === 'code' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Code2 className="w-3.5 h-3.5" />
@@ -556,7 +556,7 @@ export default function VectorSvgConverter() {
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{statusMessage || 'Vectorization completed'}</span>
               </span>
-              <span className="text-[#6355E8] font-bold">
+              <span className="text-[#5146D6] font-bold">
                 Not stored after processing
               </span>
             </div>

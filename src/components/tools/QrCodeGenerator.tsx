@@ -33,7 +33,7 @@ export type QrErrorCorrection = 'L' | 'M' | 'Q' | 'H';
 
 const FOREGROUND_COLORS = [
   { name: 'Deep Slate Ink', hex: '#171A24' },
-  { name: 'Electric Indigo', hex: '#6355E8' },
+  { name: 'Electric Indigo', hex: '#5146D6' },
   { name: 'Sky Cyan', hex: '#0284C7' },
   { name: 'Emerald Mint', hex: '#059669' },
   { name: 'Navy Midnight', hex: '#0F172A' },
@@ -509,7 +509,7 @@ export default function QrCodeGenerator() {
         <div className="lg:col-span-7 soft-card-elevated p-6 sm:p-8 space-y-7">
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Content Type</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">Content Type</span>
               <h3 className="font-display text-lg font-bold text-[#171A24]">Choose What the QR Opens</h3>
             </div>
             <button
@@ -545,7 +545,7 @@ export default function QrCodeGenerator() {
                   className={`p-2.5 rounded-xl border text-center flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
                       ? 'soft-pill-primary text-white border-transparent shadow-sm'
-                      : 'bg-[#F6F7FA] border-slate-900/[0.06] text-[#171A24] hover:border-[#6355E8]/40'
+                      : 'bg-[#F6F7FA] border-slate-900/[0.06] text-[#171A24] hover:border-[#5146D6]/40'
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#5B6475]'}`} />
@@ -904,7 +904,7 @@ export default function QrCodeGenerator() {
         <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
           <div className="soft-card-elevated p-6 sm:p-8 space-y-6 text-center">
             <div className="space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">
                 Live Preview
               </span>
               <h3 className="font-display text-lg font-bold text-[#171A24]">
@@ -925,7 +925,7 @@ export default function QrCodeGenerator() {
                   />
                   {isRendering && (
                     <div className="absolute inset-0 bg-white/60 backdrop-blur-xs flex items-center justify-center rounded-lg">
-                      <RefreshCw className="w-6 h-6 text-[#6355E8] animate-spin" />
+                      <RefreshCw className="w-6 h-6 text-[#5146D6] animate-spin" />
                     </div>
                   )}
                 </div>
@@ -946,7 +946,7 @@ export default function QrCodeGenerator() {
             </div>
 
             <div className="p-3.5 bg-[#F6F7FA] border border-slate-900/[0.06] rounded-2xl flex items-start gap-2.5 text-left text-xs text-[#5B6475] leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[#171A24] block mb-0.5">Before You Print:</strong>
                 Scan your QR code with a phone camera in normal lighting to double-check that it opens the right destination.
@@ -970,7 +970,7 @@ export default function QrCodeGenerator() {
                 disabled={!canExport || !qrSvgString}
                 className="soft-pill-secondary w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <Download className="w-4 h-4 text-[#6355E8]" />
+                <Download className="w-4 h-4 text-[#5146D6]" />
                 <span>Download SVG (Scalable)</span>
               </button>
 

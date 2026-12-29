@@ -518,7 +518,7 @@ export default function Home() {
               <Link
                 to="/contact"
                 id="hero-request-demo-cta"
-                className="w-full sm:w-auto min-h-[50px] sm:min-h-[54px] px-7 sm:px-8 py-3.5 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[14.5px] sm:text-[15.5px] font-bold shadow-[0_18px_40px_-10px_rgba(3,9,24,0.52),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                className="w-full sm:w-auto min-h-[50px] sm:min-h-[54px] px-7 sm:px-8 py-3.5 rounded-full bg-white hover:bg-[#F1F5FF] text-[#0B1736] text-[14.5px] sm:text-[15.5px] font-bold shadow-[0_18px_40px_-10px_rgba(3,9,24,0.52),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 active:scale-[0.98] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
                 <span>Request Your 48-Hour Demo</span>
                 <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
@@ -793,7 +793,7 @@ export default function Home() {
                         aria-invalid={Boolean(quickScanError)}
                         aria-describedby={quickScanError ? 'home-quick-scan-error' : undefined}
                         placeholder="Enter any domain (e.g. yourbusiness.com)"
-                        className={`w-full min-h-[44px] pl-10 pr-3.5 rounded-xl bg-[#F4F6FA] border text-[14px] text-[#171A24] placeholder:text-[#7C8598] focus:outline-none focus:ring-2 transition-all ${
+                        className={`w-full min-h-[44px] pl-10 pr-3.5 rounded-xl bg-[#F4F6FA] border text-[14px] text-[#171A24] placeholder:text-[#7C8598] focus:outline-none focus:ring-2 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] ${
                           quickScanError
                             ? 'border-rose-400 focus:ring-rose-200 focus:border-rose-500'
                             : 'border-slate-900/[0.08] focus:ring-[#5146D6]/30 focus:border-[#5146D6]/50'
@@ -922,7 +922,7 @@ export default function Home() {
                       onFocus={() => {
                         import('./Tools').catch(() => {});
                       }}
-                      className="min-h-[40px] px-2 -mr-2 rounded-lg text-[13px] font-semibold text-[#5146D6] hover:bg-[#5146D6]/8 hover:underline active:scale-[0.97] transition-all inline-flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[40px] px-2 -mr-2 rounded-lg text-[13px] font-semibold text-[#5146D6] hover:bg-[#5146D6]/8 hover:underline active:scale-[0.97] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] inline-flex items-center gap-1 whitespace-nowrap"
                     >
                       <span>{`All ${totalToolsCount} Tools`}</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />

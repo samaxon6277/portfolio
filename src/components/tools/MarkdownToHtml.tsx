@@ -196,11 +196,11 @@ export default function MarkdownToHtml() {
     h1, h2, h3, h4, h5, h6 { color: #14171F; margin-top: 1.5em; margin-bottom: 0.5em; }
     code { font-family: monospace; background: #f4f5f8; padding: 2px 6px; border-radius: 4px; }
     pre { background: #EEF0F4; color: #14171F; padding: 16px; border-radius: 8px; overflow-x: auto; }
-    blockquote { border-left: 4px solid #6355E8; padding-left: 16px; color: #5A6275; margin: 16px 0; }
+    blockquote { border-left: 4px solid #5146D6; padding-left: 16px; color: #5A6275; margin: 16px 0; }
     table { width: 100%; border-collapse: collapse; margin: 20px 0; }
     th, td { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
     th { background: #f8fafc; font-weight: bold; }
-    a { color: #6355E8; text-decoration: none; }
+    a { color: #5146D6; text-decoration: none; }
     a:hover { text-decoration: underline; }
   </style>
 </head>
@@ -237,7 +237,7 @@ ${generatedHtml}
             type="button"
             onClick={() => setViewMode('split')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'split' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
+              viewMode === 'split' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Columns className="w-3.5 h-3.5 inline mr-1" />
@@ -247,7 +247,7 @@ ${generatedHtml}
             type="button"
             onClick={() => setViewMode('preview')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'preview' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
+              viewMode === 'preview' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Eye className="w-3.5 h-3.5 inline mr-1" />
@@ -257,7 +257,7 @@ ${generatedHtml}
             type="button"
             onClick={() => setViewMode('html')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-              viewMode === 'html' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
+              viewMode === 'html' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5A6275] hover:text-[#14171F]'
             }`}
           >
             <Code2 className="w-3.5 h-3.5 inline mr-1" />
@@ -290,7 +290,7 @@ ${generatedHtml}
               rows={22}
               spellCheck={false}
               data-lenis-prevent
-              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F]"
+              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#5146D6]/20 leading-relaxed text-[#14171F]"
             />
           </div>
         )}
@@ -299,7 +299,7 @@ ${generatedHtml}
         {(viewMode === 'split' || viewMode === 'preview') && (
           <div className="soft-bento-card p-6 sm:p-8 space-y-3">
             <div className="flex justify-between items-center border-b border-slate-200/70 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8] flex items-center gap-1.5">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6] flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" />
                 Live Typography Rendering
               </span>
@@ -308,7 +308,7 @@ ${generatedHtml}
               </span>
             </div>
             <div 
-              className="prose prose-slate max-w-none text-[#14171F] text-sm leading-relaxed p-2 space-y-4 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-[#14171F] [&_h1]:border-b [&_h1]:border-slate-200 [&_h1]:pb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#14171F] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#14171F] [&_blockquote]:border-l-4 [&_blockquote]:border-[#6355E8] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#5A6275] [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_th]:bg-slate-50 [&_th]:font-bold [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_code.inline-code]:bg-[#E9ECF1] [&_code.inline-code]:px-1.5 [&_code.inline-code]:py-0.5 [&_code.inline-code]:rounded [&_code.inline-code]:font-mono [&_code.inline-code]:text-xs [&_pre.code-block]:bg-[#E9ECF1] [&_pre.code-block]:text-[#14171F] [&_pre.code-block]:p-4 [&_pre.code-block]:rounded-xl [&_pre.code-block]:font-mono [&_pre.code-block]:text-xs [&_pre.code-block]:overflow-x-auto [&_a]:text-[#6355E8] [&_a]:underline"
+              className="prose prose-slate max-w-none text-[#14171F] text-sm leading-relaxed p-2 space-y-4 [&_h1]:text-2xl [&_h1]:font-black [&_h1]:text-[#14171F] [&_h1]:border-b [&_h1]:border-slate-200 [&_h1]:pb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#14171F] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#14171F] [&_blockquote]:border-l-4 [&_blockquote]:border-[#5146D6] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#5A6275] [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-200 [&_th]:p-2 [&_th]:bg-slate-50 [&_th]:font-bold [&_td]:border [&_td]:border-slate-200 [&_td]:p-2 [&_code.inline-code]:bg-[#E9ECF1] [&_code.inline-code]:px-1.5 [&_code.inline-code]:py-0.5 [&_code.inline-code]:rounded [&_code.inline-code]:font-mono [&_code.inline-code]:text-xs [&_pre.code-block]:bg-[#E9ECF1] [&_pre.code-block]:text-[#14171F] [&_pre.code-block]:p-4 [&_pre.code-block]:rounded-xl [&_pre.code-block]:font-mono [&_pre.code-block]:text-xs [&_pre.code-block]:overflow-x-auto [&_a]:text-[#5146D6] [&_a]:underline"
               dangerouslySetInnerHTML={{ __html: generatedHtml }}
             />
           </div>
@@ -328,7 +328,7 @@ ${generatedHtml}
               value={generatedHtml}
               rows={22}
               data-lenis-prevent
-              className="w-full p-4 soft-input text-emerald-700 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed"
+              className="w-full p-4 soft-input text-emerald-700 font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#5146D6]/20 leading-relaxed"
             />
           </div>
         )}

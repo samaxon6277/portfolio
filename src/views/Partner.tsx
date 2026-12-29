@@ -402,7 +402,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                           key={preset.label}
                           type="button"
                           onClick={() => setAvgProjectValue(preset.value)}
-                          className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-full text-[12px] font-semibold transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+                          className={`min-h-[40px] px-3 sm:px-3.5 py-2 rounded-full text-[12px] font-semibold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-150 active:scale-[0.97] cursor-pointer ${
                             active
                               ? 'soft-inset-active text-[#5146D6] font-bold'
                               : 'soft-pill text-[#4B5565] hover:text-[#171A24]'
@@ -761,7 +761,7 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
                         <span className="text-[14px] font-semibold text-[#171A24]">{faq.q}</span>
                         <ChevronDown
                           className={`w-4 h-4 text-[#5B6475] shrink-0 transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            isOpen ? 'rotate-180 text-[#6355E8]' : ''
+                            isOpen ? 'rotate-180 text-[#5146D6]' : ''
                           }`}
                         />
                       </button>

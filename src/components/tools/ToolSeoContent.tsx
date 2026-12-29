@@ -47,7 +47,7 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
           <ul className="space-y-2.5 text-sm text-[#5B6475]">
             {content.whyUsePoints.map((point, idx) => (
               <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
-                <CheckCircle2 className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
                 <span>{point}</span>
               </li>
             ))}
@@ -66,7 +66,7 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
               key={idx}
               className="p-4 rounded-2xl bg-white border border-slate-200/70 space-y-2"
             >
-              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#6355E8]/10 text-[#6355E8] text-xs font-mono font-bold">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#5146D6]/10 text-[#5146D6] text-xs font-mono font-bold">
                 {idx + 1}
               </span>
               <h3 className="font-display text-sm font-bold text-[#171A24] leading-snug">
@@ -96,12 +96,12 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
                   aria-expanded={isOpen}
                   className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
                 >
-                  <span className="font-display text-sm sm:text-[15px] font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+                  <span className="font-display text-sm sm:text-[15px] font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
                     {faq.question}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-[#8C95A6] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#6355E8]' : ''
+                      isOpen ? 'rotate-180 text-[#5146D6]' : ''
                     }`}
                   />
                 </button>
@@ -125,7 +125,7 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
             </h2>
             <Link
               to="/tools"
-              className="text-xs font-bold text-[#6355E8] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#5146D6] hover:underline inline-flex items-center gap-1"
             >
               <span>Browse all free tools</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -136,17 +136,17 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
               <Link
                 key={tool.id}
                 to={tool.route}
-                className="group p-4 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-slate-200/70 hover:border-[#6355E8]/35 transition-all flex items-start justify-between gap-3"
+                className="group p-4 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-slate-200/70 hover:border-[#5146D6]/35 transition-all flex items-start justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="font-display text-sm font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors block">
+                  <span className="font-display text-sm font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors block">
                     {tool.name}
                   </span>
                   <span className="text-xs text-[#5B6475] leading-relaxed block">
                     {tool.description}
                   </span>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#6355E8] shrink-0 mt-1 transition-colors" />
+                <ArrowRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#5146D6] shrink-0 mt-1 transition-colors" />
               </Link>
             ))}
           </div>
@@ -154,7 +154,7 @@ export default function ToolSeoContent({ toolId }: ToolSeoContentProps) {
 
         <div className="lg:col-span-4 soft-bento-card p-6 sm:p-7 flex flex-col justify-between gap-5">
           <div className="space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-[#5146D6]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Need custom help?</span>
             </span>

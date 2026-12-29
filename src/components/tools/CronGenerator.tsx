@@ -243,7 +243,7 @@ export default function CronGenerator() {
               onChange={(e) => setExpression(e.target.value)}
               placeholder="e.g. */15 0 1,15 * *"
               spellCheck={false}
-              className="flex-1 px-4 py-3.5 soft-input text-[#1A1D24] font-mono text-base sm:text-lg rounded-2xl focus:outline-none selection:bg-[#6355E8]/20"
+              className="flex-1 px-4 py-3.5 soft-input text-[#1A1D24] font-mono text-base sm:text-lg rounded-2xl focus:outline-none selection:bg-[#5146D6]/20"
             />
             <div className="flex items-center gap-2">
               <CopyButton textToCopy={expression} label="Copy Cron" />
@@ -297,7 +297,7 @@ export default function CronGenerator() {
         {/* Presets List */}
         <div className="lg:col-span-4 soft-bento-card p-6 space-y-4">
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#1A1D24] flex items-center gap-2 border-b border-[#E1E5EC] pb-3">
-            <Sparkles className="w-4 h-4 text-[#6355E8]" />
+            <Sparkles className="w-4 h-4 text-[#5146D6]" />
             Common Schedules Presets
           </h3>
           <div data-lenis-prevent className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
@@ -314,7 +314,7 @@ export default function CronGenerator() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs">{preset.name}</span>
-                  <code className={`text-[11px] font-mono ${expression === preset.expression ? 'text-white/90' : 'text-[#6355E8]'}`}>{preset.expression}</code>
+                  <code className={`text-[11px] font-mono ${expression === preset.expression ? 'text-white/90' : 'text-[#5146D6]'}`}>{preset.expression}</code>
                 </div>
                 <p className={`text-[11px] mt-1 ${expression === preset.expression ? 'text-white/80' : 'text-[#5C6475]'}`}>
                   {preset.description}
@@ -327,7 +327,7 @@ export default function CronGenerator() {
         {/* Next 5 Execution Times */}
         <div className="lg:col-span-8 soft-bento-card p-6 space-y-4">
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#1A1D24] flex items-center gap-2 border-b border-[#E1E5EC] pb-3">
-            <Calendar className="w-4 h-4 text-[#6355E8]" />
+            <Calendar className="w-4 h-4 text-[#5146D6]" />
             Upcoming Next 5 Executions (Deterministic Calculation)
           </h3>
 
@@ -343,7 +343,7 @@ export default function CronGenerator() {
                       {date.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
                     </span>
                   </div>
-                  <div className="font-mono text-xs text-[#6355E8] font-bold">
+                  <div className="font-mono text-xs text-[#5146D6] font-bold">
                     {date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} ({Intl.DateTimeFormat().resolvedOptions().timeZone})
                   </div>
                 </div>

@@ -359,7 +359,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
         <div className="lg:col-span-5 min-w-0 relative soft-card-elevated p-5 sm:p-8 space-y-6 scroll-mt-28">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Your Inputs</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">Your Inputs</span>
               <h3 className="font-display text-lg font-bold text-[#141720]">Business Assumptions</h3>
             </div>
             <div className="flex items-center gap-2">
@@ -530,7 +530,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                 </>
               ) : (
                 <>
-                  <TrendingUp className="w-8 h-8 text-[#6355E8] mx-auto" />
+                  <TrendingUp className="w-8 h-8 text-[#5146D6] mx-auto" />
                   <h4 className="font-display font-bold text-lg text-[#141720]">Enter your numbers to see your estimate</h4>
                   <p className="text-xs text-[#5C6475] max-w-md mx-auto">
                     Fill in monthly visitors, current conversion rate, average value, and project cost on the left — or click <strong>Load Example</strong> to try it out first.
@@ -558,12 +558,12 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                       onClick={() => setExpectedUpliftPercent(sc.upliftPercent)}
                       className={`min-w-0 py-2 sm:py-2.5 px-1 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all duration-200 cursor-pointer text-center select-none ${
                         isSelected
-                          ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60'
+                          ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60'
                           : 'text-[#5C6475] hover:text-[#141720]'
                       }`}
                     >
                       <span className="block capitalize leading-tight">{sc.name}</span>
-                      <span className={`text-[10px] font-mono block leading-tight mt-0.5 whitespace-nowrap ${isSelected ? 'text-[#6355E8]' : 'text-[#6E7789]'}`}>
+                      <span className={`text-[10px] font-mono block leading-tight mt-0.5 whitespace-nowrap ${isSelected ? 'text-[#5146D6]' : 'text-[#6E7789]'}`}>
                         +{sc.upliftPercent.toFixed(0)}%
                         <span className="hidden sm:inline"> uplift</span>
                       </span>
@@ -576,10 +576,10 @@ Generated via https://samaxon.site/tools/roi-calculator`;
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="soft-card-elevated p-5 flex flex-col justify-between space-y-3 border-indigo-200/80 bg-indigo-50/40">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">
                       Estimated ROI
                     </span>
-                    <TrendingUp className="w-4 h-4 text-[#6355E8]" />
+                    <TrendingUp className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div>
                     <span className="text-3xl font-display font-black text-[#141720] tabular-nums">
@@ -596,7 +596,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                     <span className="text-[10px] font-mono uppercase tracking-widest text-[#5C6475] font-bold">
                       Estimated Net Gain
                     </span>
-                    <DollarSign className="w-4 h-4 text-[#6355E8]" />
+                    <DollarSign className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div>
                     <span className={`text-2xl font-display font-black tabular-nums ${activeRes.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
@@ -613,7 +613,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                     <span className="text-[10px] font-mono uppercase tracking-widest text-[#5C6475] font-bold">
                       Estimated Break-Even
                     </span>
-                    <Clock className="w-4 h-4 text-[#6355E8]" />
+                    <Clock className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div>
                     <span className="text-2xl font-display font-black text-[#141720] tabular-nums">
@@ -634,7 +634,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
               <div className="soft-card-elevated p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Estimate Chart</span>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">Estimate Chart</span>
                     <h4 className="font-display text-sm font-bold text-[#141720]">Cumulative Extra Revenue vs Total Cost</h4>
                   </div>
                   <span className="text-[10px] font-mono text-[#5C6475] font-bold">
@@ -651,8 +651,8 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                     >
                       <defs>
                         <linearGradient id="indigoGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6355E8" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#6355E8" stopOpacity={0.0} />
+                          <stop offset="5%" stopColor="#5146D6" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#5146D6" stopOpacity={0.0} />
                         </linearGradient>
                         <linearGradient id="slateGradient" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="#64748B" stopOpacity={0.2} />
@@ -688,7 +688,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                           </span>
                         )}
                       />
-                      <Area type="monotone" dataKey="grossRevenue" stroke="#6355E8" strokeWidth={2.5} fillOpacity={1} fill="url(#indigoGradient)" />
+                      <Area type="monotone" dataKey="grossRevenue" stroke="#5146D6" strokeWidth={2.5} fillOpacity={1} fill="url(#indigoGradient)" />
                       <Area type="monotone" dataKey="investment" stroke="#64748B" strokeWidth={2} strokeDasharray="4 4" fillOpacity={1} fill="url(#slateGradient)" />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -709,7 +709,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
                     </div>
                     <div className="flex justify-between text-[#5C6475]">
                       <span>Estimated Extra / Mo:</span>
-                      <strong className="text-[#6355E8]">+{activeRes.additionalMonthlyConversions.toFixed(1)} / mo</strong>
+                      <strong className="text-[#5146D6]">+{activeRes.additionalMonthlyConversions.toFixed(1)} / mo</strong>
                     </div>
                     <div className="flex justify-between border-t border-slate-200/70 pt-1.5 font-bold">
                       <span className="text-[#141720]">New Estimated Total:</span>
@@ -756,7 +756,7 @@ Generated via https://samaxon.site/tools/roi-calculator`;
           )}
 
           <div className="p-4 bg-[#F6F7FA] border border-slate-200/80 rounded-2xl flex items-start gap-3 text-xs text-[#5C6475] leading-relaxed">
-            <Info className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
             <div>
               <strong className="text-[#141720] block mb-0.5">Important Note:</strong>
               {toolsCopy.roiDisclaimerNote}

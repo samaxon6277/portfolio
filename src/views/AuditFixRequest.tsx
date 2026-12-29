@@ -363,7 +363,7 @@ export default function AuditFixRequest() {
                 <button
                   type="button"
                   onClick={selectAllIssues}
-                  className="soft-pill px-4 py-2 text-[12px] text-[#6355E8] self-start sm:self-auto cursor-pointer"
+                  className="soft-pill px-4 py-2 text-[12px] text-[#5146D6] self-start sm:self-auto cursor-pointer"
                 >
                   ✓ Select All Issues
                 </button>
@@ -377,16 +377,16 @@ export default function AuditFixRequest() {
                       <div
                         key={idx}
                         onClick={() => toggleIssue(issue.title)}
-                        className={`p-4 rounded-[18px] border transition-all cursor-pointer flex items-start gap-3.5 ${
+                        className={`p-4 rounded-[18px] border transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer flex items-start gap-3.5 ${
                           isChecked
-                            ? 'bg-white border-[#6355E8]/40 shadow-[var(--elev-card)]'
+                            ? 'bg-white border-[#5146D6]/40 shadow-[var(--elev-card)]'
                             : 'bg-[#F6F7FA] border-slate-900/[0.05] opacity-75 hover:opacity-100'
                         }`}
                       >
                         <div
                           className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                             isChecked
-                              ? 'bg-[#6355E8] text-white'
+                              ? 'bg-[#5146D6] text-white'
                               : 'bg-[#E9ECF1] border border-slate-900/10'
                           }`}
                         >
@@ -565,13 +565,13 @@ export default function AuditFixRequest() {
                           key={p.id}
                           type="button"
                           onClick={() => setPriority(p.id as any)}
-                          className={`p-3.5 rounded-[16px] text-left transition-all cursor-pointer ${
+                          className={`p-3.5 rounded-[16px] text-left transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                             active
                               ? 'soft-inset-active text-[#171A24]'
                               : 'soft-card text-[#5B6475]'
                           }`}
                         >
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6355E8] block">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5146D6] block">
                             {p.tag}
                           </span>
                           <span className="font-bold text-[13.5px] text-[#171A24] block mt-0.5">
@@ -615,7 +615,7 @@ export default function AuditFixRequest() {
                   <span>NDA &amp; Source Code Protected</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#6355E8]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#5146D6]" />
                   <span>Zero-Downtime Deployment</span>
                 </span>
               </div>

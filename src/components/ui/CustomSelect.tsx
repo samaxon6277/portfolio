@@ -235,7 +235,7 @@ export default function CustomSelect<T = string>({
           htmlFor={id}
           className="block text-xs font-semibold text-[#171A24] tracking-tight mb-1.5"
         >
-          {label} {required && <span className="text-[#6355E8]">*</span>}
+          {label} {required && <span className="text-[#5146D6]">*</span>}
         </label>
       )}
 
@@ -258,15 +258,15 @@ export default function CustomSelect<T = string>({
             : error
             ? 'bg-white border border-rose-400 text-[#171A24] shadow-[0_0_0_3px_rgba(244,63,94,0.12)]'
             : isOpen
-            ? 'bg-white border border-[#6355E8] text-[#171A24] shadow-[0_0_0_3.5px_rgba(99,85,232,0.14),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
-            : 'bg-[#E9ECF1] hover:bg-[#F6F7FA] border border-slate-900/[0.06] hover:border-[#6355E8]/30 text-[#171A24] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)]'
+            ? 'bg-white border border-[#5146D6] text-[#171A24] shadow-[0_0_0_3.5px_rgba(81,70,214,0.14),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
+            : 'bg-[#E9ECF1] hover:bg-[#F6F7FA] border border-slate-900/[0.06] hover:border-[#5146D6]/30 text-[#171A24] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)]'
         }`}
       >
         <div className="min-w-0 flex-1 flex items-center gap-2 truncate">
           {selectedOption ? (
             <>
               {selectedOption.icon && (
-                <span className="shrink-0 text-[#6355E8]">{selectedOption.icon}</span>
+                <span className="shrink-0 text-[#5146D6]">{selectedOption.icon}</span>
               )}
               <span className="text-[#171A24] font-semibold truncate">{selectedOption.label}</span>
               {selectedOption.badge && (
@@ -297,7 +297,7 @@ export default function CustomSelect<T = string>({
           )}
           <ChevronDown
             className={`w-4 h-4 text-[#5B6475] transition-transform duration-150 ${
-              isOpen ? 'rotate-180 text-[#6355E8]' : ''
+              isOpen ? 'rotate-180 text-[#5146D6]' : ''
             }`}
             strokeWidth={1.75}
           />
@@ -411,7 +411,7 @@ export default function CustomSelect<T = string>({
                                   {opt.icon && (
                                     <span
                                       className={
-                                        isSelected ? 'text-[#6355E8]' : 'text-[#5B6475]'
+                                        isSelected ? 'text-[#5146D6]' : 'text-[#5B6475]'
                                       }
                                     >
                                       {opt.icon}
@@ -424,7 +424,7 @@ export default function CustomSelect<T = string>({
                                     <span
                                       className={`px-2 py-0.5 text-[10px] font-mono font-semibold uppercase rounded-full shrink-0 ${
                                         isSelected
-                                          ? 'bg-[#6355E8] text-white'
+                                          ? 'bg-[#5146D6] text-white'
                                           : 'bg-[#E9ECF1] text-[#5B6475]'
                                       }`}
                                     >
@@ -445,7 +445,7 @@ export default function CustomSelect<T = string>({
 
                               {isSelected && (
                                 <Check
-                                  className="w-4 h-4 text-[#6355E8] shrink-0"
+                                  className="w-4 h-4 text-[#5146D6] shrink-0"
                                   strokeWidth={2.25}
                                 />
                               )}

@@ -20,7 +20,7 @@ import CustomColorPicker from '../ui/CustomColorPicker';
 
 const PERSONALITY_PRESETS: Record<string, { primary: string; secondary: string; neutralTone: 'warm' | 'cool' | 'slate'; headingFont: string; bodyFont: string; radius: string }> = {
   'Soft-3D Tactile': {
-    primary: '#6355E8',
+    primary: '#5146D6',
     secondary: '#171A24',
     neutralTone: 'slate',
     headingFont: 'Plus Jakarta Sans, sans-serif',
@@ -74,7 +74,7 @@ export default function DesignSystemGenerator() {
 
   const [brandName, setBrandName] = useState('SamaXon Studio');
   const [personality, setPersonality] = useState<string>('Soft-3D Tactile');
-  const [primaryColor, setPrimaryColor] = useState('#6355E8');
+  const [primaryColor, setPrimaryColor] = useState('#5146D6');
   const [secondaryColor, setSecondaryColor] = useState('#171A24');
   const [neutralTone, setNeutralTone] = useState<'warm' | 'cool' | 'slate'>('slate');
   const [radiusChoice, setRadiusChoice] = useState('16px');
@@ -251,9 +251,9 @@ module.exports = {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#171A24]" id="design-system-generator-tool">
       {/* Header Banner */}
       <div className="p-6 sm:p-8 soft-bento-card relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/[0.06] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/[0.06] rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/25 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/25 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <Palette className="w-3.5 h-3.5" />
             <span>Design Tokens & Typography Engine</span>
           </div>
@@ -343,7 +343,7 @@ module.exports = {
         <div className="lg:col-span-2 p-6 sm:p-8 soft-bento-card space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-sm font-bold text-[#171A24] uppercase tracking-wider flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#6355E8]" />
+              <Eye className="w-4 h-4 text-[#5146D6]" />
               <span>Live Component Canvas & Contrast Audit</span>
             </h3>
             <span className="text-[11px] text-[#5B6475] font-mono">

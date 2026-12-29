@@ -158,7 +158,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
             </h2>
             <Link
               to="/tools"
-              className="text-xs font-bold text-[#6355E8] hover:underline inline-flex items-center gap-1"
+              className="text-xs font-bold text-[#5146D6] hover:underline inline-flex items-center gap-1"
             >
               <span>View All Categories</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -173,14 +173,14 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
                 className="soft-card-elevated p-4 flex items-center justify-between group transition-all hover:-translate-y-0.5"
               >
                 <div>
-                  <h3 className="text-sm font-bold font-display text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+                  <h3 className="text-sm font-bold font-display text-[#171A24] group-hover:text-[#5146D6] transition-colors">
                     {otherCat.name}
                   </h3>
                   <p className="text-xs text-[#8C95A6] mt-0.5">
                     {otherCat.toolIds.filter((id) => visibleIds.has(id)).length} Tools Available
                   </p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#6355E8] group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="w-4 h-4 text-[#8C95A6] group-hover:text-[#5146D6] group-hover:translate-x-0.5 transition-all" />
               </Link>
             ))}
           </div>
@@ -188,7 +188,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
 
         {/* Compact Privacy Footnote */}
         <footer className="soft-bento-card p-6 sm:p-8 text-xs text-[#5B6475] space-y-2.5">
-          <div className="flex items-center gap-2 text-[#6355E8] font-mono font-bold uppercase tracking-wider text-[11px]">
+          <div className="flex items-center gap-2 text-[#5146D6] font-mono font-bold uppercase tracking-wider text-[11px]">
             <ShieldCheck className="w-4 h-4 text-[#10B981]" />
             <span>How Data Is Handled</span>
           </div>

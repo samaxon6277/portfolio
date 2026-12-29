@@ -148,6 +148,47 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useSmoothInertiaScroll();
   const [maintenanceMode, setMaintenanceMode] = useState<boolean>(false);
 
+  // Premium scroll reveal for every page (inner pages included), layout untouched.
+  // Elements already wrapped in ScrollReveal are skipped to avoid double animation.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let observer: IntersectionObserver | null = null;
+    let cancelled = false;
+    const raf = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      const els = Array.from(
+        document.querySelectorAll<HTMLElement>('main section, main .soft-card, main .bento-surface')
+      ).filter(
+        (el) =>
+          !el.closest('[data-sx-reveal-root]') &&
+          !el.parentElement?.closest('.sx-reveal') &&
+          !el.classList.contains('sx-reveal')
+      );
+      if (!els.length) return;
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              (entry.target as HTMLElement).classList.add('sx-in');
+              observer?.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px 60px 0px', threshold: 0.01 }
+      );
+      els.forEach((el, i) => {
+        el.classList.add('sx-reveal');
+        el.style.transitionDelay = `${Math.min(i % 6, 5) * 35}ms`;
+        observer?.observe(el);
+      });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      observer?.disconnect();
+    };
+  }, [pathname]);
+
   // main.tsx boot side-effects: scroll restoration, SW registration, cache purge
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -215,11 +256,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           id="maintenance-mode-active-screen"
         >
           <div className="max-w-md w-full soft-bento p-8 text-center space-y-6">
-            <div className="w-16 h-16 bg-white border border-slate-900/[0.06] rounded-[18px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] flex items-center justify-center mx-auto text-[#6355E8]">
+            <div className="w-16 h-16 bg-white border border-slate-900/[0.06] rounded-[18px] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] flex items-center justify-center mx-auto text-[#5146D6]">
               <Wrench className="w-7 h-7" strokeWidth={1.85} />
             </div>
             <div className="space-y-2 text-center">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#6355E8] font-bold block">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#5146D6] font-bold block">
                 Scheduled System Upgrade
               </span>
               <h2 className="text-xl font-display font-bold text-[#171A24]">
@@ -238,7 +279,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     if (stored) setMaintenanceMode(!!JSON.parse(stored).maintenanceMode);
                   } catch {}
                 }}
-                className="px-6 py-3 bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] text-white text-xs font-semibold rounded-full transition-all flex items-center gap-2 cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)] w-full justify-center"
+                className="px-6 py-3 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white text-xs font-semibold rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] flex items-center gap-2 cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)] w-full justify-center"
               >
                 <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.85} />
                 <span>Check Status</span>
@@ -257,7 +298,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <ScrollToTop />
       <HashUrlRedirector />
       <div
-        className="flex flex-col min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] selection:bg-[#6355E8]/15 selection:text-[#171A24] relative overflow-x-clip"
+        className="flex flex-col min-h-screen w-full max-w-full bg-[#EEF0F4] text-[#171A24] selection:bg-[#5146D6]/15 selection:text-[#171A24] relative overflow-x-clip"
         id="app-viewport"
       >
         <AnnouncementBar />

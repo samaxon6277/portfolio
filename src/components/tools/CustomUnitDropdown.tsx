@@ -53,10 +53,10 @@ export default function CustomUnitDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-slate-900/[0.06] hover:border-[#6355E8]/40 text-[#171A24] transition-all cursor-pointer select-none text-left shadow-[0_4px_12px_-2px_rgba(23,26,36,0.05)]"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white border border-slate-900/[0.06] hover:border-[#5146D6]/40 text-[#171A24] transition-all cursor-pointer select-none text-left shadow-[0_4px_12px_-2px_rgba(23,26,36,0.05)]"
       >
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <span className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold uppercase bg-[#6355E8]/10 text-[#6355E8]">
+          <span className="px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold uppercase bg-[#5146D6]/10 text-[#5146D6]">
             {selectedUnit?.id}
           </span>
           <span className="font-semibold text-sm text-[#171A24] truncate">
@@ -66,7 +66,7 @@ export default function CustomUnitDropdown({
 
         <ChevronDown
           className={`w-4 h-4 transition-transform duration-200 shrink-0 ${
-            isOpen ? 'rotate-180 text-[#6355E8]' : 'text-[#8C95A6]'
+            isOpen ? 'rotate-180 text-[#5146D6]' : 'text-[#8C95A6]'
           }`}
         />
       </button>
@@ -83,7 +83,7 @@ export default function CustomUnitDropdown({
           >
             {options.length > 5 && (
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6355E8]" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#5146D6]" />
                 <input
                   type="text"
                   value={search}
@@ -127,7 +127,7 @@ export default function CustomUnitDropdown({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left ${
                         isSelected
-                          ? 'bg-[#6355E8]/10 text-[#6355E8] font-bold'
+                          ? 'bg-[#5146D6]/10 text-[#5146D6] font-bold'
                           : 'text-[#171A24] hover:bg-[#F6F7FA]'
                       }`}
                     >
@@ -135,7 +135,7 @@ export default function CustomUnitDropdown({
                         <span
                           className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono uppercase font-bold ${
                             isSelected
-                              ? 'bg-[#6355E8] text-white'
+                              ? 'bg-[#5146D6] text-white'
                               : 'bg-[#E9ECF1] text-[#5B6475]'
                           }`}
                         >
@@ -144,7 +144,7 @@ export default function CustomUnitDropdown({
                         <span>{opt.name}</span>
                       </div>
 
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#6355E8] stroke-[2.5]" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-[#5146D6] stroke-[2.5]" />}
                     </button>
                   );
                 })

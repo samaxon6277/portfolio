@@ -41,7 +41,7 @@ export default function CustomTextarea({
               htmlFor={id}
               className="block text-xs font-semibold text-[#171A24] tracking-tight"
             >
-              {label} {required && <span className="text-[#6355E8]">*</span>}
+              {label} {required && <span className="text-[#5146D6]">*</span>}
             </label>
           ) : (
             <span />
@@ -74,7 +74,7 @@ export default function CustomTextarea({
             ? 'bg-[#E9ECF1]/60 text-[#8C96A8] border border-slate-900/5 cursor-not-allowed opacity-60'
             : isError
             ? 'bg-white border border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15'
-            : 'bg-[#E9ECF1] border border-slate-900/[0.06] hover:border-[#6355E8]/30 focus:bg-white focus:border-[#6355E8] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)] focus:shadow-[0_0_0_3.5px_rgba(99,85,232,0.14),0_10px_24px_-6px_rgba(23,26,36,0.05)]'
+            : 'bg-[#E9ECF1] border border-slate-900/[0.06] hover:border-[#5146D6]/30 focus:bg-white focus:border-[#5146D6] shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)] focus:shadow-[0_0_0_3.5px_rgba(81,70,214,0.14),0_10px_24px_-6px_rgba(23,26,36,0.05)]'
         } ${className}`}
         {...props}
       />

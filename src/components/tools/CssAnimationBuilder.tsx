@@ -24,9 +24,9 @@ interface KeyframeStep {
 }
 
 const DEFAULT_KEYFRAMES: KeyframeStep[] = [
-  { id: '1', percentage: 0, translateX: 0, translateY: 0, scale: 1, rotate: 0, opacity: 1, borderRadius: 16, bgColor: '#6355E8' },
+  { id: '1', percentage: 0, translateX: 0, translateY: 0, scale: 1, rotate: 0, opacity: 1, borderRadius: 16, bgColor: '#5146D6' },
   { id: '2', percentage: 50, translateX: 0, translateY: -40, scale: 1.15, rotate: 180, opacity: 0.9, borderRadius: 32, bgColor: '#38BDF8' },
-  { id: '3', percentage: 100, translateX: 0, translateY: 0, scale: 1, rotate: 360, opacity: 1, borderRadius: 16, bgColor: '#6355E8' }
+  { id: '3', percentage: 100, translateX: 0, translateY: 0, scale: 1, rotate: 360, opacity: 1, borderRadius: 16, bgColor: '#5146D6' }
 ];
 
 export default function CssAnimationBuilder() {
@@ -132,7 +132,7 @@ ${keyframeLines}
         <div className="lg:col-span-6 soft-card-elevated p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#6355E8]" />
+              <Layers className="w-4 h-4 text-[#5146D6]" />
               Timeline Keyframes
             </h3>
             <button
@@ -342,7 +342,7 @@ ${keyframeLines}
           {/* Generated CSS Panel */}
           <div className="soft-bento-card p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6]">
                 Generated Keyframes CSS
               </span>
               <div className="flex items-center gap-2">
@@ -350,7 +350,7 @@ ${keyframeLines}
                 <DownloadButton onDownload={handleDownloadCss} label="Download .css" />
               </div>
             </div>
-            <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed max-h-[220px] selection:bg-[#6355E8]/20">
+            <pre data-lenis-prevent className="p-3.5 bg-[#EEF0F4] border border-slate-900/[0.08] rounded-xl font-mono text-xs text-[#171A24] overflow-x-auto leading-relaxed max-h-[220px] selection:bg-[#5146D6]/20">
               {generatedCss}
             </pre>
           </div>

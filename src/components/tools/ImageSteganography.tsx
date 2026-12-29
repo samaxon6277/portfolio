@@ -590,7 +590,7 @@ export default function ImageSteganography() {
       {/* Tool Header */}
       <div className="soft-card-elevated p-6 sm:p-8 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#EEEBFF] text-[#6355E8] text-xs font-mono uppercase tracking-wider font-bold rounded-full border border-[#6355E8]/15">
+          <span className="px-3 py-1 bg-[#EEEBFF] text-[#5146D6] text-xs font-mono uppercase tracking-wider font-bold rounded-full border border-[#5146D6]/15">
             CRYPTOGRAPHY & STEGANOGRAPHY
           </span>
           <span className="flex items-center gap-1.5 px-3 py-1 bg-[#E7F8F0] text-[#0F9F6E] text-[11px] font-mono font-bold rounded-full border border-[#10B981]/20">
@@ -625,7 +625,7 @@ export default function ImageSteganography() {
           onClick={() => setActiveTab('hide')}
           className={`px-6 py-2.5 font-mono text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
             activeTab === 'hide'
-              ? 'bg-white text-[#6355E8] shadow-[0_4px_12px_rgba(23,26,36,0.08)]'
+              ? 'bg-white text-[#5146D6] shadow-[0_4px_12px_rgba(23,26,36,0.08)]'
               : 'text-[#5B6475] hover:text-[#171A24]'
           }`}
         >
@@ -640,7 +640,7 @@ export default function ImageSteganography() {
           onClick={() => setActiveTab('extract')}
           className={`px-6 py-2.5 font-mono text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
             activeTab === 'extract'
-              ? 'bg-white text-[#6355E8] shadow-[0_4px_12px_rgba(23,26,36,0.08)]'
+              ? 'bg-white text-[#5146D6] shadow-[0_4px_12px_rgba(23,26,36,0.08)]'
               : 'text-[#5B6475] hover:text-[#171A24]'
           }`}
         >
@@ -658,7 +658,7 @@ export default function ImageSteganography() {
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                   1
                 </span>
                 <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -763,7 +763,7 @@ export default function ImageSteganography() {
           {/* STEP 2: SELECT SECRET DATA TYPE */}
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center gap-2.5 border-b border-[#E3E7EE] pb-3">
-              <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+              <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                 2
               </span>
               <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -777,11 +777,11 @@ export default function ImageSteganography() {
                 onClick={() => setSecretType('text')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                   secretType === 'text'
-                    ? 'border-[#6355E8] bg-[#EEEBFF]/40 ring-2 ring-[#6355E8]/15'
-                    : 'border-[#E3E7EE] hover:border-[#6355E8]/40 bg-[#F6F7FA]'
+                    ? 'border-[#5146D6] bg-[#EEEBFF]/40 ring-2 ring-[#5146D6]/15'
+                    : 'border-[#E3E7EE] hover:border-[#5146D6]/40 bg-[#F6F7FA]'
                 }`}
               >
-                <div className={`p-2.5 rounded-xl ${secretType === 'text' ? 'bg-[#6355E8] text-white' : 'bg-white text-[#5B6475] border border-[#E3E7EE]'}`}>
+                <div className={`p-2.5 rounded-xl ${secretType === 'text' ? 'bg-[#5146D6] text-white' : 'bg-white text-[#5B6475] border border-[#E3E7EE]'}`}>
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -795,11 +795,11 @@ export default function ImageSteganography() {
                 onClick={() => setSecretType('file')}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                   secretType === 'file'
-                    ? 'border-[#6355E8] bg-[#EEEBFF]/40 ring-2 ring-[#6355E8]/15'
-                    : 'border-[#E3E7EE] hover:border-[#6355E8]/40 bg-[#F6F7FA]'
+                    ? 'border-[#5146D6] bg-[#EEEBFF]/40 ring-2 ring-[#5146D6]/15'
+                    : 'border-[#E3E7EE] hover:border-[#5146D6]/40 bg-[#F6F7FA]'
                 }`}
               >
-                <div className={`p-2.5 rounded-xl ${secretType === 'file' ? 'bg-[#6355E8] text-white' : 'bg-white text-[#5B6475] border border-[#E3E7EE]'}`}>
+                <div className={`p-2.5 rounded-xl ${secretType === 'file' ? 'bg-[#5146D6] text-white' : 'bg-white text-[#5B6475] border border-[#E3E7EE]'}`}>
                   <FileArchive className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
@@ -814,7 +814,7 @@ export default function ImageSteganography() {
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                   3
                 </span>
                 <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -863,7 +863,7 @@ export default function ImageSteganography() {
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                   4
                 </span>
                 <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -881,7 +881,7 @@ export default function ImageSteganography() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="text-[#8C95A6] hover:text-[#6355E8] text-[11px] font-mono flex items-center gap-1 cursor-pointer"
+                    className="text-[#8C95A6] hover:text-[#5146D6] text-[11px] font-mono flex items-center gap-1 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     <span>{showPassword ? 'Hide' : 'Show'}</span>
@@ -963,7 +963,7 @@ export default function ImageSteganography() {
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                   5
                 </span>
                 <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -979,14 +979,14 @@ export default function ImageSteganography() {
                 onClick={() => setBitsPerChannel(1)}
                 className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 text-left ${
                   bitsPerChannel === 1 
-                    ? 'border-[#6355E8] bg-[#EEEBFF]/40 ring-2 ring-[#6355E8]/15' 
-                    : 'border-[#E3E7EE] hover:border-[#6355E8]/40 bg-[#F6F7FA]'
+                    ? 'border-[#5146D6] bg-[#EEEBFF]/40 ring-2 ring-[#5146D6]/15' 
+                    : 'border-[#E3E7EE] hover:border-[#5146D6]/40 bg-[#F6F7FA]'
                 }`}
               >
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                  bitsPerChannel === 1 ? 'border-[#6355E8]' : 'border-[#8C95A6]'
+                  bitsPerChannel === 1 ? 'border-[#5146D6]' : 'border-[#8C95A6]'
                 }`}>
-                  {bitsPerChannel === 1 && <div className="w-2.5 h-2.5 rounded-full bg-[#6355E8]" />}
+                  {bitsPerChannel === 1 && <div className="w-2.5 h-2.5 rounded-full bg-[#5146D6]" />}
                 </div>
                 <div className="space-y-0.5">
                   <p className="font-bold text-xs sm:text-sm text-[#171A24]">1-Bit LSB (Maximum Stealth)</p>
@@ -1001,14 +1001,14 @@ export default function ImageSteganography() {
                 onClick={() => setBitsPerChannel(2)}
                 className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 text-left ${
                   bitsPerChannel === 2 
-                    ? 'border-[#6355E8] bg-[#EEEBFF]/40 ring-2 ring-[#6355E8]/15' 
-                    : 'border-[#E3E7EE] hover:border-[#6355E8]/40 bg-[#F6F7FA]'
+                    ? 'border-[#5146D6] bg-[#EEEBFF]/40 ring-2 ring-[#5146D6]/15' 
+                    : 'border-[#E3E7EE] hover:border-[#5146D6]/40 bg-[#F6F7FA]'
                 }`}
               >
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
-                  bitsPerChannel === 2 ? 'border-[#6355E8]' : 'border-[#8C95A6]'
+                  bitsPerChannel === 2 ? 'border-[#5146D6]' : 'border-[#8C95A6]'
                 }`}>
-                  {bitsPerChannel === 2 && <div className="w-2.5 h-2.5 rounded-full bg-[#6355E8]" />}
+                  {bitsPerChannel === 2 && <div className="w-2.5 h-2.5 rounded-full bg-[#5146D6]" />}
                 </div>
                 <div className="space-y-0.5">
                   <p className="font-bold text-xs sm:text-sm text-[#171A24]">2-Bit LSB (High Capacity)</p>
@@ -1033,7 +1033,7 @@ export default function ImageSteganography() {
                   </div>
                   <div>
                     <span className="text-[#8C95A6] block">Secret Payload Size:</span>
-                    <strong className={isOverCapacity ? 'text-[#EF5B5B] font-bold' : 'text-[#6355E8]'}>
+                    <strong className={isOverCapacity ? 'text-[#EF5B5B] font-bold' : 'text-[#5146D6]'}>
                       {formatBytes(estimatedPayloadBytes)}
                     </strong>
                   </div>
@@ -1050,7 +1050,7 @@ export default function ImageSteganography() {
                   <div className="w-full h-2 bg-[#E9ECF1] rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${
-                        isOverCapacity ? 'bg-[#EF5B5B]' : 'bg-[#6355E8]'
+                        isOverCapacity ? 'bg-[#EF5B5B]' : 'bg-[#5146D6]'
                       }`}
                       style={{
                         width: `${Math.min(100, (estimatedPayloadBytes / (capacityInfo.maxPayloadBytes || 1)) * 100)}%`
@@ -1114,7 +1114,7 @@ export default function ImageSteganography() {
 
           {/* STEP 7 & 8: RESULT PREVIEW & DOWNLOAD */}
           {stegoResult && (
-            <div className="soft-card-elevated border-2 border-[#6355E8]/40 p-6 sm:p-8 space-y-6">
+            <div className="soft-card-elevated border-2 border-[#5146D6]/40 p-6 sm:p-8 space-y-6">
               <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-4">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-6 h-6 text-[#10B981]" />
@@ -1158,7 +1158,7 @@ export default function ImageSteganography() {
                     </div>
                     <div className="p-2.5 bg-white rounded-xl border border-[#E3E7EE]">
                       <span className="text-[#8C95A6] block">Embedded Payload:</span>
-                      <strong className="text-[#6355E8]">{formatBytes(stegoResult.payloadSizeBytes)}</strong>
+                      <strong className="text-[#5146D6]">{formatBytes(stegoResult.payloadSizeBytes)}</strong>
                     </div>
                     <div className="p-2.5 bg-white rounded-xl border border-[#E3E7EE]">
                       <span className="text-[#8C95A6] block">Visual Distortion:</span>
@@ -1202,7 +1202,7 @@ export default function ImageSteganography() {
           <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                   1
                 </span>
                 <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -1262,7 +1262,7 @@ export default function ImageSteganography() {
                 {/* Stego Header Detection Status */}
                 {isProbing ? (
                   <div className="p-4 bg-[#F6F7FA] rounded-2xl flex items-center gap-2.5 text-xs font-mono text-[#5B6475]">
-                    <RefreshCw className="w-4 h-4 animate-spin text-[#6355E8]" />
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#5146D6]" />
                     <span>Scanning image pixel channels for SamaXon stego signature...</span>
                   </div>
                 ) : headerInfo?.hasPayload && !headerInfo.isCorrupted ? (
@@ -1306,7 +1306,7 @@ export default function ImageSteganography() {
             <div className="soft-card-elevated p-5 sm:p-7 space-y-5">
               <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-[#6355E8] text-white text-xs font-mono font-bold flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-full bg-[#5146D6] text-white text-xs font-mono font-bold flex items-center justify-center">
                     2
                   </span>
                   <h2 className="text-xs sm:text-sm font-mono font-bold text-[#171A24] uppercase">
@@ -1321,7 +1321,7 @@ export default function ImageSteganography() {
                   <button
                     type="button"
                     onClick={() => setShowExtractPassword(!showExtractPassword)}
-                    className="text-[#8C95A6] hover:text-[#6355E8] text-[11px] font-mono flex items-center gap-1 cursor-pointer"
+                    className="text-[#8C95A6] hover:text-[#5146D6] text-[11px] font-mono flex items-center gap-1 cursor-pointer"
                   >
                     {showExtractPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     <span>{showExtractPassword ? 'Hide' : 'Show'}</span>
@@ -1424,7 +1424,7 @@ export default function ImageSteganography() {
                 <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE]">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="p-3 bg-[#EEEBFF] text-[#6355E8] rounded-xl">
+                      <div className="p-3 bg-[#EEEBFF] text-[#5146D6] rounded-xl">
                         <FileText className="w-6 h-6" />
                       </div>
                       <div className="truncate">
@@ -1463,7 +1463,7 @@ export default function ImageSteganography() {
       <div className="soft-card-elevated p-6 sm:p-8 space-y-8">
         <div>
           <h2 className="text-lg font-mono font-bold text-[#171A24] uppercase flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#6355E8]" />
+            <Layers className="w-5 h-5 text-[#5146D6]" />
             How Image Steganography Works & Security Architecture
           </h2>
           <p className="text-xs font-mono text-[#8C95A6] mt-1">
@@ -1474,7 +1474,7 @@ export default function ImageSteganography() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="p-5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] space-y-2 text-xs">
             <p className="font-bold text-[#171A24] font-mono text-sm flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#6355E8]" />
+              <Sparkles className="w-4 h-4 text-[#5146D6]" />
               LSB Pixel Embedding
             </p>
             <p className="text-[#5B6475] leading-relaxed">
@@ -1484,7 +1484,7 @@ export default function ImageSteganography() {
 
           <div className="p-5 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] space-y-2 text-xs">
             <p className="font-bold text-[#171A24] font-mono text-sm flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-[#6355E8]" />
+              <Lock className="w-4 h-4 text-[#5146D6]" />
               Steganography vs Encryption
             </p>
             <p className="text-[#5B6475] leading-relaxed">
@@ -1531,7 +1531,7 @@ export default function ImageSteganography() {
       {/* ========================================================================= */}
       <div className="soft-card-elevated p-6 sm:p-8 space-y-6">
         <h2 className="text-base font-mono font-bold text-[#171A24] uppercase flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-[#6355E8]" />
+          <HelpCircle className="w-5 h-5 text-[#5146D6]" />
           Frequently Asked Questions
         </h2>
 
@@ -1585,10 +1585,10 @@ export default function ImageSteganography() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <Link
             to="/tools/password-generator"
-            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#6355E8]/40 transition-all text-left group"
+            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#5146D6]/40 transition-all text-left group"
           >
-            <KeyRound className="w-4 h-4 text-[#6355E8] mb-1.5" />
-            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+            <KeyRound className="w-4 h-4 text-[#5146D6] mb-1.5" />
+            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
               Password Generator
             </p>
             <p className="text-[10px] text-[#8C95A6] font-mono">Crypto-grade passphrases</p>
@@ -1596,10 +1596,10 @@ export default function ImageSteganography() {
 
           <Link
             to="/tools/compressor"
-            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#6355E8]/40 transition-all text-left group"
+            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#5146D6]/40 transition-all text-left group"
           >
-            <ImageIcon className="w-4 h-4 text-[#6355E8] mb-1.5" />
-            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+            <ImageIcon className="w-4 h-4 text-[#5146D6] mb-1.5" />
+            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
               Photo Compressor
             </p>
             <p className="text-[10px] text-[#8C95A6] font-mono">Optimize image file size</p>
@@ -1607,10 +1607,10 @@ export default function ImageSteganography() {
 
           <Link
             to="/tools/resizer"
-            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#6355E8]/40 transition-all text-left group"
+            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#5146D6]/40 transition-all text-left group"
           >
-            <Layers className="w-4 h-4 text-[#6355E8] mb-1.5" />
-            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+            <Layers className="w-4 h-4 text-[#5146D6] mb-1.5" />
+            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
               Photo Resizer
             </p>
             <p className="text-[10px] text-[#8C95A6] font-mono">Increase pixel dimensions</p>
@@ -1618,10 +1618,10 @@ export default function ImageSteganography() {
 
           <Link
             to="/tools/qr-generator"
-            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#6355E8]/40 transition-all text-left group"
+            className="p-3.5 rounded-2xl bg-[#F6F7FA] hover:bg-white border border-[#E3E7EE] hover:border-[#5146D6]/40 transition-all text-left group"
           >
-            <ExternalLink className="w-4 h-4 text-[#6355E8] mb-1.5" />
-            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+            <ExternalLink className="w-4 h-4 text-[#5146D6] mb-1.5" />
+            <p className="font-mono text-xs font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
               QR Code Generator
             </p>
             <p className="text-[10px] text-[#8C95A6] font-mono">Create scannable codes</p>

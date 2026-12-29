@@ -303,8 +303,8 @@ export default function WebsiteSpeedChecker() {
       {/* Search Header */}
       <div className="soft-bento-card p-6 sm:p-10">
         <div className="max-w-3xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-semibold border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
-            <Gauge className="w-3.5 h-3.5 text-[#6355E8]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#5146D6] text-[11px] font-semibold border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
+            <Gauge className="w-3.5 h-3.5 text-[#5146D6]" />
             <span>Live Browser Speed Measurement</span>
           </div>
           <p className="text-[#5B6475] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
@@ -314,7 +314,7 @@ export default function WebsiteSpeedChecker() {
           <form onSubmit={(e) => handleSpeedTest(e)} noValidate className="pt-3 space-y-3">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-grow">
-                <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Globe className="w-5 h-5 text-[#5146D6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="speed-checker-url-input"
                   type="text"
@@ -364,7 +364,7 @@ export default function WebsiteSpeedChecker() {
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     targetDevice === opt.id
                       ? 'bg-[#171A24] text-white border-[#171A24]'
-                      : 'bg-white text-[#4B5565] border-slate-900/[0.08] hover:border-[#6355E8]/40'
+                      : 'bg-white text-[#4B5565] border-slate-900/[0.08] hover:border-[#5146D6]/40'
                   }`}
                 >
                   {opt.label}
@@ -383,7 +383,7 @@ export default function WebsiteSpeedChecker() {
       {loading && (
         <div className="soft-bento-card p-8 sm:p-10 text-center space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-white border border-slate-900/[0.06] shadow-xs flex items-center justify-center mx-auto">
-            <RefreshCw className="w-7 h-7 text-[#6355E8] animate-spin" />
+            <RefreshCw className="w-7 h-7 text-[#5146D6] animate-spin" />
           </div>
           <div className="space-y-1.5">
             <h3 className="text-lg font-display font-bold text-[#171A24]">
@@ -460,7 +460,7 @@ export default function WebsiteSpeedChecker() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open tested website in new tab"
-                    className="text-[#8C95A6] hover:text-[#6355E8] transition-colors"
+                    className="text-[#8C95A6] hover:text-[#5146D6] transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>
@@ -502,7 +502,7 @@ export default function WebsiteSpeedChecker() {
                   onClick={handleCopyReport}
                   className="soft-pill-secondary px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  {copiedSummary ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5 text-[#6355E8]" />}
+                  {copiedSummary ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5 text-[#5146D6]" />}
                   <span>{copiedSummary ? 'Copied!' : 'Copy'}</span>
                 </button>
                 <button
@@ -510,7 +510,7 @@ export default function WebsiteSpeedChecker() {
                   onClick={handleDownloadJson}
                   className="soft-pill-secondary px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Download className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>Download</span>
                 </button>
               </div>
@@ -564,7 +564,7 @@ export default function WebsiteSpeedChecker() {
               </div>
             ) : (
               <div className="soft-card-elevated p-4 text-xs text-[#5B6475] flex items-start gap-2.5">
-                <Info className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                <Info className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
                 <span>
                   There is not yet enough real-user traffic data for this URL on {activeStrategy === 'mobile' ? 'mobile' : 'desktop'}. See the lab test timings below for measurements from our test browser.
                 </span>
@@ -655,7 +655,7 @@ export default function WebsiteSpeedChecker() {
                         <button
                           type="button"
                           onClick={() => handleRequestFixPlan(opp.title)}
-                          className="text-xs font-bold text-[#6355E8] hover:underline cursor-pointer"
+                          className="text-xs font-bold text-[#5146D6] hover:underline cursor-pointer"
                         >
                           Fix this
                         </button>
@@ -689,7 +689,7 @@ export default function WebsiteSpeedChecker() {
               >
                 <MessageCircle className="w-4 h-4 text-[#10B981]" />
                 <span>WhatsApp Us</span>
-                <ArrowUpRight className="w-4 h-4 text-[#6355E8]" />
+                <ArrowUpRight className="w-4 h-4 text-[#5146D6]" />
               </a>
             </div>
           </div>

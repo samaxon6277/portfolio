@@ -34,7 +34,7 @@ export default function CustomBadge({
       case 'indigo':
       case 'gold':
       default:
-        return 'bg-[#6355E8]/10 text-[#6355E8] border-[#6355E8]/20 shadow-[0_2px_6px_-1px_rgba(99,85,232,0.08)]';
+        return 'bg-[#5146D6]/10 text-[#5146D6] border-[#5146D6]/20 shadow-[0_2px_6px_-1px_rgba(81,70,214,0.08)]';
     }
   };
 

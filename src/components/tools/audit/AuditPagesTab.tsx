@@ -41,7 +41,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <FileText className="w-4 h-4" />
               <span>Multi-Page Crawl &amp; Sitemap Architecture</span>
             </div>
@@ -67,7 +67,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
           <div className="soft-card-elevated p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Map className="w-4 h-4 text-[#6355E8]" />
+                <Map className="w-4 h-4 text-[#5146D6]" />
                 <span className="font-display font-bold text-xs text-[#1A202C]">XML Sitemap Index</span>
               </div>
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
@@ -91,7 +91,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
                     type="button"
                     onClick={() => copyToClipboard(sitemap.sitemapUrl!)}
                     aria-label="Copy Sitemap URL"
-                    className="text-[#6355E8] hover:text-[#1A202C] p-1 cursor-pointer"
+                    className="text-[#5146D6] hover:text-[#1A202C] p-1 cursor-pointer"
                   >
                     {copiedUrl === sitemap.sitemapUrl ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
@@ -112,7 +112,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
           <div className="soft-card-elevated p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <FileCheck className="w-4 h-4 text-[#6355E8]" />
+                <FileCheck className="w-4 h-4 text-[#5146D6]" />
                 <span className="font-display font-bold text-xs text-[#1A202C]">Robots.txt Crawl Directive</span>
               </div>
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
@@ -128,7 +128,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
                 : 'Robots.txt is missing from server root; search crawlers will use default unguided crawling.'}
             </p>
 
-            <div className="text-[11px] font-mono text-[#6355E8] space-y-1">
+            <div className="text-[11px] font-mono text-[#5146D6] space-y-1">
               <span>Status: {robots?.exists ? `HTTP ${robots.status}` : 'Not Found (404)'}</span>
               {robots?.sitemapUrlsFound && robots.sitemapUrlsFound.length > 0 && (
                 <span className="block truncate">Referenced Sitemap: {robots.sitemapUrlsFound[0]}</span>
@@ -184,7 +184,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
                           HTTP {page.status}
                         </span>
                         <span className="text-[11px] font-mono text-[#5A6475] flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#6355E8]" />
+                          <Clock className="w-3 h-3 text-[#5146D6]" />
                           {page.responseTimeMs}ms
                         </span>
                       </div>
@@ -193,7 +193,7 @@ export const AuditPagesTab: React.FC<AuditPagesTabProps> = ({
                         {page.title || '<Missing Title Tag>'}
                       </p>
 
-                      <div className="flex items-center gap-3 text-[11px] font-mono text-[#6355E8]">
+                      <div className="flex items-center gap-3 text-[11px] font-mono text-[#5146D6]">
                         <span>H1: {page.h1Count || 0}</span>
                         <span>·</span>
                         <span>Visual Assets: {page.totalImages || 0} ({page.imagesWithoutAltCount || 0} missing alt)</span>

@@ -176,7 +176,7 @@ export default function RegexTester() {
           onClick={() => setSelectedMatchIdx(m.matchIndex)}
           className={`px-1 py-0.5 rounded cursor-pointer transition-all font-mono font-bold ${
             isSelected
-              ? 'bg-[#6355E8] text-white ring-2 ring-[#6355E8]/40'
+              ? 'bg-[#5146D6] text-white ring-2 ring-[#5146D6]/40'
               : idx % 2 === 0
               ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200'
               : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
@@ -241,9 +241,9 @@ export default function RegexTester() {
               onChange={(e) => setPattern(e.target.value)}
               placeholder="e.g. ([a-z]+)@([a-z]+)"
               spellCheck={false}
-              className="flex-1 bg-transparent font-mono text-sm sm:text-base text-[#14171F] focus:outline-none selection:bg-[#6355E8]/20"
+              className="flex-1 bg-transparent font-mono text-sm sm:text-base text-[#14171F] focus:outline-none selection:bg-[#5146D6]/20"
             />
-            <span className="font-mono text-[#6355E8] text-lg font-bold">/{activeFlagsString}</span>
+            <span className="font-mono text-[#5146D6] text-lg font-bold">/{activeFlagsString}</span>
           </div>
 
           {error ? (
@@ -277,7 +277,7 @@ export default function RegexTester() {
               rows={12}
               spellCheck={false}
               data-lenis-prevent
-              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F]"
+              className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#5146D6]/20 leading-relaxed text-[#14171F]"
             />
           </div>
 
@@ -300,7 +300,7 @@ export default function RegexTester() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 soft-bento-card p-6 space-y-4">
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
-            <ListFilter className="w-4 h-4 text-[#6355E8]" />
+            <ListFilter className="w-4 h-4 text-[#5146D6]" />
             Match Inspector ({matches.length})
           </h3>
 
@@ -316,12 +316,12 @@ export default function RegexTester() {
                   onClick={() => setSelectedMatchIdx(m.matchIndex)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                     selectedMatchIdx === m.matchIndex
-                      ? 'bg-indigo-50/90 text-[#14171F] border-[#6355E8]/40 shadow-xs'
+                      ? 'bg-indigo-50/90 text-[#14171F] border-[#5146D6]/40 shadow-xs'
                       : 'soft-card-elevated hover:border-slate-300 text-[#14171F]'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold text-[#6355E8]">Match #{m.matchIndex + 1}</span>
+                    <span className="font-bold text-[#5146D6]">Match #{m.matchIndex + 1}</span>
                     <span className="text-[#5A6275] text-[11px]">Offset: {m.index}..{m.index + m.length} ({m.length} chars)</span>
                   </div>
                   <div className="mt-1.5 p-2 soft-input rounded font-mono text-xs truncate text-[#14171F]">
@@ -332,7 +332,7 @@ export default function RegexTester() {
                       {m.groups.map(g => (
                         <div key={g.index} className="flex items-center gap-2 text-[11px] font-mono">
                           <span className="text-[#5A6275]">Group {g.index}:</span>
-                          <span className="font-bold text-[#6355E8] truncate">{g.value}</span>
+                          <span className="font-bold text-[#5146D6] truncate">{g.value}</span>
                         </div>
                       ))}
                     </div>
@@ -346,7 +346,7 @@ export default function RegexTester() {
         {/* Practical Cheat Sheet Presets */}
         <div className="lg:col-span-6 soft-bento-card p-6 space-y-4">
           <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
-            <Sparkles className="w-4 h-4 text-[#6355E8]" />
+            <Sparkles className="w-4 h-4 text-[#5146D6]" />
             Practical Regex Presets Library
           </h3>
           <div data-lenis-prevent className="space-y-3 max-h-[380px] overflow-y-auto pr-1">

@@ -531,7 +531,7 @@ export default function AiBackgroundRemover() {
       <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#5146D6] text-[10px] font-mono uppercase font-bold border border-[#5146D6]/15">
               <Sparkles className="w-3 h-3" />
               Image Cutout Tool
             </span>
@@ -598,13 +598,13 @@ export default function AiBackgroundRemover() {
             <div className="soft-card-elevated p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
                 <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#6355E8]" />
+                  <Sliders className="w-4 h-4 text-[#5146D6]" />
                   <span>Detection Sensitivity</span>
                 </h4>
                 <button
                   type="button"
                   onClick={() => handleSensitivityCommit(32)}
-                  className="text-[10px] font-mono text-[#8C95A6] hover:text-[#6355E8] flex items-center gap-1 cursor-pointer"
+                  className="text-[10px] font-mono text-[#8C95A6] hover:text-[#5146D6] flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   Reset
@@ -621,7 +621,7 @@ export default function AiBackgroundRemover() {
               />
 
               <div className="p-3 bg-[#F6F7FA] rounded-2xl border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] flex items-start gap-2">
-                <Wand2 className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                <Wand2 className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
                 <span>Tip: Increase tolerance for busy backgrounds, or decrease to preserve delicate edges.</span>
               </div>
             </div>
@@ -629,7 +629,7 @@ export default function AiBackgroundRemover() {
             {/* Interactive Touch-Up Brushes */}
             <div className="soft-card-elevated p-6 space-y-4">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Paintbrush className="w-4 h-4 text-[#6355E8]" />
+                <Paintbrush className="w-4 h-4 text-[#5146D6]" />
                 <span>Manual Edge Refinement</span>
               </h4>
 
@@ -638,7 +638,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setActiveTool('none')}
                   className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'none' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
+                    activeTool === 'none' ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -648,7 +648,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setActiveTool('erase')}
                   className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'erase' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
+                    activeTool === 'erase' ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Eraser className="w-3.5 h-3.5" />
@@ -658,7 +658,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setActiveTool('restore')}
                   className={`p-2.5 rounded-xl border flex flex-col items-center gap-1 cursor-pointer transition-all ${
-                    activeTool === 'restore' ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
+                    activeTool === 'restore' ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                   }`}
                 >
                   <Paintbrush className="w-3.5 h-3.5" />
@@ -686,7 +686,7 @@ export default function AiBackgroundRemover() {
             {/* Background Replacement Studio */}
             <div className="soft-card-elevated p-6 space-y-4">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Palette className="w-4 h-4 text-[#6355E8]" />
+                <Palette className="w-4 h-4 text-[#5146D6]" />
                 <span>Replace Backdrop</span>
               </h4>
 
@@ -696,7 +696,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setBgType('transparent')}
                   className={`py-1.5 rounded-xl cursor-pointer transition-all ${
-                    bgType === 'transparent' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
+                    bgType === 'transparent' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Alpha
@@ -705,7 +705,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setBgType('color')}
                   className={`py-1.5 rounded-xl cursor-pointer transition-all ${
-                    bgType === 'color' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
+                    bgType === 'color' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Solid Color
@@ -714,7 +714,7 @@ export default function AiBackgroundRemover() {
                   type="button"
                   onClick={() => setBgType('gradient')}
                   className={`py-1.5 rounded-xl cursor-pointer transition-all ${
-                    bgType === 'gradient' ? 'bg-white text-[#6355E8] shadow-xs' : 'text-[#5B6475]'
+                    bgType === 'gradient' ? 'bg-white text-[#5146D6] shadow-xs' : 'text-[#5B6475]'
                   }`}
                 >
                   Studio Lux
@@ -727,7 +727,7 @@ export default function AiBackgroundRemover() {
                   {[
                     { color: '#FFFFFF', name: 'White' },
                     { color: '#171A24', name: 'Ink' },
-                    { color: '#6355E8', name: 'Indigo' },
+                    { color: '#5146D6', name: 'Indigo' },
                     { color: '#EEF0F4', name: 'Mist' },
                     { color: '#0F172A', name: 'Navy' },
                     { color: '#E2E8F0', name: 'Slate' }
@@ -738,7 +738,7 @@ export default function AiBackgroundRemover() {
                       aria-label={c.name}
                       onClick={() => setSelectedColor(c.color)}
                       className={`w-8 h-8 rounded-full border border-[#DDE2EA] cursor-pointer transition-transform ${
-                        selectedColor === c.color ? 'scale-110 ring-2 ring-[#6355E8]' : 'opacity-80 hover:opacity-100'
+                        selectedColor === c.color ? 'scale-110 ring-2 ring-[#5146D6]' : 'opacity-80 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: c.color }}
                     />
@@ -760,7 +760,7 @@ export default function AiBackgroundRemover() {
                       type="button"
                       onClick={() => setSelectedGradient(g.grad)}
                       className={`p-2.5 rounded-xl border text-[10px] font-mono font-bold cursor-pointer text-left transition-all ${
-                        selectedGradient === g.grad ? 'ring-2 ring-[#6355E8] border-[#6355E8]' : 'border-[#E3E7EE]'
+                        selectedGradient === g.grad ? 'ring-2 ring-[#5146D6] border-[#5146D6]' : 'border-[#E3E7EE]'
                       }`}
                       style={{ background: g.grad }}
                     >
@@ -791,7 +791,7 @@ export default function AiBackgroundRemover() {
           <div className="lg:col-span-8 soft-card-elevated p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#6355E8]" />
+                <Sparkles className="w-4 h-4 text-[#5146D6]" />
                 <h4 className="font-display font-bold text-base text-[#171A24]">
                   Live Cutout Viewport
                 </h4>
@@ -872,10 +872,10 @@ export default function AiBackgroundRemover() {
 
                   {/* Divider Line */}
                   <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-[#6355E8] shadow-lg pointer-events-none z-20"
+                    className="absolute top-0 bottom-0 w-0.5 bg-[#5146D6] shadow-lg pointer-events-none z-20"
                     style={{ left: `${splitPos}%` }}
                   >
-                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#6355E8] text-[#6355E8] flex items-center justify-center shadow-lg">
+                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#5146D6] text-[#5146D6] flex items-center justify-center shadow-lg">
                       <ArrowLeftRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
@@ -884,7 +884,7 @@ export default function AiBackgroundRemover() {
                   <div className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#171A24] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                     Original
                   </div>
-                  <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
+                  <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#5146D6] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                     Isolated Cutout
                   </div>
                 </div>
@@ -916,7 +916,7 @@ export default function AiBackgroundRemover() {
                 {statusTone === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />}
                 <span>{processStatus || 'Ready to export'}</span>
               </span>
-              <span className="text-[#6355E8] font-bold">
+              <span className="text-[#5146D6] font-bold">
                 Not stored after processing
               </span>
             </div>

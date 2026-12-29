@@ -261,7 +261,7 @@ ${formData.name}`;
   };
 
   return (
-    <div className="pb-20 min-h-screen text-matte-black bg-soft-ivory relative overflow-x-clip" id="select-direction-viewport">
+    <div className="pb-20 min-h-screen text-[#171A24] bg-[#EEF0F4] relative overflow-x-clip" id="select-direction-viewport">
       <SEO 
         title="Initiate Your Selected Direction | SamaXon"
         description="Share your requirements for your chosen package. Connect instantly via standard portal submission, direct WhatsApp chat, or direct professional email."
@@ -303,7 +303,7 @@ ${formData.name}`;
             <div className="bg-white rounded-3xl border border-neutral-200/60 p-6 shadow-sm space-y-6">
               
               <div className="space-y-2">
-                <span className="text-[10px] font-mono text-[#BFA15A] font-bold uppercase tracking-wider block">Currently Selected</span>
+                <span className="text-[10px] font-mono text-[#5146D6] font-bold uppercase tracking-wider block">Currently Selected</span>
                 <div className="relative">
                   <CustomSelect
                     value={selectedPlanId}
@@ -340,14 +340,14 @@ ${formData.name}`;
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-2xl">
+                  <div className="flex items-center justify-between p-3.5 bg-white border border-[#5146D6]/20 rounded-2xl">
                     <div className="space-y-0.5">
                       <span className="text-[9px] font-mono text-[#8A8178] uppercase block">Estimated Investment</span>
                       <span className="text-xl font-display font-black text-neutral-950">{activePlan.price}</span>
                     </div>
                     <div className="text-right space-y-0.5">
                       <span className="text-[9px] font-mono text-[#8A8178] uppercase block">Guaranteed Delivery</span>
-                      <span className="text-xs font-bold font-mono text-[#BFA15A] uppercase flex items-center justify-end gap-1">
+                      <span className="text-xs font-bold font-mono text-[#5146D6] uppercase flex items-center justify-end gap-1">
                         <Clock className="w-3.5 h-3.5" />
                         {activePlan.deliveryTime}
                       </span>
@@ -355,7 +355,7 @@ ${formData.name}`;
                   </div>
 
                   <div className="space-y-3">
-                    <span className="text-[10px] font-mono text-[#BFA15A] font-bold uppercase tracking-wider block">What's Included:</span>
+                    <span className="text-[10px] font-mono text-[#5146D6] font-bold uppercase tracking-wider block">What's Included:</span>
                     <div className="space-y-2.5">
                       {activePlan.features.map((feature, fi) => (
                         <div key={fi} className="flex gap-2.5 items-start text-[11px] text-[#605850] leading-tight">
@@ -366,8 +366,8 @@ ${formData.name}`;
                     </div>
                   </div>
 
-                  <div className="p-4 bg-amber-500/5 rounded-2xl border border-[#D6B46A]/10 text-[10px] text-[#8A8178] space-y-1.5 leading-relaxed">
-                    <div className="flex items-center gap-1 text-[#BFA15A] font-bold uppercase tracking-wider">
+                  <div className="p-4 bg-amber-500/5 rounded-2xl border border-[#5146D6]/10 text-[10px] text-[#8A8178] space-y-1.5 leading-relaxed">
+                    <div className="flex items-center gap-1 text-[#5146D6] font-bold uppercase tracking-wider">
                       <ShieldCheck className="w-4 h-4" />
                       SamaXon Direct Assurances
                     </div>
@@ -399,7 +399,7 @@ ${formData.name}`;
                     {/* Name field */}
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-mono text-[#8A8178] uppercase font-bold flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-[#BFA15A]" />
+                        <User className="w-3.5 h-3.5 text-[#5146D6]" />
                         Full Name / Naam *
                       </label>
                       <input 
@@ -408,8 +408,8 @@ ${formData.name}`;
                         value={formData.name}
                         onChange={handleInputChange}
                         placeholder="e.g. Samar Khan"
-                        className={`w-full px-4 py-3 bg-[#FFFDF8] border rounded-xl text-xs focus:outline-none transition-colors ${
-                          errors.name ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#D6B46A]'
+                        className={`w-full px-4 py-3 bg-white border rounded-xl text-xs focus:outline-none transition-colors ${
+                          errors.name ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#5146D6]'
                         }`}
                       />
                       {errors.name && <span className="text-[10px] text-red-500 font-medium block">{errors.name}</span>}
@@ -419,7 +419,7 @@ ${formData.name}`;
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
                         <label className="text-[11px] font-mono text-[#8A8178] uppercase font-bold flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-[#BFA15A]" />
+                          <Phone className="w-3.5 h-3.5 text-[#5146D6]" />
                           WhatsApp / Phone Number *
                         </label>
                         <input 
@@ -428,8 +428,8 @@ ${formData.name}`;
                           value={formData.phone}
                           onChange={handleInputChange}
                           placeholder="e.g. +91 98765 43210"
-                          className={`w-full px-4 py-3 bg-[#FFFDF8] border rounded-xl text-xs focus:outline-none transition-colors ${
-                            errors.phone ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#D6B46A]'
+                          className={`w-full px-4 py-3 bg-white border rounded-xl text-xs focus:outline-none transition-colors ${
+                            errors.phone ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#5146D6]'
                           }`}
                         />
                         {errors.phone && <span className="text-[10px] text-red-500 font-medium block">{errors.phone}</span>}
@@ -437,7 +437,7 @@ ${formData.name}`;
 
                       <div className="space-y-1.5">
                         <label className="text-[11px] font-mono text-[#8A8178] uppercase font-bold flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-[#BFA15A]" />
+                          <Mail className="w-3.5 h-3.5 text-[#5146D6]" />
                           Email Address / Mail ID *
                         </label>
                         <input 
@@ -446,8 +446,8 @@ ${formData.name}`;
                           value={formData.email}
                           onChange={handleInputChange}
                           placeholder="e.g. contact@yourcompany.com"
-                          className={`w-full px-4 py-3 bg-[#FFFDF8] border rounded-xl text-xs focus:outline-none transition-colors ${
-                            errors.email ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#D6B46A]'
+                          className={`w-full px-4 py-3 bg-white border rounded-xl text-xs focus:outline-none transition-colors ${
+                            errors.email ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#5146D6]'
                           }`}
                         />
                         {errors.email && <span className="text-[10px] text-red-500 font-medium block">{errors.email}</span>}
@@ -457,7 +457,7 @@ ${formData.name}`;
                     {/* Business Name optional */}
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-mono text-[#8A8178] uppercase font-bold flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-[#BFA15A]" />
+                        <Layers className="w-3.5 h-3.5 text-[#5146D6]" />
                         Business Name / Agency Name (Optional)
                       </label>
                       <input 
@@ -466,14 +466,14 @@ ${formData.name}`;
                         value={formData.businessName}
                         onChange={handleInputChange}
                         placeholder="e.g. Roy Capital"
-                        className="w-full px-4 py-3 bg-[#FFFDF8] border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-[#D6B46A] transition-colors"
+                        className="w-full px-4 py-3 bg-white border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-[#5146D6] transition-colors"
                       />
                     </div>
 
                     {/* Optional description */}
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-mono text-[#8A8178] uppercase font-bold flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-[#BFA15A]" />
+                        <FileText className="w-3.5 h-3.5 text-[#5146D6]" />
                         Short Description / Custom Requirements (Optional)
                       </label>
                       <textarea 
@@ -482,13 +482,13 @@ ${formData.name}`;
                         value={formData.description}
                         onChange={handleInputChange}
                         placeholder="Aap apni custom requirement ya dynamic details share kar sakte hain (e.g., custom features needed, integrations, desired design language)."
-                        className="w-full px-4 py-3 bg-[#FFFDF8] border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-[#D6B46A] transition-colors resize-none"
+                        className="w-full px-4 py-3 bg-white border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-[#5146D6] transition-colors resize-none"
                       />
                     </div>
 
                     {/* Action Panel: Three Direct Ways to Proceed */}
                     <div className="pt-4 border-t border-neutral-100 space-y-4">
-                      <span className="text-[10px] font-mono text-[#BFA15A] font-bold uppercase tracking-wider block">Select Your Action Channel:</span>
+                      <span className="text-[10px] font-mono text-[#5146D6] font-bold uppercase tracking-wider block">Select Your Action Channel:</span>
                       
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         
@@ -497,7 +497,7 @@ ${formData.name}`;
                           type="button"
                           onClick={handleWhatsAppSubmit}
                           disabled={isSubmitting}
-                          className="flex flex-col items-center justify-center p-4 bg-[#25D366]/10 border border-[#25D366]/30 rounded-2xl hover:bg-[#25D366]/15 transition-all text-center cursor-pointer group space-y-2 h-full"
+                          className="flex flex-col items-center justify-center p-4 bg-[#25D366]/10 border border-[#25D366]/30 rounded-2xl hover:bg-[#25D366]/15 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] text-center cursor-pointer group space-y-2 h-full"
                         >
                           <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center group-hover:scale-110 transition-transform">
                             <MessageSquare className="w-5 h-5" />
@@ -513,13 +513,13 @@ ${formData.name}`;
                           type="button"
                           onClick={handleEmailSubmit}
                           disabled={isSubmitting}
-                          className="flex flex-col items-center justify-center p-4 bg-[#D6B46A]/10 border border-[#D6B46A]/30 rounded-2xl hover:bg-[#D6B46A]/15 transition-all text-center cursor-pointer group space-y-2 h-full"
+                          className="flex flex-col items-center justify-center p-4 bg-[#5146D6]/10 border border-[#5146D6]/30 rounded-2xl hover:bg-[#5146D6]/15 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] text-center cursor-pointer group space-y-2 h-full"
                         >
-                          <div className="w-10 h-10 rounded-full bg-[#D6B46A] text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <div className="w-10 h-10 rounded-full bg-[#5146D6] text-white flex items-center justify-center group-hover:scale-110 transition-transform">
                             <Mail className="w-5 h-5" />
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-[#BFA15A] uppercase block">Professional Channel</span>
+                            <span className="text-[10px] font-bold text-[#5146D6] uppercase block">Professional Channel</span>
                             <span className="text-xs font-black text-neutral-900 font-display">DIRECT EMAIL</span>
                           </div>
                         </button>
@@ -528,13 +528,13 @@ ${formData.name}`;
                         <button
                           type="submit"
                           disabled={isSubmitting}
-                          className="flex flex-col items-center justify-center p-4 bg-matte-black text-white border border-matte-black rounded-2xl hover:bg-[#1A1A1A] transition-all text-center cursor-pointer group space-y-2 h-full"
+                          className="flex flex-col items-center justify-center p-4 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white border border-white/20 rounded-2xl hover:brightness-110 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] text-center cursor-pointer group space-y-2 h-full"
                         >
-                          <div className="w-10 h-10 rounded-full bg-[#FFFDF8] text-matte-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <div className="w-10 h-10 rounded-full bg-white text-[#5146D6] flex items-center justify-center group-hover:scale-110 transition-transform">
                             <Send className="w-4 h-4" />
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-[#BFA15A] uppercase block">Submit proposal</span>
+                            <span className="text-[10px] font-bold text-[#5146D6] uppercase block">Submit proposal</span>
                             <span className="text-xs font-black text-white font-display">SUBMIT THROUGH SITE</span>
                           </div>
                         </button>
@@ -581,13 +581,13 @@ ${formData.name}`;
                   <div className="pt-6 border-t border-neutral-100 flex flex-col sm:flex-row justify-center gap-3">
                     <Link
                       to="/pricing"
-                      className="px-6 py-3 border border-neutral-200 hover:bg-neutral-50 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+                      className="px-6 py-3 border border-neutral-200 hover:bg-neutral-50 rounded-xl text-xs font-bold uppercase tracking-wider transition-[transform,opacity,background-color,border-color,color,box-shadow,filter]"
                     >
                       Pricing Table
                     </Link>
                     <Link
                       to="/"
-                      className="px-6 py-3 bg-matte-black text-white hover:bg-neutral-900 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+                      className="px-6 py-3 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white hover:brightness-110 rounded-xl text-xs font-bold uppercase tracking-wider transition-[transform,opacity,background-color,border-color,color,box-shadow,filter]"
                     >
                       Back to Home
                     </Link>

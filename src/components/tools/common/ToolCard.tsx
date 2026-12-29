@@ -75,7 +75,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 };
 
 const PASTEL_ACCENTS = [
-  'bg-[#6355E8]/10 text-[#6355E8] border-[#6355E8]/15',
+  'bg-[#5146D6]/10 text-[#5146D6] border-[#5146D6]/15',
   'bg-[#38BDF8]/12 text-[#0284C7] border-[#38BDF8]/20',
   'bg-[#10B981]/10 text-[#059669] border-[#10B981]/20',
   'bg-[#F59E0B]/12 text-[#D97706] border-[#F59E0B]/20',

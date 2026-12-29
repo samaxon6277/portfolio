@@ -203,7 +203,7 @@ export default function AiImageUpscaler() {
       <div className="soft-card-elevated p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold border border-[#6355E8]/15">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEEBFF] text-[#5146D6] text-[10px] font-mono uppercase font-bold border border-[#5146D6]/15">
               <Sparkles className="w-3 h-3" />
               Image Upscaler
             </span>
@@ -269,7 +269,7 @@ export default function AiImageUpscaler() {
             {/* Scale Factor Selector */}
             <div className="soft-card-elevated p-6 space-y-4">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#6355E8]" />
+                <Zap className="w-4 h-4 text-[#5146D6]" />
                 <span>Magnification Factor</span>
               </h4>
 
@@ -288,8 +288,8 @@ export default function AiImageUpscaler() {
                     }}
                     className={`p-3 rounded-2xl border text-center cursor-pointer transition-all ${
                       scaleFactor === item.factor
-                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-sm'
-                        : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
+                        ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-sm'
+                        : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475] hover:border-[#5146D6]/40'
                     }`}
                   >
                     <div className="font-display font-black text-sm">{item.label}</div>
@@ -302,7 +302,7 @@ export default function AiImageUpscaler() {
             {/* Micro-Texture & Sharpening Controls */}
             <div className="soft-card-elevated p-6 space-y-5">
               <h4 className="font-display font-bold text-sm text-[#171A24] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#6355E8]" />
+                <Sliders className="w-4 h-4 text-[#5146D6]" />
                 <span>Clarity & Contrast Boost</span>
               </h4>
 
@@ -332,7 +332,7 @@ export default function AiImageUpscaler() {
                         setTimeout(() => recompute(), 50);
                       }}
                       className={`p-2 rounded-xl border text-center cursor-pointer transition-all ${
-                        exportFormat === fmt ? 'bg-[#6355E8] text-white border-[#6355E8]' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
+                        exportFormat === fmt ? 'bg-[#5146D6] text-white border-[#5146D6]' : 'bg-[#F6F7FA] border-[#E3E7EE] text-[#5B6475]'
                       }`}
                     >
                       {fmt.toUpperCase()}
@@ -344,7 +344,7 @@ export default function AiImageUpscaler() {
 
             {/* Dimension Breakdown Card */}
             <div className="soft-card-elevated p-5 space-y-3 bg-[#F6F7FA]">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] font-bold flex items-center gap-1.5">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#5146D6] font-bold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Resolution Transformation
               </span>
@@ -355,7 +355,7 @@ export default function AiImageUpscaler() {
               </div>
 
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#6355E8]">Upscaled 4K:</span>
+                <span className="text-[#5146D6]">Upscaled 4K:</span>
                 <span className="text-[#0F9F6E] font-bold">{targetDimensions.width} × {targetDimensions.height} px ({formatBytes(upscaledFileSize)})</span>
               </div>
             </div>
@@ -377,7 +377,7 @@ export default function AiImageUpscaler() {
           <div className="lg:col-span-8 soft-card-elevated p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <Eye className="w-4 h-4 text-[#5146D6]" />
                 <h4 className="font-display font-bold text-base text-[#171A24]">
                   Split Comparison: Original 1x vs Enhanced 4K
                 </h4>
@@ -390,7 +390,7 @@ export default function AiImageUpscaler() {
                     type="button"
                     onClick={() => setZoomLevel(1)}
                     className={`px-2.5 py-1 rounded-lg cursor-pointer font-bold transition-all ${
-                      zoomLevel === 1 ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                      zoomLevel === 1 ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                     }`}
                   >
                     1× Fit
@@ -399,7 +399,7 @@ export default function AiImageUpscaler() {
                     type="button"
                     onClick={() => setZoomLevel(2)}
                     className={`px-2.5 py-1 rounded-lg cursor-pointer font-bold transition-all ${
-                      zoomLevel === 2 ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                      zoomLevel === 2 ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                     }`}
                   >
                     2× Loupe
@@ -465,10 +465,10 @@ export default function AiImageUpscaler() {
 
               {/* Slider Divider Bar */}
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-[#6355E8] shadow-2xl pointer-events-none z-20"
+                className="absolute top-0 bottom-0 w-0.5 bg-[#5146D6] shadow-2xl pointer-events-none z-20"
                 style={{ left: `${splitPos}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#6355E8] text-[#6355E8] flex items-center justify-center shadow-lg">
+                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#5146D6] text-[#5146D6] flex items-center justify-center shadow-lg">
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -477,7 +477,7 @@ export default function AiImageUpscaler() {
               <div className="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#171A24] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                 Original 1× ({origDimensions.width}×{origDimensions.height})
               </div>
-              <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
+              <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#5146D6] border border-[#E3E7EE] rounded-lg text-[10px] font-mono uppercase font-bold z-10 pointer-events-none shadow-xs">
                 4K Enhanced ({targetDimensions.width}×{targetDimensions.height})
               </div>
             </div>
@@ -488,7 +488,7 @@ export default function AiImageUpscaler() {
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>{progressStatus || 'Ready for 4K export'}</span>
               </span>
-              <span className="text-[#6355E8] font-bold">
+              <span className="text-[#5146D6] font-bold">
                 Not stored after processing
               </span>
             </div>

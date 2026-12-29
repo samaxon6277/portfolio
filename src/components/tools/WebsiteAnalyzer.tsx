@@ -1030,8 +1030,8 @@ export default function WebsiteAnalyzer() {
       <div className="soft-bento-card p-6 sm:p-10 relative overflow-hidden">
         <div className="max-w-4xl mx-auto space-y-6 relative z-10">
           <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-mono uppercase tracking-widest font-bold border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
-              <Zap className="w-3.5 h-3.5 text-[#6355E8]" />
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#5146D6] text-[11px] font-mono uppercase tracking-widest font-bold border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
+              <Zap className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Multi-Page Technical Website Audit &amp; Diagnostic Platform</span>
             </span>
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-[#171A24] tracking-tight">
@@ -1173,7 +1173,7 @@ export default function WebsiteAnalyzer() {
                         handleAnalyze(null as any, entry.url);
                       }
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-white border border-slate-900/[0.06] hover:border-[#6355E8]/40 text-[#171A24] font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_2px_6px_rgba(23,26,36,0.03)]"
+                    className="px-2.5 py-1 rounded-xl bg-white border border-slate-900/[0.06] hover:border-[#5146D6]/40 text-[#171A24] font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_2px_6px_rgba(23,26,36,0.03)]"
                   >
                     <span className="truncate max-w-[130px]">{entry.hostname}</span>
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#E9ECF1] text-[#171A24]">
@@ -1202,7 +1202,7 @@ export default function WebsiteAnalyzer() {
         <div className="space-y-5">
           <div className="soft-bento-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3 text-left">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#6355E8] animate-ping shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#5146D6] animate-ping shrink-0" />
               <div>
                 <h3 className="text-sm font-display font-bold text-[#171A24]">
                   {scanSteps[scanStep]}
@@ -1214,7 +1214,7 @@ export default function WebsiteAnalyzer() {
             </div>
             <div className="w-full sm:w-56 h-2 bg-[#E9ECF1] rounded-full overflow-hidden p-0.5 shrink-0">
               <div
-                className="h-full bg-gradient-to-r from-[#6355E8] to-[#5298FA] rounded-full transition-transform duration-300 origin-left"
+                className="h-full bg-gradient-to-r from-[#5146D6] to-[#5298FA] rounded-full transition-transform duration-300 origin-left"
                 style={{ transform: `scaleX(${((scanStep + 1) / scanSteps.length).toFixed(2)})` }}
               />
             </div>
@@ -1273,7 +1273,7 @@ export default function WebsiteAnalyzer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Open scanned website in new tab"
-                      className="text-[#8C95A6] hover:text-[#6355E8] transition-colors"
+                      className="text-[#8C95A6] hover:text-[#5146D6] transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
@@ -1305,7 +1305,7 @@ export default function WebsiteAnalyzer() {
                     onClick={() => setShowCompareModal(true)}
                     className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <GitCompare className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <GitCompare className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
                     <span>Compare</span>
                   </button>
 
@@ -1317,7 +1317,7 @@ export default function WebsiteAnalyzer() {
                     {copiedSummary ? (
                       <Check className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                     ) : (
-                      <Copy className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                      <Copy className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
                     )}
                     <span>{copiedSummary ? 'Copied MD!' : 'Copy MD'}</span>
                   </button>
@@ -1327,7 +1327,7 @@ export default function WebsiteAnalyzer() {
                     onClick={handleDownloadCsv}
                     className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <Download className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
                     <span>CSV</span>
                   </button>
 
@@ -1336,7 +1336,7 @@ export default function WebsiteAnalyzer() {
                     onClick={() => exportAuditAsJson(report)}
                     className="soft-pill-secondary px-3.5 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+                    <Download className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
                     <span>JSON</span>
                   </button>
                 </div>
@@ -1354,7 +1354,7 @@ export default function WebsiteAnalyzer() {
                 label: tab.label,
                 icon: (
                   <Icon
-                    className={`w-3.5 h-3.5 ${isActive ? 'text-[#6355E8]' : 'text-[#8C95A6]'}`}
+                    className={`w-3.5 h-3.5 ${isActive ? 'text-[#5146D6]' : 'text-[#8C95A6]'}`}
                   />
                 ),
                 badge:
@@ -1362,7 +1362,7 @@ export default function WebsiteAnalyzer() {
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                         isActive
-                          ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
+                          ? 'bg-[#5146D6]/12 text-[#5146D6] font-bold'
                           : 'bg-white/70 text-[#5B6475]'
                       }`}
                     >

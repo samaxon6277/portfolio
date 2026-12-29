@@ -78,8 +78,8 @@ export const SendButton: React.FC<SendButtonProps> = ({
     : activeError
     ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-500 shadow-[0_10px_22px_-6px_rgba(225,29,72,0.35)]'
     : variant === 'gold' || variant === 'indigo'
-    ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] hover:brightness-105 text-white border-white/25 shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38),inset_0_1px_1px_0_rgba(255,255,255,0.35)]'
-    : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white border-white/15 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)]';
+    ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] hover:brightness-105 text-white border-white/25 shadow-[0_10px_22px_-6px_rgba(81,70,214,0.38),inset_0_1px_1px_0_rgba(255,255,255,0.35)]'
+    : 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white border-white/15 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)]';
 
   return (
     <motion.button

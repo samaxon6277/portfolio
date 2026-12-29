@@ -135,7 +135,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
           <span
             className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 inline-flex items-center justify-center leading-none ${
               selectedCategory === 'all'
-                ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
+                ? 'bg-[#5146D6]/12 text-[#5146D6] font-bold'
                 : 'bg-white/75 text-[#5B6475]'
             }`}
           >
@@ -153,7 +153,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
             <span
               className={`text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 inline-flex items-center justify-center leading-none ${
                 isActive
-                  ? 'bg-[#6355E8]/12 text-[#6355E8] font-bold'
+                  ? 'bg-[#5146D6]/12 text-[#5146D6] font-bold'
                   : 'bg-white/75 text-[#5B6475]'
               }`}
             >
@@ -231,7 +231,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
               {/* Recessed live search input */}
               <div className="relative flex-1 max-w-lg">
-                <Search className="w-4 h-4 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#5146D6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -263,7 +263,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
                       setSelectedCategory('all');
                       setSearchQuery('');
                     }}
-                    className="text-xs text-[#6355E8] hover:underline cursor-pointer font-bold"
+                    className="text-xs text-[#5146D6] hover:underline cursor-pointer font-bold"
                   >
                     Reset filters
                   </button>
@@ -306,7 +306,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
           {activeCategoryObj && (
             <div className="soft-card-elevated p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div>
-                <span className="font-mono font-bold text-[#6355E8] uppercase text-[10px] tracking-wider block">
+                <span className="font-mono font-bold text-[#5146D6] uppercase text-[10px] tracking-wider block">
                   Category Filter Active
                 </span>
                 <h2 className="font-display font-bold text-base text-[#171A24]">
@@ -328,7 +328,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
           {filteredTools.length === 0 ? (
             <div className="soft-bento-card p-12 text-center space-y-4">
               <div className="w-12 h-12 rounded-2xl bg-white border border-slate-900/[0.06] shadow-xs flex items-center justify-center mx-auto">
-                <Terminal className="w-6 h-6 text-[#6355E8]" />
+                <Terminal className="w-6 h-6 text-[#5146D6]" />
               </div>
               <div className="space-y-1">
                 <h3 className="font-display font-bold text-base text-[#171A24]">
@@ -386,7 +386,7 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-white text-[#6355E8] flex items-center justify-center border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)] shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-white text-[#5146D6] flex items-center justify-center border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.06)] shrink-0">
               <Lock className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="space-y-1">

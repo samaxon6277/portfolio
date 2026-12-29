@@ -360,7 +360,7 @@ export default function WordCounter() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
+          <span className="p-2.5 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 rounded-xl shadow-xs">
             <FileText className="w-5 h-5" />
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
@@ -401,7 +401,7 @@ export default function WordCounter() {
 
         <div className="soft-card-elevated p-4 text-center">
           <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-[#5C6475] font-bold">
-            <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
+            <Clock className="w-3.5 h-3.5 text-[#5146D6]" />
             <span>Reading</span>
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#1A1D24] font-mono mt-1">
@@ -411,7 +411,7 @@ export default function WordCounter() {
 
         <div className="soft-card-elevated p-4 text-center">
           <div className="flex items-center justify-center gap-1 text-xs font-mono uppercase text-[#5C6475] font-bold">
-            <Volume2 className="w-3.5 h-3.5 text-[#6355E8]" />
+            <Volume2 className="w-3.5 h-3.5 text-[#5146D6]" />
             <span>Speaking</span>
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#1A1D24] font-mono mt-1">
@@ -489,7 +489,7 @@ export default function WordCounter() {
           <div className="space-y-1.5">
             <div className="font-bold text-[#1A1D24] flex items-center justify-between">
               <span>Estimated Reading Speed</span>
-              <span className="font-mono text-[#6355E8]">{readingWpm} wpm</span>
+              <span className="font-mono text-[#5146D6]">{readingWpm} wpm</span>
             </div>
             <CustomSelect
               value={String(readingWpm)}
@@ -506,7 +506,7 @@ export default function WordCounter() {
           <div className="space-y-1.5">
             <div className="font-bold text-[#1A1D24] flex items-center justify-between">
               <span>Estimated Speaking Speed</span>
-              <span className="font-mono text-[#6355E8]">{speakingWpm} wpm</span>
+              <span className="font-mono text-[#5146D6]">{speakingWpm} wpm</span>
             </div>
             <CustomSelect
               value={String(speakingWpm)}
@@ -554,7 +554,7 @@ export default function WordCounter() {
         {/* Target Keyword Inspector */}
         <div className="soft-card-elevated p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#6355E8]" />
+            <Search className="w-4 h-4 text-[#5146D6]" />
             <h3 className="text-sm font-bold text-[#1A1D24]">Target Keyword Inspector</h3>
           </div>
 
@@ -591,7 +591,7 @@ export default function WordCounter() {
                 </div>
                 <div>
                   <span className="text-[#5C6475]">Density: </span>
-                  <span className="font-mono font-bold text-[#6355E8]">{stats.keywordDensity}%</span>
+                  <span className="font-mono font-bold text-[#5146D6]">{stats.keywordDensity}%</span>
                 </div>
               </div>
             )}
@@ -606,7 +606,7 @@ export default function WordCounter() {
         <div className="soft-card-elevated p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-[#6355E8]" />
+              <BarChart2 className="w-4 h-4 text-[#5146D6]" />
               <h3 className="text-sm font-bold text-[#1A1D24]">Top Frequent Words</h3>
             </div>
             <CustomCheckbox
@@ -636,7 +636,7 @@ export default function WordCounter() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-[#8E96A8] font-mono">{item.count}x</span>
-                    <span className="font-mono font-bold text-[#6355E8] w-12 text-right">{item.percent}%</span>
+                    <span className="font-mono font-bold text-[#5146D6] w-12 text-right">{item.percent}%</span>
                   </div>
                 </div>
               ))}

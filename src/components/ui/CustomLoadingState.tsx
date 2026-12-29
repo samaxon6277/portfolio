@@ -200,7 +200,7 @@ export const SkeletonAuditDashboard: React.FC<{
         </div>
         {stage && (
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white text-[#3B2FD9] border border-slate-900/[0.06] shadow-2xs rounded-full text-xs font-mono font-semibold shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[#6355E8] animate-ping" />
+            <span className="w-2 h-2 rounded-full bg-[#5146D6] animate-ping" />
             <span>{stage}</span>
           </div>
         )}

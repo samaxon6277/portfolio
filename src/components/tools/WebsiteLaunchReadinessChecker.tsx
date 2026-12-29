@@ -500,13 +500,13 @@ export default function WebsiteLaunchReadinessChecker() {
       <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
               <Rocket className="w-3.5 h-3.5" />
               <span>Pre-Launch Checklist</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <label className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Upload className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>Import JSON</span>
                 <input type="file" accept=".json" onChange={handleImportJson} className="sr-only" />
               </label>
@@ -529,7 +529,7 @@ export default function WebsiteLaunchReadinessChecker() {
           {/* C34: Honest storage and export statement */}
           <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#5A6275]">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#5146D6] shrink-0" />
               Saved only in this browser. Checking a URL sends that address to our server to read the page HTML (nothing is stored on our server).
             </span>
             <span className="flex items-center gap-1.5">
@@ -544,7 +544,7 @@ export default function WebsiteLaunchReadinessChecker() {
       <div className="p-4 sm:p-5 rounded-2xl soft-card-elevated space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-[#6355E8]" />
+            <Search className="w-4 h-4 text-[#5146D6]" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#151821]">
               Auto-Check 7 Basic SEO &amp; Security Items (Optional)
             </h3>
@@ -594,7 +594,7 @@ export default function WebsiteLaunchReadinessChecker() {
         </p>
 
         {evidencedForUrl && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#6355E8]/8 border border-[#6355E8]/20 text-xs text-[#3730A3]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#5146D6]/8 border border-[#5146D6]/20 text-xs text-[#3730A3]">
             <span>
               Auto-check results currently attached from <strong>{evidencedForUrl}</strong>.
             </span>
@@ -626,7 +626,7 @@ export default function WebsiteLaunchReadinessChecker() {
             <div className="text-2xl font-bold font-display text-[#151821]">{metrics.completionPercent}%</div>
             <div className="w-full h-1.5 bg-[#E9ECF1] rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#6355E8] transition-all duration-300"
+                className="h-full bg-[#5146D6] transition-all duration-300"
                 style={{ width: `${metrics.completionPercent}%` }}
               />
             </div>
@@ -800,7 +800,7 @@ export default function WebsiteLaunchReadinessChecker() {
                     ? 'border-rose-300 bg-rose-50/20'
                     : item.status === 'needs_review'
                     ? 'border-amber-300 bg-amber-50/15'
-                    : 'border-white/90 hover:border-[#6355E8]/30'
+                    : 'border-white/90 hover:border-[#5146D6]/30'
                 }`}
               >
                 {/* Clean full-width 2-row layout: readable text + badges on top, dedicated status buttons below */}
@@ -894,7 +894,7 @@ export default function WebsiteLaunchReadinessChecker() {
 
                 {/* Suggested Fix */}
                 <div className="p-3 rounded-xl soft-input flex items-start gap-2.5 min-w-0">
-                  <AlertCircle className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5" />
                   <div className="text-xs text-[#5A6275] leading-relaxed flex-1 min-w-0 break-words">
                     <strong className="text-[#151821] font-bold">How to check / fix: </strong>
                     {item.suggestedFix}
@@ -919,7 +919,7 @@ export default function WebsiteLaunchReadinessChecker() {
                     <button
                       type="button"
                       onClick={() => setExpandedNotesId(isNotesExpanded ? null : item.id)}
-                      className="text-xs font-bold text-[#6355E8] hover:text-[#151821] transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+                      className="text-xs font-bold text-[#5146D6] hover:text-[#151821] transition-colors cursor-pointer flex items-center gap-1 shrink-0"
                     >
                       <FileText className="w-3.5 h-3.5" />
                       <span>

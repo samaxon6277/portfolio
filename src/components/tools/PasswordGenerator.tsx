@@ -315,7 +315,7 @@ export default function PasswordGenerator() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
+          <span className="p-2.5 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 rounded-xl shadow-xs">
             <KeyRound className="w-5 h-5" />
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
@@ -434,7 +434,7 @@ export default function PasswordGenerator() {
             <div className="space-y-2">
               <div className="flex justify-between items-center text-sm">
                 <span className="font-bold text-[#1A1D24]">
-                  Password Length: <span className="font-mono text-[#6355E8] text-base">{length}</span> characters
+                  Password Length: <span className="font-mono text-[#5146D6] text-base">{length}</span> characters
                 </span>
                 <span className="text-xs text-[#5C6475] font-mono">Range: 8 - 64</span>
               </div>
@@ -496,7 +496,7 @@ export default function PasswordGenerator() {
             <div className="space-y-2">
               <div className="flex justify-between items-center text-sm">
                 <span className="font-bold text-[#1A1D24]">
-                  Number of Words: <span className="font-mono text-[#6355E8] text-base">{wordCount}</span>
+                  Number of Words: <span className="font-mono text-[#5146D6] text-base">{wordCount}</span>
                 </span>
                 <span className="text-xs text-[#5C6475] font-mono">Recommended: 4 - 6</span>
               </div>
@@ -571,7 +571,7 @@ export default function PasswordGenerator() {
             onClick={() => setShowAdvanced(!showAdvanced)}
             className="flex items-center gap-2 text-xs font-bold text-[#5C6475] hover:text-[#1A1D24] cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5 text-[#6355E8]" />
+            <Sliders className="w-3.5 h-3.5 text-[#5146D6]" />
             <span>Advanced Controls</span>
             {showAdvanced ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -696,7 +696,7 @@ export default function PasswordGenerator() {
       {/* 3. Usage Tips & Security Advice */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 soft-card-elevated space-y-2">
-          <h4 className="text-xs font-mono uppercase font-bold text-[#6355E8]">
+          <h4 className="text-xs font-mono uppercase font-bold text-[#5146D6]">
             Password Best Practices
           </h4>
           <p className="text-xs text-[#5C6475] leading-relaxed">
@@ -705,7 +705,7 @@ export default function PasswordGenerator() {
         </div>
 
         <div className="p-5 soft-card-elevated space-y-2">
-          <h4 className="text-xs font-mono uppercase font-bold text-[#6355E8]">
+          <h4 className="text-xs font-mono uppercase font-bold text-[#5146D6]">
             Why Memorable Passphrases?
           </h4>
           <p className="text-xs text-[#5C6475] leading-relaxed">

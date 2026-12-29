@@ -25,10 +25,10 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
             <span className="text-[8px] text-[#8C95A6]">14 KB</span>
           </div>
 
-          <div className="flex flex-col items-center gap-0.5 text-[#6355E8] z-10">
+          <div className="flex flex-col items-center gap-0.5 text-[#5146D6] z-10">
             <span className="text-[9px] font-bold tracking-wider">-62%</span>
             <span className="text-xs">→</span>
-            <span className="text-[7.5px] px-1.5 py-0.2 rounded-full bg-white text-[#6355E8] border border-slate-900/[0.06] font-bold">
+            <span className="text-[7.5px] px-1.5 py-0.2 rounded-full bg-white text-[#5146D6] border border-slate-900/[0.06] font-bold">
               CLEAN
             </span>
           </div>
@@ -51,7 +51,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
           <div className="flex items-center justify-between border-b border-slate-900/[0.06] pb-1">
             <div className="flex items-center gap-1 text-[#171A24]">
               <span className="text-[#8C95A6]">/</span>
-              <span className="text-[#6355E8] font-bold">([a-z]+)</span>
+              <span className="text-[#5146D6] font-bold">([a-z]+)</span>
               <span className="text-[#8C95A6]">:</span>
               <span className="text-[#0284C7] font-bold">\d+</span>
               <span className="text-[#8C95A6]">/g</span>
@@ -63,7 +63,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
           <div className="text-[9.5px] leading-relaxed text-[#5B6475] pt-0.5">
             port:
             <span className="bg-[#38BDF8]/20 text-[#0284C7] px-1 py-0.2 rounded font-bold">8080</span> host:
-            <span className="bg-[#6355E8]/15 text-[#6355E8] px-1 py-0.2 rounded font-bold">api</span>
+            <span className="bg-[#5146D6]/15 text-[#5146D6] px-1 py-0.2 rounded font-bold">api</span>
           </div>
           <div className="flex items-center justify-between text-[8px] text-[#8C95A6]">
             <span>Group: "api"</span>
@@ -79,7 +79,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
             <span className="text-[#8C95A6] text-[8.5px] uppercase tracking-wider font-semibold">
               POSIX Schedule
             </span>
-            <span className="text-[#6355E8] font-bold text-xs tracking-widest">*/15 09 * * 1-5</span>
+            <span className="text-[#5146D6] font-bold text-xs tracking-widest">*/15 09 * * 1-5</span>
           </div>
           <div className="relative w-full py-1">
             <div className="h-0.5 w-full bg-slate-900/10 absolute top-1/2 -translate-y-1/2" />
@@ -89,13 +89,13 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
                   <div
                     className={`w-2.5 h-2.5 rounded-full border ${
                       idx === 1
-                        ? 'bg-[#6355E8] border-white shadow-sm'
+                        ? 'bg-[#5146D6] border-white shadow-sm'
                         : 'bg-white border-slate-300'
                     }`}
                   />
                   <span
                     className={`text-[7.5px] mt-0.5 ${
-                      idx === 1 ? 'text-[#6355E8] font-bold' : 'text-[#8C95A6]'
+                      idx === 1 ? 'text-[#5146D6] font-bold' : 'text-[#8C95A6]'
                     }`}
                   >
                     {time}
@@ -115,7 +115,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
               HEADER
             </span>
             <span className="text-[#8C95A6]">.</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#6355E8]/15 text-[#6355E8] text-[8px] font-bold">
+            <span className="px-1.5 py-0.5 rounded-md bg-[#5146D6]/15 text-[#5146D6] text-[8px] font-bold">
               PAYLOAD
             </span>
             <span className="text-[#8C95A6]">.</span>
@@ -124,7 +124,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
             </span>
           </div>
           <div className="bg-white rounded-xl px-2.5 py-1.5 text-[8.5px] text-[#171A24] flex items-center justify-between border border-slate-900/[0.05]">
-            <span className="text-[#6355E8] font-semibold">"sub": "usr_9281"</span>
+            <span className="text-[#5146D6] font-semibold">"sub": "usr_9281"</span>
             <span className="text-[#059669] font-bold text-[7.5px] flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
               HS256 VALID
@@ -162,7 +162,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
           <div className="bg-white/70 rounded-xl p-1.5 border border-slate-900/[0.05] text-[#5B6475] flex flex-col justify-between">
             <span className="text-[8px] text-[#8C95A6] uppercase font-bold">Markdown</span>
             <div className="space-y-0.5 text-[8.5px]">
-              <div className="text-[#6355E8] font-bold"># Heading</div>
+              <div className="text-[#5146D6] font-bold"># Heading</div>
               <div>**Bold** &amp; `code`</div>
             </div>
           </div>
@@ -183,7 +183,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
       return (
         <div className={`${baseWell} flex items-center justify-between`}>
           <div className="flex flex-col items-center gap-0.5">
-            <div className="w-8 h-8 rounded-xl bg-[#6355E8] flex items-center justify-center text-white font-bold text-xs shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-[#5146D6] flex items-center justify-center text-white font-bold text-xs shadow-xs">
               S
             </div>
             <span className="text-[7.5px] text-[#8C95A6]">Master</span>
@@ -197,7 +197,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
             ].map((item) => (
               <div key={item.label} className="flex flex-col items-center gap-0.5">
                 <div
-                  className={`${item.size} rounded-md bg-white border border-slate-900/[0.08] text-[#6355E8] font-bold flex items-center justify-center shadow-2xs`}
+                  className={`${item.size} rounded-md bg-white border border-slate-900/[0.08] text-[#5146D6] font-bold flex items-center justify-center shadow-2xs`}
                 >
                   S
                 </div>
@@ -235,7 +235,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
       return (
         <div className={`${baseWell} flex flex-col justify-between`}>
           <div className="flex items-center justify-between text-[8px]">
-            <span className="text-[#6355E8] font-bold">@keyframes soft-glide</span>
+            <span className="text-[#5146D6] font-bold">@keyframes soft-glide</span>
             <span className="text-[#8C95A6]">cubic-bezier(0.22, 1, 0.36, 1)</span>
           </div>
           <div className="flex items-center justify-between relative py-1">
@@ -244,7 +244,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
               <div key={idx} className="flex flex-col items-center z-10">
                 <div
                   className={`w-2 h-2 rounded-full ${
-                    idx % 2 === 0 ? 'bg-[#6355E8]' : 'bg-white border border-slate-300'
+                    idx % 2 === 0 ? 'bg-[#5146D6]' : 'bg-white border border-slate-300'
                   }`}
                 />
                 <span className="text-[7px] text-[#8C95A6] mt-0.5">{pct}</span>
@@ -263,10 +263,10 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
         <div className={`${baseWell} flex items-center justify-center`}>
           <div className="w-full py-2 px-3 rounded-xl bg-white shadow-[0_6px_14px_-4px_rgba(23,26,36,0.08),inset_0_1px_0_0_rgba(255,255,255,1)] border border-slate-900/[0.06] flex items-center justify-between text-[8.5px]">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#6355E8]" />
+              <div className="w-2.5 h-2.5 rounded-full bg-[#5146D6]" />
               <span className="text-[#171A24] font-bold">Soft-3D &amp; Glass CSS</span>
             </div>
-            <span className="text-[#6355E8] text-[7.5px] font-bold">LIVE TOKENS</span>
+            <span className="text-[#5146D6] text-[7.5px] font-bold">LIVE TOKENS</span>
           </div>
         </div>
       );
@@ -280,11 +280,11 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
           </div>
           <div className="text-[8.5px] space-y-0.5 pl-1">
             <div>
-              <span className="text-[#6355E8] font-semibold">"status"</span>:{' '}
+              <span className="text-[#5146D6] font-semibold">"status"</span>:{' '}
               <span className="text-[#059669] font-semibold">"active"</span>,
             </div>
             <div>
-              <span className="text-[#6355E8] font-semibold">"nodes"</span>: [
+              <span className="text-[#5146D6] font-semibold">"nodes"</span>: [
               <span className="text-[#0284C7]">1, 2, 3</span>]
             </div>
           </div>
@@ -320,7 +320,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
           <div className="text-right space-y-0.5 text-[8px] font-semibold">
             <div className="text-[#059669]">LCP: &lt;1.8s</div>
             <div className="text-[#059669]">CLS: 0.01</div>
-            <div className="text-[#6355E8]">Brotli Active</div>
+            <div className="text-[#5146D6]">Brotli Active</div>
           </div>
         </div>
       );
@@ -333,7 +333,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
               Scientific &amp; Unit
             </span>
             <span className="text-sm font-bold text-[#171A24]">1,429.50</span>
-            <span className="text-[7.5px] text-[#6355E8] font-bold block">Multi-Mode</span>
+            <span className="text-[7.5px] text-[#5146D6] font-bold block">Multi-Mode</span>
           </div>
           <div className="grid grid-cols-3 gap-1 w-16">
             {['7', '8', '9', '4', '5', '6'].map((k) => (
@@ -352,7 +352,7 @@ export const ToolMiniVisualizer: React.FC<ToolMiniVisualizerProps> = ({ toolId, 
       return (
         <div className={`${baseWell} flex flex-col justify-between`}>
           <div className="flex items-center justify-between text-[8px]">
-            <span className="uppercase tracking-widest text-[#6355E8] font-bold">
+            <span className="uppercase tracking-widest text-[#5146D6] font-bold">
               STUDIO WORKSPACE
             </span>
             <span className="text-[#059669] font-bold">READY</span>

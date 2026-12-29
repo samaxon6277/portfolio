@@ -403,7 +403,7 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
         <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-4">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#6355E8] font-bold">Brand Inputs</span>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#5146D6] font-bold">Brand Inputs</span>
               <h3 className="font-display text-lg font-bold text-[#141720]">Naming Strategy</h3>
             </div>
             <button
@@ -458,7 +458,7 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                   key={k}
                   type="button"
                   onClick={() => handleTagClick(k)}
-                  className="px-2.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-[#6355E8] border border-indigo-200/70 rounded-lg text-[10px] font-medium transition-colors cursor-pointer"
+                  className="px-2.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-[#5146D6] border border-indigo-200/70 rounded-lg text-[10px] font-medium transition-colors cursor-pointer"
                 >
                   +{k}
                 </button>
@@ -543,7 +543,7 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                 onClick={() => setActiveTab('all')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   activeTab === 'all'
-                    ? 'bg-white text-[#6355E8] shadow-2xs'
+                    ? 'bg-white text-[#5146D6] shadow-2xs'
                     : 'text-[#5C6475] hover:text-[#141720]'
                 }`}
               >
@@ -554,11 +554,11 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                 onClick={() => setActiveTab('favorites')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'favorites'
-                    ? 'bg-white text-[#6355E8] shadow-2xs'
+                    ? 'bg-white text-[#5146D6] shadow-2xs'
                     : 'text-[#5C6475] hover:text-[#141720]'
                 }`}
               >
-                <Heart className={`w-3.5 h-3.5 ${favorites.length > 0 ? 'fill-[#6355E8] text-[#6355E8]' : ''}`} />
+                <Heart className={`w-3.5 h-3.5 ${favorites.length > 0 ? 'fill-[#5146D6] text-[#5146D6]' : ''}`} />
                 <span>Saved ({favorites.length})</span>
               </button>
             </div>
@@ -629,14 +629,14 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-display text-xl font-black tracking-tight text-[#141720] group-hover:text-[#6355E8] transition-colors">
+                          <h4 className="font-display text-xl font-black tracking-tight text-[#141720] group-hover:text-[#5146D6] transition-colors">
                             {item.name}
                           </h4>
                           <span className="text-[10px] font-mono text-[#8C94A6]">
                             {item.pronunciation}
                           </span>
                         </div>
-                        <p className="text-xs text-[#6355E8] font-semibold mt-0.5 italic">
+                        <p className="text-xs text-[#5146D6] font-semibold mt-0.5 italic">
                           "{item.tagline}"
                         </p>
                       </div>
@@ -647,11 +647,11 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                         aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
                         className={`p-2 rounded-xl transition-all cursor-pointer ${
                           isFav
-                            ? 'bg-indigo-50 text-[#6355E8] border border-indigo-200/70'
+                            ? 'bg-indigo-50 text-[#5146D6] border border-indigo-200/70'
                             : 'bg-[#F6F7FA] text-[#8C94A6] hover:text-[#141720] border border-slate-200/80'
                         }`}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'fill-[#6355E8]' : ''}`} />
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-[#5146D6]' : ''}`} />
                       </button>
                     </div>
 
@@ -660,7 +660,7 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                       {item.vibe.map(v => (
                         <span
                           key={v}
-                          className="px-2 py-0.5 bg-indigo-50 border border-indigo-200/70 text-[9px] font-mono font-bold uppercase rounded-md text-[#6355E8]"
+                          className="px-2 py-0.5 bg-indigo-50 border border-indigo-200/70 text-[9px] font-mono font-bold uppercase rounded-md text-[#5146D6]"
                         >
                           {v}
                         </span>
@@ -697,7 +697,7 @@ Created via SamaXon Business Name Generator (https://samaxon.site/tools/business
                       <button
                         type="button"
                         onClick={() => handleCopyName(item.name)}
-                        className="text-xs font-bold text-[#141720] hover:text-[#6355E8] flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#141720] hover:text-[#5146D6] flex items-center gap-1 cursor-pointer"
                       >
                         <Copy className="w-3 h-3 text-[#8C94A6]" />
                         <span>Copy Name</span>

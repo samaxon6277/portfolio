@@ -101,7 +101,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
   if (prefersReduced || direction === 'none') {
     return (
-      <div id={id} className={className}>
+      <div id={id} data-sx-reveal-root className={className}>
         {children}
       </div>
     );
@@ -141,6 +141,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   return (
     <div
       ref={ref}
+      data-sx-reveal-root
       id={id}
       className={className}
       style={{

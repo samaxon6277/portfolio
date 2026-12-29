@@ -155,7 +155,7 @@ export default function Updates() {
                     key={c.id}
                     type="button"
                     onClick={() => setSelectedCategory(c.id)}
-                    className={`px-3.5 py-2 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-full text-[12px] font-semibold whitespace-nowrap transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                       active
                         ? 'soft-inset-active text-[#171A24]'
                         : 'soft-pill text-[#5B6475]'
@@ -189,7 +189,7 @@ export default function Updates() {
                     </div>
 
                     <div className="flex items-center gap-2 text-xs text-[#5B6475]">
-                      <Calendar className="w-3.5 h-3.5 text-[#6355E8]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#5146D6]" />
                       <span className="font-semibold text-[#171A24]">{item.displayDate}</span>
                       <span>&middot;</span>
                       <span>{item.displayDay}</span>
@@ -213,7 +213,7 @@ export default function Updates() {
                           className="flex items-start gap-2.5 text-[13px] text-[#171A24]"
                         >
                           <CheckCircle2
-                            className="w-4 h-4 text-[#6355E8] shrink-0 mt-0.5"
+                            className="w-4 h-4 text-[#5146D6] shrink-0 mt-0.5"
                             strokeWidth={2}
                           />
                           <span>{change}</span>

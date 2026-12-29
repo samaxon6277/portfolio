@@ -213,7 +213,7 @@ export default function AgeCalculator() {
       {/* 1. Header & Privacy Note */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <span className="p-2.5 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 rounded-xl shadow-xs">
+          <span className="p-2.5 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 rounded-xl shadow-xs">
             <Calendar className="w-5 h-5" />
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#1A1D24] font-display">
@@ -265,7 +265,7 @@ export default function AgeCalculator() {
               <button
                 type="button"
                 onClick={() => setReferenceDateStr(todayStr)}
-                className="text-xs text-[#6355E8] hover:underline font-mono font-bold cursor-pointer"
+                className="text-xs text-[#5146D6] hover:underline font-mono font-bold cursor-pointer"
               >
                 Set to Today
               </button>
@@ -336,14 +336,14 @@ export default function AgeCalculator() {
         {calculation && (
           <div className="space-y-4 pt-2">
             {calculation.isBirthdayToday && (
-              <div className="p-4 bg-[#6355E8]/10 border border-[#6355E8]/25 rounded-xl flex items-center gap-3 text-[#6355E8] text-sm font-bold">
-                <Sparkles className="w-5 h-5 text-[#6355E8]" />
+              <div className="p-4 bg-[#5146D6]/10 border border-[#5146D6]/25 rounded-xl flex items-center gap-3 text-[#5146D6] text-sm font-bold">
+                <Sparkles className="w-5 h-5 text-[#5146D6]" />
                 <span>Happy Birthday! Today is your birthday!</span>
               </div>
             )}
 
             <div className="p-6 sm:p-8 soft-card-elevated text-center space-y-2">
-              <p className="text-xs font-mono uppercase tracking-widest text-[#6355E8] font-bold">
+              <p className="text-xs font-mono uppercase tracking-widest text-[#5146D6] font-bold">
                 Your Exact Age Is
               </p>
               <h3 className="text-2xl sm:text-4xl font-display font-black text-[#1A1D24] tracking-tight">

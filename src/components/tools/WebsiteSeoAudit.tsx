@@ -192,7 +192,7 @@ function SeoScoreRing({ score, grade, size = 128 }: { score: number; grade: stri
         <span className="text-3xl font-display font-bold text-[#171A24] tabular-nums leading-none">
           <RollingNumber value={score} animateOnMount durationMs={720} staggerMs={45} />
         </span>
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#6355E8] mt-1 font-bold">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#5146D6] mt-1 font-bold">
           Grade {grade}
         </span>
       </div>
@@ -360,8 +360,8 @@ export default function WebsiteSeoAudit() {
       {/* Top Search & Pitch Card */}
       <div className="soft-bento-card p-6 sm:p-10 relative overflow-hidden">
         <div className="max-w-3xl mx-auto text-center space-y-4 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#6355E8] text-[11px] font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
-            <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#5146D6] text-[11px] font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)]">
+            <Sparkles className="w-3.5 h-3.5 text-[#5146D6]" />
             <span>On-Page &amp; Technical SEO Check</span>
           </div>
           <p className="text-[#4B5565] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
@@ -371,7 +371,7 @@ export default function WebsiteSeoAudit() {
 
           <form onSubmit={(e) => handleAudit(e)} noValidate className="pt-3 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-grow">
-              <Globe className="w-5 h-5 text-[#6355E8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Globe className="w-5 h-5 text-[#5146D6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="seo-audit-url-input"
                 type="text"
@@ -415,7 +415,7 @@ export default function WebsiteSeoAudit() {
                 key={domain}
                 type="button"
                 onClick={() => handleAudit(null as any, domain)}
-                className="px-3 py-1 rounded-full bg-white hover:text-[#6355E8] text-[#171A24] font-semibold border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] transition-all cursor-pointer"
+                className="px-3 py-1 rounded-full bg-white hover:text-[#5146D6] text-[#171A24] font-semibold border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.04)] transition-all cursor-pointer"
               >
                 {domain}
               </button>
@@ -428,7 +428,7 @@ export default function WebsiteSeoAudit() {
       {loading && (
         <div className="soft-bento-card p-8 sm:p-10 text-center space-y-6">
           <div className="w-16 h-16 rounded-2xl bg-white border border-slate-900/[0.06] shadow-[0_10px_24px_-6px_rgba(23,26,36,0.06)] flex items-center justify-center mx-auto">
-            <RefreshCw className="w-8 h-8 text-[#6355E8] animate-spin" />
+            <RefreshCw className="w-8 h-8 text-[#5146D6] animate-spin" />
           </div>
           <div className="space-y-2">
             <h3 className="text-lg font-display font-bold text-[#171A24]">{scanSteps[scanStep]}</h3>
@@ -438,7 +438,7 @@ export default function WebsiteSeoAudit() {
           </div>
           <div className="max-w-md mx-auto h-2.5 bg-[#E9ECF1] rounded-full overflow-hidden p-0.5">
             <div
-              className="h-full bg-gradient-to-r from-[#6355E8] to-[#38BDF8] rounded-full transition-transform duration-500 origin-left"
+              className="h-full bg-gradient-to-r from-[#5146D6] to-[#38BDF8] rounded-full transition-transform duration-500 origin-left"
               style={{ transform: `scaleX(${((scanStep + 1) / scanSteps.length).toFixed(2)})` }}
             />
           </div>
@@ -502,7 +502,7 @@ export default function WebsiteSeoAudit() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Open scanned URL in new tab"
-                      className="text-[#8C95A6] hover:text-[#6355E8] transition-colors"
+                      className="text-[#8C95A6] hover:text-[#5146D6] transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
@@ -534,7 +534,7 @@ export default function WebsiteSeoAudit() {
                   {copiedSummary ? (
                     <Check className="w-3.5 h-3.5 text-[#10B981]" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-[#6355E8]" />
+                    <Copy className="w-3.5 h-3.5 text-[#5146D6]" />
                   )}
                   <span>{copiedSummary ? 'Copied Markdown!' : 'Copy Report'}</span>
                 </button>
@@ -544,7 +544,7 @@ export default function WebsiteSeoAudit() {
                   onClick={handleDownloadJson}
                   className="soft-pill-secondary px-4 py-2.5 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Download className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>Export JSON</span>
                 </button>
               </div>
@@ -567,7 +567,7 @@ export default function WebsiteSeoAudit() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-[#5B6475] flex items-center gap-1.5">
-                        <Icon className="w-3.5 h-3.5 text-[#6355E8]" />
+                        <Icon className="w-3.5 h-3.5 text-[#5146D6]" />
                         {pillar.label}
                       </span>
                       <span className="text-sm font-display font-bold text-[#171A24]">{pillar.score}%</span>
@@ -603,7 +603,7 @@ export default function WebsiteSeoAudit() {
                 id: tab.id as any,
                 label: tab.label,
                 icon: (
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#6355E8]' : 'text-[#8C95A6]'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#5146D6]' : 'text-[#8C95A6]'}`} />
                 ),
               };
             })}
@@ -625,7 +625,7 @@ export default function WebsiteSeoAudit() {
               <div className="soft-bento-card p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#6355E8]" />
+                    <FileText className="w-4 h-4 text-[#5146D6]" />
                     <span>On-Page Meta Tag Diagnostic</span>
                   </h4>
                   <span className="text-xs font-mono text-[#8C95A6]">HTML &lt;head&gt;</span>
@@ -716,7 +716,7 @@ export default function WebsiteSeoAudit() {
               <div className="soft-bento-card p-6 space-y-5">
                 <div className="flex items-center justify-between">
                   <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#6355E8]" />
+                    <BookOpen className="w-4 h-4 text-[#5146D6]" />
                     <span>Top Extracted Keywords &amp; Density</span>
                   </h4>
                   <span className="text-xs font-mono text-[#6B7280]">
@@ -735,7 +735,7 @@ export default function WebsiteSeoAudit() {
                         className="soft-card-elevated p-3 flex items-center justify-between"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-[#6355E8]/10 text-[#6355E8] text-xs font-bold flex items-center justify-center">
+                          <span className="w-6 h-6 rounded-full bg-[#5146D6]/10 text-[#5146D6] text-xs font-bold flex items-center justify-center">
                             {idx + 1}
                           </span>
                           <span className="text-sm font-semibold text-[#171A24]">{kw.word}</span>
@@ -788,7 +788,7 @@ export default function WebsiteSeoAudit() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-[#6355E8]" />
+                      <Eye className="w-4 h-4 text-[#5146D6]" />
                       <span>Search Result Preview (Simulator)</span>
                     </h4>
                     <p className="text-xs text-[#5B6475]">
@@ -855,7 +855,7 @@ export default function WebsiteSeoAudit() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="soft-bento-card p-6 space-y-4">
                   <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                    <Share2 className="w-4 h-4 text-[#6355E8]" />
+                    <Share2 className="w-4 h-4 text-[#5146D6]" />
                     <span>OpenGraph Card (LinkedIn / WhatsApp / Meta)</span>
                   </h4>
                   <div className="rounded-2xl border border-slate-900/[0.06] overflow-hidden bg-white shadow-sm">
@@ -909,7 +909,7 @@ export default function WebsiteSeoAudit() {
                         key={row.label}
                         className="soft-card-elevated p-3 flex items-center justify-between gap-4"
                       >
-                        <span className="font-mono font-bold text-[#6355E8] shrink-0">{row.label}</span>
+                        <span className="font-mono font-bold text-[#5146D6] shrink-0">{row.label}</span>
                         <span className="text-[#171A24] truncate text-right font-mono">
                           {row.val || <span className="text-[#EF5B5B] italic">Missing</span>}
                         </span>
@@ -943,7 +943,7 @@ export default function WebsiteSeoAudit() {
                       key={h.tag}
                       className="soft-card-elevated p-3 text-center"
                     >
-                      <div className="text-xs font-mono font-bold text-[#6355E8]">{h.tag}</div>
+                      <div className="text-xs font-mono font-bold text-[#5146D6]">{h.tag}</div>
                       <div className="text-lg font-display font-bold text-[#171A24] mt-0.5">{h.count}</div>
                     </div>
                   ))}
@@ -959,7 +959,7 @@ export default function WebsiteSeoAudit() {
                         key={idx}
                         className="soft-card-elevated p-3 text-xs font-semibold text-[#171A24] flex items-start gap-2"
                       >
-                        <span className="px-2 py-0.5 rounded-md bg-[#6355E8] text-white font-mono text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-[#5146D6] text-white font-mono text-[10px] font-bold">
                           H1
                         </span>
                         <span>{txt}</span>
@@ -981,7 +981,7 @@ export default function WebsiteSeoAudit() {
                           key={idx}
                           className="soft-card-elevated p-2.5 text-xs text-[#171A24] flex items-start gap-2"
                         >
-                          <span className="px-2 py-0.5 rounded-md bg-[#E9ECF1] text-[#6355E8] font-mono text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-[#E9ECF1] text-[#5146D6] font-mono text-[10px] font-bold">
                             H2
                           </span>
                           <span>{txt}</span>
@@ -1060,7 +1060,7 @@ export default function WebsiteSeoAudit() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="soft-bento-card p-6 space-y-4">
                 <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#6355E8]" />
+                  <Shield className="w-4 h-4 text-[#5146D6]" />
                   <span>Technical Crawlability &amp; Server Signals</span>
                 </h4>
 
@@ -1122,7 +1122,7 @@ export default function WebsiteSeoAudit() {
 
               <div className="soft-bento-card p-6 space-y-4">
                 <h4 className="font-display font-bold text-base text-[#171A24] flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-[#6355E8]" />
+                  <Code2 className="w-4 h-4 text-[#5146D6]" />
                   <span>JSON-LD Schema.org Structured Data</span>
                 </h4>
 
@@ -1143,7 +1143,7 @@ export default function WebsiteSeoAudit() {
                         {data.socialAndSchema.schemaTypes.map((type, idx) => (
                           <span
                             key={idx}
-                            className="px-3 py-1.5 rounded-xl bg-white border border-slate-900/[0.06] text-xs font-mono font-bold text-[#6355E8] shadow-xs"
+                            className="px-3 py-1.5 rounded-xl bg-white border border-slate-900/[0.06] text-xs font-mono font-bold text-[#5146D6] shadow-xs"
                           >
                             {type}
                           </span>
@@ -1256,7 +1256,7 @@ export default function WebsiteSeoAudit() {
                                     <button
                                       type="button"
                                       onClick={() => handleCopyCode(issue.fixCode!, key)}
-                                      className="text-xs text-[#6355E8] hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                                      className="text-xs text-[#5146D6] hover:underline flex items-center gap-1 cursor-pointer font-bold"
                                     >
                                       {copiedCode === key ? (
                                         <Check className="w-3.5 h-3.5 text-[#10B981]" />
@@ -1330,7 +1330,7 @@ export default function WebsiteSeoAudit() {
                                     <button
                                       type="button"
                                       onClick={() => handleCopyCode(issue.fixCode!, key)}
-                                      className="text-xs text-[#6355E8] hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                                      className="text-xs text-[#5146D6] hover:underline flex items-center gap-1 cursor-pointer font-bold"
                                     >
                                       {copiedCode === key ? (
                                         <Check className="w-3.5 h-3.5 text-[#10B981]" />
@@ -1378,7 +1378,7 @@ export default function WebsiteSeoAudit() {
           {/* Bottom Conversion CTA: Fix This With SamaXon */}
           <div className="soft-bento-card p-8 sm:p-10 relative overflow-hidden">
             <div className="max-w-3xl space-y-4 relative z-10">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-[#6355E8] text-xs font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06]">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-[#5146D6] text-xs font-mono font-bold uppercase tracking-widest border border-slate-900/[0.06]">
                 <Wrench className="w-3.5 h-3.5" />
                 <span>Fix This With SamaXon • 48-Hour Resolution</span>
               </span>
@@ -1410,7 +1410,7 @@ export default function WebsiteSeoAudit() {
                 >
                   <MessageCircle className="w-4 h-4 text-[#10B981]" />
                   <span>Discuss via WhatsApp</span>
-                  <ArrowUpRight className="w-4 h-4 text-[#6355E8]" />
+                  <ArrowUpRight className="w-4 h-4 text-[#5146D6]" />
                 </a>
               </div>
             </div>

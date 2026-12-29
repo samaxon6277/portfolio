@@ -316,9 +316,9 @@ export default function InternalLinkPlanner() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="internal-link-planner-tool">
       {/* Header Banner */}
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <Network className="w-3.5 h-3.5" />
             <span>Pillar-Cluster & Internal Equity Mapping</span>
           </div>
@@ -335,7 +335,7 @@ export default function InternalLinkPlanner() {
       {/* Preset Archetype Loader Bar */}
       <div className="soft-card-elevated p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#6355E8]" />
+          <Layers className="w-4 h-4 text-[#5146D6]" />
           <span className="text-xs font-bold uppercase tracking-wider text-[#181A20]">
             Pre-Built Topic Cluster Architectures:
           </span>
@@ -381,7 +381,7 @@ export default function InternalLinkPlanner() {
 
         <div className="soft-card-elevated p-4 rounded-2xl space-y-1">
           <span className="text-[11px] text-[#687082] font-bold uppercase tracking-wider">Pillar Hubs</span>
-          <div className="text-2xl font-bold font-display text-[#6355E8]">
+          <div className="text-2xl font-bold font-display text-[#5146D6]">
             {pages.filter(p => p.role === 'Pillar Hub').length}
           </div>
           <span className="text-[10px] text-[#687082]">Topical authority anchors</span>
@@ -517,7 +517,7 @@ export default function InternalLinkPlanner() {
                     <td className="py-3 px-3">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                         page.role === 'Pillar Hub'
-                          ? 'bg-[#6355E8]/15 text-[#6355E8]'
+                          ? 'bg-[#5146D6]/15 text-[#5146D6]'
                           : page.role === 'Cluster Topic'
                           ? 'bg-sky-100 text-sky-800'
                           : 'bg-[#E9ECF1] text-[#181A20]'
@@ -578,7 +578,7 @@ export default function InternalLinkPlanner() {
                   <h5 className="font-bold text-sm text-[#181A20] line-clamp-1">
                     {page.title}
                   </h5>
-                  <p className="text-[11.5px] font-mono text-[#6355E8] truncate">
+                  <p className="text-[11.5px] font-mono text-[#5146D6] truncate">
                     {page.url}
                   </p>
 
@@ -596,7 +596,7 @@ export default function InternalLinkPlanner() {
                             onClick={() => handleToggleLink(page.id, targetPage.id)}
                             className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
                               isLinked
-                                ? 'bg-[#6355E8] text-white font-bold shadow-xs'
+                                ? 'bg-[#5146D6] text-white font-bold shadow-xs'
                                 : 'bg-[#E9ECF1] text-[#687082] hover:bg-[#DFE3EB]'
                             }`}
                             aria-label={`Toggle link to ${targetPage.url}`}

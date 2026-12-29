@@ -265,7 +265,7 @@ export default function JwtDebugger() {
           rows={5}
           spellCheck={false}
           data-lenis-prevent
-          className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#6355E8]/20 leading-relaxed text-[#14171F] break-all"
+          className="w-full p-4 soft-input font-mono text-xs sm:text-sm rounded-2xl resize-y focus:outline-none selection:bg-[#5146D6]/20 leading-relaxed text-[#14171F] break-all"
         />
 
         {decoded.error && (
@@ -287,7 +287,7 @@ export default function JwtDebugger() {
               </span>
               <CopyButton textToCopy={JSON.stringify(decoded.header, null, 2)} label="Copy" />
             </div>
-            <pre data-lenis-prevent className="p-4 soft-input text-rose-700 font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#6355E8]/20">
+            <pre data-lenis-prevent className="p-4 soft-input text-rose-700 font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#5146D6]/20">
               {JSON.stringify(decoded.header, null, 2)}
             </pre>
           </div>
@@ -295,12 +295,12 @@ export default function JwtDebugger() {
           {/* Payload Panel */}
           <div className="lg:col-span-7 soft-bento-card p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6]">
                 PAYLOAD: Claims & Data
               </span>
               <CopyButton textToCopy={JSON.stringify(decoded.payload, null, 2)} label="Copy" />
             </div>
-            <pre data-lenis-prevent className="p-4 soft-input text-[#6355E8] font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#6355E8]/20">
+            <pre data-lenis-prevent className="p-4 soft-input text-[#5146D6] font-mono text-xs rounded-2xl overflow-x-auto selection:bg-[#5146D6]/20">
               {JSON.stringify(decoded.payload, null, 2)}
             </pre>
           </div>
@@ -308,7 +308,7 @@ export default function JwtDebugger() {
           {/* Claims Inspector Table */}
           <div className="lg:col-span-12 soft-bento-card p-6 sm:p-8 space-y-4">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2 border-b border-slate-200/70 pb-3">
-              <Clock className="w-4 h-4 text-[#6355E8]" />
+              <Clock className="w-4 h-4 text-[#5146D6]" />
               Claims & Expiration Breakdown
             </h3>
             <div data-lenis-prevent className="overflow-x-auto">
@@ -400,13 +400,13 @@ export default function JwtDebugger() {
             <div className="p-4 soft-card-elevated rounded-2xl space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="hmac-secret-input" className="text-xs font-mono font-bold text-[#14171F] flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#5146D6]" />
                   Verify HMAC-SHA256 with User Secret Key
                 </label>
                 <button
                   type="button"
                   onClick={() => setSecret('samaxon-secret-key-2026')}
-                  className="text-[11px] font-mono font-bold text-[#6355E8] hover:underline cursor-pointer"
+                  className="text-[11px] font-mono font-bold text-[#5146D6] hover:underline cursor-pointer"
                 >
                   Use Sample Secret
                 </button>

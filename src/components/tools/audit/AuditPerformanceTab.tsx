@@ -98,7 +98,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Zap className="w-4 h-4" />
               <span>Speed &amp; Loading Performance Matrix</span>
             </div>
@@ -154,7 +154,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
           <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono uppercase text-[#7C8798] font-semibold">Server TTFB (Latency)</span>
-              <Clock className="w-4 h-4 text-[#6355E8]" />
+              <Clock className="w-4 h-4 text-[#5146D6]" />
             </div>
             <div className="font-display font-bold text-2xl text-[#1A202C]">
               {ttfb} <span className="text-xs font-mono font-normal text-[#5A6475]">ms</span>
@@ -167,7 +167,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
           <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono uppercase text-[#7C8798] font-semibold">HTML Document Weight</span>
-              <FileCode className="w-4 h-4 text-[#6355E8]" />
+              <FileCode className="w-4 h-4 text-[#5146D6]" />
             </div>
             <div className="font-display font-bold text-2xl text-[#1A202C]">
               {htmlSize} <span className="text-xs font-mono font-normal text-[#5A6475]">KB</span>
@@ -180,7 +180,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
           <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono uppercase text-[#7C8798] font-semibold">Compression Enforced</span>
-              <Layers className="w-4 h-4 text-[#6355E8]" />
+              <Layers className="w-4 h-4 text-[#5146D6]" />
             </div>
             <div className="font-display font-bold text-2xl text-[#1A202C] uppercase">
               {compressionVal}
@@ -195,7 +195,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
           <div className="soft-card-elevated p-4 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono uppercase text-[#7C8798] font-semibold">Discovered Resources</span>
-              <Gauge className="w-4 h-4 text-[#6355E8]" />
+              <Gauge className="w-4 h-4 text-[#5146D6]" />
             </div>
             <div className="font-display font-bold text-2xl text-[#1A202C]">
               {totalResources} <span className="text-xs font-mono font-normal text-[#5A6475]">assets</span>
@@ -211,7 +211,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Activity className="w-4 h-4" />
               <span>Core Web Vitals &amp; Render Timing ({selectedStrategy.toUpperCase()})</span>
             </div>
@@ -372,7 +372,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
               <h4 className="font-display font-bold text-lg sm:text-xl text-[#1A202C]">
                 {isRealWaterfallAvailable ? 'Network Waterfall Timeline' : 'Discovered Page Assets'}
               </h4>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase bg-[#E9ECF1] text-[#6355E8]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase bg-[#E9ECF1] text-[#5146D6]">
                 {isRealWaterfallAvailable ? 'Lighthouse Trace' : 'DOM Asset Scan'}
               </span>
             </div>
@@ -431,7 +431,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
                     </span>
                     <div className="flex-1 relative h-3 bg-[#E9ECF1] rounded-full overflow-hidden">
                       <div
-                        className="absolute top-0 bottom-0 rounded-full bg-[#6355E8]"
+                        className="absolute top-0 bottom-0 rounded-full bg-[#5146D6]"
                         style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                       />
                     </div>
@@ -451,7 +451,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
                     className="soft-card-elevated flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl text-xs gap-2"
                   >
                     <div className="min-w-0 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold shrink-0 uppercase bg-[#E9ECF1] text-[#6355E8]">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold shrink-0 uppercase bg-[#E9ECF1] text-[#5146D6]">
                         {item.resourceType}
                       </span>
                       <span className="truncate font-mono text-[11px] text-[#1A202C]">
@@ -487,7 +487,7 @@ export const AuditPerformanceTab: React.FC<AuditPerformanceTabProps> = ({
       <div className="soft-bento-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2 font-semibold text-[#1A202C]">
-            <Info className="w-4 h-4 text-[#6355E8]" />
+            <Info className="w-4 h-4 text-[#5146D6]" />
             <span>Origin TTFB ({ttfb}ms) &amp; Edge Caching Optimization</span>
           </div>
           <p className="text-[#5A6475] leading-relaxed">

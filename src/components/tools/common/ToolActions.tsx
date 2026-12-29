@@ -86,7 +86,7 @@ export const CopyButton: React.FC<
         </>
       ) : (
         <>
-          <Copy className="w-3.5 h-3.5 text-[#6355E8]" />
+          <Copy className="w-3.5 h-3.5 text-[#5146D6]" />
           <span>{label}</span>
         </>
       )}
@@ -202,7 +202,7 @@ export const FormatButton: React.FC<
       aria-label={label}
       className={`soft-pill-secondary inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
-      <AlignLeft className="w-3.5 h-3.5 text-[#6355E8]" />
+      <AlignLeft className="w-3.5 h-3.5 text-[#5146D6]" />
       <span>{label}</span>
     </button>
   );
@@ -251,7 +251,7 @@ export const UploadButton: React.FC<{
         aria-label={label}
         className={`soft-pill-secondary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold transition-all cursor-pointer select-none active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
       >
-        <Upload className="w-3.5 h-3.5 text-[#6355E8]" />
+        <Upload className="w-3.5 h-3.5 text-[#5146D6]" />
         <span>{label}</span>
       </button>
     </>

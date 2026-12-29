@@ -137,7 +137,7 @@ export default function WhatsAppLinkGenerator() {
     if (!isValid) return '';
     let style = 'background-color: #25D366; color: #ffffff;';
     if (buttonTheme === 'dark') style = 'background-color: #14171F; color: #ffffff;';
-    else if (buttonTheme === 'indigo') style = 'background-color: #6355E8; color: #ffffff;';
+    else if (buttonTheme === 'indigo') style = 'background-color: #5146D6; color: #ffffff;';
     else if (buttonTheme === 'outline') style = 'background-color: transparent; color: #25D366; border: 2px solid #25D366;';
 
     return `<a href="${escapeHtml(generatedLink)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 9999px; text-decoration: none; font-family: sans-serif; font-weight: bold; font-size: 14px; ${style}">
@@ -171,7 +171,7 @@ export default function WhatsAppLinkGenerator() {
         <div className="lg:col-span-7 soft-bento-card p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
             <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[#6355E8]" />
+              <Sliders className="w-4 h-4 text-[#5146D6]" />
               WhatsApp Contact Details
             </h3>
             <ResetButton
@@ -307,7 +307,7 @@ export default function WhatsAppLinkGenerator() {
           <div className="soft-bento-card p-6 space-y-4 text-center flex flex-col items-center">
             <div className="flex items-center justify-between w-full border-b border-slate-200/70 pb-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#14171F] flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-[#6355E8]" />
+                <QrCode className="w-4 h-4 text-[#5146D6]" />
                 Scannable WhatsApp QR
               </span>
               <DownloadButton onDownload={handleDownloadQr} label="Download PNG" disabled={!isValid} />
@@ -362,20 +362,20 @@ export default function WhatsAppLinkGenerator() {
                 )}
               </div>
             </div>
-            <div className={`p-3 soft-input font-mono text-xs rounded-xl break-all ${isValid ? 'text-[#6355E8] font-bold' : 'text-[#8A94A6] italic'}`}>
+            <div className={`p-3 soft-input font-mono text-xs rounded-xl break-all ${isValid ? 'text-[#5146D6] font-bold' : 'text-[#8A94A6] italic'}`}>
               {isValid ? generatedLink : 'Your https://wa.me/... link appears here once you enter a valid phone number.'}
             </div>
           </div>
 
           <div className="soft-bento-card p-6 space-y-3">
             <div className="flex items-center justify-between border-b border-slate-200/70 pb-2">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6355E8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#5146D6]">
                 Embeddable Button HTML
               </span>
               <CopyButton textToCopy={buttonHtml} label="Copy HTML" disabled={!isValid} />
             </div>
             {isValid ? (
-              <pre data-lenis-prevent className="p-3 soft-input rounded-xl font-mono text-xs text-[#14171F] overflow-x-auto selection:bg-[#6355E8]/20">
+              <pre data-lenis-prevent className="p-3 soft-input rounded-xl font-mono text-xs text-[#14171F] overflow-x-auto selection:bg-[#5146D6]/20">
                 {buttonHtml}
               </pre>
             ) : (

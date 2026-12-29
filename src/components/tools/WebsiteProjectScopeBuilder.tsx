@@ -460,10 +460,10 @@ export default function WebsiteProjectScopeBuilder() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#151821]" id="project-scope-builder-tool">
       {/* Header Banner */}
       <div className="p-6 sm:p-8 rounded-[32px] soft-bento-card relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
               <FileText className="w-3.5 h-3.5" />
               <span>Scope Builder</span>
             </div>
@@ -473,7 +473,7 @@ export default function WebsiteProjectScopeBuilder() {
                 onClick={() => setActiveView(activeView === 'editor' ? 'preview' : 'editor')}
                 className="px-3.5 py-2 rounded-xl soft-pill-secondary text-[#151821] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
               >
-                {activeView === 'editor' ? <Eye className="w-3.5 h-3.5 text-[#6355E8]" /> : <Edit3 className="w-3.5 h-3.5 text-[#6355E8]" />}
+                {activeView === 'editor' ? <Eye className="w-3.5 h-3.5 text-[#5146D6]" /> : <Edit3 className="w-3.5 h-3.5 text-[#5146D6]" />}
                 <span>{activeView === 'editor' ? 'Preview Scope' : 'Edit Inputs'}</span>
               </button>
               <button
@@ -542,7 +542,7 @@ export default function WebsiteProjectScopeBuilder() {
                   return <h3 key={i} className="font-display text-lg font-bold text-[#151821] pt-1">{trimmed.slice(2)}</h3>;
                 }
                 if (trimmed.startsWith('## ')) {
-                  return <h4 key={i} className="font-display text-sm sm:text-base font-bold text-[#6355E8] pt-3">{trimmed.slice(3)}</h4>;
+                  return <h4 key={i} className="font-display text-sm sm:text-base font-bold text-[#5146D6] pt-3">{trimmed.slice(3)}</h4>;
                 }
                 if (trimmed.startsWith('### ')) {
                   return <h5 key={i} className="font-bold text-xs sm:text-sm text-[#151821] pt-2">{trimmed.slice(4)}</h5>;
@@ -558,7 +558,7 @@ export default function WebsiteProjectScopeBuilder() {
                     return <span key={idx}>{part}</span>;
                   });
                 if (trimmed.startsWith('- ')) {
-                  return <div key={i} className="pl-4 relative before:content-['•'] before:absolute before:left-1 before:text-[#6355E8]">{renderInline(trimmed.slice(2))}</div>;
+                  return <div key={i} className="pl-4 relative before:content-['•'] before:absolute before:left-1 before:text-[#5146D6]">{renderInline(trimmed.slice(2))}</div>;
                 }
                 return <p key={i} className="text-[#151821]">{renderInline(trimmed)}</p>;
               })}
@@ -748,7 +748,7 @@ export default function WebsiteProjectScopeBuilder() {
                           className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                             isSelected
                               ? 'soft-pill-primary text-white'
-                              : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
+                              : 'soft-card-elevated text-[#151821] hover:border-[#5146D6]/30'
                           }`}
                         >
                           <span className="truncate">{page}</span>
@@ -811,7 +811,7 @@ export default function WebsiteProjectScopeBuilder() {
                         className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                           isSelected
                             ? 'soft-pill-primary text-white'
-                            : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
+                            : 'soft-card-elevated text-[#151821] hover:border-[#5146D6]/30'
                         }`}
                       >
                         <span>{feat}</span>
@@ -837,7 +837,7 @@ export default function WebsiteProjectScopeBuilder() {
                       formData.hasEcommerce ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
                     }`}
                   >
-                    <ShoppingBag className={`w-5 h-5 ${formData.hasEcommerce ? 'text-white' : 'text-[#6355E8]'}`} />
+                    <ShoppingBag className={`w-5 h-5 ${formData.hasEcommerce ? 'text-white' : 'text-[#5146D6]'}`} />
                     <span className="text-xs font-bold">E-Commerce</span>
                   </button>
 
@@ -849,7 +849,7 @@ export default function WebsiteProjectScopeBuilder() {
                       formData.hasBooking ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
                     }`}
                   >
-                    <Calendar className={`w-5 h-5 ${formData.hasBooking ? 'text-white' : 'text-[#6355E8]'}`} />
+                    <Calendar className={`w-5 h-5 ${formData.hasBooking ? 'text-white' : 'text-[#5146D6]'}`} />
                     <span className="text-xs font-bold">Reservations</span>
                   </button>
 
@@ -861,7 +861,7 @@ export default function WebsiteProjectScopeBuilder() {
                       formData.hasAdminPanel ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
                     }`}
                   >
-                    <Database className={`w-5 h-5 ${formData.hasAdminPanel ? 'text-white' : 'text-[#6355E8]'}`} />
+                    <Database className={`w-5 h-5 ${formData.hasAdminPanel ? 'text-white' : 'text-[#5146D6]'}`} />
                     <span className="text-xs font-bold">Admin Portal</span>
                   </button>
 
@@ -873,7 +873,7 @@ export default function WebsiteProjectScopeBuilder() {
                       formData.hasMultilingual ? 'soft-pill-primary text-white border-transparent' : 'soft-card-elevated text-[#151821] border-white/80'
                     }`}
                   >
-                    <Globe className={`w-5 h-5 ${formData.hasMultilingual ? 'text-white' : 'text-[#6355E8]'}`} />
+                    <Globe className={`w-5 h-5 ${formData.hasMultilingual ? 'text-white' : 'text-[#5146D6]'}`} />
                     <span className="text-xs font-bold">Multilingual</span>
                   </button>
                 </div>
@@ -959,7 +959,7 @@ export default function WebsiteProjectScopeBuilder() {
                         className={`p-3 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer flex items-center justify-between gap-2 ${
                           isSelected
                             ? 'soft-pill-primary text-white'
-                            : 'soft-card-elevated text-[#151821] hover:border-[#6355E8]/30'
+                            : 'soft-card-elevated text-[#151821] hover:border-[#5146D6]/30'
                         }`}
                       >
                         <span className="truncate">{integ}</span>

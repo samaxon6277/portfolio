@@ -78,7 +78,7 @@ export const TactileCard: React.FC<TactileCardProps> = ({
   const hoverClasses = interactive
     ? `transition-[box-shadow,border-color,background-color] duration-200 ${
         glowOnHover
-          ? 'hover:border-[#6355E8]/22 hover:shadow-[0_18px_36px_-8px_rgba(23,26,36,0.09),0_4px_12px_-2px_rgba(23,26,36,0.04),inset_0_1.5px_0_0_rgba(255,255,255,1)]'
+          ? 'hover:border-[#5146D6]/22 hover:shadow-[0_18px_36px_-8px_rgba(23,26,36,0.09),0_4px_12px_-2px_rgba(23,26,36,0.04),inset_0_1.5px_0_0_rgba(255,255,255,1)]'
           : ''
       }`
     : '';

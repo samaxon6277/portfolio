@@ -508,7 +508,7 @@ export default function Navbar({}: NavbarProps) {
                     overDarkHero
                       ? 'bg-transparent border-0 shadow-none ring-0 outline-none'
                       : brandConfig.showSoft3DBackground
-                      ? 'soft-orb shadow-[0_6px_14px_-3px_rgba(99,85,232,0.42),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)]'
+                      ? 'soft-orb shadow-[0_6px_14px_-3px_rgba(81,70,214,0.42),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)]'
                       : ''
                   }`}
                 >
@@ -623,7 +623,7 @@ export default function Navbar({}: NavbarProps) {
                     moreOpen
                       ? overDarkHero
                         ? 'rotate-180 text-white'
-                        : 'rotate-180 text-[#6355E8]'
+                        : 'rotate-180 text-[#5146D6]'
                       : overDarkHero
                       ? 'text-white/80'
                       : ''
@@ -666,7 +666,7 @@ export default function Navbar({}: NavbarProps) {
                             <div
                               className={`w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0 mt-0.5 ${
                                 subActive
-                                  ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_6px_14px_-3px_rgba(99,85,232,0.35)]'
+                                  ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] text-white shadow-[0_6px_14px_-3px_rgba(81,70,214,0.35)]'
                                   : 'bg-[#E9ECF1] text-[#5B6475]'
                               }`}
                             >
@@ -706,7 +706,7 @@ export default function Navbar({}: NavbarProps) {
               className={`min-h-[40px] pl-5 pr-4 py-2 text-[13px] font-semibold rounded-full hover:-translate-y-0.5 active:scale-[0.97] transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 overDarkHero
                   ? 'bg-white hover:bg-[#F3F6FF] text-[#0B1736] border-0 border-transparent shadow-none ring-0 outline-none'
-                  : 'bg-[#171A24] bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
+                  : 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25),inset_0_1px_0_0_rgba(255,255,255,0.18)]'
               }`}
             >
               <span>Get 48h Demo</span>

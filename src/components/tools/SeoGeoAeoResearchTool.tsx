@@ -863,8 +863,8 @@ ${faqSection}
         <div className="relative z-10 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-6">
             <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#6355E8] text-[11px] font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
-                <Sparkles className="w-3.5 h-3.5 text-[#6355E8]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#5146D6] text-[11px] font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
+                <Sparkles className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>SEO · GEO · AEO Content Checker</span>
               </div>
               <p className="text-sm text-[#5B6475] leading-relaxed">
@@ -883,7 +883,7 @@ ${faqSection}
                   onClick={handleUndo}
                   className="soft-pill-secondary px-3 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer text-[#171A24]"
                 >
-                  <Undo2 className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Undo2 className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>Undo</span>
                 </button>
               )}
@@ -892,7 +892,7 @@ ${faqSection}
                 onClick={() => handleLoadPreset('samaxon')}
                 className="soft-pill-secondary px-3.5 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Zap className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>Load Strong Example</span>
               </button>
               <button
@@ -994,7 +994,7 @@ ${faqSection}
                   htmlFor="geo-content-textarea"
                   className="text-[11px] font-mono uppercase tracking-wider text-[#5B6475] font-bold flex items-center gap-1.5"
                 >
-                  <FileCode2 className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <FileCode2 className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>Page Content (Paste your own text or edit fetched headings)</span>
                 </label>
                 <span className="text-[11px] font-mono text-[#5B6475] font-semibold">
@@ -1034,7 +1034,7 @@ ${faqSection}
                   onClick={handleAnalyzePastedContent}
                   className="soft-pill-secondary px-4 py-2 text-xs font-bold flex items-center gap-1.5 cursor-pointer text-[#171A24]"
                 >
-                  <Search className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Search className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>Analyze Text</span>
                 </button>
               </div>
@@ -1047,7 +1047,7 @@ ${faqSection}
                     ? 'text-[#065F46] bg-[#10B981]/10 border-[#10B981]/25'
                     : statusNotice.type === 'warn'
                     ? 'text-amber-800 bg-amber-50 border-amber-200'
-                    : 'text-[#3730A3] bg-[#6355E8]/8 border-[#6355E8]/20'
+                    : 'text-[#3730A3] bg-[#5146D6]/8 border-[#5146D6]/20'
                 }`}
               >
                 {statusNotice.type === 'warn' ? (
@@ -1055,7 +1055,7 @@ ${faqSection}
                 ) : statusNotice.type === 'success' ? (
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-[#10B981] mt-0.5" />
                 ) : (
-                  <Info className="w-4 h-4 shrink-0 text-[#6355E8] mt-0.5" />
+                  <Info className="w-4 h-4 shrink-0 text-[#5146D6] mt-0.5" />
                 )}
                 <span>{statusNotice.text}</span>
               </div>
@@ -1067,7 +1067,7 @@ ${faqSection}
       {/* C20: Clean empty state before any input is analyzed */}
       {!report ? (
         <div className="soft-card-elevated p-8 sm:p-12 rounded-3xl text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#6355E8]/10 text-[#6355E8] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#5146D6]/10 text-[#5146D6] flex items-center justify-center mx-auto">
             <Search className="w-6 h-6" />
           </div>
           <h3 className="font-display text-xl font-bold text-[#171A24]">
@@ -1088,7 +1088,7 @@ ${faqSection}
               className={`px-4 py-2.5 rounded-2xl text-xs font-semibold flex flex-wrap items-center justify-between gap-2 border ${
                 presetKind === 'weak'
                   ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-[#6355E8]/8 border-[#6355E8]/20 text-[#3730A3]'
+                  : 'bg-[#5146D6]/8 border-[#5146D6]/20 text-[#3730A3]'
               }`}
             >
               <span>
@@ -1110,7 +1110,7 @@ ${faqSection}
               label="Combined Score"
               sub="Average of the 3 rule-based checks below"
               score={report.overallCombinedScore}
-              accent="bg-[#6355E8]"
+              accent="bg-[#5146D6]"
             />
             <PillarScoreCard
               label="1. Search (SEO)"
@@ -1122,7 +1122,7 @@ ${faqSection}
               label="2. AI Citations (GEO)"
               sub="Concrete facts, links & schema"
               score={report.geoScore}
-              accent="bg-[#6355E8]"
+              accent="bg-[#5146D6]"
             />
             <PillarScoreCard
               label="3. Direct Answers (AEO)"
@@ -1175,7 +1175,7 @@ ${faqSection}
                 id: tab.id as any,
                 label: tab.label,
                 icon: (
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#6355E8]' : 'text-[#8C95A6]'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#5146D6]' : 'text-[#8C95A6]'}`} />
                 ),
               };
             })}
@@ -1203,7 +1203,7 @@ ${faqSection}
                       Practical checks based on your text and headings (not live search rankings).
                     </p>
                   </div>
-                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white text-[#6355E8] border border-slate-900/[0.06]">
+                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white text-[#5146D6] border border-slate-900/[0.06]">
                     {report.findings.filter((f) => f.status === 'pass').length} / {report.findings.length} Passed
                   </span>
                 </div>
@@ -1218,7 +1218,7 @@ ${faqSection}
                               item.pillar === 'SEO'
                                 ? 'bg-[#10B981]/10 text-[#059669]'
                                 : item.pillar === 'GEO'
-                                ? 'bg-[#6355E8]/10 text-[#6355E8]'
+                                ? 'bg-[#5146D6]/10 text-[#5146D6]'
                                 : 'bg-[#38BDF8]/15 text-[#0284C7]'
                             }`}
                           >
@@ -1233,7 +1233,7 @@ ${faqSection}
                               : item.status === 'warn'
                               ? 'text-[#D97706]'
                               : item.status === 'info'
-                              ? 'text-[#6355E8]'
+                              ? 'text-[#5146D6]'
                               : 'text-[#DC2626]'
                           }`}
                         >
@@ -1255,9 +1255,9 @@ ${faqSection}
                       </div>
                       <p className="text-xs text-[#5B6475] leading-relaxed">{item.detail}</p>
                       <div className="pt-1.5 border-t border-slate-900/[0.06] flex items-start gap-2 text-xs text-[#171A24]">
-                        <ArrowRight className="w-3.5 h-3.5 text-[#6355E8] shrink-0 mt-0.5" />
+                        <ArrowRight className="w-3.5 h-3.5 text-[#5146D6] shrink-0 mt-0.5" />
                         <span>
-                          <strong className="text-[#6355E8]">Suggestion:</strong> {item.recommendation}
+                          <strong className="text-[#5146D6]">Suggestion:</strong> {item.recommendation}
                         </span>
                       </div>
                     </div>
@@ -1269,7 +1269,7 @@ ${faqSection}
                 <div className="soft-bento-card p-6 sm:p-7 space-y-5">
                   <div className="flex items-center gap-2.5 border-b border-slate-900/[0.06] pb-4">
                     <div className="w-9 h-9 rounded-xl bg-white border border-slate-900/[0.06] flex items-center justify-center shrink-0">
-                      <Bot className="w-5 h-5 text-[#6355E8]" />
+                      <Bot className="w-5 h-5 text-[#5146D6]" />
                     </div>
                     <div>
                       <h3 className="font-display font-bold text-base text-[#171A24]">
@@ -1281,7 +1281,7 @@ ${faqSection}
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#374151] leading-relaxed bg-[#6355E8]/[0.06] border border-[#6355E8]/20 p-4 rounded-2xl">
+                  <p className="text-xs sm:text-sm text-[#374151] leading-relaxed bg-[#5146D6]/[0.06] border border-[#5146D6]/20 p-4 rounded-2xl">
                     These scores measure practical signals in the text you provide or that we read from the page&apos;s initial HTML. They do not represent actual rankings or citations in ChatGPT, Perplexity, or search engines.
                   </p>
 
@@ -1297,7 +1297,7 @@ ${faqSection}
                       <ul className="space-y-1.5">
                         {report.summary.extractedFactualClaims.map((claim, i) => (
                           <li key={i} className="text-xs text-[#5B6475] flex items-start gap-2 leading-relaxed">
-                            <span className="text-[#6355E8] font-bold">•</span>
+                            <span className="text-[#5146D6] font-bold">•</span>
                             <span>{claim}</span>
                           </li>
                         ))}
@@ -1342,7 +1342,7 @@ ${faqSection}
                 <div className="soft-card-elevated p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-[#5B6475]">Concrete Facts</span>
-                    <BarChart3 className="w-4 h-4 text-[#6355E8]" />
+                    <BarChart3 className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div className="text-2xl font-display font-bold text-[#171A24]">
                     {report.metrics.statisticFactCount}
@@ -1355,7 +1355,7 @@ ${faqSection}
                 <div className="soft-card-elevated p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-[#5B6475]">Structured Data Types</span>
-                    <Cpu className="w-4 h-4 text-[#6355E8]" />
+                    <Cpu className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div className="text-2xl font-display font-bold text-[#171A24]">
                     {report.metrics.schemaTypesDetected.length}
@@ -1370,7 +1370,7 @@ ${faqSection}
                 <div className="soft-card-elevated p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono font-bold text-[#5B6475]">Links &amp; References</span>
-                    <ShieldCheck className="w-4 h-4 text-[#6355E8]" />
+                    <ShieldCheck className="w-4 h-4 text-[#5146D6]" />
                   </div>
                   <div className="text-2xl font-display font-bold text-[#171A24]">
                     {report.metrics.citationLinkCount}
@@ -1462,7 +1462,7 @@ ${faqSection}
                     <span className="text-2xl font-display font-bold text-[#171A24] mt-1 block">
                       {stat.value}
                     </span>
-                    <span className="text-[11px] font-mono text-[#6355E8] mt-1 block">
+                    <span className="text-[11px] font-mono text-[#5146D6] mt-1 block">
                       Target: {stat.target}
                     </span>
                   </div>
@@ -1479,7 +1479,7 @@ ${faqSection}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-4">
                   <div>
                     <h3 className="font-display font-bold text-lg text-[#171A24] flex items-center gap-2">
-                      <Terminal className="w-5 h-5 text-[#6355E8]" />
+                      <Terminal className="w-5 h-5 text-[#5146D6]" />
                       <span>/llms.txt Draft Generator</span>
                     </h3>
                     <span className="text-xs text-[#5B6475]">
@@ -1518,7 +1518,7 @@ ${faqSection}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-4">
                   <div>
                     <h3 className="font-display font-bold text-lg text-[#171A24] flex items-center gap-2">
-                      <Code2 className="w-5 h-5 text-[#6355E8]" />
+                      <Code2 className="w-5 h-5 text-[#5146D6]" />
                       <span>FAQPage Structured Data Builder</span>
                     </h3>
                     <span className="text-xs text-[#5B6475]">
@@ -1554,7 +1554,7 @@ ${faqSection}
                     {faqItems.map((item, idx) => (
                       <div key={idx} className="soft-card-elevated p-4 flex items-start justify-between gap-4">
                         <div className="space-y-1 min-w-0">
-                          <span className="text-xs font-mono text-[#6355E8] font-bold">
+                          <span className="text-xs font-mono text-[#5146D6] font-bold">
                             Q{idx + 1}: {item.q}
                           </span>
                           <p className="text-xs text-[#5B6475]">{item.a}</p>
@@ -1572,7 +1572,7 @@ ${faqSection}
                 )}
 
                 <form onSubmit={addFaqItem} noValidate className="soft-card-elevated p-5 space-y-3">
-                  <span className="text-xs font-mono font-bold text-[#6355E8] uppercase block">
+                  <span className="text-xs font-mono font-bold text-[#5146D6] uppercase block">
                     Add Question &amp; Answer Pair
                   </span>
                   <input
@@ -1627,7 +1627,7 @@ ${faqSection}
           {/* Bottom Action Card */}
           <div className="soft-bento-card p-8 sm:p-10 relative overflow-hidden">
             <div className="max-w-3xl space-y-4 relative z-10">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider border border-slate-900/[0.06]">
                 <Wrench className="w-3.5 h-3.5" />
                 <span>Need Help Implementing?</span>
               </span>

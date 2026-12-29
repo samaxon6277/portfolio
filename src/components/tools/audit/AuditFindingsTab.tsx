@@ -292,7 +292,7 @@ export const AuditFindingsTab: React.FC<AuditFindingsTabProps> = ({
                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${badgeStyle}`}>
                           {finding.severity}
                         </span>
-                        <span className="text-[10px] font-mono uppercase text-[#6355E8] font-semibold bg-[#6355E8]/10 px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-mono uppercase text-[#5146D6] font-semibold bg-[#5146D6]/10 px-2.5 py-0.5 rounded-full">
                           {finding.category}
                         </span>
                       </div>
@@ -339,7 +339,7 @@ export const AuditFindingsTab: React.FC<AuditFindingsTabProps> = ({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {finding.recommendation && (
                             <div className="p-4 soft-card-elevated rounded-xl space-y-1">
-                              <span className="font-mono font-bold uppercase text-[10px] text-[#6355E8] block">
+                              <span className="font-mono font-bold uppercase text-[10px] text-[#5146D6] block">
                                 How to Fix (Remediation Guidance):
                               </span>
                               <p className="text-[#1A202C] leading-relaxed">
@@ -370,7 +370,7 @@ export const AuditFindingsTab: React.FC<AuditFindingsTabProps> = ({
                               <button
                                 type="button"
                                 onClick={() => copyEvidence(finding.id, finding.evidence!)}
-                                className="inline-flex items-center gap-1 text-[11px] font-mono text-[#6355E8] font-semibold hover:underline cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[11px] font-mono text-[#5146D6] font-semibold hover:underline cursor-pointer"
                               >
                                 {copiedEvidenceId === finding.id ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Copy className="w-3.5 h-3.5" />}
                                 <span>{copiedEvidenceId === finding.id ? 'Copied' : 'Copy Evidence'}</span>
@@ -437,7 +437,7 @@ export const AuditFindingsTab: React.FC<AuditFindingsTabProps> = ({
       {/* Bottom Lead Conversion Banner */}
       <div className="soft-bento-card p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6355E8]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5146D6]">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Done-For-You Engineering Sprint</span>
           </div>

@@ -198,9 +198,9 @@ export default function SeoCompetitorGapAnalyzer() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="competitor-analyzer-tool">
       {/* Header Banner */}
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <GitCompare className="w-3.5 h-3.5" />
             <span>Competitive Intelligence & Gap Matrix</span>
           </div>
@@ -228,7 +228,7 @@ export default function SeoCompetitorGapAnalyzer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-bold text-[#181A20] mb-1.5 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#6355E8]" />
+              <span className="w-2 h-2 rounded-full bg-[#5146D6]" />
               <span>Your Website (Target Domain)</span>
             </label>
             <input
@@ -321,7 +321,7 @@ export default function SeoCompetitorGapAnalyzer() {
                 Competitive Disparity Matrix
               </h3>
               <p className="text-xs text-[#687082]">
-                Comparing <strong className="text-[#6355E8]">{yourSiteData.hostname}</strong> vs <strong className="text-rose-600">{comp1Data.hostname}</strong>
+                Comparing <strong className="text-[#5146D6]">{yourSiteData.hostname}</strong> vs <strong className="text-rose-600">{comp1Data.hostname}</strong>
               </p>
             </div>
 
@@ -352,7 +352,7 @@ export default function SeoCompetitorGapAnalyzer() {
                 <thead>
                   <tr className="border-b border-[#E3E6EE] text-[10px] font-bold font-mono uppercase tracking-wider text-[#687082]">
                     <th className="py-3 px-4">Diagnostic Dimension</th>
-                    <th className="py-3 px-4 bg-[#6355E8]/10 text-[#6355E8] font-bold">
+                    <th className="py-3 px-4 bg-[#5146D6]/10 text-[#5146D6] font-bold">
                       {yourSiteData.hostname} (Your Site)
                     </th>
                     <th className="py-3 px-4 bg-rose-50 text-rose-900 font-bold">
@@ -368,7 +368,7 @@ export default function SeoCompetitorGapAnalyzer() {
                 <tbody className="divide-y divide-[#E3E6EE]">
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Overall SEO Score</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-display text-base font-bold text-[#6355E8]">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5 font-display text-base font-bold text-[#5146D6]">
                       {yourSiteData.scores?.overall || 85}/100
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 font-display text-base font-bold text-rose-700">
@@ -382,7 +382,7 @@ export default function SeoCompetitorGapAnalyzer() {
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Server Latency</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-mono text-[#181A20]">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5 font-mono text-[#181A20]">
                       {yourSiteData.responseTimeMs} ms
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 font-mono text-[#687082]">
@@ -396,7 +396,7 @@ export default function SeoCompetitorGapAnalyzer() {
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Word Count</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5 font-mono font-bold text-[#181A20]">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5 font-mono font-bold text-[#181A20]">
                       {yourSiteData.meta?.content?.wordCount || '—'} words
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 font-mono font-bold text-[#687082]">
@@ -410,7 +410,7 @@ export default function SeoCompetitorGapAnalyzer() {
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Heading Depth (H2s / H3s)</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5 text-[#181A20]">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5 text-[#181A20]">
                       {yourSiteData.meta?.headings?.h2Count || 0} H2s / {yourSiteData.meta?.headings?.h3Count || 0} H3s
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 text-[#687082]">
@@ -424,7 +424,7 @@ export default function SeoCompetitorGapAnalyzer() {
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Missing Image Alt Tags</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5 text-[#181A20] font-mono">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5 text-[#181A20] font-mono">
                       {yourSiteData.meta?.images?.missingAlt || 0} missing
                     </td>
                     <td className="py-3.5 px-4 bg-rose-50/40 text-[#687082] font-mono">
@@ -438,7 +438,7 @@ export default function SeoCompetitorGapAnalyzer() {
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-bold text-[#181A20]">Schema Markup (JSON-LD)</td>
-                    <td className="py-3.5 px-4 bg-[#6355E8]/5">
+                    <td className="py-3.5 px-4 bg-[#5146D6]/5">
                       {yourSiteData.meta?.technical?.hasJsonLd ? (
                         <span className="text-emerald-700 font-bold flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5" /> Present</span>
                       ) : (
@@ -479,7 +479,7 @@ export default function SeoCompetitorGapAnalyzer() {
                     <h5 className="font-bold text-xs uppercase tracking-wider text-[#181A20]">
                       {yourSiteData.hostname} (Your Asset)
                     </h5>
-                    <span className="text-[10px] font-mono text-[#6355E8] font-bold">Your Target</span>
+                    <span className="text-[10px] font-mono text-[#5146D6] font-bold">Your Target</span>
                   </div>
                   <div className="space-y-1 text-xs text-[#687082]">
                     <p><strong className="text-[#181A20]">Primary Title:</strong> {yourSiteData.meta?.title || 'None'}</p>

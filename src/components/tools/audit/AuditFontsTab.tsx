@@ -29,7 +29,7 @@ export const AuditFontsTab: React.FC<AuditFontsTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Type className="w-4 h-4" />
               <span>Fonts &amp; Web Typography Performance</span>
             </div>

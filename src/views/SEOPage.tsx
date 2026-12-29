@@ -926,7 +926,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
   ];
 
   return (
-    <div className="bg-[#FFFDF8] min-h-screen pb-8 sm:pb-10 text-left overflow-x-clip" id={`seo-landing-${niche}`}>
+    <div className="bg-white min-h-screen pb-8 sm:pb-10 text-left overflow-x-clip" id={`seo-landing-${niche}`}>
       <SEO 
         title={config.title}
         description={config.description}
@@ -1023,7 +1023,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
 
         {/* 1500+ WORDS COPY ANALYSIS DEPTH */}
-        <div className="mb-20 space-y-12 border-b border-neutral-150 pb-16 bg-[#FFFDF8] rounded-3xl p-8 sm:p-10 border border-[#D6B46A]/10 shadow-sm relative overflow-hidden">
+        <div className="mb-20 space-y-12 border-b border-neutral-150 pb-16 bg-white rounded-3xl p-8 sm:p-10 border border-[#5146D6]/10 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 p-8 text-neutral-100 pointer-events-none translate-x-4 -translate-y-4 font-mono font-black text-[120px] select-none opacity-20">
             SOP
           </div>
@@ -1035,7 +1035,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 relative z-10">
             {/* Left Nav menu list */}
-            <div className="lg:col-span-4 space-y-4 font-mono text-[9px] uppercase tracking-wide text-neutral-500 border-l border-[#D6B46A]/20 pl-4 h-fit">
+            <div className="lg:col-span-4 space-y-4 font-mono text-[9px] uppercase tracking-wide text-neutral-500 border-l border-[#5146D6]/20 pl-4 h-fit">
               {config.longAnalysis.map((sec, si) => (
                 <div key={si} className="space-y-1.5 py-1.5 border-b border-neutral-100 last:border-none">
                   <span className="text-[#BFA15A] block font-black">CHAPTER 0{si + 1}:</span>
@@ -1064,7 +1064,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
         </div>
 
         {/* ADVANCED TESTIMONIAL / CASE STUDY BLOCK FOR THIS NICHE */}
-        <div className="mb-20 bg-neutral-900 text-[#FFFDF8] border border-[#D6B46A]/20 p-8 sm:p-12 rounded-3xl relative overflow-hidden">
+        <div className="mb-20 bg-[linear-gradient(135deg,#3730A3_0%,#5146D6_100%)] text-white border border-[#5146D6]/20 p-8 sm:p-12 rounded-3xl relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
               <span className="text-[9px] font-mono uppercase tracking-widest text-champagne-gold font-bold">CASE RESULT</span>
@@ -1100,7 +1100,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             {config.packages.map((pack, pi) => (
-              <div key={pi} className="bg-white border border-[#D6B46A]/15 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+              <div key={pi} className="bg-white border border-[#5146D6]/15 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <div className="flex justify-between items-start gap-4">
                     <div>
@@ -1125,7 +1125,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                     const el = document.getElementById('seo-niche-form');
                     el?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="w-full py-3 bg-[#FFFDF8] hover:bg-[#111111] text-neutral-800 hover:text-white border border-neutral-350 hover:border-neutral-900 rounded-xl text-[9px] font-bold uppercase tracking-widest transition-all text-center cursor-pointer"
+                  className="w-full py-3 bg-white hover:bg-[#5146D6] text-neutral-800 hover:text-white border border-neutral-350 hover:border-[#5146D6] rounded-xl text-[9px] font-bold uppercase tracking-widest transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] text-center cursor-pointer"
                 >
                   Confirm package requirements
                 </button>
@@ -1143,7 +1143,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {config.benefits.map((ben, bi) => (
-              <div key={bi} className="bg-white border border-[#D6B46A]/15 p-6 rounded-3xl space-y-3">
+              <div key={bi} className="bg-white border border-[#5146D6]/15 p-6 rounded-3xl space-y-3">
                 <div className="w-8 h-8 rounded-lg bg-champagne-gold/10 flex items-center justify-center">
                   <BadgeCheck className="w-5 h-5 text-champagne-gold" />
                 </div>
@@ -1155,7 +1155,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
         </div>
 
         {/* LEAD CAPTURE FORM AND ACCORDION FAQS */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start bg-white border border-[#D6B46A]/15 rounded-3xl p-6 sm:p-10 shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start bg-white border border-[#5146D6]/15 rounded-3xl p-6 sm:p-10 shadow-sm">
           
           {/* FAQs (Left) */}
           <div className="lg:col-span-7 space-y-6">
@@ -1177,7 +1177,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                       <span className="text-champagne-gold font-bold font-mono">{isOpen ? '−' : '+'}</span>
                     </button>
                     {isOpen && (
-                      <p className="text-xs text-[#8A8178] leading-relaxed pt-2 pl-3 border-l-2 border-[#D6B46A]/25 font-sans">
+                      <p className="text-xs text-[#8A8178] leading-relaxed pt-2 pl-3 border-l-2 border-[#5146D6]/25 font-sans">
                         {faq.a}
                       </p>
                     )}
@@ -1188,8 +1188,8 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
           </div>
 
           {/* Lead Form (Right) */}
-          <div className="lg:col-span-5 bg-[#FAF8F5] border border-[#D6B46A]/20 p-6 rounded-2xl">
-            <div className="border-b border-[#D6B46A]/15 pb-4 mb-4">
+          <div className="lg:col-span-5 bg-[#F6F7FA] border border-[#5146D6]/20 p-6 rounded-2xl">
+            <div className="border-b border-[#5146D6]/15 pb-4 mb-4">
               <span className="text-[9px] font-mono text-champagne-gold uppercase tracking-wider block font-bold">SECURE SLOTS PREVIEW</span>
               <h4 className="font-display font-bold text-sm text-neutral-900 uppercase">Inquire For Direct Customizations</h4>
               <p className="text-[10px] text-[#8A8178] leading-normal font-sans">Submit your requirements and our team will review and follow up on WhatsApp within 2 hours (10 AM – 8 PM IST).</p>
@@ -1198,7 +1198,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
             {isSuccess ? (
               <div className="py-8 text-center space-y-4">
                 <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 mx-auto">
-                  <BadgeCheck className="w-6 h-6 animate-bounce" />
+                  <BadgeCheck className="w-6 h-6" />
                 </div>
                 <h5 className="font-display font-bold text-sm text-neutral-900 uppercase">Agenda Secured</h5>
                 <p className="text-[11px] text-[#8A8178] leading-normal font-sans">Our design consultant will contact you shortly to frame live template mockups.</p>
@@ -1220,7 +1220,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                     value={leadForm.name}
                     onChange={handleInputChange}
                     placeholder="e.g. Alexander Vance"
-                    className="w-full bg-white border border-[#D6B46A]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
+                    className="w-full bg-white border border-[#5146D6]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
                     required
                   />
                 </div>
@@ -1233,7 +1233,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                     value={leadForm.phone}
                     onChange={handleInputChange}
                     placeholder="e.g. +91 91234 56789"
-                    className="w-full bg-white border border-[#D6B46A]/15 p-2.5 text-xs text-[#0c5737] rounded-lg outline-none focus:border-emerald-600 font-bold"
+                    className="w-full bg-white border border-[#5146D6]/15 p-2.5 text-xs text-[#0c5737] rounded-lg outline-none focus:border-emerald-600 font-bold"
                     required
                   />
                 </div>
@@ -1246,7 +1246,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                     value={leadForm.email}
                     onChange={handleInputChange}
                     placeholder="e.g. advait@hotelbrand.com"
-                    className="w-full bg-white border border-[#D6B46A]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
+                    className="w-full bg-white border border-[#5146D6]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
                     required
                   />
                 </div>
@@ -1259,7 +1259,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                     onChange={handleInputChange}
                     placeholder="Describe capacity, layout sizes, or special features required..."
                     rows={3}
-                    className="w-full bg-white border border-[#D6B46A]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
+                    className="w-full bg-white border border-[#5146D6]/15 p-2.5 text-xs text-matte-black rounded-lg outline-none focus:border-champagne-gold"
                   />
                 </div>
 
@@ -1270,7 +1270,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 bg-matte-black hover:bg-[#1C1C1C] text-white hover:text-champagne-gold font-bold uppercase tracking-widest text-[9.5px] rounded-xl border border-[#D6B46A]/20 flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
+                  className="w-full py-3 bg-matte-black hover:bg-[#1C1C1C] text-white hover:text-champagne-gold font-bold uppercase tracking-widest text-[9.5px] rounded-xl border border-[#5146D6]/20 flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? 'Securing Blueprint...' : 'Capture pre-built demonstration'}
                   <ArrowRight className="w-4 h-4 text-champagne-gold" />

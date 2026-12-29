@@ -229,10 +229,10 @@ export default function CanonicalUrlValidator() {
     <div className="space-y-10 text-left text-[#181A20]" id="canonical-validator-root">
       {/* Header Banner */}
       <div className="soft-bento-card rounded-[28px] p-6 sm:p-10 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 space-y-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-[11px] font-mono uppercase tracking-wider font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-[11px] font-mono uppercase tracking-wider font-bold">
             <SearchCode className="w-3.5 h-3.5" />
             <span>Technical SEO Suite · RFC 6596 Engine</span>
           </div>
@@ -339,7 +339,7 @@ export default function CanonicalUrlValidator() {
                   onClick={() => setShowAdvancedSettings(!showAdvancedSettings)}
                   className="soft-pill-secondary px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Sliders className="w-3.5 h-3.5 text-[#5146D6]" />
                   <span>{showAdvancedSettings ? 'Hide Normalization Rules' : 'Configure Normalization Rules'}</span>
                 </button>
               </div>
@@ -366,7 +366,7 @@ export default function CanonicalUrlValidator() {
               <div className="soft-bento-card rounded-2xl p-5 space-y-4 transition-all">
                 <div className="flex items-center justify-between border-b border-[#E3E6EE] pb-2">
                   <h4 className="text-xs font-bold text-[#181A20] uppercase tracking-wider flex items-center gap-2">
-                    <Settings2 className="w-4 h-4 text-[#6355E8]" />
+                    <Settings2 className="w-4 h-4 text-[#5146D6]" />
                     <span>Canonical Normalization Policy</span>
                   </h4>
                   <span className="text-[11px] text-[#687082]">Tailor recommendations to your brand standard</span>
@@ -530,7 +530,7 @@ export default function CanonicalUrlValidator() {
                 onClick={() => handleCopy(generateDiagnosticText(analysisReport), 'diagnostic-report', 'Full Diagnostic Report')}
                 className="soft-pill-secondary px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
               >
-                {copiedKey === 'diagnostic-report' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <FileText className="w-3.5 h-3.5 text-[#6355E8]" />}
+                {copiedKey === 'diagnostic-report' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <FileText className="w-3.5 h-3.5 text-[#5146D6]" />}
                 <span>{copiedKey === 'diagnostic-report' ? 'Report Copied!' : 'Copy Full Audit Report'}</span>
               </button>
             </div>
@@ -541,7 +541,7 @@ export default function CanonicalUrlValidator() {
             <div className="flex items-center justify-between border-b border-[#E3E6EE] pb-4">
               <div className="space-y-1">
                 <h3 className="font-display font-bold text-lg text-[#181A20] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#6355E8]" />
+                  <Sparkles className="w-5 h-5 text-[#5146D6]" />
                   <span>Canonical Normalization & Recommended Directive</span>
                 </h3>
                 <p className="text-xs text-[#687082]">
@@ -581,21 +581,21 @@ export default function CanonicalUrlValidator() {
               </div>
 
               {/* Normalized Canonical Target */}
-              <div className="p-4 rounded-xl bg-[#6355E8]/5 border border-[#6355E8]/25 space-y-2 shadow-xs">
+              <div className="p-4 rounded-xl bg-[#5146D6]/5 border border-[#5146D6]/25 space-y-2 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono uppercase font-bold text-[#6355E8]">
+                  <span className="text-[11px] font-mono uppercase font-bold text-[#5146D6]">
                     Clean Normalized Canonical URL
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(analysisReport.normalization.normalizedUrl, 'norm-url', 'Normalized URL')}
-                    className="text-[11px] text-[#6355E8] hover:text-[#181A20] font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-[11px] text-[#5146D6] hover:text-[#181A20] font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     <Copy className="w-3 h-3" />
                     <span>Copy</span>
                   </button>
                 </div>
-                <div className="font-mono text-xs text-[#181A20] font-semibold break-all p-2.5 bg-white rounded-lg border border-[#6355E8]/25 select-all">
+                <div className="font-mono text-xs text-[#181A20] font-semibold break-all p-2.5 bg-white rounded-lg border border-[#5146D6]/25 select-all">
                   {analysisReport.normalization.normalizedUrl}
                 </div>
               </div>
@@ -625,7 +625,7 @@ export default function CanonicalUrlValidator() {
                 <ul className="space-y-1.5">
                   {analysisReport.normalization.differencesDetected.map((diff, i) => (
                     <li key={i} className="text-xs text-[#687082] flex items-start gap-2">
-                      <span className="text-[#6355E8] mt-0.5">•</span>
+                      <span className="text-[#5146D6] mt-0.5">•</span>
                       <span>{diff}</span>
                     </li>
                   ))}
@@ -705,7 +705,7 @@ export default function CanonicalUrlValidator() {
                     onClick={() => setCheckFilter(f)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                       checkFilter === f
-                        ? 'bg-white text-[#6355E8] shadow-xs'
+                        ? 'bg-white text-[#5146D6] shadow-xs'
                         : 'text-[#687082] hover:text-[#181A20]'
                     }`}
                   >
@@ -765,7 +765,7 @@ export default function CanonicalUrlValidator() {
                       </p>
 
                       {check.recommendation && (
-                        <div className="mt-1 p-2 rounded-lg bg-[#F6F7FA] border border-[#E3E6EE] text-[11px] text-[#6355E8] flex items-center gap-1.5">
+                        <div className="mt-1 p-2 rounded-lg bg-[#F6F7FA] border border-[#E3E6EE] text-[11px] text-[#5146D6] flex items-center gap-1.5">
                           <ArrowRight className="w-3 h-3 shrink-0" />
                           <span><strong>Fix:</strong> {check.recommendation}</span>
                         </div>
@@ -782,7 +782,7 @@ export default function CanonicalUrlValidator() {
       {/* Educational & Technical Guidance Accordion */}
       <div className="soft-bento-card rounded-[24px] p-6 sm:p-8 space-y-4">
         <h4 className="font-display font-bold text-base text-[#181A20] flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-[#6355E8]" />
+          <HelpCircle className="w-4 h-4 text-[#5146D6]" />
           <span>Canonical Tag Best Practices & SEO Standards</span>
         </h4>
 
@@ -797,14 +797,14 @@ export default function CanonicalUrlValidator() {
           <div className="soft-card-elevated space-y-1.5 p-4 rounded-xl">
             <span className="font-bold text-[#181A20] block">2. Strip Tracking & Session IDs</span>
             <p>
-              Parameters such as <code className="font-mono text-[#6355E8]">utm_*</code>, <code className="font-mono text-[#6355E8]">gclid</code>, and <code className="font-mono text-[#6355E8]">fbclid</code> are valuable for analytics but degrade search rank if included in canonical tags.
+              Parameters such as <code className="font-mono text-[#5146D6]">utm_*</code>, <code className="font-mono text-[#5146D6]">gclid</code>, and <code className="font-mono text-[#5146D6]">fbclid</code> are valuable for analytics but degrade search rank if included in canonical tags.
             </p>
           </div>
 
           <div className="soft-card-elevated space-y-1.5 p-4 rounded-xl">
             <span className="font-bold text-[#181A20] block">3. Never Duplicate Canonical Tags</span>
             <p>
-              A webpage must contain exactly ONE canonical tag inside the <code className="font-mono text-[#6355E8]">&lt;head&gt;</code>. If duplicate or conflicting tags are encountered, Google will disregard all of them.
+              A webpage must contain exactly ONE canonical tag inside the <code className="font-mono text-[#5146D6]">&lt;head&gt;</code>. If duplicate or conflicting tags are encountered, Google will disregard all of them.
             </p>
           </div>
         </div>

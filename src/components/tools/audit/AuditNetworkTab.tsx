@@ -44,7 +44,7 @@ export const AuditNetworkTab: React.FC<AuditNetworkTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Network className="w-4 h-4" />
               <span>Network Routing &amp; Resource Delivery Engine</span>
             </div>
@@ -140,7 +140,7 @@ export const AuditNetworkTab: React.FC<AuditNetworkTabProps> = ({
           )}
 
           <div className="p-3.5 soft-inset-well rounded-2xl text-xs space-y-1">
-            <span className="font-mono font-semibold uppercase text-[10px] text-[#6355E8] block">Header: Cache-Control</span>
+            <span className="font-mono font-semibold uppercase text-[10px] text-[#5146D6] block">Header: Cache-Control</span>
             <code className="font-mono text-[11px] text-[#1A202C] block truncate">
               {cacheValue || 'None sent by server'}
             </code>

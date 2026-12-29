@@ -138,21 +138,21 @@ export default function Footer({}: FooterProps) {
                 {/* Honest Contact Details Card */}
                 <div className="p-4 rounded-[18px] bg-white border border-slate-900/[0.06] shadow-[0_6px_16px_-4px_rgba(23,26,36,0.04)] space-y-2 text-xs">
                   <div className="flex items-center gap-2.5 text-[#171A24] font-semibold">
-                    <MapPin className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.85} />
+                    <MapPin className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.85} />
                     <span>Delhi-NCR, India</span>
                   </div>
                   <a
                     href={`mailto:${settings.contactEmail}`}
-                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#6355E8] transition-colors"
+                    className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#5146D6] transition-colors"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.85} />
+                    <Mail className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.85} />
                     <span className="truncate">{settings.contactEmail}</span>
                   </a>
                   <a
                     href={`tel:${settings.phoneWhatsapp.replace(/[^0-9+]/g, '')}`}
                     className="flex items-center gap-2.5 text-[#5B6475] hover:text-[#171A24] transition-colors"
                   >
-                    <Phone className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.85} />
+                    <Phone className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.85} />
                     <span className="whitespace-nowrap">{settings.phoneWhatsapp.replace(/\s+/g, ' ').trim()}</span>
                   </a>
                 </div>
@@ -164,7 +164,7 @@ export default function Footer({}: FooterProps) {
                   href={settings.linkedinLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#5146D6]/40 text-[#5B6475] hover:text-[#5146D6] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="Samar on LinkedIn"
                 >
                   <Linkedin className="w-4 h-4" strokeWidth={1.75} />
@@ -173,7 +173,7 @@ export default function Footer({}: FooterProps) {
                   href={settings.instagramLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#5146D6]/40 text-[#5B6475] hover:text-[#5146D6] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="SamaXon on Instagram"
                 >
                   <Instagram className="w-4 h-4" strokeWidth={1.75} />
@@ -182,7 +182,7 @@ export default function Footer({}: FooterProps) {
                   href={settings.telegramLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#6355E8]/40 text-[#5B6475] hover:text-[#6355E8] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-[#5146D6]/40 text-[#5B6475] hover:text-[#5146D6] shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="Telegram"
                 >
                   <Send className="w-4 h-4" strokeWidth={1.75} />
@@ -191,7 +191,7 @@ export default function Footer({}: FooterProps) {
                   href={whatsappInquiryLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-emerald-500/40 text-[#5B6475] hover:text-emerald-600 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-all duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
+                  className="w-11 h-11 rounded-full bg-white border border-slate-900/[0.07] hover:border-emerald-500/40 text-[#5B6475] hover:text-emerald-600 shadow-[0_4px_10px_-2px_rgba(23,26,36,0.05)] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 flex items-center justify-center cursor-pointer hover:-translate-y-0.5 shrink-0"
                   aria-label="WhatsApp"
                 >
                   <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
@@ -207,90 +207,90 @@ export default function Footer({}: FooterProps) {
               <div className="flex flex-col gap-2">
                 <Link
                   to="/services#custom-websites"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Monitor className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Monitor className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Custom Websites</span>
                 </Link>
                 <Link
                   to="/services#web-mobile-apps"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Smartphone className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Smartphone className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Web &amp; Mobile Apps</span>
                 </Link>
                 <Link
                   to="/services#ai-automation"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Cpu className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Cpu className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>AI &amp; Workflow Automation</span>
                 </Link>
                 <Link
                   to="/services#bots-chatbots"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Bot className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Bot className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>WhatsApp, Chatbots &amp; Telegram</span>
                 </Link>
                 <Link
                   to="/services#seo"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <TrendingUp className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <TrendingUp className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>SEO &amp; Search Visibility</span>
                 </Link>
                 <Link
                   to="/services#booking-systems"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Calendar className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Calendar className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Booking Systems</span>
                 </Link>
                 <Link
                   to="/services#gbp-setup"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <MapPin className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Google Business Profile Setup</span>
                 </Link>
                 <Link
                   to="/services#gbp-audit"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Radar className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Radar className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Google Business Profile Audit</span>
                 </Link>
                 <Link
                   to="/services#website-audit"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Website Audit</span>
                 </Link>
                 <Link
                   to="/services#graphic-design"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Palette className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Palette className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Graphic Design</span>
                 </Link>
                 <Link
                   to="/services#digital-solutions"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-2"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-2"
                 >
-                  <Layers className="w-3.5 h-3.5 text-[#6355E8] shrink-0" strokeWidth={1.75} />
+                  <Layers className="w-3.5 h-3.5 text-[#5146D6] shrink-0" strokeWidth={1.75} />
                   <span>Complete Digital Solutions</span>
                 </Link>
                 <Link
                   to="/projects"
-                  className="text-xs font-semibold text-[#171A24] hover:text-[#6355E8] transition-colors pt-1"
+                  className="text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors pt-1"
                 >
                   Selected Work &amp; Case Studies →
                 </Link>
                 <Link
                   to="/pricing"
-                  className="text-xs font-semibold text-[#171A24] hover:text-[#6355E8] transition-colors"
+                  className="text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors"
                 >
                   Transparent INR Pricing →
                 </Link>
@@ -313,14 +313,14 @@ export default function Footer({}: FooterProps) {
                 </Link>
                 <Link
                   to="/tools/analyzer"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Search className="w-3.5 h-3.5 text-[#5298FA] shrink-0" strokeWidth={1.75} />
                   <span>Website Analyzer</span>
                 </Link>
                 <Link
                   to="/partner"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Users className="w-3.5 h-3.5 text-[#10B981] shrink-0" strokeWidth={1.75} />
                   <span>Partner Program</span>
@@ -330,28 +330,28 @@ export default function Footer({}: FooterProps) {
                 </Link>
                 <Link
                   to="/careers"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-1.5"
                 >
                   <Briefcase className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.75} />
                   <span>Careers & Talent</span>
                 </Link>
                 <Link
                   to="/control"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-1.5"
                 >
                   <Sliders className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.75} />
                   <span>Client Control Preview</span>
                 </Link>
                 <Link
                   to="/guides"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors flex items-center gap-1.5"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors flex items-center gap-1.5"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-[#5B6475]" strokeWidth={1.75} />
                   <span>Buyer&apos;s Guides</span>
                 </Link>
                 <Link
                   to="/about"
-                  className="text-xs text-[#5B6475] hover:text-[#6355E8] transition-colors"
+                  className="text-xs text-[#5B6475] hover:text-[#5146D6] transition-colors"
                 >
                   About SamaXon
                 </Link>
@@ -377,7 +377,7 @@ export default function Footer({}: FooterProps) {
 
                 <Link
                   to="/contact"
-                  className="w-full py-3 px-5 bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white font-semibold text-xs rounded-full transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
+                  className="w-full py-3 px-5 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white font-semibold text-xs rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
                 >
                   <span>Get 48h Demo</span>
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -397,9 +397,9 @@ export default function Footer({}: FooterProps) {
                   <button
                     type="button"
                     onClick={triggerInstall}
-                    className="w-full py-2.5 px-4 soft-pill text-[#6355E8] font-semibold text-xs rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 px-4 soft-pill text-[#5146D6] font-semibold text-xs rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.9} />
+                    <Download className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.9} />
                     <span>Install App (PWA)</span>
                   </button>
                 )}
@@ -418,9 +418,9 @@ export default function Footer({}: FooterProps) {
                 <button
                   type="button"
                   onClick={triggerInstall}
-                  className="hover:text-[#6355E8] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="hover:text-[#5146D6] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.85} />
+                  <Download className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.85} />
                   <span>Install App</span>
                 </button>
               )}
@@ -428,21 +428,21 @@ export default function Footer({}: FooterProps) {
                 to="/privacy"
                 className="hover:text-[#171A24] text-xs flex items-center gap-1.5 transition-colors"
               >
-                <Shield className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+                <Shield className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
                 <span>Privacy Policy</span>
               </Link>
               <Link
                 to="/terms"
                 className="hover:text-[#171A24] text-xs flex items-center gap-1.5 transition-colors"
               >
-                <Scale className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+                <Scale className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
                 <span>Terms of Service</span>
               </Link>
               <Link
                 to="/refund-policy"
                 className="hover:text-[#171A24] text-xs flex items-center gap-1.5 transition-colors"
               >
-                <Scale className="w-3.5 h-3.5 text-[#6355E8]" strokeWidth={1.75} />
+                <Scale className="w-3.5 h-3.5 text-[#5146D6]" strokeWidth={1.75} />
                 <span>Refund Policy</span>
               </Link>
             </div>

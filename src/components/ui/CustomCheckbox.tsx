@@ -41,8 +41,8 @@ export function CustomCheckbox({
         <div
           className={`w-5 h-5 rounded-[8px] border flex items-center justify-center transition-all duration-200 ${
             checked
-              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#6355E8] shadow-[0_4px_10px_-2px_rgba(99,85,232,0.35)]'
-              : 'bg-[#E9ECF1] border-slate-900/[0.1] group-hover:border-[#6355E8]/50 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]'
+              ? 'bg-[linear-gradient(135deg,#7C6FF6_0%,#5B4CE4_100%)] border-[#5146D6] shadow-[0_4px_10px_-2px_rgba(81,70,214,0.35)]'
+              : 'bg-[#E9ECF1] border-slate-900/[0.1] group-hover:border-[#5146D6]/50 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]'
           } ${disabled ? 'bg-[#E9ECF1]/50' : ''}`}
         >
           {checked && (
@@ -54,7 +54,7 @@ export function CustomCheckbox({
       {(label || description) && (
         <div className="text-left leading-tight">
           {label && (
-            <span className="text-xs font-semibold text-[#171A24] block group-hover:text-[#6355E8] transition-colors">
+            <span className="text-xs font-semibold text-[#171A24] block group-hover:text-[#5146D6] transition-colors">
               {label}
             </span>
           )}

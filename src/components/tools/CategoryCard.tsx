@@ -46,7 +46,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
       <div className="relative z-10 flex flex-col h-full">
         {/* Top Header: Icon & Tool Count */}
         <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#6355E8]/10 text-[#6355E8] flex items-center justify-center border border-[#6355E8]/15 shadow-xs group-hover:scale-105 transition-transform duration-300 shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#5146D6]/10 text-[#5146D6] flex items-center justify-center border border-[#5146D6]/15 shadow-xs group-hover:scale-105 transition-transform duration-300 shrink-0">
             <IconComponent className="w-6 h-6" strokeWidth={1.85} />
           </div>
 
@@ -57,7 +57,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
         </div>
 
         {/* Category Title */}
-        <h3 className="text-xl font-bold font-display text-[#171A24] tracking-tight group-hover:text-[#6355E8] transition-colors mb-2">
+        <h3 className="text-xl font-bold font-display text-[#171A24] tracking-tight group-hover:text-[#5146D6] transition-colors mb-2">
           {category.name}
         </h3>
 
@@ -84,9 +84,9 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
         </div>
 
         {/* Action Button: Explore Tools */}
-        <div className="pt-1 flex items-center justify-between text-xs font-bold text-[#171A24] group-hover:text-[#6355E8] transition-colors">
+        <div className="pt-1 flex items-center justify-between text-xs font-bold text-[#171A24] group-hover:text-[#5146D6] transition-colors">
           <span>Explore Category</span>
-          <div className="w-8 h-8 rounded-full bg-[#E9ECF1] group-hover:bg-[#6355E8] text-[#171A24] group-hover:text-white flex items-center justify-center transition-all duration-300">
+          <div className="w-8 h-8 rounded-full bg-[#E9ECF1] group-hover:bg-[#5146D6] text-[#171A24] group-hover:text-white flex items-center justify-center transition-all duration-300">
             <ArrowRight className="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" />
           </div>
         </div>

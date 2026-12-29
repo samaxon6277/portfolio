@@ -36,7 +36,7 @@ export const AuditJavaScriptTab: React.FC<AuditJavaScriptTabProps> = ({
       <div className="soft-bento-card p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/[0.06] pb-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#6355E8]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase text-[#5146D6]">
               <Code2 className="w-4 h-4" />
               <span>JavaScript Bundles &amp; Script Execution Health</span>
             </div>
@@ -102,7 +102,7 @@ export const AuditJavaScriptTab: React.FC<AuditJavaScriptTabProps> = ({
             <h4 className="font-display font-bold text-sm text-[#1A202C]">
               Detected Third-Party Trackers
             </h4>
-            <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#E9ECF1] text-[#6355E8]">
+            <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#E9ECF1] text-[#5146D6]">
               {trackers.length} Identified
             </span>
           </div>

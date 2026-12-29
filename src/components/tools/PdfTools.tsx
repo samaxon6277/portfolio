@@ -451,7 +451,7 @@ export default function PdfTools() {
       {/* 1. Header & Privacy Note */}
       <div className="soft-bento-card p-6 sm:p-8 space-y-3">
         <div className="flex items-center gap-3">
-          <span className="p-2.5 bg-indigo-50 text-[#6355E8] rounded-xl border border-indigo-200/70">
+          <span className="p-2.5 bg-indigo-50 text-[#5146D6] rounded-xl border border-indigo-200/70">
             <FileText className="w-5 h-5" />
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#141720] font-display">
@@ -475,7 +475,7 @@ export default function PdfTools() {
             onClick={() => setActiveMode('organize')}
             className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'organize' 
-                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60' 
                 : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
@@ -487,7 +487,7 @@ export default function PdfTools() {
             onClick={() => setActiveMode('merge')}
             className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'merge' 
-                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60' 
                 : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
@@ -499,7 +499,7 @@ export default function PdfTools() {
             onClick={() => setActiveMode('split')}
             className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
               activeMode === 'split' 
-                ? 'bg-white text-[#6355E8] shadow-xs border border-slate-200/60' 
+                ? 'bg-white text-[#5146D6] shadow-xs border border-slate-200/60' 
                 : 'text-[#5C6475] hover:text-[#141720]'
             }`}
           >
@@ -597,7 +597,7 @@ export default function PdfTools() {
                     key={p.id}
                     className={`relative group bg-[#F6F7FA] border rounded-2xl p-3 flex flex-col items-center gap-2 transition-all ${
                       p.selected 
-                        ? 'border-[#6355E8] ring-2 ring-indigo-500/20 bg-indigo-50/40' 
+                        ? 'border-[#5146D6] ring-2 ring-indigo-500/20 bg-indigo-50/40' 
                         : 'border-slate-200/80 hover:border-indigo-300'
                     }`}
                   >
@@ -607,10 +607,10 @@ export default function PdfTools() {
                         type="button"
                         onClick={() => handleToggleSelectPage(idx)}
                         aria-label={`Select page ${p.displayPageNumber}`}
-                        className="text-[#5C6475] hover:text-[#6355E8] cursor-pointer"
+                        className="text-[#5C6475] hover:text-[#5146D6] cursor-pointer"
                       >
                         {p.selected ? (
-                          <CheckSquare className="w-4 h-4 text-[#6355E8]" />
+                          <CheckSquare className="w-4 h-4 text-[#5146D6]" />
                         ) : (
                           <Square className="w-4 h-4 text-[#8C94A6]" />
                         )}
@@ -657,7 +657,7 @@ export default function PdfTools() {
                         <button
                           type="button"
                           onClick={() => handleRotatePage(idx)}
-                          className="p-1.5 hover:text-[#6355E8] hover:bg-indigo-50 rounded-lg cursor-pointer"
+                          className="p-1.5 hover:text-[#5146D6] hover:bg-indigo-50 rounded-lg cursor-pointer"
                           aria-label="Rotate 90 Degrees Clockwise"
                         >
                           <RotateCw className="w-3.5 h-3.5" />
@@ -674,7 +674,7 @@ export default function PdfTools() {
                     </div>
 
                     {p.rotation !== 0 && (
-                      <span className="text-[9px] font-mono text-[#6355E8] font-bold">
+                      <span className="text-[9px] font-mono text-[#5146D6] font-bold">
                         Rotated {p.rotation}°
                       </span>
                     )}
@@ -730,7 +730,7 @@ export default function PdfTools() {
                   <div key={item.id} className="flex items-center justify-between p-3.5 bg-[#F6F7FA] border border-slate-200/80 rounded-2xl text-xs">
                     <div className="flex items-center gap-3 truncate">
                       <span className="font-mono text-[#8C94A6] font-bold w-4">{idx + 1}.</span>
-                      <FileText className="w-4 h-4 text-[#6355E8] shrink-0" />
+                      <FileText className="w-4 h-4 text-[#5146D6] shrink-0" />
                       <div className="truncate">
                         <p className="font-bold text-[#141720] truncate">{item.name}</p>
                         <p className="text-[10px] text-[#5C6475] font-mono">
@@ -853,7 +853,7 @@ export default function PdfTools() {
       {/* Loading Overlay */}
       {isLoading && (
         <div className="p-6 bg-[#E9ECF1] border border-slate-200/80 rounded-2xl flex items-center justify-center gap-3 text-sm text-[#141720] font-mono">
-          <Loader2 className="w-5 h-5 animate-spin text-[#6355E8]" />
+          <Loader2 className="w-5 h-5 animate-spin text-[#5146D6]" />
           <span>{loadingProgress || 'Processing PDF document...'}</span>
         </div>
       )}

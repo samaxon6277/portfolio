@@ -93,9 +93,9 @@ export default function ResponsiveBreakpointTester() {
       {/* Header Banner (Hidden in fullscreen) */}
       {!isFullscreen && (
         <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
-          <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
               <Smartphone className="w-3.5 h-3.5" />
               <span>Multi-Device Viewport Simulation</span>
             </div>
@@ -199,7 +199,7 @@ export default function ResponsiveBreakpointTester() {
               <button
                 type="button"
                 onClick={() => setScale(Math.max(25, scale - 15))}
-                className="p-1 hover:text-[#6355E8] cursor-pointer"
+                className="p-1 hover:text-[#5146D6] cursor-pointer"
                 aria-label="Zoom out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export default function ResponsiveBreakpointTester() {
               <button
                 type="button"
                 onClick={() => setScale(Math.min(150, scale + 15))}
-                className="p-1 hover:text-[#6355E8] cursor-pointer"
+                className="p-1 hover:text-[#5146D6] cursor-pointer"
                 aria-label="Zoom in"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -218,8 +218,8 @@ export default function ResponsiveBreakpointTester() {
 
           <div className="flex items-center gap-3">
             {/* Breakpoint Badge */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#6355E8]/10 border border-[#6355E8]/20 text-xs font-mono font-bold text-[#6355E8]">
-              <span className="w-2 h-2 rounded-full bg-[#6355E8] animate-pulse" />
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#5146D6]/10 border border-[#5146D6]/20 text-xs font-mono font-bold text-[#5146D6]">
+              <span className="w-2 h-2 rounded-full bg-[#5146D6] animate-pulse" />
               <span>Tailwind: {breakpoint.name}</span>
             </div>
 
@@ -249,7 +249,7 @@ export default function ResponsiveBreakpointTester() {
       {viewMode === 'single' ? (
         <div data-lenis-prevent className="soft-bento-card p-6 rounded-3xl flex flex-col items-center justify-center min-h-[600px] overflow-auto">
           <div className="text-[11px] font-mono text-[#687082] mb-2 flex items-center gap-3">
-            <span>Viewport Dimensions: <strong className="text-[#6355E8]">{activeWidth}px &times; {activeHeight}px</strong></span>
+            <span>Viewport Dimensions: <strong className="text-[#5146D6]">{activeWidth}px &times; {activeHeight}px</strong></span>
             <span>&bull;</span>
             <span>Zoom: <strong>{scale}%</strong></span>
             <span>&bull;</span>
@@ -284,7 +284,7 @@ export default function ResponsiveBreakpointTester() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* 1. Mobile */}
             <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
-              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Mobile (390 &times; 720px)</div>
+              <div className="text-xs font-mono text-[#5146D6] mb-2 font-bold">Mobile (390 &times; 720px)</div>
               <div className="w-[390px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
                 <iframe src={targetUrl} aria-label="Mobile Preview" className="w-full h-full border-0" />
               </div>
@@ -292,7 +292,7 @@ export default function ResponsiveBreakpointTester() {
 
             {/* 2. Tablet */}
             <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
-              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Tablet (768 &times; 620px)</div>
+              <div className="text-xs font-mono text-[#5146D6] mb-2 font-bold">Tablet (768 &times; 620px)</div>
               <div className="w-[768px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
                 <iframe src={targetUrl} aria-label="Tablet Preview" className="w-full h-full border-0" />
               </div>
@@ -300,7 +300,7 @@ export default function ResponsiveBreakpointTester() {
 
             {/* 3. Desktop */}
             <div className="soft-bento-card p-4 rounded-3xl flex flex-col items-center">
-              <div className="text-xs font-mono text-[#6355E8] mb-2 font-bold">Desktop (1024 &times; 620px)</div>
+              <div className="text-xs font-mono text-[#5146D6] mb-2 font-bold">Desktop (1024 &times; 620px)</div>
               <div className="w-[1024px] h-[620px] rounded-xl overflow-hidden border-2 border-[#DFE3EB] bg-white max-w-full shadow-md">
                 <iframe src={targetUrl} aria-label="Desktop Preview" className="w-full h-full border-0" />
               </div>

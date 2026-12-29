@@ -322,7 +322,7 @@ export default function TimeZoneConverter() {
       {/* Header & Subtitle */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
+          <span className="px-3 py-1 bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 text-xs font-mono uppercase tracking-wider font-bold rounded-full">
             GLOBAL TIME & PRODUCTIVITY
           </span>
           <span className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold rounded-full border border-emerald-200">
@@ -371,7 +371,7 @@ export default function TimeZoneConverter() {
           {/* Date Picker */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Calendar className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Date</span>
             </label>
             <input
@@ -385,7 +385,7 @@ export default function TimeZoneConverter() {
           {/* Hour Selector */}
           <div className="space-y-1.5">
             <span className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Clock className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Hour (00 - 23)</span>
             </span>
             <CustomSelect
@@ -404,7 +404,7 @@ export default function TimeZoneConverter() {
           {/* Minute Selector */}
           <div className="space-y-1.5">
             <span className="text-xs font-bold text-[#1A1D24] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Clock className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>Minute</span>
             </span>
             <CustomSelect
@@ -488,7 +488,7 @@ export default function TimeZoneConverter() {
               aria-label="Swap Source and Destination"
               className="p-3 soft-pill-secondary rounded-2xl transition-all cursor-pointer active:scale-90"
             >
-              <ArrowRightLeft className="w-4 h-4 text-[#6355E8]" />
+              <ArrowRightLeft className="w-4 h-4 text-[#5146D6]" />
             </button>
           </div>
 
@@ -556,7 +556,7 @@ export default function TimeZoneConverter() {
         {/* Big Converted Result Display Card */}
         <div className="p-6 soft-card-elevated space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-mono text-[#6355E8] uppercase tracking-wider font-bold flex items-center gap-1.5">
+            <span className="text-xs font-mono text-[#5146D6] uppercase tracking-wider font-bold flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5" />
               Converted Result
             </span>
@@ -589,11 +589,11 @@ export default function TimeZoneConverter() {
             </div>
 
             {/* Target Display */}
-            <div className="p-4 bg-[#6355E8]/8 rounded-2xl border border-[#6355E8]/25 space-y-1">
-              <span className="text-[11px] font-mono text-[#6355E8] uppercase font-bold">
+            <div className="p-4 bg-[#5146D6]/8 rounded-2xl border border-[#5146D6]/25 space-y-1">
+              <span className="text-[11px] font-mono text-[#5146D6] uppercase font-bold">
                 {targetZoneObj.city} ({conversionResult.targetOffset})
               </span>
-              <div className="text-xl sm:text-2xl font-bold font-display text-[#6355E8]">
+              <div className="text-xl sm:text-2xl font-bold font-display text-[#5146D6]">
                 {conversionResult.targetDisplay}
               </div>
             </div>
@@ -620,7 +620,7 @@ export default function TimeZoneConverter() {
       <div className="soft-card-elevated p-6 sm:p-7 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#1A1D24] uppercase tracking-wide font-mono flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#6355E8]" />
+            <Globe className="w-4 h-4 text-[#5146D6]" />
             Simultaneous Multi-City Office Time Matrix
           </h3>
           <span className="text-[11px] text-[#8E96A8] font-mono hidden sm:inline">Based on Selected Instant</span>
@@ -636,7 +636,7 @@ export default function TimeZoneConverter() {
                 key={hub.id}
                 className={`p-3.5 rounded-xl border transition-all ${
                   isSelected 
-                    ? 'bg-[#6355E8]/8 border-[#6355E8]/30 shadow-xs' 
+                    ? 'bg-[#5146D6]/8 border-[#5146D6]/30 shadow-xs' 
                     : 'bg-[#F6F7FA] border-[#E1E5EC]'
                 }`}
               >
@@ -679,13 +679,13 @@ export default function TimeZoneConverter() {
 
       {/* Related Tools Recommendations */}
       <div className="soft-bento-card p-6 space-y-3">
-        <span className="text-xs font-mono text-[#6355E8] font-bold uppercase tracking-wider">Related Productivity Tools</span>
+        <span className="text-xs font-mono text-[#5146D6] font-bold uppercase tracking-wider">Related Productivity Tools</span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <Link
             to="/tools/age-calculator"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Age Calculator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -696,7 +696,7 @@ export default function TimeZoneConverter() {
             to="/tools/website-project-scope-builder"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Project Scope Builder</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>
@@ -707,7 +707,7 @@ export default function TimeZoneConverter() {
             to="/tools/calculator"
             className="p-3 soft-card-elevated transition-all group"
           >
-            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#6355E8] flex items-center justify-between">
+            <p className="text-xs font-bold text-[#1A1D24] group-hover:text-[#5146D6] flex items-center justify-between">
               <span>Universal Calculator</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#8E96A8] group-hover:translate-x-0.5 transition-transform" />
             </p>

@@ -257,11 +257,11 @@ export default function ApiRequestBuilder() {
     <div className="space-y-8 text-left" id="api-request-builder-root">
       {/* Top Banner */}
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-[11px] font-mono uppercase tracking-wider font-bold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-[11px] font-mono uppercase tracking-wider font-bold">
               <Terminal className="w-3.5 h-3.5" />
               <span>Full-Spectrum HTTP Client · Zero Secret Logging</span>
             </div>
@@ -281,7 +281,7 @@ export default function ApiRequestBuilder() {
               onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
               className="soft-pill-secondary px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
+              <Clock className="w-3.5 h-3.5 text-[#5146D6]" />
               <span>History ({history.length})</span>
             </button>
           </div>
@@ -334,7 +334,7 @@ export default function ApiRequestBuilder() {
         {/* Live Computed URL Preview & Mode Switch */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2 border-t border-[#E1E5EC] text-xs">
           <div className="flex items-center gap-2 overflow-hidden text-[#5C6475] font-mono text-[11px] truncate max-w-xl">
-            <span className="font-bold text-[#6355E8]">Target:</span>
+            <span className="font-bold text-[#5146D6]">Target:</span>
             <span className="truncate text-[#1A1D24]">{computedUrl}</span>
           </div>
 
@@ -355,7 +355,7 @@ export default function ApiRequestBuilder() {
         <div className="soft-bento-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[#E1E5EC] pb-3">
             <h4 className="font-display font-bold text-sm text-[#1A1D24] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#6355E8]" />
+              <Clock className="w-4 h-4 text-[#5146D6]" />
               <span>Recent Request History (Local Sandbox)</span>
             </h4>
             <div className="flex items-center gap-3">
@@ -428,7 +428,7 @@ export default function ApiRequestBuilder() {
               onClick={() => setConfigTab(tab.id as any)}
               className={`px-5 py-4 text-xs font-bold uppercase tracking-wider transition-all border-b-2 cursor-pointer whitespace-nowrap ${
                 configTab === tab.id
-                  ? 'border-[#6355E8] text-[#6355E8] bg-white'
+                  ? 'border-[#5146D6] text-[#5146D6] bg-white'
                   : 'border-transparent text-[#8E96A8] hover:text-[#1A1D24]'
               }`}
             >
@@ -467,7 +467,7 @@ export default function ApiRequestBuilder() {
                       onClick={() => updateParam(param.id, 'enabled', !param.enabled)}
                       className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                         param.enabled
-                          ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                          ? 'bg-[#5146D6] border-[#5146D6] text-white'
                           : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
                       }`}
                     >
@@ -530,7 +530,7 @@ export default function ApiRequestBuilder() {
                       key={h}
                       type="button"
                       onClick={() => addHeader(h, h === 'Accept' ? 'application/json' : '')}
-                      className="px-2.5 py-1 rounded-md bg-[#E9ECF1] hover:bg-[#6355E8]/15 text-[#1A1D24] text-[11px] font-mono transition-all cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-[#E9ECF1] hover:bg-[#5146D6]/15 text-[#1A1D24] text-[11px] font-mono transition-all cursor-pointer"
                     >
                       + {h}
                     </button>
@@ -549,7 +549,7 @@ export default function ApiRequestBuilder() {
                       onClick={() => updateHeader(header.id, 'enabled', !header.enabled)}
                       className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                         header.enabled
-                          ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                          ? 'bg-[#5146D6] border-[#5146D6] text-white'
                           : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
                       }`}
                     >
@@ -740,7 +740,7 @@ export default function ApiRequestBuilder() {
                     <button
                       type="button"
                       onClick={() => jsonValidation.formatted && setBodyContent(jsonValidation.formatted)}
-                      className="px-2.5 py-1 text-xs font-bold text-[#6355E8] bg-[#6355E8]/10 border border-[#6355E8]/25 rounded-lg hover:bg-[#6355E8]/15 cursor-pointer"
+                      className="px-2.5 py-1 text-xs font-bold text-[#5146D6] bg-[#5146D6]/10 border border-[#5146D6]/25 rounded-lg hover:bg-[#5146D6]/15 cursor-pointer"
                     >
                       Beautify JSON
                     </button>
@@ -798,7 +798,7 @@ export default function ApiRequestBuilder() {
                           onClick={() => updateFormParam(p.id, 'enabled', !p.enabled)}
                           className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                             p.enabled
-                              ? 'bg-[#6355E8] border-[#6355E8] text-white'
+                              ? 'bg-[#5146D6] border-[#5146D6] text-white'
                               : 'bg-[#E9ECF1] border-[#D5DAE4] text-transparent'
                           }`}
                         >
@@ -920,12 +920,12 @@ export default function ApiRequestBuilder() {
 
               <div className="flex items-center gap-4 text-xs font-mono text-[#5C6475]">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Clock className="w-3.5 h-3.5 text-[#5146D6]" />
                   <strong>{response.timeMs}</strong> ms
                 </span>
 
                 <span className="flex items-center gap-1">
-                  <Database className="w-3.5 h-3.5 text-[#6355E8]" />
+                  <Database className="w-3.5 h-3.5 text-[#5146D6]" />
                   <strong>{(response.sizeBytes / 1024).toFixed(2)}</strong> KB
                 </span>
 
@@ -943,7 +943,7 @@ export default function ApiRequestBuilder() {
                 onClick={() => handleCopy(response.bodyText, 'resp-body', 'Response Body')}
                 className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                {copiedKey === 'resp-body' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#6355E8]" />}
+                {copiedKey === 'resp-body' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#5146D6]" />}
                 <span>{copiedKey === 'resp-body' ? 'Copied!' : 'Copy Body'}</span>
               </button>
 
@@ -952,7 +952,7 @@ export default function ApiRequestBuilder() {
                 onClick={handleDownloadResponse}
                 className="soft-pill-secondary px-3 py-1.5 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Download className="w-3.5 h-3.5 text-[#5146D6]" />
                 <span>Download</span>
               </button>
             </div>
@@ -1047,7 +1047,7 @@ export default function ApiRequestBuilder() {
               ) : (
                 Object.entries(response.headers).map(([k, v]) => (
                   <div key={k} className="p-3 flex items-start gap-4 hover:bg-[#F6F7FA]">
-                    <span className="w-1/3 text-[#6355E8] font-bold truncate">{k}</span>
+                    <span className="w-1/3 text-[#5146D6] font-bold truncate">{k}</span>
                     <span className="w-2/3 text-[#1A1D24] break-all select-all">{v}</span>
                   </div>
                 ))
@@ -1079,7 +1079,7 @@ export default function ApiRequestBuilder() {
         </div>
       ) : (
         <div className="soft-bento-card p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20 flex items-center justify-center mx-auto shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20 flex items-center justify-center mx-auto shadow-sm">
             <Send className="w-5 h-5" />
           </div>
           <h4 className="font-display font-bold text-base text-[#1A1D24]">

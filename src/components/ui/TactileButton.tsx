@@ -50,21 +50,21 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
 
   const variantClasses: Record<TactileButtonVariant, string> = {
     primary:
-      'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] text-white border border-white/10 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)] hover:brightness-110',
+      'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white border border-white/10 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)] hover:brightness-110',
     'primary-charcoal':
-      'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] text-white border border-white/10 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)] hover:brightness-110',
+      'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white border border-white/10 shadow-[0_10px_22px_-6px_rgba(23,26,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.18)] hover:brightness-110',
     gold:
-      'bg-[linear-gradient(180deg,#8B7CFF_0%,#6355E8_100%)] text-white border border-white/25 shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)] hover:brightness-105',
+      'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white border border-white/25 shadow-[0_10px_22px_-6px_rgba(81,70,214,0.38),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)] hover:brightness-105',
     'accent-indigo':
-      'bg-[linear-gradient(180deg,#8B7CFF_0%,#6355E8_100%)] text-white border border-white/25 shadow-[0_10px_22px_-6px_rgba(99,85,232,0.38),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)] hover:brightness-105',
+      'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white border border-white/25 shadow-[0_10px_22px_-6px_rgba(81,70,214,0.38),inset_0_1.5px_1px_0_rgba(255,255,255,0.45)] hover:brightness-105',
     'accent-sky':
       'bg-[linear-gradient(180deg,#98C5FF_0%,#5B9CF8_100%)] text-[#171A24] border border-white/45 shadow-[0_10px_22px_-6px_rgba(82,152,250,0.34),inset_0_1.5px_1px_0_rgba(255,255,255,0.55)] hover:brightness-105',
     secondary:
-      'bg-white text-[#171A24] border border-slate-900/[0.08] shadow-[0_6px_14px_-3px_rgba(23,26,36,0.06),0_2px_4px_-1px_rgba(23,26,36,0.03),inset_0_1.5px_0_0_rgba(255,255,255,1)] hover:bg-[#FAFBFD] hover:border-[#6355E8]/25',
+      'bg-white text-[#171A24] border border-slate-900/[0.08] shadow-[0_6px_14px_-3px_rgba(23,26,36,0.06),0_2px_4px_-1px_rgba(23,26,36,0.03),inset_0_1.5px_0_0_rgba(255,255,255,1)] hover:bg-[#FAFBFD] hover:border-[#5146D6]/25',
     'soft-white':
-      'bg-white text-[#171A24] border border-slate-900/[0.08] shadow-[0_6px_14px_-3px_rgba(23,26,36,0.06),0_2px_4px_-1px_rgba(23,26,36,0.03),inset_0_1.5px_0_0_rgba(255,255,255,1)] hover:bg-[#FAFBFD] hover:border-[#6355E8]/25',
+      'bg-white text-[#171A24] border border-slate-900/[0.08] shadow-[0_6px_14px_-3px_rgba(23,26,36,0.06),0_2px_4px_-1px_rgba(23,26,36,0.03),inset_0_1.5px_0_0_rgba(255,255,255,1)] hover:bg-[#FAFBFD] hover:border-[#5146D6]/25',
     outline:
-      'bg-white/75 text-[#171A24] border border-slate-900/[0.10] hover:border-[#6355E8]/40 hover:bg-white shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)]',
+      'bg-white/75 text-[#171A24] border border-slate-900/[0.10] hover:border-[#5146D6]/40 hover:bg-white shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)]',
     ghost:
       'bg-transparent text-[#5B6475] hover:text-[#171A24] hover:bg-[#E9ECF1]/70',
     'recessed-ghost':

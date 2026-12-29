@@ -190,9 +190,9 @@ export default function WebsitePrivacyInformationBuilder() {
     <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in text-[#181A20]" id="privacy-builder-tool">
       {/* Header Banner */}
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#6355E8]/8 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-[#5146D6]/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <Lock className="w-3.5 h-3.5" />
             <span>Data Governance & Legal Compliance Engine</span>
           </div>
@@ -294,13 +294,13 @@ export default function WebsitePrivacyInformationBuilder() {
                   onClick={() => setInputs({ ...inputs, [item.key]: !active })}
                   className={`p-3 rounded-xl border transition-all flex items-center gap-2.5 cursor-pointer text-left ${
                     active
-                      ? 'bg-[#6355E8]/8 border-[#6355E8]/40 text-[#181A20] shadow-xs'
+                      ? 'bg-[#5146D6]/8 border-[#5146D6]/40 text-[#181A20] shadow-xs'
                       : 'bg-[#F6F7FA] border-[#E3E6EE] text-[#687082] hover:bg-[#E9ECF1]'
                   }`}
                 >
                   <span
                     className={`w-4 h-4 rounded-md flex items-center justify-center transition-colors shrink-0 ${
-                      active ? 'bg-[#6355E8] text-white' : 'bg-[#E9ECF1] border border-[#CFD5E2]'
+                      active ? 'bg-[#5146D6] text-white' : 'bg-[#E9ECF1] border border-[#CFD5E2]'
                     }`}
                   >
                     {active && <Check className="w-3 h-3 stroke-[3]" />}
@@ -355,19 +355,19 @@ export default function WebsitePrivacyInformationBuilder() {
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="soft-bento-card p-4 rounded-2xl space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">Zero Selling</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5146D6]">Zero Selling</span>
                 <h5 className="font-bold text-sm text-[#181A20]">No Data Monetization</h5>
                 <p className="text-xs text-[#687082]">We do not sell, rent, or trade your contact or usage data to third-party ad brokers.</p>
               </div>
 
               <div className="soft-bento-card p-4 rounded-2xl space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">Encryption</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5146D6]">Encryption</span>
                 <h5 className="font-bold text-sm text-[#181A20]">TLS 1.3 & AES-256</h5>
                 <p className="text-xs text-[#687082]">All data in transit is encrypted with modern TLS; server storage uses encrypted block devices.</p>
               </div>
 
               <div className="soft-bento-card p-4 rounded-2xl space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#6355E8]">User Rights</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#5146D6]">User Rights</span>
                 <h5 className="font-bold text-sm text-[#181A20]">Right to be Forgotten</h5>
                 <p className="text-xs text-[#687082]">Request complete data extraction or permanent deletion anytime via email.</p>
               </div>

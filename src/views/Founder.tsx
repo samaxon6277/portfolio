@@ -62,7 +62,7 @@ export default function Founder() {
                 />
               </div>
               <div className="soft-card p-5 space-y-1">
-                <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6355E8] block">
+                <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#5146D6] block">
                   Principal Systems Architect
                 </span>
                 <h2 className="text-xl font-bold text-[#171A24]">{founder.name}</h2>
@@ -72,13 +72,13 @@ export default function Founder() {
 
             <div className="bento-surface p-6 space-y-4">
               <h3 className="text-base font-bold text-[#171A24] flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#6355E8]" strokeWidth={2} />
+                <Award className="w-4 h-4 text-[#5146D6]" strokeWidth={2} />
                 <span>Core Focus &amp; Track Record</span>
               </h3>
               <div className="space-y-2.5">
                 {founder.experience.map((exp, idx) => (
                   <div key={idx} className="flex gap-2.5 items-start text-[13.5px] text-[#5B6475]">
-                    <span className="w-2 h-2 mt-1.5 rounded-full bg-[#6355E8] shrink-0" />
+                    <span className="w-2 h-2 mt-1.5 rounded-full bg-[#5146D6] shrink-0" />
                     <span>{exp}</span>
                   </div>
                 ))}
@@ -89,7 +89,7 @@ export default function Founder() {
                   <span className="text-[#5B6475]">Direct Email:</span>
                   <a
                     href={`mailto:${founder.socialLinks.email}`}
-                    className="font-mono font-semibold text-[#6355E8] hover:underline"
+                    className="font-mono font-semibold text-[#5146D6] hover:underline"
                   >
                     {founder.socialLinks.email}
                   </a>
@@ -102,7 +102,7 @@ export default function Founder() {
           <div className="lg:col-span-7 space-y-6">
             <div className="bento-surface p-6 sm:p-8 space-y-5">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#6355E8]" />
+                <Sparkles className="w-4 h-4 text-[#5146D6]" />
                 <h2 className="text-2xl font-bold text-[#171A24]">The SamaXon Approach</h2>
               </div>
 

@@ -403,7 +403,7 @@ export default function PhotoCompressor() {
                 const sample = await createSamplePngFile('sample-photo.png');
                 handleFiles([sample]);
               }}
-              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#6355E8]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#F6F7FA] hover:bg-[#EEEBFF] border border-slate-200 hover:border-[#5146D6]/40 text-xs font-semibold text-[#171A24] hover:text-[#5146D6] transition-colors cursor-pointer"
             >
               Try Sample Image
             </button>
@@ -414,7 +414,7 @@ export default function PhotoCompressor() {
               <ShieldCheck className="w-3.5 h-3.5" />
               Runs in Your Browser
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#6355E8]/20 text-[#6355E8] text-[10px] font-mono font-bold uppercase rounded-full">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EEEBFF] border border-[#5146D6]/20 text-[#5146D6] text-[10px] font-mono font-bold uppercase rounded-full">
               <Zap className="w-3.5 h-3.5" />
               JPG, PNG, WebP &amp; AVIF
             </span>
@@ -430,7 +430,7 @@ export default function PhotoCompressor() {
           <div className="lg:col-span-5 soft-card-elevated p-6 sm:p-7 space-y-6">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#EEEBFF] text-[#6355E8] flex items-center justify-center border border-[#6355E8]/15">
+                <div className="w-9 h-9 rounded-xl bg-[#EEEBFF] text-[#5146D6] flex items-center justify-center border border-[#5146D6]/15">
                   <Sliders className="w-4 h-4" />
                 </div>
                 <div>
@@ -448,7 +448,7 @@ export default function PhotoCompressor() {
                 onClick={() => setShowAddDropzone(!showAddDropzone)}
                 className="soft-pill-secondary px-3 py-1.5 text-[10px] font-mono font-bold uppercase rounded-xl flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#6355E8]" />
+                <Plus className="w-3.5 h-3.5 text-[#5146D6]" />
                 Add More
               </button>
             </div>
@@ -477,7 +477,7 @@ export default function PhotoCompressor() {
                   onClick={() => setMode('quality')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     mode === 'quality'
-                      ? 'bg-white text-[#6355E8] shadow-[0_3px_10px_rgba(23,26,36,0.08)]'
+                      ? 'bg-white text-[#5146D6] shadow-[0_3px_10px_rgba(23,26,36,0.08)]'
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
@@ -488,7 +488,7 @@ export default function PhotoCompressor() {
                   onClick={() => setMode('targetSize')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                     mode === 'targetSize'
-                      ? 'bg-white text-[#6355E8] shadow-[0_3px_10px_rgba(23,26,36,0.08)]'
+                      ? 'bg-white text-[#5146D6] shadow-[0_3px_10px_rgba(23,26,36,0.08)]'
                       : 'text-[#5B6475] hover:text-[#171A24]'
                   }`}
                 >
@@ -553,8 +553,8 @@ export default function PhotoCompressor() {
                         onClick={() => setTargetKb(p.kb)}
                         className={`px-2.5 py-1 text-[10px] font-mono font-bold uppercase rounded-xl border transition-all cursor-pointer ${
                           targetKb === p.kb
-                            ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
-                            : 'bg-white border-[#E3E7EE] text-[#5B6475] hover:border-[#6355E8]/40'
+                            ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs'
+                            : 'bg-white border-[#E3E7EE] text-[#5B6475] hover:border-[#5146D6]/40'
                         }`}
                       >
                         {p.label}
@@ -582,8 +582,8 @@ export default function PhotoCompressor() {
                     onClick={() => setOutputFormat(fmt.mime as any)}
                     className={`py-2 px-2 rounded-xl text-[11px] font-bold uppercase font-mono tracking-wider border transition-all cursor-pointer ${
                       outputFormat === fmt.mime
-                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs'
-                        : 'bg-[#F6F7FA] text-[#5B6475] border-[#E3E7EE] hover:border-[#6355E8]/40'
+                        ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs'
+                        : 'bg-[#F6F7FA] text-[#5B6475] border-[#E3E7EE] hover:border-[#5146D6]/40'
                     }`}
                   >
                     {fmt.label}
@@ -627,7 +627,7 @@ export default function PhotoCompressor() {
                     type="button"
                     onClick={handleDownloadAllZip}
                     disabled={isZipping}
-                    className="text-[10px] font-mono text-[#6355E8] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] font-mono text-[#5146D6] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                   >
                     {isZipping ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
                     Download All as ZIP
@@ -642,7 +642,7 @@ export default function PhotoCompressor() {
                     onClick={() => setSelectedId(img.id)}
                     className={`relative shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 cursor-pointer transition-all ${
                       selectedId === img.id
-                        ? 'border-[#6355E8] shadow-md scale-105'
+                        ? 'border-[#5146D6] shadow-md scale-105'
                         : 'border-[#E3E7EE] opacity-70 hover:opacity-100'
                     }`}
                   >
@@ -725,7 +725,7 @@ export default function PhotoCompressor() {
                       onClick={() => setViewMode('split')}
                       className={`px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase transition-all cursor-pointer ${
                         viewMode === 'split'
-                          ? 'bg-white text-[#6355E8] shadow-xs'
+                          ? 'bg-white text-[#5146D6] shadow-xs'
                           : 'text-[#5B6475] hover:text-[#171A24]'
                       }`}
                     >
@@ -736,7 +736,7 @@ export default function PhotoCompressor() {
                       onClick={() => setViewMode('sideBySide')}
                       className={`px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase transition-all cursor-pointer ${
                         viewMode === 'sideBySide'
-                          ? 'bg-white text-[#6355E8] shadow-xs'
+                          ? 'bg-white text-[#5146D6] shadow-xs'
                           : 'text-[#5B6475] hover:text-[#171A24]'
                       }`}
                     >
@@ -770,7 +770,7 @@ export default function PhotoCompressor() {
                       alt="Compressed Preview"
                       className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                     />
-                    <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#6355E8] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#E3E7EE] shadow-xs">
+                    <div className="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-md text-[#5146D6] text-[9px] font-mono uppercase font-bold rounded-lg border border-[#E3E7EE] shadow-xs">
                       Compressed ({formatFileSize(activeItem.compressedSize)})
                     </div>
 
@@ -795,10 +795,10 @@ export default function PhotoCompressor() {
 
                     {/* Divider Line & Handle */}
                     <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-[#6355E8] shadow-[0_0_12px_rgba(99,85,232,0.5)] pointer-events-none"
+                      className="absolute top-0 bottom-0 w-0.5 bg-[#5146D6] shadow-[0_0_12px_rgba(81,70,214,0.5)] pointer-events-none"
                       style={{ left: `${sliderPosition}%` }}
                     >
-                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#6355E8] flex items-center justify-center text-[#6355E8] shadow-lg">
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-[#5146D6] flex items-center justify-center text-[#5146D6] shadow-lg">
                         <ArrowLeftRight className="w-3.5 h-3.5" />
                       </div>
                     </div>
@@ -822,7 +822,7 @@ export default function PhotoCompressor() {
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[11px] font-mono font-bold">
-                        <span className="text-[#6355E8] uppercase">Compressed</span>
+                        <span className="text-[#5146D6] uppercase">Compressed</span>
                         <span className="text-[#171A24]">{formatFileSize(activeItem.compressedSize)}</span>
                       </div>
                       <div className="w-full h-64 bg-[#E9ECF1] rounded-2xl overflow-hidden border border-[#DDE2EA] flex items-center justify-center p-2">
@@ -887,7 +887,7 @@ export default function PhotoCompressor() {
 
         <div className="p-5 soft-card-elevated space-y-1.5">
           <div className="flex items-center gap-2 text-[#171A24] font-display font-bold text-xs">
-            <Zap className="w-4 h-4 text-[#6355E8]" />
+            <Zap className="w-4 h-4 text-[#5146D6]" />
             Maximum Target KB Mode
           </div>
           <p className="text-[11px] text-[#5B6475] leading-relaxed">

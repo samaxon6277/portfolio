@@ -619,7 +619,7 @@ export default function Tools() {
                               </button>
                             </div>
                             <div className="relative">
-                              <Search className="w-3.5 h-3.5 text-[#6355E8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              <Search className="w-3.5 h-3.5 text-[#5146D6] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                               <input
                                 ref={switchSearchInputRef}
                                 type="text"
@@ -627,7 +627,7 @@ export default function Tools() {
                                 onChange={(e) => setSwitchSearch(e.target.value)}
                                 placeholder="Search tools..."
                                 aria-label="Search tools in switcher"
-                                className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-900/[0.08] rounded-xl text-[#171A24] focus:outline-none focus:border-[#6355E8]"
+                                className="w-full pl-9 pr-8 py-2 text-xs bg-white border border-slate-900/[0.08] rounded-xl text-[#171A24] focus:outline-none focus:border-[#5146D6]"
                               />
                               {switchSearch && (
                                 <button
@@ -663,7 +663,7 @@ export default function Tools() {
                                     onClick={() => handleTabChange(t.id as CuratedToolId)}
                                     className={`w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                                       isCurrent
-                                        ? 'bg-[#6355E8]/10 text-[#4338CA] font-bold'
+                                        ? 'bg-[#5146D6]/10 text-[#4338CA] font-bold'
                                         : 'text-[#171A24] hover:bg-[#F3F5FA] font-medium'
                                     }`}
                                   >

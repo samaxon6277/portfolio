@@ -81,14 +81,14 @@ export default function CookieConsent() {
               <button
                 type="button"
                 onClick={() => handleChoice('declined')}
-                className="min-h-[38px] sm:min-h-[34px] px-3.5 text-[12.5px] font-semibold text-[#4B5565] hover:text-[#171A24] bg-[#E9ECF1] hover:bg-[#dfe3eb] rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] px-3.5 text-[12.5px] font-semibold text-[#4B5565] hover:text-[#171A24] bg-[#E9ECF1] hover:bg-[#dfe3eb] rounded-full transition-colors cursor-pointer whitespace-nowrap"
               >
                 Decline
               </button>
               <button
                 type="button"
                 onClick={() => handleChoice('accepted')}
-                className="min-h-[38px] sm:min-h-[34px] px-4 text-[12.5px] font-semibold bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white rounded-full transition-all cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] px-4 text-[12.5px] font-semibold bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer whitespace-nowrap"
               >
                 Accept
               </button>

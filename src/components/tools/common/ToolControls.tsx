@@ -89,7 +89,7 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
             transition={{ duration: 0.14 }}
             className="flex items-center gap-1.5"
           >
-            <Copy className={size === 'sm' ? 'w-3.5 h-3.5 text-[#6355E8]' : 'w-4 h-4 text-[#6355E8]'} />
+            <Copy className={size === 'sm' ? 'w-3.5 h-3.5 text-[#5146D6]' : 'w-4 h-4 text-[#5146D6]'} />
             <span>{label}</span>
           </motion.span>
         )}
@@ -120,11 +120,11 @@ export const CodeOutputPanel: React.FC<CodeOutputPanelProps> = ({
       {/* Header bar */}
       <div className="px-4 py-2.5 bg-white/80 border-b border-slate-900/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Terminal className="w-3.5 h-3.5 text-[#6355E8]" />
+          <Terminal className="w-3.5 h-3.5 text-[#5146D6]" />
           <span className="text-[#171A24] font-bold uppercase tracking-wider text-[10px]">
             {title || `${language.toUpperCase()} Output`}
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-[#6355E8]/10 text-[#6355E8] text-[9px] font-bold uppercase">
+          <span className="px-2 py-0.5 rounded-full bg-[#5146D6]/10 text-[#5146D6] text-[9px] font-bold uppercase">
             {language}
           </span>
         </div>

@@ -47,7 +47,7 @@ const INITIAL_METADATA: OgMetadata = {
   imageUrl: '',
   cardType: 'summary_large_image',
   locale: 'en_IN',
-  brandColor: '#6355E8',
+  brandColor: '#5146D6',
 };
 
 function isValidHttpUrl(raw: string): boolean {
@@ -117,7 +117,7 @@ export default function OpenGraphPreviewDesigner() {
   const isImageUrlValid = !hasImageInput || isValidHttpUrl(imageUrlTrimmed);
   const isCanonicalValid = isValidHttpUrl(meta.url);
   const isHexColorValid = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(meta.brandColor.trim());
-  const accentColor = isHexColorValid ? meta.brandColor.trim() : '#6355E8';
+  const accentColor = isHexColorValid ? meta.brandColor.trim() : '#5146D6';
 
   // C45: Require valid Title, Description, and URL before enabling Copy/Download
   const requiredFieldsReady = Boolean(
@@ -441,7 +441,7 @@ export default function OpenGraphPreviewDesigner() {
       {/* Intro Banner */}
       <div className="soft-bento-card p-6 sm:p-8 relative overflow-hidden">
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6355E8]/10 border border-[#6355E8]/20 text-[#6355E8] text-xs font-mono font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5146D6]/10 border border-[#5146D6]/20 text-[#5146D6] text-xs font-mono font-bold uppercase tracking-wider">
             <Share2 className="w-3.5 h-3.5" />
             <span>Link Share Preview &amp; Banner Builder</span>
           </div>
@@ -454,7 +454,7 @@ export default function OpenGraphPreviewDesigner() {
       {/* URL Load Bar */}
       <div className="soft-card-elevated p-4 sm:p-5 rounded-2xl space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[#181A20] flex items-center gap-2">
-          <Globe className="w-4 h-4 text-[#6355E8]" />
+          <Globe className="w-4 h-4 text-[#5146D6]" />
           <span>Load Existing Tags From a URL (Optional)</span>
         </h3>
         <form onSubmit={handleIngestUrl} noValidate className="flex flex-col sm:flex-row gap-3">
@@ -613,7 +613,7 @@ export default function OpenGraphPreviewDesigner() {
           <div className="soft-bento-card p-6 rounded-3xl space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#6355E8]" />
+                <Eye className="w-4 h-4 text-[#5146D6]" />
                 <span>Link Share Preview</span>
               </h3>
 
@@ -759,11 +759,11 @@ export default function OpenGraphPreviewDesigner() {
               {/* Discord */}
               {activePlatform === 'discord' && (
                 <div className="soft-card-elevated p-4 rounded-2xl">
-                  <div className="border-l-4 border-[#6355E8] space-y-1.5 bg-[#F6F7FA] p-3 rounded-r-lg border border-[#E3E6EE]">
+                  <div className="border-l-4 border-[#5146D6] space-y-1.5 bg-[#F6F7FA] p-3 rounded-r-lg border border-[#E3E6EE]">
                     <span className="text-[11px] font-bold text-[#687082] block truncate">
                       {meta.siteName.trim() || displayDomain}
                     </span>
-                    <h5 className="text-sm font-bold text-[#6355E8] line-clamp-2 break-words">
+                    <h5 className="text-sm font-bold text-[#5146D6] line-clamp-2 break-words">
                       {meta.title.trim() || 'Your page title'}
                     </h5>
                     <p className="text-xs text-[#687082] line-clamp-3 break-words">
@@ -782,7 +782,7 @@ export default function OpenGraphPreviewDesigner() {
               {activePlatform === 'google' && (
                 <div className="soft-card-elevated p-5 rounded-2xl space-y-1">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-[#6355E8]/10 flex items-center justify-center text-xs font-bold text-[#6355E8] shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#5146D6]/10 flex items-center justify-center text-xs font-bold text-[#5146D6] shrink-0">
                       {(meta.siteName.trim() || displayDomain || 'W').charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -813,7 +813,7 @@ export default function OpenGraphPreviewDesigner() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h4 className="font-display text-sm font-bold text-[#181A20] uppercase tracking-wider flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-[#6355E8]" />
+                  <Palette className="w-4 h-4 text-[#5146D6]" />
                   <span>1200×630 Share Banner Builder</span>
                 </h4>
                 <p className="text-xs text-[#687082]">
@@ -849,7 +849,7 @@ export default function OpenGraphPreviewDesigner() {
                       onClick={() => setBannerTheme(t)}
                       className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold capitalize cursor-pointer border ${
                         bannerTheme === t
-                          ? 'bg-[#6355E8] text-white border-[#6355E8]'
+                          ? 'bg-[#5146D6] text-white border-[#5146D6]'
                           : 'bg-white text-[#5B6475] border-[#E3E6EE]'
                       }`}
                     >
@@ -869,7 +869,7 @@ export default function OpenGraphPreviewDesigner() {
                       onClick={() => setBannerLayout(l)}
                       className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold capitalize cursor-pointer border ${
                         bannerLayout === l
-                          ? 'bg-[#6355E8] text-white border-[#6355E8]'
+                          ? 'bg-[#5146D6] text-white border-[#5146D6]'
                           : 'bg-white text-[#5B6475] border-[#E3E6EE]'
                       }`}
                     >
@@ -896,12 +896,12 @@ export default function OpenGraphPreviewDesigner() {
                     type="text"
                     value={meta.brandColor}
                     onChange={(e) => updateField('brandColor', e.target.value)}
-                    placeholder="#6355E8"
+                    placeholder="#5146D6"
                     className="soft-input flex-1 min-w-0 h-8 px-2.5 text-xs font-mono rounded-lg"
                   />
                 </div>
                 {!isHexColorValid && (
-                  <span className="text-[10px] text-rose-600 block mt-0.5">Use a valid hex color (e.g. #6355E8).</span>
+                  <span className="text-[10px] text-rose-600 block mt-0.5">Use a valid hex color (e.g. #5146D6).</span>
                 )}
               </div>
             </div>

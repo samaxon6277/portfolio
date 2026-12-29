@@ -249,21 +249,21 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               success: <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" strokeWidth={2} />,
               error: <XCircle className="w-5 h-5 text-rose-500 shrink-0" strokeWidth={2} />,
               warning: <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" strokeWidth={2} />,
-              info: <Sparkles className="w-5 h-5 text-[#6355E8] shrink-0" strokeWidth={2} />,
+              info: <Sparkles className="w-5 h-5 text-[#5146D6] shrink-0" strokeWidth={2} />,
             };
 
             const accentPillMap = {
               success: 'bg-emerald-50 border-emerald-200/80',
               error: 'bg-rose-50 border-rose-200/80',
               warning: 'bg-amber-50 border-amber-200/80',
-              info: 'bg-[#6355E8]/10 border-[#6355E8]/20',
+              info: 'bg-[#5146D6]/10 border-[#5146D6]/20',
             };
 
             const progressBarColorMap = {
               success: 'bg-[#10B981]',
               error: 'bg-[#EF5B5B]',
               warning: 'bg-[#F59E0B]',
-              info: 'bg-[#6355E8]',
+              info: 'bg-[#5146D6]',
             };
 
             return (
@@ -295,7 +295,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                           toast.undoAction?.onUndo();
                           removeToast(toast.id);
                         }}
-                        className="px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#3B2FD9] bg-[#6355E8]/10 hover:bg-[#6355E8]/16 border border-[#6355E8]/20 transition-all active:scale-[0.97] cursor-pointer"
+                        className="px-3.5 py-1 rounded-full text-[11px] font-semibold text-[#3B2FD9] bg-[#5146D6]/10 hover:bg-[#5146D6]/16 border border-[#5146D6]/20 transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] active:scale-[0.97] cursor-pointer"
                       >
                         {toast.undoAction.label || 'Undo'}
                       </button>
@@ -344,7 +344,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
                       confirmState.options.variant === 'danger'
                         ? 'bg-rose-50 text-rose-600 border border-rose-200/80'
-                        : 'bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20'
+                        : 'bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20'
                     }`}
                   >
                     {confirmState.options.variant === 'danger' ? (
@@ -368,17 +368,17 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 <button
                   type="button"
                   onClick={() => handleConfirmClose(false)}
-                  className="mr-auto min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)] transition-all active:scale-[0.97] cursor-pointer"
+                  className="mr-auto min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold text-[#5B6475] bg-white hover:bg-[#FAFBFD] border border-slate-900/[0.08] shadow-[0_2px_6px_-1px_rgba(23,26,36,0.04)] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] active:scale-[0.97] cursor-pointer"
                 >
                   {confirmState.options.cancelText || 'Cancel'}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleConfirmClose(true)}
-                  className={`min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+                  className={`min-h-[42px] px-5 py-2.5 rounded-full text-xs font-semibold transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] active:scale-[0.97] cursor-pointer ${
                     confirmState.options.variant === 'danger'
                       ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-[0_8px_18px_-4px_rgba(225,29,72,0.3)]'
-                      : 'bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]'
+                      : 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]'
                   }`}
                 >
                   {confirmState.options.confirmText || 'Confirm'}
@@ -412,7 +412,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                         ? 'bg-amber-50 text-amber-600 border border-amber-200/80'
                         : alertState.options.variant === 'success'
                         ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/80'
-                        : 'bg-[#6355E8]/10 text-[#6355E8] border border-[#6355E8]/20'
+                        : 'bg-[#5146D6]/10 text-[#5146D6] border border-[#5146D6]/20'
                     }`}
                   >
                     {alertState.options.variant === 'error' ? (
@@ -440,7 +440,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 <button
                   type="button"
                   onClick={handleAlertClose}
-                  className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
+                  className="px-6 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
                 >
                   {alertState.options.buttonText || 'Understood'}
                 </button>
@@ -491,7 +491,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                       )
                     }
                     placeholder={promptState.options.placeholder || 'Enter value...'}
-                    className="w-full px-3.5 py-2.5 rounded-[14px] text-xs font-medium bg-[#E9ECF1] border border-slate-900/[0.06] focus:bg-white focus:border-[#6355E8] outline-none text-[#171A24]"
+                    className="w-full px-3.5 py-2.5 rounded-[14px] text-xs font-medium bg-[#E9ECF1] border border-slate-900/[0.06] focus:bg-white focus:border-[#5146D6] outline-none text-[#171A24]"
                   />
                 </div>
 
@@ -505,7 +505,7 @@ export const CustomUiProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#272C3D_0%,#171A24_100%)] hover:brightness-110 text-white transition-all cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
+                    className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer shadow-[0_10px_22px_-6px_rgba(23,26,36,0.25)]"
                   >
                     {promptState.options.confirmText || 'Save'}
                   </button>

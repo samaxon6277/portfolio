@@ -178,7 +178,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               className="p-3.5 sm:p-4 border-b border-slate-900/[0.06] bg-white flex items-center gap-3 shrink-0"
             >
               <div className="relative flex-1 flex items-center">
-                <Search className="w-4 h-4 text-[#6355E8] absolute left-3.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#5146D6] absolute left-3.5 pointer-events-none" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -214,7 +214,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onClick={() => setSelectedCategory('all')}
                 className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   selectedCategory === 'all'
-                    ? 'bg-[#6355E8] text-white shadow-xs'
+                    ? 'bg-[#5146D6] text-white shadow-xs'
                     : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
                 }`}
               >
@@ -227,7 +227,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3 py-1 rounded-full font-bold text-[11px] whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     selectedCategory === cat.id
-                      ? 'bg-[#6355E8] text-white shadow-xs'
+                      ? 'bg-[#5146D6] text-white shadow-xs'
                       : 'bg-white text-[#5B6475] hover:text-[#171A24] border border-slate-900/[0.06]'
                   }`}
                 >
@@ -276,8 +276,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                             isSelected
-                              ? 'bg-[#6355E8] text-white'
-                              : 'bg-[#E9ECF1] text-[#6355E8]'
+                              ? 'bg-[#5146D6] text-white'
+                              : 'bg-[#E9ECF1] text-[#5146D6]'
                           }`}
                         >
                           <Sparkles className="w-4 h-4" />
@@ -287,7 +287,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                             <h4 className="font-display font-bold text-sm text-[#171A24] truncate">
                               {tool.name}
                             </h4>
-                            <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.2 rounded-full bg-[#E9ECF1] text-[#6355E8]">
+                            <span className="text-[9px] font-mono font-bold uppercase px-2 py-0.2 rounded-full bg-[#E9ECF1] text-[#5146D6]">
                               {tool.badge || 'STUDIO'}
                             </span>
                           </div>
@@ -297,14 +297,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
                       <div className="flex items-center gap-2 shrink-0">
                         {isSelected && (
-                          <div className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-[#6355E8] font-bold">
+                          <div className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-[#5146D6] font-bold">
                             <span>Launch</span>
                             <CornerDownLeft className="w-3.5 h-3.5" />
                           </div>
                         )}
                         <ArrowRight
                           className={`w-4 h-4 ${
-                            isSelected ? 'text-[#6355E8]' : 'text-[#8C95A6]'
+                            isSelected ? 'text-[#5146D6]' : 'text-[#8C95A6]'
                           }`}
                         />
                       </div>

@@ -66,7 +66,7 @@ export default function SleekLuxurySlider({
           <span className="text-[11px] font-mono font-semibold text-[#8C95A6] bg-[#E9ECF1] px-2 py-0.5 rounded-full">
             {Math.round(percentage)}%
           </span>
-          <span className="text-xs sm:text-sm font-mono font-bold text-[#6355E8] bg-white px-3 py-1 rounded-full border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.05)]">
+          <span className="text-xs sm:text-sm font-mono font-bold text-[#5146D6] bg-white px-3 py-1 rounded-full border border-slate-900/[0.06] shadow-[0_2px_6px_rgba(23,26,36,0.05)]">
             {displayValStr}
           </span>
         </div>
@@ -88,7 +88,7 @@ export default function SleekLuxurySlider({
         <div className="flex-1 relative py-3 flex items-center group cursor-pointer touch-none">
           <div className="w-full h-2.5 bg-[#E9ECF1] shadow-[inset_0_1px_3px_rgba(23,26,36,0.08)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#6355E8] to-[#38BDF8] transition-all duration-75 ease-out rounded-full"
+              className="h-full bg-gradient-to-r from-[#5146D6] to-[#38BDF8] transition-all duration-75 ease-out rounded-full"
               style={{ width: `${percentage}%` }}
             />
           </div>
@@ -97,8 +97,8 @@ export default function SleekLuxurySlider({
             className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none transition-all duration-75 ease-out"
             style={{ left: `${percentage}%` }}
           >
-            <div className="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-white border-2 border-[#6355E8] shadow-[0_4px_10px_rgba(99,85,232,0.3)] flex items-center justify-center group-hover:scale-110 transition-transform">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#6355E8]" />
+            <div className="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-white border-2 border-[#5146D6] shadow-[0_4px_10px_rgba(81,70,214,0.3)] flex items-center justify-center group-hover:scale-110 transition-transform">
+              <div className="w-1.5 h-1.5 rounded-full bg-[#5146D6]" />
             </div>
           </div>
 

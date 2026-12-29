@@ -287,7 +287,7 @@ export default function ImageConverter() {
       {/* Intro Strip */}
       <div className="flex flex-wrap items-center justify-between gap-4 p-5 soft-card-elevated">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#EEEBFF] text-[#6355E8] flex items-center justify-center border border-[#6355E8]/15 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-[#EEEBFF] text-[#5146D6] flex items-center justify-center border border-[#5146D6]/15 shadow-xs">
             <RefreshCw className="w-5 h-5" />
           </div>
           <div className="text-left">
@@ -321,7 +321,7 @@ export default function ImageConverter() {
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] rounded-full shadow-2xs">
-            <Zap className="w-3.5 h-3.5 text-[#6355E8]" />
+            <Zap className="w-3.5 h-3.5 text-[#5146D6]" />
             Files Stay on Your Device
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E3E7EE] text-[11px] font-mono text-[#5B6475] rounded-full shadow-2xs">
@@ -374,8 +374,8 @@ export default function ImageConverter() {
                     onClick={() => applyGlobalFormat(fmt.value)}
                     className={`py-2 px-3 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer text-center border ${
                       globalFormat === fmt.value 
-                        ? 'bg-[#6355E8] text-white border-[#6355E8] shadow-xs' 
-                        : 'bg-[#F6F7FA] text-[#5B6475] border-[#E3E7EE] hover:border-[#6355E8]/40'
+                        ? 'bg-[#5146D6] text-white border-[#5146D6] shadow-xs' 
+                        : 'bg-[#F6F7FA] text-[#5B6475] border-[#E3E7EE] hover:border-[#5146D6]/40'
                     }`}
                   >
                     {fmt.label}
@@ -563,7 +563,7 @@ export default function ImageConverter() {
       {/* Feature & Format Spec Guide */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6 text-left">
         <div className="p-5 soft-card-elevated space-y-2">
-          <span className="px-2.5 py-0.5 bg-[#EEEBFF] text-[#6355E8] text-[10px] font-mono uppercase font-bold rounded-lg">
+          <span className="px-2.5 py-0.5 bg-[#EEEBFF] text-[#5146D6] text-[10px] font-mono uppercase font-bold rounded-lg">
             WebP Format
           </span>
           <h4 className="font-bold text-sm text-[#171A24]">Smaller Web Photos</h4>

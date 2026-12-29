@@ -312,7 +312,7 @@ export default function SvgOptimizer() {
 
         <div className="soft-card-elevated p-4 space-y-1">
           <span className="text-[11px] font-mono text-[#8C95A6] uppercase">Reduction Ratio</span>
-          <p className="font-mono font-bold text-sm sm:text-base text-[#6355E8]">
+          <p className="font-mono font-bold text-sm sm:text-base text-[#5146D6]">
             {!hasValidOutput ? '—' : byteDelta < 0 ? 'Already compact' : `${percentSaved}% saved`}
           </p>
         </div>
@@ -340,7 +340,7 @@ export default function SvgOptimizer() {
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
               className={`border-2 border-dashed rounded-2xl p-4 text-center transition-colors ${
-                dragOver ? 'border-[#6355E8] bg-[#EEEBFF]/40' : 'border-[#DDE2EA] bg-[#F6F7FA]'
+                dragOver ? 'border-[#5146D6] bg-[#EEEBFF]/40' : 'border-[#DDE2EA] bg-[#F6F7FA]'
               }`}
             >
               <textarea
@@ -380,7 +380,7 @@ export default function SvgOptimizer() {
           <div className="soft-card-elevated p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E3E7EE] pb-3">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#171A24] flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-[#6355E8]" />
+                <Sliders className="w-4 h-4 text-[#5146D6]" />
                 Optimization Options
               </h3>
               <ResetButton onReset={() => setOptions(DEFAULT_OPTIONS)} label="Reset Options" />
@@ -470,7 +470,7 @@ export default function SvgOptimizer() {
                   type="button"
                   onClick={() => setActiveView('preview')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                    activeView === 'preview' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                    activeView === 'preview' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5 inline mr-1" />
@@ -480,7 +480,7 @@ export default function SvgOptimizer() {
                   type="button"
                   onClick={() => setActiveView('code')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
-                    activeView === 'code' ? 'bg-white text-[#6355E8] shadow-2xs' : 'text-[#5B6475]'
+                    activeView === 'code' ? 'bg-white text-[#5146D6] shadow-2xs' : 'text-[#5B6475]'
                   }`}
                 >
                   <Code2 className="w-3.5 h-3.5 inline mr-1" />
@@ -553,7 +553,7 @@ export default function SvgOptimizer() {
       {/* How it Works & Technical Notes */}
       <div className="soft-card-elevated p-6 space-y-3">
         <h3 className="text-xs font-bold font-mono text-[#171A24] uppercase tracking-wider flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-[#6355E8]" />
+          <HelpCircle className="w-4 h-4 text-[#5146D6]" />
           How SamaXon SVG Optimizer Works
         </h3>
         <p className="text-xs text-[#5B6475] leading-relaxed">

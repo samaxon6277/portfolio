@@ -5,7 +5,7 @@ import { Palette, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const DEFAULT_PRESETS = [
-  '#6355E8',
+  '#5146D6',
   '#38BDF8',
   '#10B981',
   '#F59E0B',
@@ -91,13 +91,13 @@ export default function CustomColorPicker({
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={label ? `Choose color for ${label}` : 'Choose color'}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white border border-slate-900/[0.08] shadow-[0_4px_12px_-2px_rgba(23,26,36,0.06)] hover:border-[#6355E8]/40 transition-all cursor-pointer shrink-0"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white border border-slate-900/[0.08] shadow-[0_4px_12px_-2px_rgba(23,26,36,0.06)] hover:border-[#5146D6]/40 transition-all cursor-pointer shrink-0"
         >
           <span
             className="w-6 h-6 rounded-xl border border-slate-900/15 shadow-inner block shrink-0"
             style={{ backgroundColor: value === 'transparent' ? undefined : value }}
           />
-          <Palette className="w-3.5 h-3.5 text-[#6355E8]" />
+          <Palette className="w-3.5 h-3.5 text-[#5146D6]" />
         </button>
 
         <input
@@ -124,7 +124,7 @@ export default function CustomColorPicker({
           >
             <div className="flex items-center justify-between text-[11px] font-mono font-bold text-[#5B6475] uppercase">
               <span>Soft-3D Swatches</span>
-              <span className="text-[#6355E8]">{value.toUpperCase()}</span>
+              <span className="text-[#5146D6]">{value.toUpperCase()}</span>
             </div>
             <div className="grid grid-cols-6 gap-2">
               {presets.map((preset) => {
@@ -140,7 +140,7 @@ export default function CustomColorPicker({
                     aria-label={`Select color ${preset}`}
                     className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-transform hover:scale-110 cursor-pointer ${
                       isSelected
-                        ? 'border-[#6355E8] ring-2 ring-[#6355E8]/30'
+                        ? 'border-[#5146D6] ring-2 ring-[#5146D6]/30'
                         : 'border-slate-900/15'
                     }`}
                     style={{ backgroundColor: preset }}

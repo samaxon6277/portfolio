@@ -420,7 +420,7 @@ Please confirm 48-Hour sprint slot availability.`;
   const whatsappInquiryLink = getWhatsAppInquiryUrl(whatsappBriefText);
 
   return (
-    <div className="min-h-screen bg-[#FFFDF8] pb-8 sm:pb-10 text-left overflow-x-clip" id="service-experience-portal">
+    <div className="min-h-screen bg-white pb-8 sm:pb-10 text-left overflow-x-clip" id="service-experience-portal">
       <SEO 
         title={`${currentConfig.name} - Instant Experience & Request Portal | SamaXon`}
         description={`Test drive and configure your ${currentConfig.name}. Interactive live sandbox, transparent pricing calculator, and 48-Hour delivery guarantee.`}
@@ -461,7 +461,7 @@ Please confirm 48-Hour sprint slot availability.`;
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-12">
         {/* Studio Service Selector Dropdown */}
-        <div className="bg-white border border-[#D6B46A]/25 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div className="bg-white border border-[#5146D6]/25 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[10px] font-mono uppercase font-bold text-[#8A8178] tracking-wider block">
@@ -473,7 +473,7 @@ Please confirm 48-Hour sprint slot availability.`;
             </div>
             <Link 
               to="/services" 
-              className="text-xs font-mono text-[#BFA15A] hover:underline font-bold shrink-0"
+              className="text-xs font-mono text-[#5146D6] hover:underline font-bold shrink-0"
             >
               ← All Services Catalog
             </Link>
@@ -489,7 +489,7 @@ Please confirm 48-Hour sprint slot availability.`;
                 sublabel: `From ₹${svc.basePrice.toLocaleString('en-IN')} · ${svc.deliveryDays}`,
                 icon: (
                   <span className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
-                    svc.id === selectedServiceId ? 'bg-[#D6B46A] text-black' : 'bg-[#D6B46A]/15 text-[#BFA15A]'
+                    svc.id === selectedServiceId ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' : 'bg-[#5146D6]/15 text-[#5146D6]'
                   }`}>
                     ✦
                   </span>
@@ -506,11 +506,11 @@ Please confirm 48-Hour sprint slot availability.`;
           <div className="lg:col-span-7 space-y-8">
 
             {/* INTERACTIVE SERVICE SANDBOX / BENEFIT SIMULATOR */}
-            <div className="bg-white border border-[#D6B46A]/25 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-6" id="service-live-sandbox">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D6B46A]/15 pb-4">
+            <div className="bg-white border border-[#5146D6]/25 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-6" id="service-live-sandbox">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#5146D6]/15 pb-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                  <span className="font-display font-bold text-sm text-[#111111] uppercase tracking-wider">
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="font-display font-bold text-sm text-[#171A24] uppercase tracking-wider">
                     Live Benefit Sandbox: Test Your Outcome
                   </span>
                 </div>
@@ -529,10 +529,10 @@ Please confirm 48-Hour sprint slot availability.`;
                         <button
                           key={thm}
                           onClick={() => setSandboxTheme(thm)}
-                          className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                             sandboxTheme === thm 
-                              ? 'bg-[#111111] text-[#D6B46A]' 
-                              : 'bg-[#FFFDF8] border border-[#D6B46A]/20 text-[#8A8178]'
+                              ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' 
+                              : 'bg-white border border-[#5146D6]/20 text-[#8A8178]'
                           }`}
                         >
                           {thm}
@@ -544,7 +544,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       <button
                         onClick={() => setSandboxDevice('desktop')}
                         className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase cursor-pointer ${
-                          sandboxDevice === 'desktop' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#8A8178]'
+                          sandboxDevice === 'desktop' ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' : 'text-[#8A8178]'
                         }`}
                       >
                         Desktop
@@ -552,7 +552,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       <button
                         onClick={() => setSandboxDevice('mobile')}
                         className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase cursor-pointer ${
-                          sandboxDevice === 'mobile' ? 'bg-[#111111] text-[#D6B46A]' : 'text-[#8A8178]'
+                          sandboxDevice === 'mobile' ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' : 'text-[#8A8178]'
                         }`}
                       >
                         Mobile
@@ -561,7 +561,7 @@ Please confirm 48-Hour sprint slot availability.`;
                   </div>
 
                   {/* Simulated Browser Window */}
-                  <div className={`mx-auto rounded-2xl overflow-hidden border border-[#D6B46A]/30 shadow-lg transition-all duration-300 ${
+                  <div className={`mx-auto rounded-2xl overflow-hidden border border-[#5146D6]/30 shadow-lg transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] duration-300 ${
                     sandboxDevice === 'mobile' ? 'max-w-xs' : 'w-full'
                   }`}>
                     {/* Browser Chrome Header */}
@@ -571,7 +571,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/80" />
                         <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
                       </div>
-                      <span className="font-mono text-[10px] text-[#D6B46A] tracking-wider">
+                      <span className="font-mono text-[10px] text-[#5146D6] tracking-wider">
                         https://your-brand-domain.com
                       </span>
                       <span className="text-[9px] font-mono text-emerald-400 font-bold">● 99 Perf</span>
@@ -582,7 +582,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       sandboxTheme === 'obsidian'
                         ? 'bg-[#0E0E0E] text-white'
                         : sandboxTheme === 'ivory'
-                        ? 'bg-[#FBF8F2] text-[#111111]'
+                        ? 'bg-[#F6F7FA] text-[#171A24]'
                         : 'bg-[#1A1713] text-[#F3E7C9]'
                     }`}>
                       <div className="space-y-4 text-left">
@@ -590,7 +590,7 @@ Please confirm 48-Hour sprint slot availability.`;
                           <span className="font-display font-bold text-sm tracking-wider uppercase">
                             Your Brand™
                           </span>
-                          <span className="px-3 py-1 bg-[#D6B46A] text-black font-mono font-bold text-[9px] rounded-full">
+                          <span className="px-3 py-1 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white font-mono font-bold text-[9px] rounded-full">
                             Fast Track 48H
                           </span>
                         </div>
@@ -605,7 +605,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         </div>
 
                         <div className="flex flex-wrap gap-2 pt-2">
-                          <button className="px-4 py-2 bg-[#D6B46A] text-black font-bold text-xs rounded-xl shadow-sm">
+                          <button className="px-4 py-2 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white font-bold text-xs rounded-xl shadow-sm">
                             Get Instant Quote
                           </button>
                           <button className="px-4 py-2 border border-current/20 text-xs font-mono rounded-xl opacity-80">
@@ -629,20 +629,20 @@ Please confirm 48-Hour sprint slot availability.`;
                     <div className="bg-[#1A1A1A] rounded-[24px] p-4 flex-1 flex flex-col justify-between text-white text-left">
                       <div className="space-y-3">
                         <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
-                          <span className="font-bold text-xs text-[#D6B46A]">Your App</span>
+                          <span className="font-bold text-xs text-[#5146D6]">Your App</span>
                           <span className="text-[10px] font-mono text-emerald-400">Connected</span>
                         </div>
                         <div className="p-3 bg-white/5 rounded-xl border border-white/10 space-y-1">
-                          <span className="text-[9px] font-mono text-[#D6B46A] uppercase">Active Order</span>
+                          <span className="text-[9px] font-mono text-[#5146D6] uppercase">Active Order</span>
                           <p className="text-xs font-bold">Express Build Staging</p>
                         </div>
-                        <div className="p-2.5 bg-[#D6B46A]/10 border border-[#D6B46A]/25 rounded-xl text-[10px] text-[#D6B46A]">
+                        <div className="p-2.5 bg-[#5146D6]/10 border border-[#5146D6]/25 rounded-xl text-[10px] text-[#5146D6]">
                           ⚡ Hardware push alerts, biometric login & native navigation included.
                         </div>
                       </div>
 
                       <div className="flex justify-around border-t border-white/10 pt-2 text-[10px] font-mono text-gray-400">
-                        <span className="text-[#D6B46A]">● Home</span>
+                        <span className="text-[#5146D6]">● Home</span>
                         <span>Orders</span>
                         <span>Account</span>
                       </div>
@@ -650,14 +650,14 @@ Please confirm 48-Hour sprint slot availability.`;
                   </div>
 
                   <div className="max-w-xs space-y-3 text-left">
-                    <h4 className="font-display font-bold text-base text-[#111111]">
+                    <h4 className="font-display font-bold text-base text-[#171A24]">
                       Native Cross-Platform Flow
                     </h4>
                     <p className="text-xs text-[#8A8178] leading-relaxed">
                       We package your web platforms into production-ready Android APK and iOS IPA formats with push notification servers pre-configured.
                     </p>
-                    <div className="p-3 bg-[#FFFDF8] border border-[#D6B46A]/20 rounded-xl space-y-1 text-xs">
-                      <span className="font-bold text-[#111111]">Supported Devices:</span>
+                    <div className="p-3 bg-white border border-[#5146D6]/20 rounded-xl space-y-1 text-xs">
+                      <span className="font-bold text-[#171A24]">Supported Devices:</span>
                       <p className="text-[11px] text-[#8A8178]">
                         Android 8.0 to Android 15, iOS 14 to iOS 18 (iPhone & iPad).
                       </p>
@@ -679,7 +679,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         maxLength={4}
                         value={brandInitials}
                         onChange={(e) => setBrandInitials(e.target.value.toUpperCase())}
-                        className="px-3 py-1.5 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-xl text-sm font-bold font-mono text-[#111111] outline-none w-24 text-center"
+                        className="px-3 py-1.5 bg-white border border-[#5146D6]/30 rounded-xl text-sm font-bold font-mono text-[#171A24] outline-none w-24 text-center"
                       />
                     </div>
 
@@ -692,10 +692,10 @@ Please confirm 48-Hour sprint slot availability.`;
                           <button
                             key={st}
                             onClick={() => setBrandStyle(st)}
-                            className={`px-3 py-1.5 rounded-xl text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-xl text-[10px] font-mono font-bold uppercase transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                               brandStyle === st 
-                                ? 'bg-[#111111] text-[#D6B46A]' 
-                                : 'bg-[#FFFDF8] border border-[#D6B46A]/20 text-[#8A8178]'
+                                ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' 
+                                : 'bg-white border border-[#5146D6]/20 text-[#8A8178]'
                             }`}
                           >
                             {st}
@@ -708,24 +708,24 @@ Please confirm 48-Hour sprint slot availability.`;
                   {/* Brand Monogram Showcase Canvas */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Dark Luxury Badge */}
-                    <div className="h-48 bg-[#111111] rounded-2xl border border-[#D6B46A]/30 flex flex-col items-center justify-center p-6 text-center space-y-2 relative overflow-hidden group shadow-lg">
-                      <div className="w-16 h-16 rounded-full border-2 border-[#D6B46A] flex items-center justify-center text-2xl font-display font-black text-[#D6B46A] shadow-[0_0_24px_rgba(214,180,106,0.3)]">
+                    <div className="h-48 bg-[#111111] rounded-2xl border border-[#5146D6]/30 flex flex-col items-center justify-center p-6 text-center space-y-2 relative overflow-hidden group shadow-lg">
+                      <div className="w-16 h-16 rounded-full border-2 border-[#5146D6] flex items-center justify-center text-2xl font-display font-black text-[#5146D6] shadow-[0_0_24px_rgba(81,70,214,0.3)]">
                         {brandInitials || 'SX'}
                       </div>
                       <span className="text-xs font-display tracking-widest text-white uppercase font-bold">
                         {brandInitials ? `${brandInitials} ENTERPRISES` : 'SAMAXON LUXE'}
                       </span>
-                      <span className="text-[9px] font-mono text-[#D6B46A] uppercase tracking-widest">
+                      <span className="text-[9px] font-mono text-[#5146D6] uppercase tracking-widest">
                         Presidential Suite Standard
                       </span>
                     </div>
 
                     {/* Light Editorial Badge */}
-                    <div className="h-48 bg-[#FFFDF8] rounded-2xl border border-[#D6B46A]/30 flex flex-col items-center justify-center p-6 text-center space-y-2 relative overflow-hidden shadow-sm">
-                      <div className="w-16 h-16 rounded-2xl bg-[#111111] text-[#D6B46A] flex items-center justify-center text-2xl font-display font-black shadow-md">
+                    <div className="h-48 bg-white rounded-2xl border border-[#5146D6]/30 flex flex-col items-center justify-center p-6 text-center space-y-2 relative overflow-hidden shadow-sm">
+                      <div className="w-16 h-16 rounded-2xl bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white flex items-center justify-center text-2xl font-display font-black shadow-md">
                         {brandInitials || 'SX'}
                       </div>
-                      <span className="text-xs font-display tracking-widest text-[#111111] uppercase font-bold">
+                      <span className="text-xs font-display tracking-widest text-[#171A24] uppercase font-bold">
                         {brandInitials ? `${brandInitials} STUDIOS` : 'MINIMALIST LINEAR'}
                       </span>
                       <span className="text-[9px] font-mono text-[#8A8178] uppercase tracking-widest">
@@ -740,24 +740,24 @@ Please confirm 48-Hour sprint slot availability.`;
               {currentConfig.sandboxType === 'graphics' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 flex flex-col justify-between h-36 text-white text-left">
-                      <span className="text-[9px] font-mono text-[#D6B46A] font-bold">1:1 SQUARE (1080×1080)</span>
+                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#5146D6]/20 flex flex-col justify-between h-36 text-white text-left">
+                      <span className="text-[9px] font-mono text-[#5146D6] font-bold">1:1 SQUARE (1080×1080)</span>
                       <div>
                         <p className="text-xs font-bold font-display">Social Feed Master</p>
                         <span className="text-[9px] text-[#8A8178]">High Conversion</span>
                       </div>
                     </div>
 
-                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 flex flex-col justify-between h-36 text-white text-left">
-                      <span className="text-[9px] font-mono text-[#D6B46A] font-bold">9:16 REEL (1080×1920)</span>
+                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#5146D6]/20 flex flex-col justify-between h-36 text-white text-left">
+                      <span className="text-[9px] font-mono text-[#5146D6] font-bold">9:16 REEL (1080×1920)</span>
                       <div>
                         <p className="text-xs font-bold font-display">Viral Motion Frame</p>
                         <span className="text-[9px] text-[#8A8178]">Full Screen Impact</span>
                       </div>
                     </div>
 
-                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 flex flex-col justify-between h-36 text-white text-left">
-                      <span className="text-[9px] font-mono text-[#D6B46A] font-bold">16:9 BANNER (2560×1440)</span>
+                    <div className="p-4 bg-[#111111] rounded-2xl border border-[#5146D6]/20 flex flex-col justify-between h-36 text-white text-left">
+                      <span className="text-[9px] font-mono text-[#5146D6] font-bold">16:9 BANNER (2560×1440)</span>
                       <div>
                         <p className="text-xs font-bold font-display">YouTube / Hero</p>
                         <span className="text-[9px] text-[#8A8178]">Ultra-HD 4K</span>
@@ -774,13 +774,13 @@ Please confirm 48-Hour sprint slot availability.`;
               {currentConfig.sandboxType === 'automation' && (
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-[#111111]">
+                    <span className="text-xs font-mono font-bold text-[#171A24]">
                       Real-Time Node Execution Pipeline
                     </span>
                     <button
                       onClick={handleSimulatePipeline}
                       disabled={isSimulatingPipeline}
-                      className="px-3 py-1.5 bg-[#111111] text-[#D6B46A] text-[10px] font-mono font-bold uppercase rounded-lg border border-[#D6B46A]/30 hover:border-[#D6B46A] transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white text-[10px] font-mono font-bold uppercase rounded-lg border border-[#5146D6]/30 hover:border-[#5146D6] transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {isSimulatingPipeline ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
                       <span>{isSimulatingPipeline ? 'Executing Flow...' : 'Simulate Pipeline Trigger'}</span>
@@ -798,16 +798,16 @@ Please confirm 48-Hour sprint slot availability.`;
                       return (
                         <div
                           key={node.step}
-                          className={`p-3.5 rounded-2xl border text-left transition-all ${
+                          className={`p-3.5 rounded-2xl border text-left transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] ${
                             isActive
-                              ? 'bg-[#111111] text-white border-[#D6B46A] shadow-md'
-                              : 'bg-[#FFFDF8] text-[#8A8178] border-[#D6B46A]/15'
+                              ? 'bg-[#111111] text-white border-[#5146D6] shadow-md'
+                              : 'bg-white text-[#8A8178] border-[#5146D6]/15'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
                             <span className="text-base">{node.icon}</span>
                             <span className={`text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
-                              isActive ? 'bg-[#D6B46A] text-black' : 'bg-gray-100 text-gray-500'
+                              isActive ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' : 'bg-gray-100 text-gray-500'
                             }`}>
                               {isActive ? 'Done 0.2s' : 'Queue'}
                             </span>
@@ -824,7 +824,7 @@ Please confirm 48-Hour sprint slot availability.`;
               {/* 6. TELEGRAM ALERT BOT SANDBOX */}
               {currentConfig.sandboxType === 'bot' && (
                 <div className="space-y-4">
-                  <div className="bg-[#181818] rounded-2xl border border-[#D6B46A]/20 p-4 space-y-3">
+                  <div className="bg-[#181818] rounded-2xl border border-[#5146D6]/20 p-4 space-y-3">
                     <div className="flex items-center justify-between border-b border-white/10 pb-2 text-white">
                       <div className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center text-white text-xs font-bold">
@@ -863,7 +863,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         <button
                           key={chip}
                           onClick={() => handleSendBotMessage(chip)}
-                          className="px-2.5 py-1 bg-white/5 hover:bg-white/10 text-[#D6B46A] border border-[#D6B46A]/20 text-[10px] font-mono rounded-lg transition-all cursor-pointer"
+                          className="px-2.5 py-1 bg-white/5 hover:bg-white/10 text-[#5146D6] border border-[#5146D6]/20 text-[10px] font-mono rounded-lg transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer"
                         >
                           {chip}
                         </button>
@@ -879,11 +879,11 @@ Please confirm 48-Hour sprint slot availability.`;
                         onKeyDown={(e) => e.key === 'Enter' && handleSendBotMessage()}
                         placeholder="Type a query to test bot auto-reply..."
                         style={{ colorScheme: 'dark', backgroundColor: '#181818', color: '#FFFFFF' }}
-                        className="flex-1 !bg-[#181818] border border-white/20 rounded-xl px-3.5 py-2 text-xs !text-white placeholder:!text-neutral-400 outline-none focus:border-[#D6B46A] focus:!bg-[#222222] transition-colors appearance-none"
+                        className="flex-1 !bg-[#181818] border border-white/20 rounded-xl px-3.5 py-2 text-xs !text-white placeholder:!text-neutral-400 outline-none focus:border-[#5146D6] focus:!bg-[#222222] transition-colors appearance-none"
                       />
                       <button
                         onClick={() => handleSendBotMessage()}
-                        className="px-4 py-2 bg-[#D6B46A] text-black font-bold text-xs rounded-xl hover:bg-white transition-all cursor-pointer shrink-0"
+                        className="px-4 py-2 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white font-bold text-xs rounded-xl hover:bg-white transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer shrink-0"
                       >
                         Send
                       </button>
@@ -896,21 +896,21 @@ Please confirm 48-Hour sprint slot availability.`;
               {currentConfig.sandboxType === 'dashboard' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 text-white text-left space-y-1">
-                      <span className="text-[9px] font-mono text-[#D6B46A] uppercase">Active Inquiries</span>
+                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#5146D6]/20 text-white text-left space-y-1">
+                      <span className="text-[9px] font-mono text-[#5146D6] uppercase">Active Inquiries</span>
                       <h4 className="text-xl font-display font-black text-white">48 Leads</h4>
                       <span className="text-[9px] text-emerald-400 font-mono">+18% this sprint</span>
                     </div>
 
-                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 text-white text-left space-y-1">
-                      <span className="text-[9px] font-mono text-[#D6B46A] uppercase">Server Uptime</span>
+                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#5146D6]/20 text-white text-left space-y-1">
+                      <span className="text-[9px] font-mono text-[#5146D6] uppercase">Server Uptime</span>
                       <h4 className="text-xl font-display font-black text-emerald-400">99.98%</h4>
                       <span className="text-[9px] text-gray-400 font-mono">0.18s latency</span>
                     </div>
 
-                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#D6B46A]/20 text-white text-left space-y-1">
-                      <span className="text-[9px] font-mono text-[#D6B46A] uppercase">Conversion Rate</span>
-                      <h4 className="text-xl font-display font-black text-[#D6B46A]">24.8%</h4>
+                    <div className="p-3 bg-[#111111] rounded-2xl border border-[#5146D6]/20 text-white text-left space-y-1">
+                      <span className="text-[9px] font-mono text-[#5146D6] uppercase">Conversion Rate</span>
+                      <h4 className="text-xl font-display font-black text-[#5146D6]">24.8%</h4>
                       <span className="text-[9px] text-gray-400 font-mono">Real-time sync</span>
                     </div>
                   </div>
@@ -929,12 +929,12 @@ Please confirm 48-Hour sprint slot availability.`;
                       value={auditUrl}
                       onChange={(e) => setAuditUrl(e.target.value)}
                       placeholder="Enter website URL..."
-                      className="flex-1 bg-[#FFFDF8] border border-[#D6B46A]/30 rounded-xl px-3 py-2 text-xs font-mono text-[#111111] outline-none"
+                      className="flex-1 bg-white border border-[#5146D6]/30 rounded-xl px-3 py-2 text-xs font-mono text-[#171A24] outline-none"
                     />
                     <button
                       onClick={handleRunAudit}
                       disabled={auditRunning}
-                      className="px-4 py-2 bg-[#111111] text-[#D6B46A] font-bold text-xs font-mono uppercase rounded-xl border border-[#D6B46A]/40 hover:border-[#D6B46A] cursor-pointer flex items-center justify-center gap-1.5"
+                      className="px-4 py-2 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white font-bold text-xs font-mono uppercase rounded-xl border border-[#5146D6]/40 hover:border-[#5146D6] cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       {auditRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
                       <span>{auditRunning ? 'Auditing...' : 'Run Speed Audit'}</span>
@@ -968,13 +968,13 @@ Please confirm 48-Hour sprint slot availability.`;
             </div>
 
             {/* Core Deliverables / Features Checklist */}
-            <div className="bg-white border border-[#D6B46A]/20 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4">
-              <h4 className="font-display font-bold text-base text-[#111111] uppercase tracking-wider border-b border-[#D6B46A]/15 pb-3">
+            <div className="bg-white border border-[#5146D6]/20 rounded-[32px] p-6 sm:p-8 shadow-sm space-y-4">
+              <h4 className="font-display font-bold text-base text-[#171A24] uppercase tracking-wider border-b border-[#5146D6]/15 pb-3">
                 Standard Included Inclusions (Zero Hidden Charges)
               </h4>
               <div className="grid grid-cols-1 gap-2.5">
                 {currentConfig.features.map((feat, i) => (
-                  <div key={i} className="flex items-start gap-3 text-xs text-[#111111]">
+                  <div key={i} className="flex items-start gap-3 text-xs text-[#171A24]">
                     <div className="w-4 h-4 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3 h-3 stroke-[3]" />
                     </div>
@@ -987,13 +987,13 @@ Please confirm 48-Hour sprint slot availability.`;
 
           {/* RIGHT: Live Price Estimator & Instant Booking Form (lg:col-span-5) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white border-2 border-[#D6B46A]/30 rounded-[32px] p-6 sm:p-8 shadow-md space-y-6">
+            <div className="bg-white border-2 border-[#5146D6]/30 rounded-[32px] p-6 sm:p-8 shadow-md space-y-6">
               {/* Card Header */}
-              <div className="space-y-1 border-b border-[#D6B46A]/15 pb-4">
-                <span className="text-[10px] font-mono uppercase text-[#BFA15A] font-bold tracking-wider block">
+              <div className="space-y-1 border-b border-[#5146D6]/15 pb-4">
+                <span className="text-[10px] font-mono uppercase text-[#5146D6] font-bold tracking-wider block">
                   TRANSPARENT SPRINT QUOTE
                 </span>
-                <h3 className="font-display font-bold text-xl text-[#111111]">
+                <h3 className="font-display font-bold text-xl text-[#171A24]">
                   Configure Your Project Scope
                 </h3>
               </div>
@@ -1003,7 +1003,7 @@ Please confirm 48-Hour sprint slot availability.`;
                 <label className="text-[10px] font-mono uppercase font-bold text-[#8A8178] block">
                   Delivery Speed & Sprint Priority
                 </label>
-                <div className="grid grid-cols-3 gap-1.5 bg-[#FFFDF8] p-1 border border-[#D6B46A]/20 rounded-xl">
+                <div className="grid grid-cols-3 gap-1.5 bg-white p-1 border border-[#5146D6]/20 rounded-xl">
                   {[
                     { id: 'express', label: '48H VIP', badge: 'Guaranteed' },
                     { id: 'standard', label: '5 Days', badge: 'Fast Track' },
@@ -1013,14 +1013,14 @@ Please confirm 48-Hour sprint slot availability.`;
                       key={t.id}
                       type="button"
                       onClick={() => setTier(t.id as any)}
-                      className={`py-2 px-2 rounded-lg text-center transition-all cursor-pointer ${
+                      className={`py-2 px-2 rounded-lg text-center transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] cursor-pointer ${
                         tier === t.id
                           ? 'bg-[#111111] text-white shadow-xs'
-                          : 'text-[#8A8178] hover:text-[#111111]'
+                          : 'text-[#8A8178] hover:text-[#171A24]'
                       }`}
                     >
                       <span className="block text-xs font-bold leading-tight">{t.label}</span>
-                      <span className="block text-[8px] font-mono text-[#D6B46A]">{t.badge}</span>
+                      <span className="block text-[8px] font-mono text-[#5146D6]">{t.badge}</span>
                     </button>
                   ))}
                 </div>
@@ -1039,21 +1039,21 @@ Please confirm 48-Hour sprint slot availability.`;
                         <div
                           key={opt.id}
                           onClick={() => toggleOption(opt.id)}
-                          className={`p-3 rounded-xl border text-left flex items-center justify-between cursor-pointer transition-all ${
+                          className={`p-3 rounded-xl border text-left flex items-center justify-between cursor-pointer transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] ${
                             isChecked
-                              ? 'bg-champagne-gold/10 border-[#D6B46A] text-[#111111]'
-                              : 'bg-[#FFFDF8] border-[#D6B46A]/15 hover:border-[#D6B46A]/40 text-[#111111]'
+                              ? 'bg-champagne-gold/10 border-[#5146D6] text-[#171A24]'
+                              : 'bg-white border-[#5146D6]/15 hover:border-[#5146D6]/40 text-[#171A24]'
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
                             <div className={`w-4 h-4 rounded border flex items-center justify-center ${
-                              isChecked ? 'bg-[#111111] border-[#111111] text-[#D6B46A]' : 'border-[#D6B46A]/30'
+                              isChecked ? 'bg-[#111111] border-[#111111] text-[#5146D6]' : 'border-[#5146D6]/30'
                             }`}>
                               {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                             </div>
                             <span className="text-xs font-medium">{opt.label}</span>
                           </div>
-                          <span className="text-xs font-mono font-bold text-[#BFA15A]">
+                          <span className="text-xs font-mono font-bold text-[#5146D6]">
                             +₹{opt.price.toLocaleString('en-IN')}
                           </span>
                         </div>
@@ -1064,17 +1064,17 @@ Please confirm 48-Hour sprint slot availability.`;
               )}
 
               {/* Dynamic Live Price Calculation Card */}
-              <div className="bg-[#111111] text-soft-ivory p-6 rounded-2xl border border-[#D6B46A]/30 space-y-4">
+              <div className="bg-[#111111] text-soft-ivory p-6 rounded-2xl border border-[#5146D6]/30 space-y-4">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
-                    <span className="text-[8px] font-mono text-[#D6B46A] uppercase font-bold block">
+                    <span className="text-[8px] font-mono text-[#5146D6] uppercase font-bold block">
                       STAGING QUOTE (ALL-INCLUSIVE)
                     </span>
                     <h5 className="font-display font-medium text-xs text-white uppercase tracking-wider">
                       {currentConfig.deliveryDays}
                     </h5>
                   </div>
-                  <span className="px-2 py-0.5 bg-[#D6B46A]/20 text-[#D6B46A] text-[9px] font-mono uppercase font-bold rounded">
+                  <span className="px-2 py-0.5 bg-[#5146D6]/20 text-[#5146D6] text-[9px] font-mono uppercase font-bold rounded">
                     80% OFF
                   </span>
                 </div>
@@ -1087,7 +1087,7 @@ Please confirm 48-Hour sprint slot availability.`;
                     <span className="text-3xl font-display font-black text-white">
                       ₹{calculatedTotal.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs font-mono text-[#D6B46A] uppercase font-bold">
+                    <span className="text-xs font-mono text-[#5146D6] uppercase font-bold">
                       Fixed Staging Price
                     </span>
                   </div>
@@ -1102,18 +1102,18 @@ Please confirm 48-Hour sprint slot availability.`;
                 href={whatsappInquiryLink}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full py-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold uppercase tracking-wider text-xs rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer font-display"
+                className="w-full py-4 bg-[#25D366] hover:bg-[#20bd5a] text-black font-bold uppercase tracking-wider text-xs rounded-2xl shadow-lg transition-[transform,opacity,background-color,border-color,color,box-shadow,filter] flex items-center justify-center gap-2 cursor-pointer font-display"
               >
                 <MessageSquare className="w-4 h-4 text-black" />
                 Book via WhatsApp (Instant Reply)
               </a>
 
               <div className="relative flex py-1 items-center">
-                <div className="flex-grow border-t border-[#D6B46A]/20" />
+                <div className="flex-grow border-t border-[#5146D6]/20" />
                 <span className="flex-shrink mx-3 text-[9px] font-mono uppercase text-[#8A8178]">
                   Or Submit Formal Digital Brief
                 </span>
-                <div className="flex-grow border-t border-[#D6B46A]/20" />
+                <div className="flex-grow border-t border-[#5146D6]/20" />
               </div>
 
               {/* Direct Booking Form */}
@@ -1136,7 +1136,7 @@ Please confirm 48-Hour sprint slot availability.`;
                   <button
                     type="button"
                     onClick={() => setSubmitSuccess(false)}
-                    className="text-xs font-mono text-[#BFA15A] hover:underline font-bold"
+                    className="text-xs font-mono text-[#5146D6] hover:underline font-bold"
                   >
                     Submit another requirement
                   </button>
@@ -1153,7 +1153,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl p-2.5 text-xs text-[#111111] placeholder:text-[#8A8178] outline-none focus:border-[#D6B46A]"
+                      className="w-full bg-white border border-[#5146D6]/25 rounded-xl p-2.5 text-xs text-[#171A24] placeholder:text-[#8A8178] outline-none focus:border-[#5146D6]"
                     />
                   </div>
 
@@ -1168,7 +1168,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         value={formData.businessName}
                         onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                         placeholder="e.g. Acme Studio"
-                        className="w-full bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl p-2.5 text-xs text-[#111111] placeholder:text-[#8A8178] outline-none focus:border-[#D6B46A]"
+                        className="w-full bg-white border border-[#5146D6]/25 rounded-xl p-2.5 text-xs text-[#171A24] placeholder:text-[#8A8178] outline-none focus:border-[#5146D6]"
                       />
                     </div>
 
@@ -1182,7 +1182,7 @@ Please confirm 48-Hour sprint slot availability.`;
                         value={formData.whatsappNumber}
                         onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
                         placeholder="+91 98765 43210"
-                        className="w-full bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl p-2.5 text-xs text-[#111111] placeholder:text-[#8A8178] outline-none focus:border-[#D6B46A]"
+                        className="w-full bg-white border border-[#5146D6]/25 rounded-xl p-2.5 text-xs text-[#171A24] placeholder:text-[#8A8178] outline-none focus:border-[#5146D6]"
                       />
                     </div>
                   </div>
@@ -1196,7 +1196,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       value={formData.projectVision}
                       onChange={(e) => setFormData({ ...formData, projectVision: e.target.value })}
                       placeholder="Any specific features, reference links or requirements..."
-                      className="w-full bg-[#FFFDF8] border border-[#D6B46A]/25 rounded-xl p-2.5 text-xs text-[#111111] placeholder:text-[#8A8178] outline-none focus:border-[#D6B46A]"
+                      className="w-full bg-white border border-[#5146D6]/25 rounded-xl p-2.5 text-xs text-[#171A24] placeholder:text-[#8A8178] outline-none focus:border-[#5146D6]"
                     />
                   </div>
 

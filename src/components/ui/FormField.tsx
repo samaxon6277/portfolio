@@ -49,7 +49,7 @@ export const FormField: React.FC<FormFieldProps> = ({
             className="block text-xs font-semibold text-[#171A24] tracking-tight"
           >
             {label}
-            {required && <span className="text-[#6355E8] ml-1">*</span>}
+            {required && <span className="text-[#5146D6] ml-1">*</span>}
           </label>
         )}
 
@@ -90,10 +90,10 @@ export const FormField: React.FC<FormFieldProps> = ({
     error
       ? 'bg-white border border-rose-400 shadow-[0_0_0_3px_rgba(244,63,94,0.12)]'
       : isFocused
-      ? 'bg-white border border-[#6355E8] shadow-[0_0_0_3.5px_rgba(99,85,232,0.14),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
+      ? 'bg-white border border-[#5146D6] shadow-[0_0_0_3.5px_rgba(81,70,214,0.14),0_10px_24px_-6px_rgba(23,26,36,0.06)]'
       : isValid
       ? 'bg-white border border-emerald-400/70 shadow-[0_2px_6px_-1px_rgba(16,185,129,0.08)]'
-      : 'bg-[#E9ECF1] border border-slate-900/[0.06] hover:border-[#6355E8]/30 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)]'
+      : 'bg-[#E9ECF1] border border-slate-900/[0.06] hover:border-[#5146D6]/30 shadow-[inset_0_2px_4px_0_rgba(15,23,42,0.05),0_1px_0_0_rgba(255,255,255,0.85)]'
   } ${className}`;
 
   const resolvedHelperText = helperText || description;
@@ -108,12 +108,12 @@ export const FormField: React.FC<FormFieldProps> = ({
               error
                 ? 'text-rose-600'
                 : isFocused
-                ? 'text-[#6355E8]'
+                ? 'text-[#5146D6]'
                 : 'text-[#171A24]'
             }`}
           >
             {label}
-            {required && <span className="text-[#6355E8] ml-1">*</span>}
+            {required && <span className="text-[#5146D6] ml-1">*</span>}
           </label>
 
           {isValid && !error && (
@@ -138,7 +138,7 @@ export const FormField: React.FC<FormFieldProps> = ({
               error
                 ? 'text-rose-500'
                 : isFocused
-                ? 'text-[#6355E8]'
+                ? 'text-[#5146D6]'
                 : 'text-[#8C96A8]'
             }`}
           >
