@@ -1,3 +1,5 @@
+'use client';
+
 import React, { ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion, useIsMobile } from '../../utils/motion';
 

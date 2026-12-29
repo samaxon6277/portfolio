@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'motion/react';
 import { Sparkles, ArrowUpRight, CheckCircle2 } from 'lucide-react';

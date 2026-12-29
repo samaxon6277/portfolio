@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import { 
   ShieldCheck, AlertTriangle, XCircle, CheckCircle2, Search, 

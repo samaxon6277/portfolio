@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect } from 'react';
 import { triggerTopProgressStart, triggerTopProgressDone } from './TopRouteProgress';
 

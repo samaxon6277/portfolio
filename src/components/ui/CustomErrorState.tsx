@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { AlertTriangle, RefreshCw, ArrowLeft, HelpCircle } from 'lucide-react';
 

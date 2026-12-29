@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { Activity, ShieldCheck, Zap, Globe, Cpu, Server } from 'lucide-react';
 import { SandboxState, AccentColorToken } from '../types';

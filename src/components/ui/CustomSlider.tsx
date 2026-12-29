@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import RollingNumber from './RollingNumber';
 

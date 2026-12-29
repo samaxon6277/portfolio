@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'motion/react';
 import { Palette, Sliders, Zap, Activity, FileText } from 'lucide-react';

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import { 
   ShieldCheck, FileText, Download, Copy, Printer, Check, 

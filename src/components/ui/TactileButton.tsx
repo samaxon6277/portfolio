@@ -1,3 +1,5 @@
+'use client';
+
 import React, { ReactNode } from 'react';
 import { motion, HTMLMotionProps } from 'motion/react';
 import { Loader2 } from 'lucide-react';

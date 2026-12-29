@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { 
   Zap, Gauge, Clock, FileCode, Layers, Info, Wrench, 

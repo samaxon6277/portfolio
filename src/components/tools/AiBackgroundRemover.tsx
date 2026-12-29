@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Wand2, Download, Eye, Sparkles, Eraser, Paintbrush, 

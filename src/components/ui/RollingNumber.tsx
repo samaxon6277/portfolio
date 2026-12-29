@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useMemo, useRef } from 'react';
 import { usePrefersReducedMotion } from '../../utils/motion';
 

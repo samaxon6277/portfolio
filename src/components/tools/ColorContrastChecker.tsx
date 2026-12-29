@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo } from 'react';
 import {
   Palette, CheckCircle2, XCircle, ArrowLeftRight,

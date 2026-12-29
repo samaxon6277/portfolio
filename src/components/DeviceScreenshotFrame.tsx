@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { Expand, Globe } from 'lucide-react';
 import { ProjectScreenshotItem, ShowcaseProject } from '../data/projects';

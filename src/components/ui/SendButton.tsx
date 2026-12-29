@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion } from 'motion/react';
 import { Send, CheckCircle2, Loader2, ArrowRight, AlertCircle } from 'lucide-react';

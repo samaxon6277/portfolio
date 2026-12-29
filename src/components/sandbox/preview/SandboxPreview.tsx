@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Monitor, Smartphone, RefreshCw, Globe, Search, Share2, Sparkles, Zap } from 'lucide-react';

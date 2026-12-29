@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Send, X, Bot, CheckCircle2, ChevronDown, ChevronUp, Code2, Copy, Check } from 'lucide-react';

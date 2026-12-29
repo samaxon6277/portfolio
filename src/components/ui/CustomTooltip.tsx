@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useId } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { usePrefersReducedMotion, EASING } from '../../utils/motion';

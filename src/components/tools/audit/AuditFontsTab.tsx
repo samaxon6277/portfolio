@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Type, Wrench } from 'lucide-react';
 import { ComprehensiveAuditReport } from '../../../utils/auditEngine/types';

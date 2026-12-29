@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { ArrowRight, RotateCcw, MessageCircle, Sparkles, FileText } from 'lucide-react';
 import { SandboxState, AccentColorToken, IndustryPreset } from '../types';

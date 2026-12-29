@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Image as ImageIcon, CheckCircle2, Wrench } from 'lucide-react';
 import { ComprehensiveAuditReport } from '../../../utils/auditEngine/types';

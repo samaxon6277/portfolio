@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Expand } from 'lucide-react';
 import {

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Lock, Unlock, Eye, EyeOff, Download, Copy, RefreshCw, 

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Sparkles, CheckCircle2, ChevronRight, ChevronLeft, ArrowRight, 

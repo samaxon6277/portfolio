@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Send, Plus, Trash2, Copy, Download, Code, Sparkles, RefreshCw, 
