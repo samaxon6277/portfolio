@@ -22,6 +22,8 @@ import SEO from '../components/SEO';
 import { DEFAULT_JOBS } from '../utils/defaultData';
 import { JobListing, JobApplication, DepartmentType } from '../types';
 import { supabaseService } from '../utils/supabaseService';
+import { isSupabaseConfigured } from '../utils/supabase';
+import { getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import { useCustomUi } from '../context/CustomUiContext';
 import CustomSelect from '../components/CustomSelect';
@@ -90,6 +92,7 @@ export default function Careers() {
   const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
   const [applicationSubmitted, setApplicationSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, boolean>>({});
   const [applyMode, setApplyMode] = useState<'form' | 'resume'>('form');
 
@@ -113,11 +116,11 @@ export default function Careers() {
 
   const processSelectedFile = (file: File) => {
     if (file.type !== 'application/pdf') {
-      showToast('Please upload your resume in PDF format (max 4MB).', 'error');
+      showToast('Ye file PDF nahi hai. Sirf PDF file upload karo (4MB se chhoti).', 'error');
       return;
     }
     if (file.size > 4 * 1024 * 1024) {
-      showToast('Please upload a PDF smaller than 4MB.', 'error');
+      showToast('Ye file thodi badi hai. 4MB se chhoti PDF upload karo.', 'error');
       return;
     }
 
@@ -138,9 +141,23 @@ export default function Careers() {
     if (file) processSelectedFile(file);
   };
 
+  // uploadResumePDF returns a placeholder samaxon.site/resumes/... URL when
+  // storage is unavailable or the upload fails. That link is dead, so it
+  // must be treated as a failed upload — never submitted or shown as saved.
+  const isRealResumeUrl = (url: string) =>
+    Boolean(url) && !url.startsWith('https://samaxon.site/resumes/');
+
+  const failSubmit = (message: string) => {
+    setSubmitFailed(true);
+    setFormError(message);
+    setSendButtonState('error');
+    setTimeout(() => setSendButtonState('idle'), 2500);
+  };
+
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
+    setSubmitFailed(false);
 
     // Resume-only mode: just the PDF, no name/WhatsApp/details.
     if (applyMode === 'resume') {
@@ -152,9 +169,14 @@ export default function Careers() {
       }
       setSendButtonState('processing');
       try {
-        let finalResumeData = formData.resumeBase64;
-        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile);
-        if (uploadedUrl) finalResumeData = uploadedUrl;
+        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile).catch(() => '');
+        if (!isRealResumeUrl(uploadedUrl)) {
+          failSubmit(
+            'Sorry, your resume could not be uploaded just now, so your application has not been submitted. Please check your connection and try again, or send your CV to us on WhatsApp below.'
+          );
+          return;
+        }
+        const finalResumeData = uploadedUrl;
         const appliedRole =
           formData.positionApplied || selectedJob?.title || 'General Application';
         const newApplication: JobApplication = {
@@ -177,18 +199,21 @@ export default function Careers() {
           status: 'New',
           created_at: new Date().toISOString(),
         };
-        const existingStr = localStorage.getItem('samaxon_job_applications');
-        const existingApps: JobApplication[] = existingStr ? JSON.parse(existingStr) : [];
-        localStorage.setItem(
-          'samaxon_job_applications',
-          JSON.stringify([newApplication, ...existingApps])
-        );
-        await supabaseService.upsertJobApplication(newApplication);
+        const dbSaved = isSupabaseConfigured
+          ? await supabaseService.upsertJobApplication(newApplication).catch(() => false)
+          : false;
+        if (!dbSaved) {
+          failSubmit(
+            'Sorry, we could not save your application just now — it has not reached us yet. Please try again, or send your CV to us on WhatsApp below.'
+          );
+          return;
+        }
         setSendButtonState('success');
         setTimeout(() => setApplicationSubmitted(true), 600);
       } catch {
-        setSendButtonState('error');
-        setTimeout(() => setSendButtonState('idle'), 2500);
+        failSubmit(
+          'Sorry, something went wrong while submitting — your application has not reached us yet. Please try again, or send your CV to us on WhatsApp below.'
+        );
       }
       return;
     }
@@ -234,12 +259,16 @@ export default function Careers() {
     setSendButtonState('processing');
 
     try {
-      let finalResumeData = formData.resumeBase64;
+      let finalResumeData = '';
       if (rawResumeFile) {
-        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile);
-        if (uploadedUrl) {
-          finalResumeData = uploadedUrl;
+        const uploadedUrl = await supabaseService.uploadResumePDF(rawResumeFile).catch(() => '');
+        if (!isRealResumeUrl(uploadedUrl)) {
+          failSubmit(
+            'Sorry, your resume could not be uploaded just now, so your application has not been submitted (we did not want to save a broken resume link). Please try again, or send your CV to us on WhatsApp below.'
+          );
+          return;
         }
+        finalResumeData = uploadedUrl;
       }
 
       const newApplication: JobApplication = {
@@ -263,22 +292,24 @@ export default function Careers() {
         created_at: new Date().toISOString(),
       };
 
-      const existingStr = localStorage.getItem('samaxon_job_applications');
-      const existingApps: JobApplication[] = existingStr ? JSON.parse(existingStr) : [];
-      localStorage.setItem(
-        'samaxon_job_applications',
-        JSON.stringify([newApplication, ...existingApps])
-      );
-
-      await supabaseService.upsertJobApplication(newApplication);
+      const dbSaved = isSupabaseConfigured
+        ? await supabaseService.upsertJobApplication(newApplication).catch(() => false)
+        : false;
+      if (!dbSaved) {
+        failSubmit(
+          'Sorry, we could not save your application just now — it has not reached us yet. Please check your connection and try again, or send your details and CV to us on WhatsApp below.'
+        );
+        return;
+      }
 
       setSendButtonState('success');
       setTimeout(() => {
         setApplicationSubmitted(true);
       }, 600);
     } catch {
-      setSendButtonState('error');
-      setTimeout(() => setSendButtonState('idle'), 2500);
+      failSubmit(
+        'Sorry, something went wrong while submitting — your application has not reached us yet. Please try again, or send your details and CV to us on WhatsApp below.'
+      );
     }
   };
 
@@ -591,8 +622,20 @@ export default function Careers() {
           ) : (
             <form onSubmit={handleSubmitApplication} noValidate className="space-y-5">
               {formError && (
-                <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium">
-                  {formError}
+                <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium space-y-2">
+                  <p>{formError}</p>
+                  {submitFailed && (
+                    <a
+                      href={getWhatsAppInquiryUrl(
+                        `Hello SamaXon, I tried to apply on the Careers page${formData.positionApplied ? ` for ${formData.positionApplied}` : ''} but it did not save.${formData.fullName ? ` My name is ${formData.fullName}.` : ''} I will share my CV here.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                    >
+                      <span>Send your CV on WhatsApp instead</span>
+                    </a>
+                  )}
                 </div>
               )}
 

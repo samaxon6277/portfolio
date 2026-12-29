@@ -1,4 +1,8 @@
-// Ported verbatim from portfolio-anim/api/site-config.ts (the live Vercel handler);
+// Ported from portfolio-anim/api/site-config.ts, then hardened: admin
+// auth fail-closed (verifyAdminRequest + ADMIN_EMAILS allowlist), lead-alert
+// config read requires admin auth, allowlist CORS, generic error responses
+// (internal detail logged server-side only). Public GETs (chat-config,
+// site-config keys, site-updates) stay public.
 // only the resource dispatcher was dropped, each handler now has its own route.ts.
 // Original: Consolidated Vercel Serverless Function: /api/site-config
 // Handles:
@@ -9,9 +13,11 @@
 // - GET/POST /api/lead-alerts/config
 // - POST     /api/lead-alerts/test
 import {
+  GENERIC_SERVER_ERROR,
   extractConfigData,
   getServerSupabase,
   getUserScopedSupabase,
+  logApiError,
   sanitizeText,
   setCorsHeaders,
   verifyAdminRequest,
@@ -72,9 +78,7 @@ function getLeadAlertChannelStatus() {
 }
 
 export async function handleSiteUpdates(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  setCorsHeaders(req, res, 'GET, OPTIONS');
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -91,15 +95,22 @@ export async function handleSiteUpdates(req: any, res: any) {
 }
 
 export async function handleChatConfig(req: any, res: any) {
-  setCorsHeaders(req, res, 'GET, POST, OPTIONS', req.method === 'GET');
+  setCorsHeaders(req, res, 'GET, POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  // Write path is admin-only; check auth first so no-token is always 401.
+  let postAuth: Awaited<ReturnType<typeof verifyAdminRequest>> | null = null;
+  if (req.method === 'POST') {
+    postAuth = await verifyAdminRequest(req);
+    if (!postAuth.ok) {
+      return res.status(postAuth.status ?? 401).json({ success: false, error: postAuth.error });
+    }
+  }
 
   const { client, configured } = getServerSupabase();
   if (!configured || !client) {
-    return res.status(503).json({
-      success: false,
-      error: 'Supabase is not configured on the server.',
-    });
+    logApiError('site-config handler: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   if (req.method === 'GET') {
@@ -111,7 +122,8 @@ export async function handleChatConfig(req: any, res: any) {
       .maybeSingle();
 
     if (error) {
-      return res.status(500).json({ success: false, error: error.message });
+      logApiError('chat-config GET failed', error);
+      return res.status(500).json({ success: false, error: GENERIC_SERVER_ERROR });
     }
 
     const stored = extractConfigData(data);
@@ -125,13 +137,9 @@ export async function handleChatConfig(req: any, res: any) {
   }
 
   if (req.method === 'POST') {
-    const auth = await verifyAdminRequest(req);
-    if (!auth.ok) {
-      return res.status(401).json({ success: false, error: auth.error });
-    }
-    const db = getUserScopedSupabase(auth.token);
+    const db = getUserScopedSupabase(postAuth?.token);
     if (!db) {
-      return res.status(503).json({ success: false, error: 'Supabase client unavailable.' });
+      return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
     }
 
     const body = parseJsonBody(req.body, {}) || {};
@@ -188,7 +196,10 @@ export async function handleChatConfig(req: any, res: any) {
       { onConflict: 'id' }
     );
     if (error) {
-      return res.status(500).json({ success: false, savedToServer: false, error: error.message });
+      logApiError('chat-config POST failed', error);
+      return res
+        .status(500)
+        .json({ success: false, savedToServer: false, error: GENERIC_SERVER_ERROR });
     }
 
     try {
@@ -236,25 +247,31 @@ export async function handleChatConfig(req: any, res: any) {
 }
 
 export async function handleLeadAlertsConfig(req: any, res: any) {
-  setCorsHeaders(req, res, 'GET, POST, OPTIONS', false);
+  setCorsHeaders(req, res, 'GET, POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  // Read AND write require admin auth: this config contains the private
+  // destination email/WhatsApp number, so it is not a public read.
+  const auth = await verifyAdminRequest(req);
+  if (!auth.ok) {
+    return res.status(auth.status ?? 401).json({ success: false, error: auth.error });
+  }
 
   const { client, configured } = getServerSupabase();
   if (!configured || !client) {
-    return res.status(503).json({
-      success: false,
-      error: 'Supabase is not configured on the server.',
-    });
+    logApiError('lead-alerts config: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
-    const { data } = await client
+    const { data, error: readError } = await client
       .from('lead_alert_config')
       .select('*')
       .eq('id', 'default')
       .maybeSingle();
 
+    if (readError) logApiError('lead-alerts config GET failed', readError);
     let stored = extractConfigData(data);
     if (!stored) {
       const { data: ss } = await client
@@ -277,13 +294,9 @@ export async function handleLeadAlertsConfig(req: any, res: any) {
   }
 
   if (req.method === 'POST') {
-    const auth = await verifyAdminRequest(req);
-    if (!auth.ok) {
-      return res.status(401).json({ success: false, error: auth.error });
-    }
     const db = getUserScopedSupabase(auth.token);
     if (!db) {
-      return res.status(503).json({ success: false, error: 'Supabase client unavailable.' });
+      return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
     }
 
     const body = parseJsonBody(req.body, {}) || {};
@@ -347,10 +360,11 @@ export async function handleLeadAlertsConfig(req: any, res: any) {
     );
 
     if (ssErr && dedErr) {
+      logApiError('lead-alerts config POST failed', dedErr || ssErr);
       return res.status(500).json({
         success: false,
         savedToServer: false,
-        error: dedErr.message || ssErr.message,
+        error: GENERIC_SERVER_ERROR,
       });
     }
 
@@ -366,7 +380,7 @@ export async function handleLeadAlertsConfig(req: any, res: any) {
 }
 
 export async function handleLeadAlertsTest(req: any, res: any) {
-  setCorsHeaders(req, res, 'POST, OPTIONS', false);
+  setCorsHeaders(req, res, 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -374,7 +388,7 @@ export async function handleLeadAlertsTest(req: any, res: any) {
 
   const auth = await verifyAdminRequest(req);
   if (!auth.ok) {
-    return res.status(401).json({ success: false, error: auth.error });
+    return res.status(auth.status ?? 401).json({ success: false, error: auth.error });
   }
 
   const emailConfigured = Boolean(process.env.RESEND_API_KEY && process.env.LEAD_ALERT_FROM_EMAIL);
@@ -449,21 +463,27 @@ export async function handleLeadAlertsTest(req: any, res: any) {
 }
 
 export async function handleSiteConfigKey(req: any, res: any, key: string) {
-  setCorsHeaders(req, res, 'GET, POST, OPTIONS', req.method === 'GET');
+  setCorsHeaders(req, res, 'GET, POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const meta = ALLOWED_KEYS.get(key);
   if (!meta) {
-    return res.status(404).json({ success: false, error: `Unknown site config key: ${key}` });
+    return res.status(404).json({ success: false, error: 'Unknown site config key.' });
+  }
+
+  // Write path is admin-only; check auth first so no-token is always 401.
+  let postAuth: Awaited<ReturnType<typeof verifyAdminRequest>> | null = null;
+  if (req.method === 'POST') {
+    postAuth = await verifyAdminRequest(req);
+    if (!postAuth.ok) {
+      return res.status(postAuth.status ?? 401).json({ success: false, error: postAuth.error });
+    }
   }
 
   const { client, configured } = getServerSupabase();
   if (!configured || !client) {
-    return res.status(503).json({
-      success: false,
-      error:
-        'Supabase is not configured on the server (set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY).',
-    });
+    logApiError('site-config key: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   if (req.method === 'GET') {
@@ -475,7 +495,8 @@ export async function handleSiteConfigKey(req: any, res: any, key: string) {
       .maybeSingle();
 
     if (error) {
-      return res.status(500).json({ success: false, error: error.message });
+      logApiError(`site-config GET ${key} failed`, error);
+      return res.status(500).json({ success: false, error: GENERIC_SERVER_ERROR });
     }
     let payload = extractConfigData(data);
 
@@ -492,13 +513,9 @@ export async function handleSiteConfigKey(req: any, res: any, key: string) {
   }
 
   if (req.method === 'POST') {
-    const auth = await verifyAdminRequest(req);
-    if (!auth.ok) {
-      return res.status(401).json({ success: false, error: auth.error });
-    }
-    const db = getUserScopedSupabase(auth.token);
+    const db = getUserScopedSupabase(postAuth?.token);
     if (!db) {
-      return res.status(503).json({ success: false, error: 'Supabase client unavailable.' });
+      return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
     }
 
     const body = parseJsonBody(req.body, null);
@@ -541,10 +558,11 @@ export async function handleSiteConfigKey(req: any, res: any, key: string) {
 
     const { error } = await db.from('site_settings').upsert(row, { onConflict: 'id' });
     if (error) {
+      logApiError(`site-config POST ${key} failed`, error);
       return res.status(500).json({
         success: false,
         savedToServer: false,
-        error: error.message,
+        error: GENERIC_SERVER_ERROR,
       });
     }
 
@@ -589,29 +607,21 @@ const ALLOWED_LOGO_TYPES: Record<string, string> = {
 };
 
 export async function handleUploadLogo(req: any, res: any) {
-  setCorsHeaders(req, res, 'POST, OPTIONS', false);
+  setCorsHeaders(req, res, 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
   }
 
-  const { configured } = getServerSupabase();
-  if (!configured) {
-    return res.status(503).json({
-      success: false,
-      error:
-        'Supabase is not configured on the server. Set VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (and optional server-only SUPABASE_SERVICE_ROLE_KEY).',
-    });
-  }
-
   const auth = await verifyAdminRequest(req);
   if (!auth.ok) {
-    return res.status(401).json({ success: false, error: auth.error });
+    return res.status(auth.status ?? 401).json({ success: false, error: auth.error });
   }
 
   const db = getUserScopedSupabase(auth.token);
   if (!db) {
-    return res.status(503).json({ success: false, error: 'Supabase client unavailable.' });
+    logApiError('upload-logo: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   const body = parseJsonBody(req.body, {}) || {};
@@ -644,17 +654,19 @@ export async function handleUploadLogo(req: any, res: any) {
     });
 
   if (uploadError) {
-    return res.status(403).json({
+    logApiError('upload-logo: storage upload failed', uploadError);
+    return res.status(500).json({
       success: false,
-      error: `Storage upload to "samaxon-media" failed: ${uploadError.message}`,
+      error: 'Logo upload failed. Please try again in a moment.',
     });
   }
 
   const { data: pubData } = db.storage.from('samaxon-media').getPublicUrl(filePath);
   if (!pubData?.publicUrl) {
+    logApiError('upload-logo: no public URL returned for uploaded logo', null);
     return res.status(500).json({
       success: false,
-      error: 'Uploaded to samaxon-media, but no public URL was returned. Make sure the bucket is set to Public.',
+      error: 'Logo upload failed. Please try again in a moment.',
     });
   }
 

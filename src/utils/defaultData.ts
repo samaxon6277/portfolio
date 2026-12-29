@@ -5,9 +5,9 @@ import {
 
 export const DEFAULT_FOUNDER: FounderDetails = {
   photoUrl: '/logo.png',
-  name: 'Salman Khan',
+  name: 'Mohd Samar',
   designation: 'Founder & Lead Engineer',
-  bio: 'Salman is a full-stack engineer and product designer building responsive web applications, custom booking calculators, and business workflow automations for growing Indian businesses.',
+  bio: 'Mohd Samar is a full-stack engineer and product designer building responsive web applications, custom booking calculators, and business workflow automations for growing Indian businesses.',
   story: 'SamaXon Digital Solutions was started with a practical observation: most small and mid-sized business websites rely on slow page builders, heavy plugins, and generic templates that fail to convert visitors into leads. By writing clean React and TypeScript code and delivering a clickable live demo in 48 hours, SamaXon lets founders evaluate real working software before committing to a long development timeline.',
   mission: 'To build fast, cleanly designed custom websites, applications, and workflow automations that businesses own completely with no vendor lock-in.',
   vision: 'To deliver practical, honest digital engineering where founders see real working software in 48 hours instead of weeks of slide decks.',
@@ -32,7 +32,7 @@ export const DEFAULT_FOUNDER: FounderDetails = {
 export const DEFAULT_TEAM: DirectoryTeamMember[] = [
   {
     id: 'team-1',
-    name: 'Salman Khan',
+    name: 'Mohd Samar',
     photoUrl: '/logo.png',
     position: 'Founder & Lead Full-Stack Engineer',
     department: 'Leadership',

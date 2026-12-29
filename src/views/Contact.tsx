@@ -13,6 +13,7 @@ import {
 import SEO from '../components/SEO';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { supabaseService } from '../utils/supabaseService';
+import { isSupabaseConfigured } from '../utils/supabase';
 import { Lead } from '../types';
 import SuccessRewardCard from '../components/ui/SuccessRewardCard';
 import PageHeroBanner from '../components/ui/PageHeroBanner';
@@ -54,6 +55,7 @@ export default function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [submitFailed, setSubmitFailed] = useState(false);
 
   useEffect(() => {
     const serviceParam = searchParams.get('service');
@@ -153,6 +155,7 @@ export default function Contact() {
     }
 
     setSubmitting(true);
+    setSubmitFailed(false);
 
     const leadPayload: Lead = {
       id: `lead-${Date.now()}`,
@@ -170,9 +173,11 @@ export default function Contact() {
       createdAt: new Date().toISOString()
     };
 
+    // Success is shown only when the server or the database confirms the
+    // save (same pattern as AuditFixRequest). A local-only copy is not proof.
+    let serverSaved = false;
     try {
-      // Submit to live backend endpoint with the SAME id (upsert prevents duplicates)
-      await fetch('/api/inquire', {
+      const res = await fetch('/api/inquire', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -183,6 +188,7 @@ export default function Contact() {
           phone: leadPayload.phone,
           email: leadPayload.email,
           serviceNeeded: leadPayload.serviceNeeded,
+          budget: leadPayload.budgetRange,
           budgetRange: leadPayload.budgetRange,
           currentProblem: leadPayload.currentProblem,
           message: leadPayload.message,
@@ -190,17 +196,26 @@ export default function Contact() {
           city: leadPayload.city,
           source: 'contact_form'
         })
-      }).catch(() => null);
-
-      // Persist in Supabase / local fallback service using identical id
-      await supabaseService.upsertLead(leadPayload).catch(() => false);
-
-      setSubmitted(true);
+      });
+      const json = await res.json().catch(() => null);
+      serverSaved = res.ok && json?.success === true && json?.dbPersisted !== false;
     } catch {
-      setSubmitted(true);
-    } finally {
-      setSubmitting(false);
+      serverSaved = false;
     }
+
+    const dbSaved = isSupabaseConfigured
+      ? await supabaseService.upsertLead(leadPayload).catch(() => false)
+      : false;
+
+    setSubmitting(false);
+    if (!serverSaved && !dbSaved) {
+      setSubmitFailed(true);
+      setErrorMessage(
+        'Sorry, we could not save your brief just now — it has not reached us yet. Please check your connection and try again, or send it straight to us on WhatsApp below.'
+      );
+      return;
+    }
+    setSubmitted(true);
   };
 
   const directWhatsAppUrl = getWhatsAppInquiryUrl(
@@ -402,8 +417,19 @@ export default function Contact() {
                 </div>
 
                 {errorMessage && (
-                  <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-[13.5px] text-rose-700 font-medium">
-                    {errorMessage}
+                  <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-[13.5px] text-rose-700 font-medium space-y-2">
+                    <p>{errorMessage}</p>
+                    {submitFailed && (
+                      <a
+                        href={buildWhatsAppSummaryUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                      >
+                        <WhatsAppIcon className="w-3.5 h-3.5" />
+                        <span>Send this brief on WhatsApp instead</span>
+                      </a>
+                    )}
                   </div>
                 )}
 

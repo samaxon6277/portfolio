@@ -1,7 +1,16 @@
-// Ported verbatim from portfolio-anim/api/leads.ts (the live Vercel handler).
+// Ported from portfolio-anim/api/leads.ts, then hardened: server-generated
+// lead ids (client-supplied id/ticket ignored, insert instead of upsert so
+// a public submission can never overwrite an existing lead), allowlist
+// CORS, generic error responses (detail logged server-side), honeypot drop.
 // The /api/admin/audit-leads handler and the resource dispatcher are intentionally
 // NOT ported here: admin is a separate project. Only the two public lead endpoints.
-import { getServerSupabase, sanitizeText, setCorsHeaders } from '../supabase';
+import {
+  GENERIC_SERVER_ERROR,
+  getServerSupabase,
+  logApiError,
+  sanitizeText,
+  setCorsHeaders,
+} from '../supabase';
 
 function parseJsonBody(body: any) {
   if (typeof body !== 'string') return body || {};
@@ -12,8 +21,30 @@ function parseJsonBody(body: any) {
   }
 }
 
+/**
+ * Honeypot: real site forms never send these fields. A filled value means a
+ * bot filled every input, so pretend success and store nothing. (Captcha was
+ * deliberately not added: it needs keys + client changes on every form.)
+ */
+function isHoneypotFilled(body: any): boolean {
+  return ['honeypot', '_gotcha', 'hp_field', 'company_website_hp'].some(
+    (field) => typeof body?.[field] === 'string' && body[field].trim() !== ''
+  );
+}
+
+const ALLOWED_PRIORITIES = new Set(['low', 'medium', 'high', 'urgent', 'urgent_48h', 'standard']);
+
+function safePriority(value: unknown, fallback: string): string {
+  const cleaned = sanitizeText(value, 20).toLowerCase();
+  return ALLOWED_PRIORITIES.has(cleaned) ? cleaned : fallback;
+}
+
+function serverGeneratedId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export async function handleInquire(req: any, res: any) {
-  setCorsHeaders(req, res, 'POST, OPTIONS', true);
+  setCorsHeaders(req, res, 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -21,13 +52,18 @@ export async function handleInquire(req: any, res: any) {
 
   const { client, configured } = getServerSupabase();
   if (!configured || !client) {
-    return res.status(503).json({
-      success: false,
-      error: 'Supabase is not configured on the server.',
-    });
+    logApiError('inquire: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   const body = parseJsonBody(req.body);
+  if (isHoneypotFilled(body)) {
+    return res.status(200).json({
+      success: true,
+      dbPersisted: false,
+      message: 'Your inquiry has been received and saved.',
+    });
+  }
   const name = sanitizeText(body.name || body.full_name, 100);
   const business = sanitizeText(body.business || body.business_name, 120);
   const phone = sanitizeText(body.phone || body.whatsapp, 40);
@@ -50,14 +86,12 @@ export async function handleInquire(req: any, res: any) {
     return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
   }
 
-  const leadId =
-    typeof body.id === 'string' && /^[a-zA-Z0-9_-]{6,64}$/.test(body.id)
-      ? body.id
-      : `lead-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  // Client-supplied id is ignored: trusting it let anyone overwrite an
+  // existing lead row via upsert-on-conflict.
+  const leadId = serverGeneratedId('lead');
 
   const nowIso = new Date().toISOString();
-  const { error } = await client.from('client_inquiries').upsert(
-    {
+  const { error } = await client.from('client_inquiries').insert({
       id: leadId,
       full_name: name,
       business_name: business || name,
@@ -68,15 +102,14 @@ export async function handleInquire(req: any, res: any) {
       service_required: serviceNeeded,
       message: budget ? `${message}\nBudget: ${budget}`.trim() : message,
       status: 'new',
-      priority: sanitizeText(body.priority, 20) || 'medium',
+      priority: safePriority(body.priority, 'medium'),
       notes: `Source: ${source}`,
       created_at: nowIso,
-    },
-    { onConflict: 'id' }
-  );
+  });
 
   if (error) {
-    return res.status(500).json({ success: false, error: error.message });
+    logApiError('inquire: insert into client_inquiries failed', error);
+    return res.status(500).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   return res.status(200).json({
@@ -88,7 +121,7 @@ export async function handleInquire(req: any, res: any) {
 }
 
 export async function handleSubmitAuditLead(req: any, res: any) {
-  setCorsHeaders(req, res, 'POST, OPTIONS', true);
+  setCorsHeaders(req, res, 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -96,13 +129,18 @@ export async function handleSubmitAuditLead(req: any, res: any) {
 
   const { client, configured } = getServerSupabase();
   if (!configured || !client) {
-    return res.status(503).json({
-      success: false,
-      error: 'Supabase is not configured on the server.',
-    });
+    logApiError('submit-audit-lead: database not configured', null);
+    return res.status(503).json({ success: false, error: GENERIC_SERVER_ERROR });
   }
 
   const body = parseJsonBody(req.body);
+  if (isHoneypotFilled(body)) {
+    return res.status(200).json({
+      success: true,
+      dbPersisted: false,
+      message: 'Your website audit fix request has been saved.',
+    });
+  }
   const cleanName = sanitizeText(body.clientName || body.name, 100);
   const cleanBusiness = sanitizeText(body.businessName || body.company, 120);
   const cleanPhone = sanitizeText(body.phone, 40);
@@ -111,7 +149,7 @@ export async function handleSubmitAuditLead(req: any, res: any) {
   const cleanAuditType =
     sanitizeText(body.auditType, 80) || 'Website Audit (SEO, Speed & Security)';
   const cleanNotes = sanitizeText(body.clientNotes || body.message, 2000);
-  const cleanPriority = sanitizeText(body.priority, 30) || 'urgent_48h';
+  const cleanPriority = safePriority(body.priority, 'urgent_48h');
 
   if (!cleanName || !cleanEmail || !cleanPhone || !cleanUrl) {
     return res.status(400).json({
@@ -124,14 +162,11 @@ export async function handleSubmitAuditLead(req: any, res: any) {
     return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
   }
 
-  const safeTicketNumber =
-    typeof body.ticketNumber === 'string' && /^AUDIT-[A-Za-z0-9-]+$/.test(body.ticketNumber)
-      ? body.ticketNumber
-      : `AUDIT-${Math.floor(100000 + Math.random() * 900000)}`;
-  const safeId =
-    typeof body.id === 'string' && /^audit-[a-zA-Z0-9_-]{4,60}$/.test(body.id)
-      ? body.id
-      : `audit-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  // Client-supplied id/ticketNumber are ignored (server-generated instead)
+  // so a public submission cannot overwrite or impersonate an existing lead.
+  // The client already adopts ticketNumber/leadId from this response.
+  const safeTicketNumber = `AUDIT-${Math.floor(100000 + Math.random() * 900000)}`;
+  const safeId = serverGeneratedId('audit');
 
   const nowIso = new Date().toISOString();
   const auditMeta = {
@@ -159,8 +194,7 @@ export async function handleSubmitAuditLead(req: any, res: any) {
     createdAt: nowIso,
   };
 
-  const { error } = await client.from('audit_leads').upsert(
-    {
+  const { error } = await client.from('audit_leads').insert({
       id: safeId,
       name: cleanName,
       email: cleanEmail,
@@ -172,15 +206,14 @@ export async function handleSubmitAuditLead(req: any, res: any) {
       data: auditMeta,
       created_at: nowIso,
       updated_at: nowIso,
-    },
-    { onConflict: 'id' }
-  );
+  });
 
   if (error) {
+    logApiError('submit-audit-lead: insert into audit_leads failed', error);
     return res.status(500).json({
       success: false,
       dbPersisted: false,
-      error: error.message,
+      error: GENERIC_SERVER_ERROR,
     });
   }
 
@@ -189,7 +222,7 @@ export async function handleSubmitAuditLead(req: any, res: any) {
     ticketNumber: safeTicketNumber,
     leadId: safeId,
     dbPersisted: true,
-    message: 'Your website audit fix request has been saved to audit_leads.',
+    message: 'Your website audit fix request has been saved.',
   });
 }
 

@@ -1,13 +1,11 @@
-import type { Metadata } from 'next';
 import Portfolio from '../../src/views/Portfolio';
+import { pageMetadata } from '../_lib/page-metadata';
 
-export const metadata: Metadata = {
-  "title": "Work & Live Demos | SamaXon Digital Solutions",
-  "description": "Explore interactive live demos, client deployments, and concept builds for hospitality, architecture, healthcare, and custom business web apps engineered by SamaXon.",
-  "alternates": {
-    "canonical": "https://samaxon.site/portfolio"
-  }
-};
+export const metadata = pageMetadata({
+  title: "Portfolio — Live Demos & Concept Builds | SamaXon",
+  description: "Browse the SamaXon portfolio: interactive live demos and concept builds for hospitality, interiors, healthcare, salons, cafes and gyms.",
+  path: "/portfolio",
+});
 
 export default function Page() {
   return <Portfolio />;

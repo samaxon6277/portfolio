@@ -16,6 +16,7 @@ import { useCustomUi } from '../context/CustomUiContext';
 import { SERVICES_DATA } from '../data';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { supabaseService } from '../utils/supabaseService';
+import { isSupabaseConfigured } from '../utils/supabase';
 import { analytics } from '../utils/analytics';
 import { Lead } from '../types';
 
@@ -37,11 +38,11 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'High-Performance Web Systems',
     categoryName: 'Single Page Landing Website',
     tagline: 'Sub-second load speeds, responsive architecture, and bespoke UI crafted in 48 hours.',
-    basePrice: 7000,
+    basePrice: 15000,
     deliveryDays: '48 Hours Express',
     features: [
       'Tailwind CSS & React Single Page Architecture',
-      'Lighthouse 99+ Core Web Vitals Optimization',
+      'Core Web Vitals performance optimization (measured during build)',
       'Interactive WhatsApp & Direct Lead Capture Integrations',
       'SEO Structured Schema & OpenGraph Social Sharing Cards',
       '1 Year High-Speed Cloud Hosting & Custom Domain Setup'
@@ -59,7 +60,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Full-Stack Mobile Applications',
     categoryName: 'WebView Mobile Application',
     tagline: 'Native iOS & Android wrappers and React Native applications built for cross-platform scale.',
-    basePrice: 12000,
+    basePrice: 80000,
     deliveryDays: '3 - 5 Days Delivery',
     features: [
       'Universal APK & IPA Build Generation',
@@ -80,7 +81,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Premium Logo & Brand Identity Suite',
     categoryName: 'Premium Logo & Brand Identity',
     tagline: 'Presidential brand marks, vector monograms, typography guides, and luxury design systems.',
-    basePrice: 6000,
+    basePrice: 15000,
     deliveryDays: '48 Hours Delivery',
     features: [
       'Vector AI, SVG, EPS, PDF & High-Res PNG Master Assets',
@@ -101,7 +102,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Brand Creative & Social Launch Campaign Asset Pack',
     categoryName: 'Comprehensive Brand Creative Pack',
     tagline: 'High-resolution social media reels, promotional posters, product mockups, and banner suites.',
-    basePrice: 5000,
+    basePrice: 15000,
     deliveryDays: '48 Hours Delivery',
     features: [
       'High-Resolution Master Render & Vector Files',
@@ -122,7 +123,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Business Workflow Automation Layer',
     categoryName: 'Business Workflow Automation',
     tagline: 'Eliminate repetitive tasks with Make, Zapier, Webhooks, and automatic lead pipelines.',
-    basePrice: 9000,
+    basePrice: 35000,
     deliveryDays: '48 Hours Express',
     features: [
       'Real-Time Webhook Lead Ingestion into CRM / Google Sheets',
@@ -143,12 +144,12 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Real-Time Telegram Alert Bot System',
     categoryName: 'Real-Time Informational Telegram Bot',
     tagline: 'Sub-second real-time alert dispatchers, crypto/forex monitors, and inquiry automations.',
-    basePrice: 8000,
+    basePrice: 35000,
     deliveryDays: '48 Hours Delivery',
     features: [
       'Instant Push Alert Delivery to Telegram Channels / Groups',
       'Custom Inline Command Keyboard & Interactive Menus',
-      'Cloud Server Deployment with 99.9% Uptime Guarantee',
+      'Cloud Server Deployment with Monitoring & Failure Alerts',
       'Rate-Limiting & Secure Token Authentication',
       'Broadcast Admin Panel for One-Click Customer Messages'
     ],
@@ -164,7 +165,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Custom Admin Dashboard System',
     categoryName: 'Custom Admin Control Dashboard',
     tagline: 'Complete operator console with role-based access, live metrics, and database controls.',
-    basePrice: 24000,
+    basePrice: 35000,
     deliveryDays: '5 - 7 Days Delivery',
     features: [
       'Role-Based Access Control (Super Admin, Manager, Support)',
@@ -185,7 +186,7 @@ const SERVICE_CONFIGS: Record<string, ServiceDetailConfig> = {
     name: 'Speed & SEO Optimization',
     categoryName: 'Speed & SEO Optimization',
     tagline: 'Faster page loading, image optimization, structured data markup, and on-page SEO fixes.',
-    basePrice: 4000,
+    basePrice: 15000,
     deliveryDays: '24 - 48 Hours Delivery',
     features: [
       'Performance audit and loading-speed improvements on mobile & desktop',
@@ -246,14 +247,12 @@ export default function ServiceRequest() {
 
   // Bot simulator state
   const [botMessages, setBotMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string; time: string }>>([
-    { sender: 'bot', text: '⚡ Welcome to SamaXon Bot! How can I accelerate your business today?', time: 'Just now' }
+    { sender: 'bot', text: 'Welcome to SamaXon Bot! How can I accelerate your business today?', time: 'Just now' }
   ]);
   const [botInput, setBotInput] = useState<string>('');
 
   // SEO simulator state
   const [auditUrl, setAuditUrl] = useState<string>('https://mybusiness.com');
-  const [auditRunning, setAuditRunning] = useState<boolean>(false);
-  const [auditScore, setAuditScore] = useState<number | null>(99);
 
   // Lead Form state
   const [formData, setFormData] = useState({
@@ -268,6 +267,7 @@ export default function ServiceRequest() {
   const [sendButtonState, setSendButtonState] = useState<SendButtonState>('idle');
   const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
   const [trackingId, setTrackingId] = useState<string>('');
+  const [submitError, setSubmitError] = useState<string>('');
 
   const handleSelectService = (id: string) => {
     setSelectedServiceId(id);
@@ -282,7 +282,8 @@ export default function ServiceRequest() {
   };
 
   // Pricing math
-  const tierMultiplier = tier === 'express' ? 1.0 : tier === 'standard' ? 1.3 : 1.8;
+  // Delivery tier sets priority/timeline only; base price stays on the published 15k/35k/80k tiers.
+  const tierMultiplier = 1.0;
   const optionsTotal = selectedOptions.reduce((sum, optId) => {
     const found = currentConfig.options.find(o => o.id === optId);
     return sum + (found ? found.price : 0);
@@ -290,7 +291,6 @@ export default function ServiceRequest() {
 
   const calculatedBase = Math.round(currentConfig.basePrice * tierMultiplier);
   const calculatedTotal = calculatedBase + optionsTotal;
-  const originalPriceBeforeDiscount = Math.round(calculatedTotal * 5); // 80% OFF reference
 
   // Interactive Sandbox Handlers
   const handleSimulatePipeline = () => {
@@ -316,23 +316,19 @@ export default function ServiceRequest() {
     setBotInput('');
 
     setTimeout(() => {
-      let reply = "✦ Project brief received. Our senior engineer will connect within 15 minutes.";
+      let reply = "Project brief received. Our senior engineer will connect within 15 minutes.";
       if (text.toLowerCase().includes('price') || text.toLowerCase().includes('cost')) {
-        reply = `✦ Standard pricing starts at ₹${currentConfig.basePrice.toLocaleString('en-IN')} with our 48-Hour delivery guarantee.`;
+        reply = `Pricing for this service starts at ₹${currentConfig.basePrice.toLocaleString('en-IN')}. Final quote is confirmed after scope review.`;
       } else if (text.toLowerCase().includes('portfolio') || text.toLowerCase().includes('demo')) {
-        reply = "✦ Explore live case studies in our portfolio section or request an interactive sandbox build.";
+        reply = "Explore our concept case studies in our portfolio section or request an interactive sandbox build.";
       }
       setBotMessages(prev => [...prev, { sender: 'bot' as const, text: reply, time: 'Just now' }]);
     }, 600);
   };
 
   const handleRunAudit = () => {
-    setAuditRunning(true);
-    setAuditScore(null);
-    setTimeout(() => {
-      setAuditRunning(false);
-      setAuditScore(99);
-    }, 1200);
+    // Real measurement happens in the Website Analyzer tool; no score is invented here.
+    navigate('/website-analyzer');
   };
 
   // Submit formal lead
@@ -340,16 +336,16 @@ export default function ServiceRequest() {
     e.preventDefault();
     if (!formData.fullName || !formData.whatsappNumber || !formData.businessName) {
       showAlert({
-        title: 'Missing Required Information',
-        message: 'Please provide your Full Name, Business Name, and WhatsApp Number to initialize your priority project sprint.'
+        title: 'Thodi jaankari aur chahiye',
+        message: 'Please add your name, business name and WhatsApp number, then submit again.'
       });
       return;
     }
 
     setIsSubmitting(true);
     setSendButtonState('processing');
+    setSubmitError('');
     const newTrackingId = `SMX-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTrackingId(newTrackingId);
 
     const leadSummary = `[Service Portal Launch]
 - Service: ${currentConfig.name}
@@ -368,39 +364,63 @@ export default function ServiceRequest() {
       serviceNeeded: currentConfig.categoryName,
       currentProblem: formData.projectVision || 'Requested via Service Experience Portal',
       desiredTimeline: tier === 'express' ? 'Under 48 Hours' : '3 - 7 Days',
-      budgetRange: `₹${calculatedTotal.toLocaleString('en-IN')} (VIP 80% OFF Active)`,
+      budgetRange: `From ₹${calculatedTotal.toLocaleString('en-IN')} (starting estimate)`,
       message: leadSummary,
       status: 'new',
       createdAt: new Date().toISOString()
     };
 
+    // Success (and the tracking ID) only when the server or the database
+    // confirms the save — a local-only copy is not proof (AuditFixRequest pattern).
+    const dbSaved = isSupabaseConfigured
+      ? await supabaseService.upsertLead(newLead).catch(() => false)
+      : false;
+
+    let serverSaved = false;
     try {
-      await supabaseService.upsertLead(newLead);
-      analytics.trackFormSubmit();
+      const res = await fetch('/api/inquire', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: newLead.id,
+          name: newLead.name,
+          businessName: newLead.businessName,
+          business: newLead.businessName,
+          phone: newLead.phone,
+          email: formData.emailAddress.trim(),
+          city: newLead.city,
+          serviceNeeded: newLead.serviceNeeded,
+          budget: newLead.budgetRange,
+          budgetRange: newLead.budgetRange,
+          message: `${newLead.message}\nTracking ID: ${newTrackingId}`,
+          source: 'service_request',
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      serverSaved = res.ok && json?.success === true && json?.dbPersisted !== false;
+    } catch {
+      serverSaved = false;
+    }
 
-      // Also backup to local storage
-      try {
-        const storedStr = localStorage.getItem('samaxon_leads');
-        const stored = storedStr ? JSON.parse(storedStr) : [];
-        stored.unshift(newLead);
-        localStorage.setItem('samaxon_leads', JSON.stringify(stored));
-      } catch (err) {
-        // safe
-      }
-
-      setSendButtonState('success');
-      setIsSubmitting(false);
-      setTimeout(() => {
-        setSubmitSuccess(true);
-      }, 900);
-    } catch (err) {
-      console.error('Lead submit error:', err);
+    if (!serverSaved && !dbSaved) {
       setSendButtonState('error');
       setIsSubmitting(false);
+      setSubmitError(
+        'Sorry, we could not save your brief just now — it has not reached us yet, so no sprint slot has been reserved. Please check your connection and try again, or send it straight to us on WhatsApp below.'
+      );
       setTimeout(() => {
         setSendButtonState('idle');
       }, 2500);
+      return;
     }
+
+    analytics.trackFormSubmit();
+    setTrackingId(newTrackingId);
+    setSendButtonState('success');
+    setIsSubmitting(false);
+    setTimeout(() => {
+      setSubmitSuccess(true);
+    }, 900);
   };
 
   // Generate WhatsApp pre-filled text
@@ -410,7 +430,7 @@ I am interested in requesting: *${currentConfig.name}*.
 *Configuration Details:*
 - Package Tier: ${tier.toUpperCase()}
 - Add-ons: ${selectedOptions.length > 0 ? selectedOptions.join(', ') : 'Standard Inclusions'}
-- Estimated Staging Budget: ₹${calculatedTotal.toLocaleString('en-IN')} (80% Privilege)
+- Estimated Starting Budget: From ₹${calculatedTotal.toLocaleString('en-IN')} (final quote after scope review)
 - Client Name: ${formData.fullName || 'Client'}
 - Business: ${formData.businessName || 'Business Project'}
 ${formData.projectVision ? `- Project Notes: ${formData.projectVision}` : ''}
@@ -491,7 +511,7 @@ Please confirm 48-Hour sprint slot availability.`;
                   <span className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
                     svc.id === selectedServiceId ? 'bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white' : 'bg-[#5146D6]/15 text-[#5146D6]'
                   }`}>
-                    ✦
+                    <Sparkles className="w-3.5 h-3.5" />
                   </span>
                 )
               }))}
@@ -574,7 +594,7 @@ Please confirm 48-Hour sprint slot availability.`;
                       <span className="font-mono text-[10px] text-[#5146D6] tracking-wider">
                         https://your-brand-domain.com
                       </span>
-                      <span className="text-[9px] font-mono text-emerald-400 font-bold">● 99 Perf</span>
+                      <span className="text-[9px] font-mono text-emerald-400 font-bold">Mobile Preview</span>
                     </div>
 
                     {/* Website Inner Content Preview */}
@@ -637,7 +657,7 @@ Please confirm 48-Hour sprint slot availability.`;
                           <p className="text-xs font-bold">Express Build Staging</p>
                         </div>
                         <div className="p-2.5 bg-[#5146D6]/10 border border-[#5146D6]/25 rounded-xl text-[10px] text-[#5146D6]">
-                          ⚡ Hardware push alerts, biometric login & native navigation included.
+                          Hardware push alerts, biometric login & native navigation included.
                         </div>
                       </div>
 
@@ -765,7 +785,7 @@ Please confirm 48-Hour sprint slot availability.`;
                     </div>
                   </div>
                   <p className="text-xs text-[#8A8178] text-left leading-relaxed">
-                    ✦ Every asset is produced in ultra-sharp 8K resolution with crisp typography hierarchy, CMYK print options, and organized master Figma design files.
+                    Every asset is produced in ultra-sharp 8K resolution with crisp typography hierarchy, CMYK print options, and organized master Figma design files.
                   </p>
                 </div>
               )}
@@ -789,10 +809,10 @@ Please confirm 48-Hour sprint slot availability.`;
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     {[
-                      { step: 1, title: 'Lead Ingest', desc: 'Form submitted on website', icon: '📥' },
-                      { step: 2, title: 'AI Filter', desc: 'Validates phone & intent', icon: '🧠' },
-                      { step: 3, title: 'WhatsApp Alert', desc: 'Instant text to founder', icon: '💬' },
-                      { step: 4, title: 'CRM Sync', desc: 'Logged to Google Sheets', icon: '📊' }
+                      { step: 1, title: 'Lead Ingest', desc: 'Form submitted on website', icon: <Send className="w-4 h-4" /> },
+                      { step: 2, title: 'AI Filter', desc: 'Validates phone & intent', icon: <Bot className="w-4 h-4" /> },
+                      { step: 3, title: 'WhatsApp Alert', desc: 'Instant text to founder', icon: <MessageSquare className="w-4 h-4" /> },
+                      { step: 4, title: 'CRM Sync', desc: 'Logged to Google Sheets', icon: <BarChart3 className="w-4 h-4" /> }
                     ].map((node) => {
                       const isActive = pipelineStep >= node.step;
                       return (
@@ -828,7 +848,7 @@ Please confirm 48-Hour sprint slot availability.`;
                     <div className="flex items-center justify-between border-b border-white/10 pb-2 text-white">
                       <div className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center text-white text-xs font-bold">
-                          ⚡
+                          <Bot className="w-4 h-4" />
                         </div>
                         <div>
                           <h5 className="font-bold text-xs">SamaXon Alert Bot</h5>
@@ -915,7 +935,7 @@ Please confirm 48-Hour sprint slot availability.`;
                     </div>
                   </div>
                   <p className="text-xs text-[#8A8178] leading-relaxed">
-                    ✦ Includes role-based access security, instant CSV export, and encrypted password authentication.
+                    Includes role-based access security, instant CSV export, and encrypted password authentication.
                   </p>
                 </div>
               )}
@@ -933,31 +953,30 @@ Please confirm 48-Hour sprint slot availability.`;
                     />
                     <button
                       onClick={handleRunAudit}
-                      disabled={auditRunning}
                       className="px-4 py-2 bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] text-white font-bold text-xs font-mono uppercase rounded-xl border border-[#5146D6]/40 hover:border-[#5146D6] cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      {auditRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Gauge className="w-3.5 h-3.5" />}
-                      <span>{auditRunning ? 'Auditing...' : 'Run Speed Audit'}</span>
+                      <Gauge className="w-3.5 h-3.5" />
+                      <span>Run Speed Audit</span>
                     </button>
                   </div>
 
                   <div className="grid grid-cols-3 gap-3 pt-2">
                     <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
-                      <span className="text-2xl font-black font-display text-emerald-700">99</span>
+                      <span className="text-2xl font-black font-display text-emerald-700">—</span>
                       <span className="block text-[10px] font-mono uppercase font-bold text-emerald-800 mt-0.5">
                         Performance
                       </span>
                     </div>
 
                     <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
-                      <span className="text-2xl font-black font-display text-emerald-700">100</span>
+                      <span className="text-2xl font-black font-display text-emerald-700">—</span>
                       <span className="block text-[10px] font-mono uppercase font-bold text-emerald-800 mt-0.5">
                         Accessibility
                       </span>
                     </div>
 
                     <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
-                      <span className="text-2xl font-black font-display text-emerald-700">100</span>
+                      <span className="text-2xl font-black font-display text-emerald-700">—</span>
                       <span className="block text-[10px] font-mono uppercase font-bold text-emerald-800 mt-0.5">
                         SEO Score
                       </span>
@@ -1068,31 +1087,31 @@ Please confirm 48-Hour sprint slot availability.`;
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
                     <span className="text-[8px] font-mono text-[#5146D6] uppercase font-bold block">
-                      STAGING QUOTE (ALL-INCLUSIVE)
+                      STARTING ESTIMATE
                     </span>
                     <h5 className="font-display font-medium text-xs text-white uppercase tracking-wider">
                       {currentConfig.deliveryDays}
                     </h5>
                   </div>
                   <span className="px-2 py-0.5 bg-[#5146D6]/20 text-[#5146D6] text-[9px] font-mono uppercase font-bold rounded">
-                    80% OFF
+                    Tier Price
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="text-xs text-rose-400 line-through font-mono opacity-80">
-                    ₹{originalPriceBeforeDiscount.toLocaleString('en-IN')} Standard Market
+                  <div className="text-xs text-white/70 font-mono">
+                    Base tier: From ₹{currentConfig.basePrice.toLocaleString('en-IN')} · Add-ons as selected
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-display font-black text-white">
                       ₹{calculatedTotal.toLocaleString('en-IN')}
                     </span>
                     <span className="text-xs font-mono text-[#5146D6] uppercase font-bold">
-                      Fixed Staging Price
+                      Starting Estimate
                     </span>
                   </div>
                   <p className="text-[10px] text-warm-grey font-mono leading-tight pt-1">
-                    Includes design architecture, frontend coding, QA testing & deployment hosting.
+                    Final quote is confirmed after scope review. Includes design, development, QA testing & deployment setup as scoped.
                   </p>
                 </div>
               </div>
@@ -1199,6 +1218,21 @@ Please confirm 48-Hour sprint slot availability.`;
                       className="w-full bg-white border border-[#5146D6]/25 rounded-xl p-2.5 text-xs text-[#171A24] placeholder:text-[#8A8178] outline-none focus:border-[#5146D6]"
                     />
                   </div>
+
+                  {submitError && (
+                    <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-[12.5px] text-rose-700 font-medium space-y-2">
+                      <p>{submitError}</p>
+                      <a
+                        href={whatsappInquiryLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>Send this brief on WhatsApp instead</span>
+                      </a>
+                    </div>
+                  )}
 
                   <SendButton
                     type="submit"

@@ -25,6 +25,7 @@ import {
 import SEO from '../components/SEO';
 import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
 import { supabaseService } from '../utils/supabaseService';
+import { isSupabaseConfigured } from '../utils/supabase';
 import { analytics } from '../utils/analytics';
 import { SendButton, SendButtonState } from '../components/ui/SendButton';
 import { CustomSlider } from '../components/ui/CustomSlider';
@@ -88,6 +89,7 @@ export default function Partner() {
   });
   const [sendState, setSendState] = useState<SendButtonState>('idle');
   const [formError, setFormError] = useState('');
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ fullName?: boolean; whatsapp?: boolean; email?: boolean }>({});
   const [partnerRegistered, setPartnerRegistered] = useState<{
     partnerCode: string;
@@ -124,6 +126,7 @@ export default function Partner() {
     }
 
     setSendState('processing');
+    setSubmitFailed(false);
     const codeSuffix = Math.floor(1000 + Math.random() * 9000);
     const cleanInitials =
       partnerForm.fullName
@@ -155,13 +158,13 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
       createdAt: new Date().toISOString(),
     };
 
-    try {
-      await supabaseService.upsertLead(leadPayload);
-      analytics.trackFormSubmit();
-    } catch {
-      // Fallback handled below
-    }
+    // Success (and the partner code) only when the server or the database
+    // confirms the save — a local-only copy is not proof (AuditFixRequest pattern).
+    const dbSaved = isSupabaseConfigured
+      ? await supabaseService.upsertLead(leadPayload).catch(() => false)
+      : false;
 
+    let serverSaved = false;
     try {
       const response = await fetch('/api/inquire', {
         method: 'POST',
@@ -170,20 +173,34 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
           id: leadPayload.id,
           name: leadPayload.name,
           businessName: leadPayload.businessName,
+          business: leadPayload.businessName,
           phone: leadPayload.phone,
           email: leadPayload.email,
           city: leadPayload.city,
           serviceNeeded: leadPayload.serviceNeeded,
+          budget: leadPayload.budgetRange,
           budgetRange: leadPayload.budgetRange,
           message: leadPayload.message,
           source: 'partner_program',
         }),
       });
-      await response.json().catch(() => null);
+      const json = await response.json().catch(() => null);
+      serverSaved = response.ok && json?.success === true && json?.dbPersisted !== false;
     } catch {
-      // Safe offline fallback (upsertLead already persisted locally)
+      serverSaved = false;
     }
 
+    if (!serverSaved && !dbSaved) {
+      setSendState('error');
+      setSubmitFailed(true);
+      setFormError(
+        'Sorry, we could not save your partner registration just now — it has not reached us yet, so no partner code has been issued. Please try again, or message the partner desk on WhatsApp below.'
+      );
+      setTimeout(() => setSendState('idle'), 2800);
+      return;
+    }
+
+    analytics.trackFormSubmit();
     setSendState('success');
     setTimeout(() => {
       setPartnerRegistered({
@@ -583,8 +600,20 @@ Notes: ${partnerForm.notes || 'Standard Partner Enrollment'}`,
             ) : (
               <form onSubmit={handlePartnerSubmit} noValidate className="space-y-4">
                 {formError && (
-                  <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium">
-                    {formError}
+                  <div className="p-3.5 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium space-y-2">
+                    <p>{formError}</p>
+                    {submitFailed && (
+                      <a
+                        href={getWhatsAppInquiryUrl(
+                          `Hello SamaXon, I tried to register as a referral partner on the website but it did not save. My name is ${partnerForm.fullName || '—'}, WhatsApp ${partnerForm.whatsapp || '—'}, email ${partnerForm.email || '—'}. Please register me.`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                      >
+                        <span>Register via WhatsApp instead</span>
+                      </a>
+                    )}
                   </div>
                 )}
 

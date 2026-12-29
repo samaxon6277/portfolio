@@ -2,12 +2,12 @@
 
 Ported from `portfolio-anim` (Express `server.ts` + Vercel `api/*.ts` +
 `server-lib/`). The Vercel functions were the live production logic, so those
-handlers are reused **verbatim** under `_lib/handlers/` behind a thin
+handlers are reused under `_lib/handlers/` (hardened, see Security below)
+behind a thin
 NextRequest/NextResponse adapter (`_lib/adapter.ts`). `health` and
 `webhook/telegram` existed only in Express and are native route handlers.
 `/api/admin/*` is intentionally not ported (separate admin project); the
-admin-auth check (`verifyAdminRequest`) is still used for config writes,
-exactly as in the source.
+admin-auth check (`verifyAdminRequest`) gates every admin read/write.
 
 ## Endpoints
 
@@ -44,6 +44,33 @@ Not ported (not in scope): `/api/admin/*`, `/api/analyze-website`, `/api/audit`,
   `TELEGRAM_WEBHOOK_SECRET` (optional webhook secret check).
 - `RESEND_API_KEY`, `LEAD_ALERT_FROM_EMAIL`, `LEAD_ALERT_TO_EMAIL`,
   `LEAD_ALERT_WEBHOOK_URL` (lead-alert channel status/test).
+- **`ADMIN_EMAILS` (required for admin writes)** — comma-separated admin
+  account emails. While unset, all admin reads/writes are denied
+  (fail closed, 403); public reads/forms keep working. Set it in Vercel
+  before deploying.
+- `CORS_ALLOWED_ORIGINS` (optional) — extra exact origins allowed by CORS,
+  e.g. the separate SamaXon Admin deployment origin.
+
+## Security
+
+- Admin auth is fail-closed (`_lib/supabase.ts` `verifyAdminRequest`):
+  no token → 401 always (service-role key never bypasses it); a valid
+  login alone is not admin — the email must be in `ADMIN_EMAILS` or the
+  account must carry an admin `app_metadata` claim (`role`/`roles`/
+  `is_admin`; `user_metadata` is never trusted) → otherwise 403.
+  `GET /api/lead-alerts/config` requires admin auth (private destination
+  email/WhatsApp). Public GETs (chat-config, site-config keys,
+  site-updates, tools-seo) and public lead POSTs stay public.
+- CORS is an allowlist (samaxon.site, www, localhost dev, plus
+  `CORS_ALLOWED_ORIGINS`); origins are never reflected blindly.
+- Error responses are generic; internal Supabase detail is logged
+  server-side only (`logApiError`).
+- Public lead endpoints ignore client-supplied `id`/`ticketNumber`
+  (server-generated, `insert` not `upsert`, so no overwriting existing
+  leads) and silently drop honeypot-filled submissions. No captcha.
+- Site-wide security headers (CSP, HSTS in production, frame-ancestors
+  'none'/X-Frame-Options DENY, nosniff, Referrer-Policy,
+  Permissions-Policy) are set in `next.config.ts` `headers()`.
 
 ## Rate limits & body limits (from Express server.ts)
 
@@ -55,10 +82,7 @@ approximate — use a shared store if exact global limits are required.
 
 ## Gaps vs Express (deliberate / scaffold-owned)
 
-- Security headers, CSP, HSTS, HTTPS redirect, crawler/bot logging
-  middleware: not in route handlers — belong in `next.config` `headers()`
-  / middleware (scaffold-owned). Handlers keep their own CORS headers
-  verbatim from the Vercel source.
+- HTTPS redirect and crawler/bot logging middleware: not ported.
 - Express-only behaviours not in the live Vercel handlers and therefore not
   ported: lead-alert dispatch (Resend/Telegram/webhook/WhatsApp URL) on
   inquire/audit submit, the production origin/CSRF check on inquire, local

@@ -51,7 +51,12 @@ export function CustomDropzone({
 
     const oversized = filesArray.find((f) => f.size > maxBytes);
     if (oversized) {
-      setErrorMsg(`File "${oversized.name}" exceeds the ${maxSizeMB}MB size limit.`);
+      // Simple human wording only — never show the file name or technical detail.
+      setErrorMsg(
+        accept.toLowerCase().includes('pdf')
+          ? `Ye file thodi badi hai. ${maxSizeMB}MB se chhoti PDF upload karo.`
+          : `Ye file thodi badi hai. ${maxSizeMB}MB se chhoti file upload karo.`
+      );
       return;
     }
 

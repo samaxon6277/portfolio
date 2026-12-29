@@ -713,7 +713,7 @@ export default function Tools() {
                 </h2>
                 <p className="text-sm text-[#5B6475] leading-relaxed">
                   {currentToolConfig.requiresApiKey && !currentToolConfig.apiKeyConfigured
-                    ? 'This tool requires an external processing API key before it can run. Please check back later.'
+                    ? 'Ye tool abhi taiyaar ho raha hai. Thodi der baad dobara try karo.'
                     : currentToolConfig.maintenanceNotice ||
                       'This tool is temporarily paused for maintenance and will be back shortly.'}
                 </p>

@@ -38,7 +38,7 @@ export const CODEBASE_RELEASES: WebsiteUpdateLog[] = [
     displayTime: '10:45 PM (22:45:00)',
     exactHour: 22,
     exactMinute: 45,
-    author: 'Salman Khan & SamaXon Engineering',
+    author: 'Mohd Samar & SamaXon Engineering',
     summary: 'Shipped comprehensive deep multi-page crawler inspecting every subpage with page-by-page health metrics, integrated direct Homepage Website Analyzer trigger button and interactive diagnostic launchpad, added 1,000+ keyword taxonomy corpus, and deployed dual-vector Vercel serverless routing resilience.',
     changes: [
       'Added prominent "Free Website Analyzer" CTA button in Homepage Hero action row with direct route to /analyzer',
@@ -62,7 +62,7 @@ export const CODEBASE_RELEASES: WebsiteUpdateLog[] = [
     displayTime: '10:00 PM (22:00:00)',
     exactHour: 22,
     exactMinute: 0,
-    author: 'Salman Khan & SamaXon Engineering',
+    author: 'Mohd Samar & SamaXon Engineering',
     summary: 'Deployed real-time 48-Hour Delivery Progress countdown in Client Control, fortified Website Analyzer with multi-tier failover and heuristic engine, and integrated automated codebase changelog synchronization.',
     changes: [
       'Implemented "48-Hour Delivery Progress" visual timeline in Client Control Center (/control) with live countdown and phased milestones (Requirement Phase -> Development -> QA/Test -> Deployment)',
@@ -85,7 +85,7 @@ export const CODEBASE_RELEASES: WebsiteUpdateLog[] = [
     displayTime: '09:45 AM (09:45:10)',
     exactHour: 9,
     exactMinute: 45,
-    author: 'Salman Khan (Lead Engineer)',
+    author: 'Mohd Samar (Lead Engineer)',
     summary: 'Integrated Partner & Affiliate commission hub with 20% tier calculations, plus full Buyer Intelligence guides with vendor checklists & estimators.',
     changes: [
       'Launched /partner portal with live tiered earnings calculator up to 20% on closed projects',
@@ -173,7 +173,7 @@ export const CODEBASE_RELEASES: WebsiteUpdateLog[] = [
     displayTime: '03:30 PM (15:30:00)',
     exactHour: 15,
     exactMinute: 30,
-    author: 'Salman Khan',
+    author: 'Mohd Samar',
     summary: 'Official production launch of SamaXon Digital Solutions — custom web, app, and AI automation studio.',
     changes: [
       'Initial deployment of SamaXon Digital Solutions web platform',

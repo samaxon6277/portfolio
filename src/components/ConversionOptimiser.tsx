@@ -275,8 +275,8 @@ export default function ConversionOptimiser() {
       <div
         ref={containerRef}
         aria-hidden={isHidden}
-        className={`fixed right-3 sm:right-5 z-40 flex flex-col items-end font-sans transition-[bottom,opacity,transform,visibility] duration-200 ease-out will-change-[transform,opacity] ${
-          cookieBarVisible ? 'bottom-[104px] sm:bottom-[64px]' : 'bottom-3 sm:bottom-5'
+        className={`fixed right-3 sm:right-5 z-50 flex flex-col items-end font-sans transition-[bottom,opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] ${
+          cookieBarVisible ? 'bottom-[126px] sm:bottom-[78px]' : 'bottom-3 sm:bottom-5'
         } ${
           isHidden
             ? 'invisible opacity-0 translate-y-4 pointer-events-none'

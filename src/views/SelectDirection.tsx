@@ -15,7 +15,8 @@ import { DEFAULT_PRICING } from '../utils/defaultData';
 import { PricingPlan, Lead } from '../types';
 import { supabaseService } from '../utils/supabaseService';
 import { analytics } from '../utils/analytics';
-import { SITE_CONFIG } from '../config/siteConfig';
+import { SITE_CONFIG, getWhatsAppInquiryUrl } from '../config/siteConfig';
+import { isSupabaseConfigured } from '../utils/supabase';
 
 export default function SelectDirection() {
   const location = useLocation();
@@ -38,6 +39,7 @@ export default function SelectDirection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitType, setSubmitType] = useState<'site' | 'whatsapp' | 'email'>('site');
+  const [submitError, setSubmitError] = useState('');
 
   // Contact settings (WhatsApp number & email)
   const [contactSettings, setContactSettings] = useState({
@@ -122,9 +124,11 @@ export default function SelectDirection() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Common lead recording logic to display in Admin Panel
-  const recordLeadInBackend = async () => {
-    if (!activePlan) return null;
+  // Records the lead and returns true ONLY when the server or the database
+  // confirms the save (AuditFixRequest pattern). A localStorage copy alone
+  // is not proof, so callers must not show success when this returns false.
+  const recordLeadInBackend = async (): Promise<boolean> => {
+    if (!activePlan) return false;
 
     const formattedMessage = `Checkout Direction Selection Details:
 - Chosen Package: ${activePlan.name}
@@ -149,26 +153,58 @@ export default function SelectDirection() {
       priority: 'high'
     } as any;
 
+    const dbSaved = isSupabaseConfigured
+      ? await supabaseService.upsertLead(newLead).catch(() => false)
+      : false;
+
+    let serverSaved = false;
     try {
-      // Save directly to Supabase so it triggers sync workflows
-      await supabaseService.upsertLead(newLead);
+      const res = await fetch('/api/inquire', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: newLead.id,
+          name: newLead.name,
+          businessName: newLead.businessName,
+          business: newLead.businessName,
+          phone: newLead.phone,
+          email: newLead.email,
+          city: newLead.city,
+          serviceNeeded: newLead.serviceNeeded,
+          budget: newLead.budgetRange,
+          budgetRange: newLead.budgetRange,
+          message: newLead.message,
+          source: 'select_direction',
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      serverSaved = res.ok && json?.success === true && json?.dbPersisted !== false;
+    } catch {
+      serverSaved = false;
+    }
+
+    const confirmed = serverSaved || dbSaved;
+    if (confirmed) {
       analytics.trackFormSubmit();
-    } catch (err) {
-      console.warn('Direct database lead logging failed, falling back to local:', err);
+      // Mirror locally so Admin sees it in real-time on this device.
+      try {
+        const storedLeadsStr = localStorage.getItem('samaxon_leads');
+        const storedLeads = storedLeadsStr ? JSON.parse(storedLeadsStr) : [];
+        storedLeads.unshift(newLead);
+        localStorage.setItem('samaxon_leads', JSON.stringify(storedLeads));
+        window.dispatchEvent(new Event('samaxon_leads_updated'));
+      } catch (errLocal) {
+        console.warn('Backup local storage lead sync failed:', errLocal);
+      }
     }
+    return confirmed;
+  };
 
-    // Always fallback to localStorage so Admin sees it in real-time
-    try {
-      const storedLeadsStr = localStorage.getItem('samaxon_leads');
-      const storedLeads = storedLeadsStr ? JSON.parse(storedLeadsStr) : [];
-      storedLeads.unshift(newLead);
-      localStorage.setItem('samaxon_leads', JSON.stringify(storedLeads));
-      window.dispatchEvent(new Event('samaxon_leads_updated'));
-    } catch (errLocal) {
-      console.warn('Backup local storage lead sync failed:', errLocal);
-    }
-
-    return newLead;
+  const failSubmit = () => {
+    setIsSubmitting(false);
+    setSubmitError(
+      'Sorry, we could not save your details just now — they have not reached us yet. Please check your connection and try again, or send them straight to us on WhatsApp below.'
+    );
   };
 
   const handleSubscribedThroughSite = async (e: React.FormEvent) => {
@@ -177,8 +213,13 @@ export default function SelectDirection() {
 
     setIsSubmitting(true);
     setSubmitType('site');
+    setSubmitError('');
 
-    await recordLeadInBackend();
+    const confirmed = await recordLeadInBackend();
+    if (!confirmed) {
+      failSubmit();
+      return;
+    }
 
     setTimeout(() => {
       setIsSubmitting(false);
@@ -192,8 +233,15 @@ export default function SelectDirection() {
 
     setIsSubmitting(true);
     setSubmitType('whatsapp');
+    setSubmitError('');
 
-    await recordLeadInBackend();
+    const confirmed = await recordLeadInBackend();
+    if (!confirmed) {
+      // Do not claim the lead was secured; offer the WhatsApp fallback link
+      // in the error box so the user can still reach us with their details.
+      failSubmit();
+      return;
+    }
 
     // Prepare WhatsApp text
     const planName = activePlan?.name || 'Selected Package';
@@ -226,8 +274,13 @@ Please guide me with the next steps.`;
 
     setIsSubmitting(true);
     setSubmitType('email');
+    setSubmitError('');
 
-    await recordLeadInBackend();
+    const confirmed = await recordLeadInBackend();
+    if (!confirmed) {
+      failSubmit();
+      return;
+    }
 
     // Prepare mailto link
     const planName = activePlan?.name || 'Selected Package';
@@ -407,7 +460,7 @@ ${formData.name}`;
                         name="name"
                         value={formData.name}
                         onChange={handleInputChange}
-                        placeholder="e.g. Samar Khan"
+                        placeholder="e.g. Your Name"
                         className={`w-full px-4 py-3 bg-white border rounded-xl text-xs focus:outline-none transition-colors ${
                           errors.name ? 'border-red-500 focus:border-red-500' : 'border-neutral-200 focus:border-[#5146D6]'
                         }`}
@@ -485,6 +538,23 @@ ${formData.name}`;
                         className="w-full px-4 py-3 bg-white border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-[#5146D6] transition-colors resize-none"
                       />
                     </div>
+
+                    {submitError && (
+                      <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-[13px] text-rose-700 font-medium space-y-2">
+                        <p>{submitError}</p>
+                        <a
+                          href={getWhatsAppInquiryUrl(
+                            `Hello SamaXon, I tried to submit on the website for ${activePlan?.name || 'a package'} (${activePlan?.price || ''}) but it did not save. Name: ${formData.name || '—'}, Phone: ${formData.phone || '—'}, Email: ${formData.email || '—'}${formData.businessName ? `, Business: ${formData.businessName}` : ''}${formData.description ? `. Requirements: ${formData.description}` : ''}`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>Send these details on WhatsApp instead</span>
+                        </a>
+                      </div>
+                    )}
 
                     {/* Action Panel: Three Direct Ways to Proceed */}
                     <div className="pt-4 border-t border-neutral-100 space-y-4">
@@ -567,7 +637,7 @@ ${formData.name}`;
 
                     {submitType === 'email' && (
                       <p className="text-xs text-[#8A8178] leading-relaxed">
-                        Humne aapka data record kar liya hai aur default email client trigger kar diya hai. Samar Khan directly aapki details check kar ke proper proposal outline send karenge.
+                        Humne aapka data record kar liya hai aur default email client trigger kar diya hai. Mohd Samar directly aapki details check kar ke proper proposal outline send karenge.
                       </p>
                     )}
 

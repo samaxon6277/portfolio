@@ -1,13 +1,11 @@
-import type { Metadata } from 'next';
 import Team from '../../src/views/Team';
+import { pageMetadata } from '../_lib/page-metadata';
 
-export const metadata: Metadata = {
-  "title": "Meet Our Team of Engineers & Product Designers | SamaXon Digital Solutions",
-  "description": "Meet the multi-disciplinary engineers, UI/UX designers, and technical SEO specialists at SamaXon Digital Solutions.",
-  "alternates": {
-    "canonical": "https://samaxon.site/team"
-  }
-};
+export const metadata = pageMetadata({
+  title: "Meet Our Team of Engineers & Product Designers | SamaXon Digital Solutions",
+  description: "Meet the multi-disciplinary engineers, UI/UX designers, and technical SEO specialists at SamaXon Digital Solutions.",
+  path: "/team",
+});
 
 export default function Page() {
   return <Team />;

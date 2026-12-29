@@ -537,32 +537,32 @@ export default function Home() {
 
           {/* Anchored Bottom Slim Stats Bar (Distinct info, clear contrast) */}
           <div
-            className="sx-hero-fade-up relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-6 sm:pb-7 lg:pb-8"
+            className="sx-hero-fade-up relative z-10 w-full max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12 pb-9 sm:pb-7 lg:pb-8 overflow-visible"
             style={{ animationDelay: '440ms' }}
           >
-            <div className="pt-4 border-t border-white/20 grid grid-cols-3 divide-x divide-white/20 max-w-3xl mx-auto text-center tabular-nums">
-              <div className="px-2 sm:px-6 min-w-0">
-                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+            <div className="pt-4 pb-1 border-t border-white/20 grid grid-cols-3 divide-x divide-white/20 max-w-3xl mx-auto text-center tabular-nums overflow-visible">
+              <div className="px-2 sm:px-6 min-w-0 overflow-visible">
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-[1.3] pb-0.5 overflow-visible whitespace-nowrap">
                   <RollingNumber value={liveServices.length} suffix=" Services" animateOnMount durationMs={640} staggerMs={40} />
                 </div>
-                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-[1.45] pb-0.5 overflow-visible">
                   Web, apps &amp; growth
                 </div>
               </div>
-              <div className="px-1.5 sm:px-6 min-w-0">
-                <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+              <div className="px-1.5 sm:px-6 min-w-0 overflow-visible">
+                <div className="text-[13px] min-[400px]:text-[15.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-[1.3] pb-0.5 overflow-visible whitespace-nowrap">
                   <span className="font-semibold text-white/90 text-[0.84em] mr-0.5">From </span>
                   <span>₹15,000</span>
                 </div>
-                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-[1.45] pb-0.5 overflow-visible">
                   Starter websites
                 </div>
               </div>
-              <div className="px-2 sm:px-6 min-w-0">
-                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-tight whitespace-nowrap">
+              <div className="px-2 sm:px-6 min-w-0 overflow-visible">
+                <div className="text-[14px] min-[400px]:text-[16.5px] sm:text-[21px] lg:text-[23px] font-bold text-white leading-[1.3] pb-0.5 overflow-visible whitespace-nowrap">
                   <RollingNumber value={totalToolsCount} suffix=" Free Tools" animateOnMount durationMs={700} staggerMs={40} />
                 </div>
-                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-snug">
+                <div className="text-[11.5px] sm:text-[13px] text-[#E2ECFF] mt-1 leading-[1.45] pb-0.5 overflow-visible">
                   SEO, PDF &amp; image
                 </div>
               </div>

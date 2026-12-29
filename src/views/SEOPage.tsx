@@ -69,9 +69,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'venue booking portal development'
     ],
     empiricalCaseStudy: {
-      client: 'Khaas Banquet Estates',
-      result: '41% Direct Bookings Growth',
-      details: 'Transitioned from relying on aggressive marriage-aggregators to showcasing direct virtual tours and seasonal menu builders, saving ₹18 Lakhs in brokerage fees.'
+      client: 'Banquet Venue Booking Platform (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: venue galleries, an interactive menu estimator, date availability inquiries, and direct WhatsApp lead routing — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Menu Cost Estimator', desc: 'Permit brides and planners to customize plates counts, food styles (veg/non-veg) and retrieve immediate estimates' },
@@ -79,8 +79,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Bespoke Visual Heritage Grids', desc: 'High-end media libraries optimized to run on mobile devices, showcasing high-resolution banquet halls layouts cleanly' }
     ],
     packages: [
-      { name: 'Boutique Venue Pack', price: '₹34,999', delivery: '2 Days', features: ['Pre-compiled templates', 'Menu cost estimator', 'Direct WhatsApp booking pipeline', '100% source files delivery'] },
-      { name: 'Enterprise Estate Suite', price: '₹64,999', delivery: '5 Days', features: ['Bespoke high-contrast design', 'Advanced slot reserving calendar', 'Staff shift coordinator panel', 'SLA support contract'] }
+      { name: 'Boutique Venue Pack', price: 'From ₹15,000', delivery: '2 Days', features: ['Pre-compiled templates', 'Menu cost estimator', 'Direct WhatsApp booking pipeline', '100% source files delivery'] },
+      { name: 'Enterprise Estate Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Bespoke high-contrast design', 'Advanced slot reserving calendar', 'Staff shift coordinator panel', 'SLA support contract'] }
     ],
     faqs: [
       { q: "How does the wedding date availability check function?", a: "Your website features a direct calendar slot dashboard synced directly to your administration app, avoiding double-bookings while letting guests reserve slots." },
@@ -107,8 +107,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       {
         sectionHeading: 'The Mechanics of Speed & High Conversion Local SEO',
         paragraphs: [
-          'Most wedding venue portals depend on heavy, bloated builders like WordPress, Elementor, or Wix. These platforms load extensive database files, causing heavy mobile lag that prompts high-value clients to abandon your page. Our custom-compiled systems completely bypass database requests, scoring a perfect 100/100 on Google Lighthouse.',
-          'By leveraging clean, semantic HTML schemas (including Event, LocalBusiness, and FAQ structured data), we ensure search engines index your venue above competitors. When potential clients search for wedding venues in your local service areas, your fast-loading portal positions itself at the top of local maps pack, securing organic traffic without continuous ad spends.'
+          'Most wedding venue portals depend on heavy, bloated builders like WordPress, Elementor, or Wix. These platforms load extensive database files, causing heavy mobile lag that prompts high-value clients to abandon your page. Our custom-built pages avoid heavy database-driven page builders and are optimized for fast mobile loading.',
+          'By leveraging clean, semantic HTML schemas (including Event, LocalBusiness, and FAQ structured data), search engines get clear, structured information about your venue and services. That gives your fast-loading portal a stronger foundation for local search visibility alongside your Google Business Profile.'
         ]
       }
     ]
@@ -129,9 +129,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'hotel and resort web design'
     ],
     empiricalCaseStudy: {
-      client: 'Nirvana Forest Retreat',
-      result: '₹22 Lakhs Commission Saved',
-      details: 'Switched from Booking.com heavy listings to an immersive, direct-checkout SPA, scaling organic room reserves from 8% to 64% in 6 months.'
+      client: 'Boutique Resort Direct Booking Showcase (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: room comparison, seasonal tariff estimation, and direct booking inquiry capture for a boutique stay — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Cinematic Visual Galleries', desc: 'Pre-compiled zero-latency video banners optimized for smart phones' },
@@ -139,8 +139,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'iCal Calendar Syncing', desc: 'Two-way integration with Airbnb/Booking.com to completely avoid double bookings' }
     ],
     packages: [
-      { name: 'Eco-Retreat Lite', price: '₹39,999', delivery: '3 Days', features: ['Fluid room galleries', 'Direct inquiry forms', 'Mobile touch menus', 'Sitemap registration'] },
-      { name: 'Premium Heritage Villa Pack', price: '₹69,999', delivery: '5 Days', features: ['Cinematic immersive canvas', 'Dual-way iCal OTA sync', 'Add-on experience builder', 'Full SEO integration'] }
+      { name: 'Eco-Retreat Lite', price: 'From ₹15,000', delivery: '3 Days', features: ['Fluid room galleries', 'Direct inquiry forms', 'Mobile touch menus', 'Sitemap registration'] },
+      { name: 'Premium Heritage Villa Pack', price: 'From ₹35,000', delivery: '5 Days', features: ['Cinematic immersive canvas', 'Dual-way iCal OTA sync', 'Add-on experience builder', 'Full SEO integration'] }
     ],
     faqs: [
       { q: "Can we override seasonal peak resort rates and customize holiday packages?", a: "Yes. The administrative CRM allows overriding pricing tier systems, weekend premium slots, wellness package durations, and breakfast configurations in real-time." },
@@ -168,7 +168,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
         sectionHeading: 'Optimizing Resort Speed for High-Spike Seasonal Traffic',
         paragraphs: [
           'High-end travel inquiries surge during specific seasons or long weekends. Traditional server-driven sites crash or slow down under sudden traffic load spikes, directly costing you guest inquiries. Because SamaXon builds pre-compiled, static web assets, we deploy your files to global edge servers.',
-          'Your resort portal loads instantly for international and domestic guests alike—even on slow mobile connections in remote nature reserves. With integrated schema models (like Resort, Place, and FAQ structured data), your retreat ranks above OTA listing clusters, building high-converting local authority and driving direct, high-ticket reservations.'
+          'Your resort portal is optimized for fast loading on mobile connections. With integrated schema models (like Resort, Place, and FAQ structured data), search engines get clear information about your retreat, supporting local visibility and direct reservation inquiries.'
         ]
       }
     ]
@@ -189,9 +189,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'custom hotel reservation website'
     ],
     empiricalCaseStudy: {
-      client: 'Kailash Heritage Haveli',
-      result: '53% Direct Booking Increase',
-      details: 'Transitioned a historic hotel from heavy WordPress themes to a pre-compiled, responsive Single Page Application. Direct reservation receipts surged within 90 days.'
+      client: 'Heritage Hotel Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: heritage storytelling, room categories, and a direct reservation inquiry flow — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Room Category Grid matrices', desc: 'Display amenities, capacities, and rates elegantly inside side-by-side sheets' },
@@ -199,15 +199,15 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'High Visual Authority Styling', desc: 'Rich heritage layouts structured for mobile devices' }
     ],
     packages: [
-      { name: 'Heritage Classic Pack', price: '₹32,999', delivery: '2 Days', features: ['Room categorization', 'Quick booking router', 'Google Maps listing SEO', 'Full source files Delivery'] },
-      { name: 'Palace Suite Premium', price: '₹59,999', delivery: '4 Days', features: ['Interactive Booking engine', 'GST corporate bill generator', 'Admin inquiries console', 'High performance hosting setup'] }
+      { name: 'Heritage Classic Pack', price: 'From ₹15,000', delivery: '2 Days', features: ['Room categorization', 'Quick booking router', 'Google Maps listing SEO', 'Full source files Delivery'] },
+      { name: 'Palace Suite Premium', price: 'From ₹35,000', delivery: '4 Days', features: ['Interactive Booking engine', 'GST corporate bill generator', 'Admin inquiries console', 'High performance hosting setup'] }
     ],
     faqs: [
       { q: "Does the booking form support commercial billing details & GST invoices?", a: "Yes, corporate travelers can enter specific company GST details to receive auto-generated compliance invoices directly." },
-      { q: "Why is website speed important for luxury hotel bookings?", a: "Our hotels load within 1.2 seconds, resulting in a 40% bounce rate decrease compared to heavy heritage themes, retaining high-budget users." },
+      { q: "Why is website speed important for luxury hotel bookings?", a: "Guests researching a stay on mobile often leave slow pages. We optimize images, code, and layout so room pages load quickly and the booking inquiry path stays clear." },
       { q: "Can we integrate existing channel managers?", a: "Yes. We easily bind direct calendar hooks and API layers into major Channel Managers to sync room counts globally." },
       { q: "How do potential guests verify hotel location highlights?", a: "We place fast, custom-styled Google Map nodes mapping historic tourist attractions near your hospitality zones cleanly." },
-      { q: "Is the direct reservation form secure?", a: "Yes, our forms have standard SSL encodings and optional firewalls, blocking spam inquiries and guaranteeing guest confidentiality." }
+      { q: "Is the direct reservation form secure?", a: "Yes, our forms have standard SSL encodings and optional firewalls, with spam protection on inquiry forms. Final security setup is confirmed for your project scope." }
     ],
     longAnalysis: [
       {
@@ -228,7 +228,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
         sectionHeading: 'Unlocking Organic Direct Bookings through Maps SEO',
         paragraphs: [
           'Most travelers discover heritage hotels while mapping trip routes on Google Maps. Because we optimize your custom code for Google Business listings and map hooks, search engines place your business directly into localized map search panels. Our pre-compiled structures use LocalBusiness schemas and custom coordinate models.',
-          'Your hotel outranks larger chains for authentic local searches, capturing guest traffic directly and converting visitors using zero-commission payment routes. You own your customer database from day one.'
+          'A clear, fast hotel website with structured local information supports your visibility in local searches and lets guests inquire directly, with no platform commission on direct inquiries. You own your customer database from day one.'
         ]
       }
     ]
@@ -249,9 +249,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'crossfit gym web developer'
     ],
     empiricalCaseStudy: {
-      client: 'Power Forge Athletics',
-      result: '230+ Active Subscriptions Secured',
-      details: 'Designed a high-contrast dark theme signup panel with automated monthly UPI autopay, decreasing manual payment collection follow-ups.'
+      client: 'Fitness Studio Membership Portal (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: membership tier cards, trial pass registration, and trainer slot requests — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Membership Slices', desc: 'Display tiers side-by-side with toggle-able add-ons' },
@@ -259,8 +259,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Scan-to-Register QR Nodes', desc: 'Fast digital onboarding for direct offline member capture' }
     ],
     packages: [
-      { name: 'Fit-Club Starter', price: '₹24,999', delivery: '2 Days', features: ['Membership card tiers', 'Class schedules sheet', 'Trainer bio cards', '100% responsive code'] },
-      { name: 'Active Gym Enterprise', price: '₹47,999', delivery: '4 Days', features: ['UPI Autopay subscription integration', 'Private slot booking scheduler', 'Admin lead pipeline metrics', 'SLA support contract'] }
+      { name: 'Fit-Club Starter', price: 'From ₹15,000', delivery: '2 Days', features: ['Membership card tiers', 'Class schedules sheet', 'Trainer bio cards', '100% responsive code'] },
+      { name: 'Active Gym Enterprise', price: 'From ₹35,000', delivery: '4 Days', features: ['UPI Autopay subscription integration', 'Private slot booking scheduler', 'Admin lead pipeline metrics', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Does the gym website support automated monthly UPI autopay subscription?", a: "Yes. We configure recurring UPI autopay or card mandate authentications so your club secures monthly renewal fees without manual collection stress." },
@@ -287,7 +287,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       {
         sectionHeading: 'Capturing Trial Passes with Localized Search Optimizations',
         paragraphs: [
-          'Most potential fitness members search for gyms within a 3km radius of their home or office. If your web assets fail to rank for localized nearby queries on Google, you surrender valuable trial traffic to competitors. By deploying extremely lightweight, fast-loading, local-SEO optimized pages, we ensure your gym outranks commercial franchises.',
+          'Most potential fitness members search for gyms within a 3km radius of their home or office. If your web assets fail to rank for localized nearby queries on Google, you surrender valuable trial traffic to competitors. Lightweight, fast-loading pages with clear local information give your gym a stronger foundation for nearby searches.',
           'We craft high-converting "Free Trial Pass" generators that collect names, verified WhatsApp numbers, and fitness goals. These leads stream into your central Admin Panel, allowing your sales team to convert prospects quickly before they consider other alternatives.'
         ]
       }
@@ -309,9 +309,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'bistro website developer'
     ],
     empiricalCaseStudy: {
-      client: 'Prana Gourmet Kitchen',
-      result: '180+ Table bookings / Mo',
-      details: 'Launched custom menu sliders with real-time dining host calendars, cutting out manual reservation phone calls completely.'
+      client: 'Restaurant Reservation Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: interactive menus, table reservation requests, and event inquiry forms — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Menu Sheets', desc: 'Ditch boring download PDFs. Show beautiful, fast-filtering gourmet menu grids' },
@@ -319,8 +319,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Catering Lead Estimators', desc: 'Dynamic calculator for wedding feasts or corporate galas' }
     ],
     packages: [
-      { name: 'Bistro Classic Pack', price: '₹26,999', delivery: '2 Days', features: ['Interactive web menu', 'Table reservation form', 'Social channels feed integration', 'Full responsive design'] },
-      { name: 'Elite Lounge Suite', price: '₹49,999', delivery: '4 Days', features: ['Real-time slot visual selector', 'Catering cost Estimator', 'Live Admin inquiries CRM', 'SEO schema optimizations'] }
+      { name: 'Bistro Classic Pack', price: 'From ₹15,000', delivery: '2 Days', features: ['Interactive web menu', 'Table reservation form', 'Social channels feed integration', 'Full responsive design'] },
+      { name: 'Elite Lounge Suite', price: 'From ₹35,000', delivery: '4 Days', features: ['Real-time slot visual selector', 'Catering cost Estimator', 'Live Admin inquiries CRM', 'SEO schema optimizations'] }
     ],
     faqs: [
       { q: "How do table reservations alert the dining floor?", a: "Every table booking sends instant alerts to the host desk via email or automated Google Sheets/WhatsApp integrations for real-time guest seating management." },
@@ -348,7 +348,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
         sectionHeading: 'Securing High-Intent Diners with Local SEO',
         paragraphs: [
           'Most fine-dining guests search for eat-out options on Google while on the move, making rapid page load speeds critical. If your restaurant’s website is slow or difficult to navigate on mobile, users will quickly switch to competitors. We build lightweight, edge-delivered platforms that load in less than a second.',
-          'By embedding structured Restaurant schemas and local coordinate markers, we place your dining spot at the top of local maps search results. This visibility guarantees a steady stream of reservations, birthday bookings, and corporate event queries.'
+          'Structured Restaurant schema and accurate location information help search engines understand your dining spot, supporting local visibility for reservations, birthday bookings, and corporate event queries.'
         ]
       }
     ]
@@ -369,21 +369,21 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'custom corporate web design'
     ],
     empiricalCaseStudy: {
-      client: 'Equitas Corporate Advisors',
-      result: '110+ Inbound Corporate Leads',
-      details: 'Transitioned a B2B advisory firm from slow builder templates to a lightning-fast custom framework, increasing direct consult bookings by 3x.'
+      client: 'Corporate Advisory Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: service pages, consultation booking, and structured lead capture for a B2B firm — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Global Edge Delivery', desc: 'Secure high performance speed loading times under 1.2s across India' },
       { title: 'Secure Enquiries Panel', desc: 'Admin console to review lead details, status logs, and export sheets' },
-      { title: 'SEO Rank Supremacy', desc: 'Built-in semantic schemas (Organization, LocalBusiness) to index top' }
+      { title: 'Local SEO Foundations', desc: 'Built-in semantic schemas (Organization, LocalBusiness) and sitemap setup' }
     ],
     packages: [
-      { name: 'Corporate Launch Pack', price: '₹28,999', delivery: '2 Days', features: ['Bespoke 5-page SPA development', 'Direct leads form CRM sync', 'Google Search console setup', '100% source files delivery'] },
-      { name: 'Elite Enterprise Hub', price: '₹54,999', delivery: '5 Days', features: ['Custom UI styling framework', 'Advanced smart scheduler integration', 'Media library & analytics board', 'Comprehensive local SEO pack'] }
+      { name: 'Corporate Launch Pack', price: 'From ₹15,000', delivery: '2 Days', features: ['Bespoke 5-page SPA development', 'Direct leads form CRM sync', 'Google Search console setup', '100% source files delivery'] },
+      { name: 'Elite Enterprise Hub', price: 'From ₹35,000', delivery: '5 Days', features: ['Custom UI styling framework', 'Advanced smart scheduler integration', 'Media library & analytics board', 'Comprehensive local SEO pack'] }
     ],
     faqs: [
-      { q: "What is the speed guarantee of SamaXon custom engines?", a: "WordPress or elementor sites depend on heavy databases. We deploy compiled, hand-written static files, consistently score 99%+ on Google Lighthouse Vitals, and load within a blink." },
+      { q: "How do you approach website speed?", a: "We build lightweight custom pages, optimize images, and check Core Web Vitals during development. Actual scores depend on content, hosting, and third-party scripts, so we measure your site rather than promise a fixed score." },
       { q: "Do we receive an administrative panel to review submissions?", a: "Yes. Every client receives credentials to our robust Admin panel, enabling you to inspect incoming client inquiries, update portfolio cards, and handle lead logs." },
       { q: "Can we connect existing CRM platforms like HubSpot?", a: "Yes. We build custom API bridges and webhooks to sync leads directly to your CRM, keeping your sales funnel active." },
       { q: "Do you offer post-launch maintenance?", a: "Yes. We provide dedicated support SLA plans covering minor copy edits, regular security checks, and hosting server monitors." },
@@ -405,10 +405,10 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
         ]
       },
       {
-        sectionHeading: 'Google Lighthouse Performance & Structural SEO Supremacy',
+        sectionHeading: 'Performance & Structural SEO Foundations',
         paragraphs: [
           'High-intent B2B decision-makers search for regional specialist partners on Google. If your web assets fail to load quickly or rank well on search results, you lose valuable client inquiries. Because we write pre-compiled, static web frameworks, search engines can easily parse your content.',
-          'By leveraging structured schema metadata, your business ranks at the top of local SEO search packs, driving organic B2B leads without requiring continuously expensive ad campaigns.'
+          'Structured schema metadata helps search engines understand your services and location, supporting local visibility for B2B inquiries alongside your other marketing.'
         ]
       }
     ]
@@ -429,9 +429,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'education web design agency'
     ],
     empiricalCaseStudy: {
-      client: 'Vanguard International School',
-      result: '140+ New Admissions Booked',
-      details: 'Overhauled an outdated school portal with static fee estimators and fluid online inquiry pipelines, saving front-desk processing times.'
+      client: 'School Admissions Portal (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: fee estimation, admission inquiry forms, and parent information pages — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Fee Estimators', desc: 'Let parents calculate monthly/quarterly tuition fees side-by-side cleanly' },
@@ -439,8 +439,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Slick Online Admission Form', desc: 'Collect applicant details, grade selections, and parent contacts in one step' }
     ],
     packages: [
-      { name: 'K12 Academy Lite Package', price: '₹29,999', delivery: '3 Days', features: ['Academic events timeline', 'Basic admission form', 'Responsive faculty cards', '100% cloud ownership'] },
-      { name: 'Premium College Portal Pack', price: '₹54,999', delivery: '5 Days', features: ['Bespoke visual menu', 'Dynamic tuition fee estimator', 'Syllabus folder downloader', 'Admin dashboard panel access'] }
+      { name: 'K12 Academy Lite Package', price: 'From ₹15,000', delivery: '3 Days', features: ['Academic events timeline', 'Basic admission form', 'Responsive faculty cards', '100% cloud ownership'] },
+      { name: 'Premium College Portal Pack', price: 'From ₹35,000', delivery: '5 Days', features: ['Bespoke visual menu', 'Dynamic tuition fee estimator', 'Syllabus folder downloader', 'Admin dashboard panel access'] }
     ],
     faqs: [
       { q: "How are student admission inquiries tracked?", a: "All submissions load instantly in your central administrative panel. Admins can view complete contact data, parent details, and targeted grades." },
@@ -467,7 +467,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       {
         sectionHeading: 'Maximum Mobile Speed & High Organic Authority',
         paragraphs: [
-          'Busy parents rely heavily on their smartphones to research schools, making rapid page load speeds a priority. Our pre-compiled, static educational portals load instantly on any mobile device. By applying advanced EducationalOrganization metadata schemas, we ensure your school outranks competitors in local organic searches.'
+          'Busy parents rely heavily on their smartphones to research schools, making rapid page load speeds a priority. Our educational portals are optimized for fast mobile loading. EducationalOrganization metadata schemas help search engines understand your school, supporting local search visibility.'
         ]
       }
     ]
@@ -488,9 +488,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'patient appointment booking website'
     ],
     empiricalCaseStudy: {
-      client: 'Aura Skin & Dental Care',
-      result: '3x Patient Bookings Growth',
-      details: 'Built custom specialist bios folders with a direct WhatsApp appointment scheduler, bypassing expensive patient booking brokers.'
+      client: 'Clinic Appointment Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: doctor profiles, treatment pages, and WhatsApp appointment requests — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Specialist Cards', desc: 'Display doctor bios, certifications, and slot times cleanly' },
@@ -498,8 +498,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Healthcare Package Display', desc: 'Securely display dental, skin, or diagnostics packages with clear rates' }
     ],
     packages: [
-      { name: 'Clinic Starter Pack', price: '₹26,999', delivery: '2 Days', features: ['Doctors profile sheet', 'WhatsApp direct booking', 'Google Maps listing SEO', 'Full responsive structure'] },
-      { name: 'Healthcare Premium Suite', price: '₹48,999', delivery: '4 Days', features: ['Advanced slot reserving calendar', 'Treatment package cards', 'Admin inquiry CRM access', 'SLA support contract'] }
+      { name: 'Clinic Starter Pack', price: 'From ₹15,000', delivery: '2 Days', features: ['Doctors profile sheet', 'WhatsApp direct booking', 'Google Maps listing SEO', 'Full responsive structure'] },
+      { name: 'Healthcare Premium Suite', price: 'From ₹35,000', delivery: '4 Days', features: ['Advanced slot reserving calendar', 'Treatment package cards', 'Admin inquiry CRM access', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Does the booking form connect to our WhatsApp or email?", a: "Yes. Patients can submit booking details which immediately fire alerts to your clinic's WhatsApp line and emails for easy verification." },
@@ -525,7 +525,7 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       {
         sectionHeading: 'Maps SEO Optimization for Direct Appointments Growth',
         paragraphs: [
-          'Patients hunt for clinics in emergency moments near their neighborhood. By deploying pre-compiled local SEO schemas, we ensure your clinic ranks at the top of Google Maps pack for localized treatment queries in your city.'
+          'Patients hunt for clinics in emergency moments near their neighborhood. Clear local SEO schemas, accurate location details, and treatment pages help search engines understand your clinic, supporting visibility for localized treatment queries in your city.'
         ]
       }
     ]
@@ -546,9 +546,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'interior decorator website developer'
     ],
     empiricalCaseStudy: {
-      client: 'Opulent Habitat Studios',
-      result: '18 Signature Deals Secured',
-      details: 'Launched dynamic portfolio grids with built-in material catalog downloads, increasing high-value client consultations by 150%.'
+      client: 'Interior Studio Portfolio (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: project galleries, material catalogues, and consultation brief forms — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Interactive Portfolio Filters', desc: 'Categorize your project designs by styles (Scandinavian, Neo-Classic) cleanly' },
@@ -556,8 +556,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Budget Range Estimator', desc: 'Let potential clients select bedroom counts, material grades, and view pricing sheets' }
     ],
     packages: [
-      { name: 'Studio Portfolio Pack', price: '₹28,999', delivery: '3 Days', features: ['Creative portfolio grids', 'WhatsApp consultation hook', '100% source files delivery', 'Sitemap registration'] },
-      { name: 'Elite Signature Suite', price: '₹54,999', delivery: '5 Days', features: ['Immersive cinematic design', 'Interactive budget estimator', 'Admin portfolio manager', 'SLA support contract'] }
+      { name: 'Studio Portfolio Pack', price: 'From ₹15,000', delivery: '3 Days', features: ['Creative portfolio grids', 'WhatsApp consultation hook', '100% source files delivery', 'Sitemap registration'] },
+      { name: 'Elite Signature Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Immersive cinematic design', 'Interactive budget estimator', 'Admin portfolio manager', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Can clients filter your portfolio by design style or project type?", a: "Yes. Your dynamic project filter lets clients view residential, commercial, or modular kitchen segments instantly without page reloads." },
@@ -605,9 +605,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'luxury resort booking systems Delhi NCR'
     ],
     empiricalCaseStudy: {
-      client: 'Kailash Heritage Haveli Delhi',
-      result: '53% Direct Booking Increase',
-      details: 'Transitioned from slow OTA listings to a custom-compiled, responsive boutique hotel portal, saving lakhs in commissions and capturing guest databases directly.'
+      client: 'Delhi Boutique Hotel Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: room comparison and direct booking inquiry capture for a Delhi stay — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Room Category Matrices', desc: 'Display suites, amenities, and pricing panels side-by-side cleanly' },
@@ -615,8 +615,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'OTA Calendar Integration', desc: 'Automatic two-way iCal syncing with Airbnb and booking.com to prevent duplicates' }
     ],
     packages: [
-      { name: 'Hospitality Launch Pack', price: '₹34,999', delivery: '3 Days', features: ['Room categorization', 'Direct WhatsApp booking', 'Google Maps SEO listing', 'Full source files delivery'] },
-      { name: 'Elite Palace Suite', price: '₹64,999', delivery: '5 Days', features: ['Bespoke booking system', 'GST compliant invoice generator', 'iCal multi-OTA sync engine', 'SLA support contract'] }
+      { name: 'Hospitality Launch Pack', price: 'From ₹15,000', delivery: '3 Days', features: ['Room categorization', 'Direct WhatsApp booking', 'Google Maps SEO listing', 'Full source files delivery'] },
+      { name: 'Elite Palace Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Bespoke booking system', 'GST compliant invoice generator', 'iCal multi-OTA sync engine', 'SLA support contract'] }
     ],
     faqs: [
       { q: "How does the custom room booking system save OTA commissions?", a: "By directing guests to book on your custom-coded portal, payments settle directly into your bank account via local UPI or cards with zero percentage cut." },
@@ -632,9 +632,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
         ]
       },
       {
-        sectionHeading: 'The Technical Elements of Zero-Latency Booking Flows',
+        sectionHeading: 'The Technical Elements of Direct Booking Flows',
         paragraphs: [
-          'Our hospitality applications bypass heavy database requirements and compile directly into static assets served from global edge servers. When a potential guest clicks your page, it loads in under 1.2 seconds, reducing mobile bounce rates and establishing high brand trust from the first interaction.',
+          'Our hospitality applications bypass heavy database requirements and compile directly into static assets served from global edge servers. Pages are optimized for fast mobile loading, helping guests reach room details and the booking inquiry form without friction.',
           'The direct checkout form allows guests to verify room availability, customize stay options (such as adding organic breakfasts, taxi coordinates, or wellness spa access), and settle payments with instant confirmation.'
         ]
       }
@@ -655,9 +655,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'interior design web studio'
     ],
     empiricalCaseStudy: {
-      client: 'Opulent Habitat Studios',
-      result: '150% Leads Scale Growth',
-      details: 'Replaced a generic website with a custom-crafted, retina-optimized project gallery and brief questionnaires, converting visitors into signature design clients.'
+      client: 'Interior Design Studio Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: project galleries and structured consultation inquiries — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Retina-Ready Galleries', desc: 'Display ultra-high-resolution project photos with instant edge loading' },
@@ -665,8 +665,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Budget Estimator Widget', desc: 'Let clients select room counts, project scopes, and view pricing sheets' }
     ],
     packages: [
-      { name: 'Creative Studio Pack', price: '₹29,999', delivery: '3 Days', features: ['Responsive portfolio filter', 'Direct WhatsApp contact', 'Google Local Maps SEO', 'Full code delivery'] },
-      { name: 'Elite Signature Suite', price: '₹54,999', delivery: '5 Days', features: ['Immersive cinematic design', 'Interactive budget estimator', 'Admin portfolio manager', 'SLA support contract'] }
+      { name: 'Creative Studio Pack', price: 'From ₹15,000', delivery: '3 Days', features: ['Responsive portfolio filter', 'Direct WhatsApp contact', 'Google Local Maps SEO', 'Full code delivery'] },
+      { name: 'Elite Signature Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Immersive cinematic design', 'Interactive budget estimator', 'Admin portfolio manager', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Can clients filter your portfolio by design style or project type?", a: "Yes. Your dynamic project filter lets clients view residential, commercial, or modular kitchen segments instantly without page reloads." },
@@ -706,9 +706,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'gaming team website builder'
     ],
     empiricalCaseStudy: {
-      client: 'Indus Gladiators Esports',
-      result: '230k+ Tournament Signups',
-      details: 'Developed a high-performance tournament registration platform with live match schedules, securing massive sponsorships within 3 months.'
+      client: 'Gaming Tournament Platform (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: tournament listings, team registration, and match schedule pages — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Zero Latency Live Schedules', desc: 'Fast-updating match fixtures, scoreboard brackets, and squad lists' },
@@ -716,8 +716,8 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Secure Registration Pipelines', desc: 'Player authentication grids and anti-cheat contact forms' }
     ],
     packages: [
-      { name: 'Esports Team Starter', price: '₹28,999', delivery: '3 Days', features: ['Roster management grids', 'Live matches timeline', 'Sponsors highlight panel', 'Mobile responsive design'] },
-      { name: 'Tournament Pro Suite', price: '₹54,999', delivery: '5 Days', features: ['Interactive brackets registry', 'Automated team signup gateway', 'Admin tournament dashboard', 'SLA support contract'] }
+      { name: 'Esports Team Starter', price: 'From ₹15,000', delivery: '3 Days', features: ['Roster management grids', 'Live matches timeline', 'Sponsors highlight panel', 'Mobile responsive design'] },
+      { name: 'Tournament Pro Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Interactive brackets registry', 'Automated team signup gateway', 'Admin tournament dashboard', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Does the gaming website support real-time team match updates?", a: "Yes. Admins can update rosters, live stream widgets, score boards, and match stats on our responsive control panel." },
@@ -749,9 +749,9 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'automatic sales funnel builder'
     ],
     empiricalCaseStudy: {
-      client: 'Equitas Corporate Advisors',
-      result: '3.5x More Verified Leads',
-      details: 'Transitioned from basic static contact boxes to our smart pipeline automation. Synchronized leads instantly with Google Sheets and Telegram alert loops.'
+      client: 'Lead Automation Pipeline (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: multi-step lead forms with instant team alerts and spreadsheet sync — shown as a concept, not a client result.'
     },
     benefits: [
       { title: 'Google Sheets Pipelines', desc: 'Sync customer lead logs directly into your team spreadsheets in real-time' },
@@ -759,12 +759,12 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       { title: 'Dynamic Multi-Step Forms', desc: 'Qualify and filter prospects based on budget and timeline automatically' }
     ],
     packages: [
-      { name: 'Automation Starter Pack', price: '₹27,999', delivery: '3 Days', features: ['Responsive lead forms', 'Google Sheets sync pipelines', 'Email alerts routing', '100% responsive code'] },
-      { name: 'Enterprise Pipeline Suite', price: '₹49,999', delivery: '5 Days', features: ['Multi-step smart forms', 'Instant Telegram/WhatsApp bots', 'Custom admin lead manager CRM', 'SLA support contract'] }
+      { name: 'Automation Starter Pack', price: 'From ₹15,000', delivery: '3 Days', features: ['Responsive lead forms', 'Google Sheets sync pipelines', 'Email alerts routing', '100% responsive code'] },
+      { name: 'Enterprise Pipeline Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Multi-step smart forms', 'Instant Telegram/WhatsApp bots', 'Custom admin lead manager CRM', 'SLA support contract'] }
     ],
     faqs: [
       { q: "Can we connect the lead forms to our existing CRMs like HubSpot?", a: "Yes, we build secure, robust API webhooks that sync leads directly into major CRMs without manual data entry." },
-      { q: "How fast do our team members receive lead alerts?", a: "Alerts are delivered instantly—within 2 seconds of the user clicking submit, via automated background worker loops." },
+      { q: "How fast do our team members receive lead alerts?", a: "Alerts are sent to your team as soon as a lead is submitted, via automated WhatsApp, email, or Telegram routing set up for your project." },
       { q: "Can we export historical lead logs?", a: "Yes. Our administrative dashboard features standard CSV export buttons, giving you full control of your offline lead databases." }
     ],
     longAnalysis: [
@@ -792,22 +792,22 @@ export const NICHE_DATA: Record<string, NicheConfig> = {
       'professional web development Delhi'
     ],
     empiricalCaseStudy: {
-      client: 'SamaXon Noida Client Base',
-      result: '100% Mobile Speed Gains',
-      details: 'Transitioned multiple Delhi NCR corporate brands from heavy, outdated builders to our custom pre-compiled architectures, scaling maps search visibility.'
+      client: 'Delhi NCR Business Website (Concept)',
+      result: 'Concept / Reference Architecture',
+      details: 'Reference design: fast, mobile-first business pages with local SEO foundations — shown as a concept, not a client result.'
     },
     benefits: [
-      { title: 'Lightweight React Dev', desc: 'No heavy platforms or slow database lookups, consistently scoring 99%+ on Google Lighthouse' },
+      { title: 'Lightweight React Dev', desc: 'No heavy platforms or slow database lookups; performance is measured and optimized during the build' },
       { title: 'Built-in Local SEO Schemas', desc: 'Organizations and LocalBusiness JSON-LD schemas pre-configured to index top' },
       { title: 'Responsive Admin Panel', desc: 'Review client leads, update portfolios, and manage careers inquiries' }
     ],
     packages: [
-      { name: 'Corporate Launch Pack', price: '₹28,999', delivery: '3 Days', features: ['5-page bespoke React SPA', 'Google Search Console setup', 'Direct WhatsApp integration', 'Full source files delivery'] },
-      { name: 'Enterprise Authority Suite', price: '₹54,999', delivery: '5 Days', features: ['Custom styling framework', 'Advanced smart consultation scheduler', 'Google Sheets sync pipelines', 'Comprehensive local maps SEO'] }
+      { name: 'Corporate Launch Pack', price: 'From ₹15,000', delivery: '3 Days', features: ['5-page bespoke React SPA', 'Google Search Console setup', 'Direct WhatsApp integration', 'Full source files delivery'] },
+      { name: 'Enterprise Authority Suite', price: 'From ₹35,000', delivery: '5 Days', features: ['Custom styling framework', 'Advanced smart consultation scheduler', 'Google Sheets sync pipelines', 'Comprehensive local maps SEO'] }
     ],
     faqs: [
-      { q: "Why is custom React-Vite better than WordPress?", a: "React-Vite loads in less than 1.2 seconds, whereas WordPress takes 5-7 seconds. Fast speeds keep visitors engaged, decrease bounce rates, and rank your business higher on search results." },
-      { q: "Will our website rank at the top of local search packs in Delhi Noida?", a: "Yes. We configure structural LocalBusiness schemas and coordinate metadata, ensuring search bots parse your local services above competitors." },
+      { q: "Why is custom React-Vite better than WordPress?", a: "A lightweight custom build avoids heavy themes and plugin bloat, so pages can load faster on mobile. We measure speed during development and optimize images and code for your content." },
+      { q: "Will our website rank at the top of local search packs in Delhi Noida?", a: "No agency can guarantee a ranking position. We configure LocalBusiness schema, location metadata, sitemap, and fast mobile pages to give your site a strong local SEO foundation." },
       { q: "Do we get complete ownership of the source code?", a: "Absolutely. We deliver 100% of the custom source files and host configuration files to you with zero lock-in contracts." }
     ],
     longAnalysis: [
@@ -1006,13 +1006,13 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
 
               <div className="p-4 bg-white/[0.08] border border-white/15 rounded-2xl flex items-center justify-between text-xs font-mono">
                 <div>
-                  <span className="text-[7.5px] text-blue-200/75 block uppercase">PAGE WEIGHT</span>
-                  <strong className="text-emerald-300">42 KB Total</strong>
+                  <span className="text-[7.5px] text-blue-200/75 block uppercase">DESIGN</span>
+                  <strong className="text-emerald-300">Mobile-First</strong>
                 </div>
                 <div className="w-px h-8 bg-white/15" />
                 <div>
-                  <span className="text-[7.5px] text-blue-200/75 block uppercase">LIGHTHOUSE</span>
-                  <strong className="text-emerald-300">100/100 PERFECT</strong>
+                  <span className="text-[7.5px] text-blue-200/75 block uppercase">SEO FOUNDATIONS</span>
+                  <strong className="text-emerald-300">Schema + Sitemap</strong>
                 </div>
               </div>
             </div>
@@ -1063,11 +1063,11 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
           </div>
         </div>
 
-        {/* ADVANCED TESTIMONIAL / CASE STUDY BLOCK FOR THIS NICHE */}
+        {/* CONCEPT / REFERENCE ARCHITECTURE BLOCK FOR THIS NICHE */}
         <div className="mb-20 bg-[linear-gradient(135deg,#3730A3_0%,#5146D6_100%)] text-white border border-[#5146D6]/20 p-8 sm:p-12 rounded-3xl relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <span className="text-[9px] font-mono uppercase tracking-widest text-champagne-gold font-bold">CASE RESULT</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-champagne-gold font-bold">CONCEPT / REFERENCE ARCHITECTURE</span>
               <h3 className="text-2xl font-display font-bold text-white uppercase tracking-tight">
                 {config.empiricalCaseStudy.client}
               </h3>
@@ -1084,8 +1084,8 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
               </p>
               
               <div className="pt-4 border-t border-white/5 mt-4 flex items-center justify-between text-[10px] font-mono text-[#A89F91]">
-                <span>Implementation: SamaXon Custom Engine</span>
-                <span className="text-champagne-gold font-bold uppercase">Verified Success Metric</span>
+                <span>Reference Design: SamaXon</span>
+                <span className="text-champagne-gold font-bold uppercase">Concept — No Client Results Claimed</span>
               </div>
             </div>
           </div>
@@ -1192,7 +1192,7 @@ export default function SEOPage({ niche = 'business' }: SEOPageProps) {
             <div className="border-b border-[#5146D6]/15 pb-4 mb-4">
               <span className="text-[9px] font-mono text-champagne-gold uppercase tracking-wider block font-bold">SECURE SLOTS PREVIEW</span>
               <h4 className="font-display font-bold text-sm text-neutral-900 uppercase">Inquire For Direct Customizations</h4>
-              <p className="text-[10px] text-[#8A8178] leading-normal font-sans">Submit your requirements and our team will review and follow up on WhatsApp within 2 hours (10 AM – 8 PM IST).</p>
+              <p className="text-[10px] text-[#8A8178] leading-normal font-sans">Submit your requirements and our team will review and follow up on WhatsApp within 2 hours during working hours (Open 7 days, 9 AM – 9 PM IST).</p>
             </div>
 
             {isSuccess ? (

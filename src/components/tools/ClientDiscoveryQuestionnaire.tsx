@@ -34,6 +34,7 @@ import CustomSelect from '../CustomSelect';
 import CustomSwitch from '../ui/CustomSwitch';
 import FormField from '../ui/FormField';
 import { safeParseJsonResponse } from '../../utils/friendlyError';
+import { getWhatsAppInquiryUrl } from '../../config/siteConfig';
 
 const STEPS = [
   { num: 1, title: 'Business Overview', icon: Building2 },
@@ -63,6 +64,7 @@ export default function ClientDiscoveryQuestionnaire() {
     success: boolean;
   } | null>(null);
 
+  const [submitError, setSubmitError] = useState('');
   const [customPageName, setCustomPageName] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -96,7 +98,7 @@ export default function ClientDiscoveryQuestionnaire() {
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Downloaded ${filename}`, 'success');
+    showToast('Your file has been downloaded.', 'success');
   };
 
   const handlePrint = () => {
@@ -133,7 +135,7 @@ export default function ClientDiscoveryQuestionnaire() {
       }
     } else if (step === 4) {
       if (formData.selectedPages.length === 0) {
-        showToast('Please select at least one page for your website sitemap.', 'warning');
+        showToast('Please select at least one page for your website.', 'warning');
         return false;
       }
     } else if (step === 10) {
@@ -150,7 +152,7 @@ export default function ClientDiscoveryQuestionnaire() {
         return false;
       }
       if (!formData.consentAgreed) {
-        showToast('Please accept the consent checkbox before submitting.', 'warning');
+        showToast('Please tick the permission box at the end before submitting.', 'warning');
         return false;
       }
     }
@@ -169,11 +171,15 @@ export default function ClientDiscoveryQuestionnaire() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  // Submit to Server endpoint
+  // Submit to server endpoint. The success screen is shown ONLY when the
+  // server confirms the brief was saved to the database — never on a
+  // client-side fallback reference number (AuditFixRequest pattern). Your
+  // answers stay saved in this browser either way, so nothing is lost.
   const handleSubmitQuestionnaire = async () => {
     if (!validateCurrentStep()) return;
 
     setIsSubmitting(true);
+    setSubmitError('');
     try {
       const res = await fetch('/api/tools/submit-questionnaire', {
         method: 'POST',
@@ -184,31 +190,25 @@ export default function ClientDiscoveryQuestionnaire() {
       const parsed = await safeParseJsonResponse<any>(res);
       const result = parsed.data;
 
-      if (!parsed.ok || !result?.success) {
-        // Still generate client-side fallback if server fails
-        const fallbackRef = `SMX-DISC-${Math.floor(100000 + Math.random() * 900000)}`;
-        setSubmissionResult({
-          referenceId: fallbackRef,
-          submittedAt: new Date().toLocaleString(),
-          success: true
-        });
-        showToast('Discovery questionnaire saved locally with your reference number.', 'success');
-      } else {
-        setSubmissionResult({
-          referenceId: result.referenceId,
-          submittedAt: result.submittedAt || new Date().toLocaleString(),
-          success: true
-        });
-        showToast('Discovery brief submitted successfully to SamaXon!', 'success');
+      if (!parsed.ok || !result?.success || result?.dbPersisted === false || !result?.referenceId) {
+        setSubmitError(
+          'Sorry, we could not save your discovery brief just now — it has not reached SamaXon yet. Your answers are still here on this page, so please check your connection and submit again, or message us on WhatsApp below.'
+        );
+        showToast('Submission did not save. Please try again or use WhatsApp.', 'error');
+        return;
       }
-    } catch (err) {
-      const fallbackRef = `SMX-DISC-${Math.floor(100000 + Math.random() * 900000)}`;
+
       setSubmissionResult({
-        referenceId: fallbackRef,
-        submittedAt: new Date().toLocaleString(),
+        referenceId: result.referenceId,
+        submittedAt: result.submittedAt || new Date().toLocaleString(),
         success: true
       });
-      showToast('Discovery questionnaire prepared successfully!', 'success');
+      showToast('Discovery brief submitted successfully to SamaXon!', 'success');
+    } catch {
+      setSubmitError(
+        'Sorry, we could not reach the server — your discovery brief has not reached SamaXon yet. Your answers are still here on this page, so please check your connection and submit again, or message us on WhatsApp below.'
+      );
+      showToast('Submission did not save. Please try again or use WhatsApp.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -1287,6 +1287,23 @@ export default function ClientDiscoveryQuestionnaire() {
                     description="Your commercial information is strictly confidential and protected by our privacy charter."
                   />
                 </div>
+              </div>
+            )}
+
+            {submitError && (
+              <div className="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-[13px] text-rose-700 font-medium space-y-2">
+                <p>{submitError}</p>
+                <a
+                  href={getWhatsAppInquiryUrl(
+                    `Hello SamaXon, I filled the Client Discovery Questionnaire on the website but it did not save. Business: ${formData.businessName || '—'}, Name: ${formData.fullName || '—'}, Phone: ${formData.phone || '—'}, Email: ${formData.businessEmail || '—'}. Please help me submit my brief.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#5146D6] hover:underline"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Message us on WhatsApp instead</span>
+                </a>
               </div>
             )}
 

@@ -53,12 +53,12 @@ export default function Founder() {
           {/* Left Column: Portrait & Track Record */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bento-surface p-4 space-y-4">
-              <div className="relative overflow-hidden rounded-[20px] bg-[#E9ECF1]">
+              <div className="relative overflow-visible rounded-none bg-[#E9ECF1]">
                 <img
                   src={founder.photoUrl}
                   alt={founder.name}
                   referrerPolicy="no-referrer"
-                  className="w-full h-[380px] object-cover object-center"
+                  className="w-full h-[380px] object-contain object-center rounded-none overflow-visible p-5 sm:p-6"
                 />
               </div>
               <div className="soft-card p-5 space-y-1">

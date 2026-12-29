@@ -2,6 +2,7 @@
 // Helper module (outside /api so Vercel counts zero extra serverless functions):
 // Powers /api/tools/generate-business-names via api/tools.ts
 import { GoogleGenAI } from '@google/genai';
+import { setCorsHeaders } from '../supabase';
 
 function sanitize(input: unknown, maxLen = 150): string {
   if (!input || typeof input !== 'string') return '';
@@ -135,9 +136,7 @@ export function generateLocalBusinessNames(params: {
 }
 
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  setCorsHeaders(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') {

@@ -87,7 +87,7 @@ const DEFAULT_UPDATES: WebsiteUpdateLog[] = [
     displayTime: '09:45 AM (09:45:10)',
     exactHour: 9,
     exactMinute: 45,
-    author: 'Salman Khan (Lead Systems Architect)',
+    author: 'Mohd Samar (Lead Systems Architect)',
     summary: 'Integrated high-converting Partner & Affiliate commission hub with 20% tier calculations, plus full Buyer Intelligence guides with vendor contracts & estimators.',
     changes: [
       'Launched /partner portal with live tiered earnings calculator up to 20% on closed retainers',
@@ -175,7 +175,7 @@ const DEFAULT_UPDATES: WebsiteUpdateLog[] = [
     displayTime: '03:30 PM (15:30:00)',
     exactHour: 15,
     exactMinute: 30,
-    author: 'Salman Khan',
+    author: 'Mohd Samar',
     summary: 'Official production launch of SamaXon — India’s premier speed-driven digital engineering and design studio.',
     changes: [
       'De-novo deployment of dark-luxury and champagne-gold visual identity',

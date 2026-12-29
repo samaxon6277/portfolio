@@ -105,12 +105,12 @@ export default function Team() {
                 className="bento-surface p-4 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-4">
-                  <div className="relative overflow-hidden rounded-[18px] bg-[#E9ECF1] h-60">
+                  <div className="relative overflow-visible rounded-none bg-[#E9ECF1] h-60">
                     <img
                       src={member.photoUrl}
                       alt={member.name}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-contain object-center rounded-none overflow-visible p-4"
                     />
                     <div className="absolute top-3 left-3">
                       <span className="soft-pill px-3 py-1 text-[11px] font-semibold text-[#171A24]">

@@ -162,7 +162,7 @@ export default function AuditFixRequest() {
     setSubmitError('');
 
     if (!clientName.trim() || !email.trim() || !phone.trim() || !websiteUrl.trim()) {
-      setSubmitError('Please fill in your name, email, phone/WhatsApp, and target website URL.');
+      setSubmitError('Please fill in your name, email, phone/WhatsApp number and your website address.');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 3000);
       return;
@@ -186,7 +186,7 @@ export default function AuditFixRequest() {
         throw new Error('Invalid domain');
       }
     } catch {
-      setSubmitError('Please enter a valid website URL (e.g. https://yourwebsite.com).');
+      setSubmitError('That website address does not look right. Please check it, for example yourwebsite.com.');
       setSendButtonState('error');
       setTimeout(() => setSendButtonState('idle'), 3000);
       return;
@@ -248,7 +248,7 @@ export default function AuditFixRequest() {
     if (!serverSaved && !dbSaved) {
       setSendButtonState('idle');
       setSubmitError(
-        'Could not save your audit request to the server right now. Please check your connection or message us on WhatsApp so we can fix it immediately.'
+        'Sorry, we could not save your request just now — it has not reached us yet. Please check your connection and try again, or message us on WhatsApp.'
       );
       return;
     }

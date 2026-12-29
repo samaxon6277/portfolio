@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -15,6 +15,31 @@ function emitCookieBannerState(visible: boolean) {
 
 export default function CookieConsent() {
   const [showBanner, setShowBanner] = useState(false);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  // Reserve page-bottom space equal to the banner height while it is
+  // visible, so the fixed bar never covers footer/page content.
+  useEffect(() => {
+    if (!showBanner) return;
+    const el = bannerRef.current;
+    if (!el) return;
+    const prevPadding = document.body.style.paddingBottom;
+    const prevTransition = document.body.style.transition;
+    document.body.style.transition = 'padding-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+    const apply = () => {
+      document.body.style.paddingBottom = `${el.offsetHeight}px`;
+    };
+    apply();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      document.body.style.paddingBottom = prevPadding;
+      window.setTimeout(() => {
+        document.body.style.transition = prevTransition;
+      }, 260);
+    };
+  }, [showBanner]);
 
   useEffect(() => {
     let consent: string | null = null;
@@ -50,6 +75,7 @@ export default function CookieConsent() {
     <AnimatePresence>
       {showBanner && (
         <motion.div
+          ref={bannerRef}
           role="region"
           aria-label="Cookie preferences"
           initial={{ opacity: 0, y: 20 }}

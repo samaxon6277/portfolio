@@ -17,9 +17,9 @@
 // Known limits: the rate-limit store is per-process memory (same as Express).
 // On serverless each instance has its own store, so limits are approximate
 // across instances; move to a shared store (e.g. Upstash/Redis) if exact
-// global limits are ever required. No CORS/security-header middleware is
-// added here: handlers set their own CORS headers exactly as before, and
-// site-wide security headers belong in next.config headers() (scaffold-owned).
+// global limits are ever required. CORS is allowlist-based via
+// setCorsHeaders in ./supabase (handlers call it); site-wide security
+// headers (CSP/HSTS/etc.) are set in next.config.ts headers().
 
 import { NextResponse, type NextRequest } from 'next/server';
 
@@ -245,7 +245,21 @@ export async function runLegacyHandler(
     },
   };
 
-  await handler(req, res);
+  try {
+    await handler(req, res);
+  } catch (err) {
+    // Never leak internal error detail/stack to the client.
+    console.error(`[api] Unhandled handler error for ${req.method} ${req.url}:`, err);
+    if (!res.headersSent) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Something went wrong, please try again in a moment.',
+        },
+        { status: 500, headers: responseHeaders }
+      );
+    }
+  }
 
   if (!res.headersSent) {
     // Same honest fallback the Vercel dispatchers returned on unhandled paths.

@@ -8,12 +8,11 @@ import {
   generateToolHowToSchema,
   getTotalKeywordsAcrossAllTools 
 } from '../data/toolsSeoKeywords';
+import { setCorsHeaders } from '../supabase';
 
 export default async function handler(req: any, res: any) {
-  // CORS & Caching Headers for Search Crawlers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, User-Agent');
+  // Allowlist CORS (was reflect-all '*') + caching for search crawlers.
+  setCorsHeaders(req, res, 'GET, OPTIONS');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
 
   if (req.method === 'OPTIONS') {

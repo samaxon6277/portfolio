@@ -3,7 +3,7 @@
  * messages so visitors never see stack traces or "Unexpected token" jargon.
  */
 
-const DEFAULT_FALLBACK = 'Something went wrong, please try again in a moment.';
+const DEFAULT_FALLBACK = 'Kuch gadbad ho gayi. Thodi der baad dobara try karo.';
 
 const TECHNICAL_PATTERNS = [
   /unexpected token/i,
@@ -31,6 +31,16 @@ const TECHNICAL_PATTERNS = [
   /503 service unavailable/i,
   /504 gateway/i,
   /bad gateway/i,
+  /supabase/i,
+  /api[_ ]?key/i,
+  /service[_ ]role/i,
+  /exceeds the .* size limit/i,
+  /method not allowed/i,
+  /unknown site config/i,
+  /request body too large/i,
+  /\b(400|401|403|404|405|413|500|502|503|504)\b.*(error|failed|invalid)/i,
+  /storage bucket/i,
+  /base64/i,
 ];
 
 export function toFriendlyErrorMessage(

@@ -68,7 +68,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
 
             {this.state.error && (
               <div className="p-3 bg-neutral-900 text-neutral-200 rounded-xl font-mono text-[11px] overflow-x-auto max-h-36">
-                {this.state.error.message || String(this.state.error)}
+                Kuch gadbad ho gayi. Page refresh karke dobara try karo.
               </div>
             )}
 

@@ -103,19 +103,26 @@ export default function Portfolio() {
           </p>
         </div>
 
-        {/* Interactive Category Filter Control */}
-        <SlidingPillTrack
-          items={filtersWithCounts}
-          activeId={activeFilter}
-          onChange={setActiveFilter}
-          ariaLabel="Filter projects by category"
-          insetY={5}
-          trackClassName="inline-flex items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-full bg-white/[0.10] border border-white/[0.14] overflow-x-auto scrollbar-none max-w-full"
-          pillClassName="rounded-full bg-white shadow-[0_6px_16px_-4px_rgba(3,9,24,0.35)]"
-          buttonClassName="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold whitespace-nowrap shrink-0"
-          activeButtonClassName="text-[#0B1736] font-bold"
-          inactiveButtonClassName="text-[#D6E3FF] hover:text-white"
-        />
+        {/* Interactive Category Filter Control — right fade + snap make the
+            horizontal scroll obvious on mobile instead of a cut-off pill */}
+        <div className="relative max-w-full">
+          <SlidingPillTrack
+            items={filtersWithCounts}
+            activeId={activeFilter}
+            onChange={setActiveFilter}
+            ariaLabel="Filter projects by category"
+            insetY={5}
+            trackClassName="flex sm:inline-flex items-center gap-1 sm:gap-1.5 py-1 pl-1 pr-12 sm:p-1.5 rounded-full bg-white/[0.10] border border-white/[0.14] overflow-x-auto scrollbar-none max-w-full scroll-smooth snap-x snap-mandatory [scroll-padding-left:0.5rem] [scroll-padding-right:3rem]"
+            pillClassName="rounded-full bg-white shadow-[0_6px_16px_-4px_rgba(3,9,24,0.35)]"
+            buttonClassName="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold whitespace-nowrap shrink-0 snap-start"
+            activeButtonClassName="text-[#0B1736] font-bold"
+            inactiveButtonClassName="text-[#D6E3FF] hover:text-white"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-px right-px z-20 w-14 rounded-r-full bg-[linear-gradient(to_right,transparent,rgba(8,24,60,0.62)_48%,rgba(6,19,46,0.96))] sm:hidden"
+          />
+        </div>
       </PageHeroBanner>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14">

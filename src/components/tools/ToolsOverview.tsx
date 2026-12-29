@@ -36,6 +36,17 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'tools' | 'categories'>('tools');
+  // Default to the short placeholder so mobile never shows the clipped
+  // long text, even before hydration; desktop upgrades after mount.
+  const [isMobileViewport, setIsMobileViewport] = useState(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     fetchToolsStatusFromServer().then((list) => setToolsConfig(list));
@@ -236,7 +247,8 @@ export default function ToolsOverview({ onSelectTool, breadcrumbNode }: ToolsOve
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Filter ${allTools.length} tools by name, feature, or keyword...`}
+                  placeholder={isMobileViewport ? 'Search tools…' : `Filter ${allTools.length} tools by name, feature, or keyword...`}
+                  aria-label={`Filter ${allTools.length} tools by name, feature, or keyword`}
                   className="soft-input w-full !pl-11 !pr-9 py-2.5 text-sm font-medium"
                 />
                 {searchQuery && (

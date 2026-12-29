@@ -161,7 +161,7 @@ export default function Guides() {
                   },
                   {
                     who: 'Founder-Led Studio (SamaXon)',
-                    cost: 'Starter ₹15k–₹35k · Growth ₹35k–₹80k · Apps ₹80k+',
+                    cost: 'Websites from ₹15,000 · Web systems from ₹35,000 · Apps from ₹80,000',
                     bestFor: 'Growing businesses wanting fast custom code and a 48h preview',
                     tradeoff: 'Custom coded with full repository handover',
                     highlight: true,
@@ -239,7 +239,7 @@ export default function Guides() {
                     </tr>
                     <tr>
                       <td className="py-4 font-bold text-matte-black">Founder-Led Studio (SamaXon)</td>
-                      <td className="py-4 font-mono font-bold text-[#5146D6]">₹15k · ₹35k · ₹80k+ tiers</td>
+                      <td className="py-4 font-mono font-bold text-[#5146D6]">From ₹15,000 · ₹35,000 · ₹80,000</td>
                       <td className="py-4 text-[#52493E]">Growing businesses wanting fast custom code and a 48h preview</td>
                       <td className="py-4 text-[#2E8B57] font-bold">Custom coded with full repository handover</td>
                     </tr>
@@ -287,13 +287,13 @@ export default function Guides() {
                   },
                   {
                     title: 'E-Commerce Storefront',
-                    cost: '₹75,000 – ₹5,00,000',
+                    cost: '₹80,000 – ₹5,00,000',
                     timeline: '6 – 12 weeks',
                     desc: 'Conversion-engineered storefront on Shopify or custom Next.js checkout. Inventory sync, Razorpay/Stripe, GST invoices, and order tracking.'
                   },
                   {
                     title: 'Portfolio & Creative Showcase',
-                    cost: '₹12,000 – ₹60,000',
+                    cost: '₹15,000 – ₹60,000',
                     timeline: '2 – 4 weeks',
                     desc: 'Showcase work as carefully crafted as the work itself. High typography fidelity, curated media galleries, and smooth interactive pacing.'
                   },

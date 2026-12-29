@@ -99,8 +99,21 @@ export default function Footer({}: FooterProps) {
                     const { containerStyle, imageStyle, boxSizePx } = getLogoFrameStyles(footerPlacement);
                     return (
                       <div
-                        style={containerStyle}
-                        className="flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+                        style={{
+                          ...containerStyle,
+                          // Atom tips sit at the image edge: never clip them
+                          // with a rounded/overflow-hidden frame.
+                          overflow: 'visible',
+                          borderRadius: 0,
+                          backgroundColor: 'transparent',
+                          border: '0',
+                          boxShadow: 'none',
+                          padding:
+                            containerStyle.padding && containerStyle.padding !== '0px'
+                              ? containerStyle.padding
+                              : '4px',
+                        }}
+                        className="flex items-center justify-center shrink-0 overflow-visible transition-transform duration-200 group-hover:scale-105"
                       >
                         <img
                           src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
@@ -114,8 +127,8 @@ export default function Footer({}: FooterProps) {
                               e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
                             }
                           }}
-                          style={imageStyle}
-                          className="w-full h-full object-contain"
+                          style={{ ...imageStyle, borderRadius: 0, objectFit: 'contain' }}
+                          className="w-full h-full object-contain overflow-visible"
                         />
                       </div>
                     );

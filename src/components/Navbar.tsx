@@ -503,7 +503,15 @@ export default function Navbar({}: NavbarProps) {
               });
               return (
                 <div
-                  style={containerStyle}
+                  style={{
+                    ...containerStyle,
+                    overflow: 'visible',
+                    borderRadius: 0,
+                    padding:
+                      containerStyle.padding && containerStyle.padding !== '0px'
+                        ? containerStyle.padding
+                        : '3px',
+                  }}
                   className={`flex items-center justify-center shrink-0 relative transition-[transform,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:scale-[1.03] ${
                     overDarkHero
                       ? 'bg-transparent border-0 shadow-none ring-0 outline-none'
@@ -524,8 +532,8 @@ export default function Navbar({}: NavbarProps) {
                         e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
                       }
                     }}
-                    style={imageStyle}
-                    className="w-full h-full object-contain"
+                    style={{ ...imageStyle, borderRadius: 0, objectFit: 'contain' }}
+                    className="w-full h-full object-contain overflow-visible"
                   />
                 </div>
               );
@@ -533,7 +541,7 @@ export default function Navbar({}: NavbarProps) {
 
             <div className="flex flex-col text-left">
               <span
-                className={`font-display font-extrabold tracking-[-0.02em] text-[17px] sm:text-[18.5px] leading-none transition-colors duration-300 ${
+                className={`font-display font-extrabold tracking-[-0.02em] text-[17px] sm:text-[18.5px] leading-[1.25] overflow-visible transition-colors duration-300 ${
                   overDarkHero ? 'text-white' : 'text-[#171A24]'
                 }`}
               >
@@ -541,7 +549,7 @@ export default function Navbar({}: NavbarProps) {
               </span>
               {brandConfig.showTagline && brandConfig.tagline && (
                 <span
-                  className={`text-[11px] font-semibold leading-none mt-1 transition-colors duration-300 ${
+                  className={`text-[11px] font-semibold leading-[1.35] overflow-visible mt-0.5 transition-colors duration-300 ${
                     overDarkHero ? 'text-white/75' : 'text-[#5B6475]'
                   }`}
                 >
@@ -811,28 +819,42 @@ export default function Navbar({}: NavbarProps) {
                       forceTransparent: true,
                     });
                     return (
-                      <div style={containerStyle} className="flex items-center justify-center shrink-0">
+                      <div
+                        style={{
+                          ...containerStyle,
+                          overflow: 'visible',
+                          borderRadius: 0,
+                          backgroundColor: 'transparent',
+                          border: '0',
+                          boxShadow: 'none',
+                          padding:
+                            containerStyle.padding && containerStyle.padding !== '0px'
+                              ? containerStyle.padding
+                              : '3px',
+                        }}
+                        className="flex items-center justify-center shrink-0 overflow-visible"
+                      >
                         <img
                           src={brandConfig.logoUrl && brandConfig.logoUrl.length > 5 ? brandConfig.logoUrl : DEFAULT_BRAND_LOGO_URL}
                           alt={brandConfig.brandName || 'SamaXon'}
                           width={boxSizePx}
                           height={boxSizePx}
-                          style={imageStyle}
+                          style={{ ...imageStyle, borderRadius: 0, objectFit: 'contain' }}
                           onError={(e) => {
                             if (!e.currentTarget.src.endsWith(DEFAULT_BRAND_LOGO_URL)) {
                               e.currentTarget.src = DEFAULT_BRAND_LOGO_URL;
                             }
                           }}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-contain overflow-visible"
                         />
                       </div>
                     );
                   })()}
                   <div className="min-w-0">
-                    <span className="font-display font-extrabold text-[15px] text-white block leading-none tracking-[-0.02em] truncate">
+                    <span className="font-display font-extrabold text-[15px] text-white block leading-[1.3] overflow-visible tracking-[-0.02em]">
                       {brandConfig.brandName || 'SamaXon'}
                     </span>
-                    <span className="text-[11px] text-[#B9CDFF] block mt-0.5 truncate">
+                    <span className="text-[11px] text-[#B9CDFF] block mt-0.5 leading-[1.4] overflow-visible">
                       {brandConfig.tagline || 'Digital Solutions'} · 48h Studio
                     </span>
                   </div>
@@ -848,11 +870,12 @@ export default function Navbar({}: NavbarProps) {
                 </button>
               </div>
 
-              {/* Single-Screen Body — NO SCROLL, Compact 2-Column Layout */}
-              <div className="flex-1 min-h-0 overflow-hidden px-3.5 py-[clamp(10px,1.8svh,18px)] flex flex-col justify-between gap-[clamp(8px,1.4svh,16px)]">
+              {/* Body — fits one screen normally; scrolls smoothly (never
+                  clips a button) on short screens / large font settings. */}
+              <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-none px-3.5 pt-[clamp(10px,1.8svh,18px)] pb-[max(18px,env(safe-area-inset-bottom))] flex flex-col gap-[clamp(10px,1.6svh,18px)]">
                 {/* Primary Links (2-col grid, Pricing spans full width) */}
                 <div className="space-y-[clamp(5px,0.9svh,10px)]">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-none">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-[1.4] overflow-visible">
                     Core Navigation
                   </span>
                   <div className="grid grid-cols-2 gap-[clamp(5px,0.85svh,8px)]">
@@ -878,16 +901,16 @@ export default function Navbar({}: NavbarProps) {
                               setIsOpen(false);
                             }}
                             className={({ isActive }) =>
-                              `w-full min-h-[clamp(38px,5.8svh,46px)] text-left px-3 py-1.5 rounded-[12px] text-[clamp(12.5px,1.8svh,14px)] font-semibold transition-colors flex items-center justify-between gap-1.5 leading-none ${
+                              `w-full min-h-[clamp(42px,6.2svh,50px)] text-left px-3 py-2 rounded-[12px] text-[clamp(12.5px,1.8svh,14px)] font-semibold transition-colors flex items-center justify-between gap-1.5 leading-[1.4] overflow-visible ${
                                 isActive
                                   ? 'bg-white/[0.16] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
                                   : 'bg-white/[0.05] text-[#DCE7FF] hover:bg-white/[0.10] hover:text-white'
                               }`
                             }
                           >
-                            <span className="truncate">{item.label}</span>
+                            <span className="leading-[1.4] overflow-visible whitespace-nowrap">{item.label}</span>
                             {item.badge && (
-                              <span className="px-1.5 py-0.5 bg-[#5298FA]/24 text-[#C6E3FF] text-[10px] font-mono font-semibold rounded-full shrink-0 leading-none">
+                              <span className="px-1.5 py-0.5 bg-[#5298FA]/24 text-[#C6E3FF] text-[10px] font-mono font-semibold rounded-full shrink-0 leading-[1.4]">
                                 {item.badge.replace(' Free', '')}
                               </span>
                             )}
@@ -900,7 +923,7 @@ export default function Navbar({}: NavbarProps) {
 
                 {/* Secondary Ecosystem Links (2-col compact tiles) */}
                 <div className="space-y-[clamp(5px,0.9svh,10px)]">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-none">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#9EC1FF]/85 block px-1 leading-[1.4] overflow-visible">
                     Studio &amp; Programs
                   </span>
                   <div className="grid grid-cols-2 gap-[clamp(5px,0.85svh,8px)]">
@@ -924,7 +947,7 @@ export default function Navbar({}: NavbarProps) {
                               setIsOpen(false);
                             }}
                             className={({ isActive }) =>
-                              `w-full h-full min-h-[clamp(44px,6.8svh,54px)] text-left px-2.5 py-2 rounded-[12px] text-[clamp(11.5px,1.6svh,12.5px)] font-semibold transition-colors flex items-center gap-2 leading-[1.18] ${
+                              `w-full h-full min-h-[clamp(48px,7.2svh,58px)] text-left px-2.5 py-2.5 rounded-[12px] text-[clamp(11.5px,1.6svh,12.5px)] font-semibold transition-colors flex items-center gap-2 leading-[1.4] overflow-visible ${
                                 isActive
                                   ? 'bg-white/[0.16] text-white font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
                                   : 'bg-white/[0.04] text-[#D6E3FF] hover:bg-white/[0.09] hover:text-white'
@@ -932,10 +955,10 @@ export default function Navbar({}: NavbarProps) {
                             }
                           >
                             <Icon className="w-3.5 h-3.5 text-[#8AB8FF] shrink-0" strokeWidth={1.85} />
-                            <span className="min-w-0 flex-1 flex flex-col gap-0.5">
-                              <span>{item.label}</span>
+                            <span className="min-w-0 flex-1 flex flex-col gap-0.5 overflow-visible">
+                              <span className="leading-[1.4] overflow-visible">{item.label}</span>
                               {item.badge && (
-                                <span className="text-[10px] font-mono font-semibold text-[#9DD0FF] leading-none">
+                                <span className="text-[10px] font-mono font-semibold text-[#9DD0FF] leading-[1.4] overflow-visible">
                                   {item.badge}
                                 </span>
                               )}
@@ -948,14 +971,14 @@ export default function Navbar({}: NavbarProps) {
                 </div>
 
                 {/* Condensed Bottom Studio Contact Card (+ Optional Install Pill, NO Demo Button) */}
-                <div className="pt-[clamp(8px,1.2svh,12px)] border-t border-white/[0.10] space-y-2 shrink-0">
+                <div className="mt-auto pt-[clamp(10px,1.4svh,14px)] border-t border-white/[0.10] space-y-2 shrink-0">
                   {isInstallable && !isInstalled && (
                     <button
                       type="button"
                       onClick={() => {
                         triggerInstall();
                       }}
-                      className="w-full min-h-[36px] py-1.5 px-3 rounded-full bg-white/[0.12] hover:bg-white/[0.18] text-white text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="w-full min-h-[40px] py-2 px-3 rounded-full bg-white/[0.12] hover:bg-white/[0.18] text-white text-[12px] font-semibold leading-[1.4] overflow-visible flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Download className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                       <span>Install SamaXon App</span>
@@ -964,11 +987,11 @@ export default function Navbar({}: NavbarProps) {
 
                   <div className="p-[clamp(10px,1.6svh,14px)] bg-white/[0.06] border border-white/[0.10] rounded-[16px] space-y-1.5 text-[11.5px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-[#A9C9FF] font-bold text-[11.5px] leading-none">
+                      <span className="flex items-center gap-1.5 text-[#A9C9FF] font-bold text-[11.5px] leading-[1.4] overflow-visible">
                         <Sparkles className="w-3 h-3 shrink-0" strokeWidth={1.9} />
                         <span>Direct Studio Desk</span>
                       </span>
-                      <span className="text-[10px] font-mono font-semibold text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full leading-none">
+                      <span className="text-[10px] font-mono font-semibold text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full leading-[1.4]">
                         48h SLA
                       </span>
                     </div>
@@ -979,7 +1002,7 @@ export default function Navbar({}: NavbarProps) {
                         className="flex items-center gap-1.5 text-white hover:text-[#9EC1FF] font-semibold transition-colors whitespace-nowrap"
                       >
                         <Phone className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
-                        <span className="font-mono text-[11.5px]">{settings.directPhone || settings.phoneWhatsapp}</span>
+                        <span className="font-mono text-[11.5px] leading-[1.4] overflow-visible">{settings.directPhone || settings.phoneWhatsapp}</span>
                       </a>
                       <div className="flex items-center gap-1 text-[#C7D7FF] text-[11px] whitespace-nowrap">
                         <MapPin className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
@@ -992,7 +1015,7 @@ export default function Navbar({}: NavbarProps) {
                       className="flex items-center gap-1.5 text-[#C7D7FF] hover:text-white transition-colors min-w-0"
                     >
                       <Mail className="w-3 h-3 text-[#8AB8FF] shrink-0" strokeWidth={1.8} />
-                      <span className="font-mono text-[11px] truncate">{settings.contactEmail}</span>
+                      <span className="font-mono text-[11px] leading-[1.45] overflow-visible break-all">{settings.contactEmail}</span>
                     </a>
                   </div>
                 </div>
