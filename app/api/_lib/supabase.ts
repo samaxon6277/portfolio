@@ -24,6 +24,7 @@ export function getServerSupabaseConfig() {
     cleanEnv(process.env.SUPABASE_ANON_KEY) ||
     cleanEnv(process.env.VITE_SUPABASE_ANON_KEY) ||
     cleanEnv(process.env.VITE_SUPABASE_PUBLISHABLE_KEY) ||
+    cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ||
     cleanEnv(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
   const activeKey = serviceRoleKey || anonKey;
   return {
