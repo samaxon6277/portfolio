@@ -44,8 +44,11 @@ export default function Navbar({}: NavbarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const location = useLocation();
+  // Default blended (transparent) on server AND client so refresh at the top
+  // never flashes the white scrolled navbar; the layout effect below corrects
+  // it before paint when the page loads already scrolled down.
   const [overDarkHero, setOverDarkHero] = useState(
-    () => typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')
+    () => !location.pathname.startsWith('/admin')
   );
   const [optimisticPath, setOptimisticPath] = useState(location.pathname);
   const settings = useLiveWebsiteSettings();
@@ -196,8 +199,11 @@ export default function Navbar({}: NavbarProps) {
         return;
       }
       const rect = heroEl.getBoundingClientRect();
-      // Only stay transparent at the top of the dark hero so scrolling over hero pills/content gets a solid frosted backing
-      const next = rect.top >= -16 && rect.bottom > 84;
+      // Only stay transparent at the top of the dark hero so scrolling over hero pills/content gets a solid frosted backing.
+      // At the very top of the page (load/refresh) always blend, even if an
+      // announcement bar offsets the hero rect.
+      const atTop = (window.scrollY || document.documentElement.scrollTop || 0) < 48;
+      const next = atTop || (rect.top >= -16 && rect.bottom > 84);
       setOverDarkHero((prev) => (prev === next ? prev : next));
     };
 
