@@ -125,7 +125,7 @@ export default function Portfolio() {
         </div>
       </PageHeroBanner>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 space-y-14">
         {/* Single Unified Showcase Grid — each project appears strictly once */}
         <section aria-label="Project showcase grid">
           {visibleProjects.length === 0 ? (
@@ -149,7 +149,7 @@ export default function Portfolio() {
           ) : (
             <StaggerContainer
               key={activeFilter}
-              className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8 items-stretch"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7 lg:gap-8 items-stretch"
             >
               {visibleProjects.map((project, index) => (
                 <StaggerItem key={project.id} className="h-full">

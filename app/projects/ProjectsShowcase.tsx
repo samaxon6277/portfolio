@@ -141,7 +141,7 @@ export default function ProjectsShowcase({ initialProjects }: { initialProjects:
         </div>
       </PageHeroBanner>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-14">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 space-y-14">
         <section aria-label="Project showcase grid">
           {visibleProjects.length === 0 ? (
             <div className="bento-surface p-10 text-center space-y-3">
@@ -162,7 +162,7 @@ export default function ProjectsShowcase({ initialProjects }: { initialProjects:
           ) : (
             <StaggerContainer
               key={activeFilter}
-              className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8 items-stretch"
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7 lg:gap-8 items-stretch"
             >
               {visibleProjects.map((project, index) => (
                 <StaggerItem key={project.id} className="h-full">
