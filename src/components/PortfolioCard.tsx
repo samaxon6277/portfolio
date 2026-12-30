@@ -46,10 +46,10 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
   return (
     <>
       <article
-        className={`group flex flex-col h-full rounded-[22px] bg-white border border-slate-900/[0.07] shadow-[0_10px_28px_-14px_rgba(15,23,42,0.12)] overflow-hidden text-left ${
+        className={`group isolate flex flex-col h-full rounded-[24px] bg-white border border-[#171A24]/[0.16] shadow-[0_22px_46px_-18px_rgba(23,26,36,0.38),0_6px_16px_-8px_rgba(81,70,214,0.22)] overflow-hidden text-left ${
           prefersReduced
             ? ''
-            : 'transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:scale-[1.008] hover:border-[#5146D6]/22 hover:shadow-[0_26px_52px_-16px_rgba(15,23,42,0.2)]'
+            : 'transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-[#5146D6]/40 hover:shadow-[0_32px_60px_-18px_rgba(23,26,36,0.42),0_10px_24px_-10px_rgba(81,70,214,0.32)]'
         }`}
       >
         {/* Full-Bleed Landscape Hero Photo — Clicking Opens Play Store Viewer directly */}
@@ -62,17 +62,13 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
               ? `View screenshots for ${project.title}`
               : `${project.title} preview`
           }
-          className={`relative block w-full aspect-[16/10] overflow-hidden bg-[#E9ECF2] shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5146D6] ${
+          className={`relative block w-full aspect-[16/9] overflow-hidden bg-[#DDE3EE] border-b border-[#171A24]/[0.14] shrink-0 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5146D6] ${
             canOpenViewer ? 'cursor-pointer' : 'cursor-default'
           }`}
         >
-          <div
-            className={`w-full h-full will-change-transform ${
-              prefersReduced
-                ? ''
-                : 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]'
-            }`}
-          >
+          {/* No hover zoom on the banner: scaling cropped the demo's own
+              side text. The card lift alone carries the hover motion. */}
+          <div className="w-full h-full">
             {hasCardImage ? (
               <FadeImage
                 src={cardImageUrl!}
@@ -92,6 +88,12 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
             )}
           </div>
 
+          {/* Hairline inset frame so light banners never melt into the card */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(23,26,36,0.14),inset_0_-18px_28px_-18px_rgba(23,26,36,0.28)]"
+          />
+
           {canOpenViewer && (
             <span
               aria-hidden="true"
@@ -107,7 +109,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
         </button>
 
         {/* Clean Card Details Body */}
-        <div className="flex flex-col flex-1 justify-between p-5 sm:p-6 gap-5 min-w-0">
+        <div className="flex flex-col flex-1 justify-between p-5 sm:p-6 gap-5 min-w-0 bg-[linear-gradient(180deg,#FFFFFF_0%,#F0F2F8_100%)]">
           <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#4F5869] min-w-0">
               <span className="truncate">{project.sector}</span>
@@ -134,7 +136,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
 
           {/* Two Side-by-Side Actions: View Details (opens in-page modal) + Live Site (new tab if valid URL) */}
           <div
-            className={`mt-auto pt-4 border-t border-slate-900/[0.07] grid gap-2.5 ${
+            className={`mt-auto pt-4 border-t border-[#171A24]/[0.12] grid gap-2.5 ${
               liveUrl ? 'grid-cols-2' : 'grid-cols-1'
             }`}
           >
