@@ -45,13 +45,18 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
 
   return (
     <>
-      <article
-        className={`group isolate flex flex-col h-full rounded-[24px] border-2 border-transparent bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F8FD_100%)_padding-box,linear-gradient(140deg,#6C60EB_0%,#5146D6_45%,#8B5CF6_100%)_border-box] shadow-[0_24px_48px_-20px_rgba(81,70,214,0.45),0_8px_20px_-10px_rgba(23,26,36,0.28)] overflow-hidden text-left ${
+      {/* Gradient frame as a real padded wrapper: the earlier
+          background-clip border-box technique did not show on the live
+          site, so the indigo kinari is now physical padding that cannot
+          be clipped away. */}
+      <div
+        className={`group h-full rounded-[27px] p-[3px] bg-[linear-gradient(140deg,#6C60EB_0%,#5146D6_45%,#8B5CF6_100%)] shadow-[0_24px_48px_-20px_rgba(81,70,214,0.5),0_8px_20px_-10px_rgba(23,26,36,0.3)] ${
           prefersReduced
             ? ''
-            : 'transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_34px_62px_-20px_rgba(81,70,214,0.55),0_12px_26px_-12px_rgba(23,26,36,0.34)]'
+            : 'transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_34px_62px_-20px_rgba(81,70,214,0.6),0_12px_26px_-12px_rgba(23,26,36,0.36)]'
         }`}
       >
+      <article className="isolate flex flex-col h-full rounded-[24px] bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F8FD_100%)] overflow-hidden text-left">
         {/* Inset Landscape Hero Photo — Clicking Opens Play Store Viewer directly */}
         <div className="px-3 pt-3 shrink-0">
         <button
@@ -63,7 +68,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
               ? `View screenshots for ${project.title}`
               : `${project.title} preview`
           }
-          className={`relative block w-full aspect-[16/9] overflow-hidden rounded-[14px] bg-[#DDE3EE] shadow-[0_10px_24px_-12px_rgba(23,26,36,0.4)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6] ${
+          className={`relative block w-full aspect-[16/9] overflow-hidden rounded-[18px] bg-[#DDE3EE] shadow-[0_10px_24px_-12px_rgba(23,26,36,0.4)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6] ${
             canOpenViewer ? 'cursor-pointer' : 'cursor-default'
           }`}
         >
@@ -78,7 +83,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
                 decoding="async"
                 fetchPriority={eager ? 'high' : undefined}
                 onError={() => setImgFailed(true)}
-                className="w-full h-full object-cover object-top block rounded-[14px]"
+                className="w-full h-full object-cover object-top block rounded-[18px]"
               />
             ) : (
               <TypographicProjectCover
@@ -92,7 +97,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
           {/* Hairline inset frame so light banners never melt into the card */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_rgba(23,26,36,0.14),inset_0_-18px_28px_-18px_rgba(23,26,36,0.28)]"
+            className="pointer-events-none absolute inset-0 rounded-[18px] shadow-[inset_0_0_0_1px_rgba(23,26,36,0.14),inset_0_-18px_28px_-18px_rgba(23,26,36,0.28)]"
           />
 
           {canOpenViewer && (
@@ -167,6 +172,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
           </div>
         </div>
       </article>
+      </div>
 
       {/* Play Store Viewer when clicking the card photo */}
       <ScreenshotLightbox
