@@ -77,6 +77,30 @@ export function getValidImageUrl(raw?: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Desktop hero banners for the 8 live demos (1920x1080 hero screenshots,
+ * Samar approved 31 Dec 2026). Keyed by demo slug in the live URL so the
+ * card banner stays the full-bleed desktop hero even though Supabase
+ * portfolio rows carry no desktopHeroUrl yet.
+ */
+const DEMO_HERO_BANNERS: Record<string, string> = {
+  'designer-homez': '/assets/demo-banners/designer-homez.svg',
+  'studio-shya': '/assets/demo-banners/studio-shya.svg',
+  'casa-interior-studio': '/assets/demo-banners/casa-interior-studio.svg',
+  clinic: '/assets/demo-banners/clinic.svg',
+  salon: '/assets/demo-banners/salon.svg',
+  cafe: '/assets/demo-banners/cafe.svg',
+  'real-estate': '/assets/demo-banners/real-estate.svg',
+  gym: '/assets/demo-banners/gym.svg',
+};
+
+export function resolveDemoHeroBanner(liveUrl?: string): string | undefined {
+  if (!liveUrl) return undefined;
+  const match = liveUrl.match(/samaxon-demos\/([a-z0-9-]+)\/?/i);
+  if (!match) return undefined;
+  return DEMO_HERO_BANNERS[match[1].toLowerCase()];
+}
+
 export function getProjectCardImage(project: ShowcaseProject): string | undefined {
   const hero = getValidImageUrl(project.desktopHeroUrl);
   if (hero) return hero;

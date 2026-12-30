@@ -9,6 +9,7 @@ import {
   getValidImageUrl,
   getValidLiveUrl,
   resolveProjectStatusLabel,
+  resolveDemoHeroBanner,
 } from '../data/projects';
 import { PortfolioProject, PricingPlan, Service } from '../types';
 import { supabaseService } from './supabaseService';
@@ -391,9 +392,11 @@ function mapAdminPortfolioToShowcase(adminProjects: PortfolioProject[]): Showcas
       });
     }
 
-    const validDesktopHeroUrl = getValidImageUrl(
-      (p as unknown as Record<string, unknown>).desktopHeroUrl as string | undefined
-    );
+    const validDesktopHeroUrl =
+      resolveDemoHeroBanner(validLiveUrl) ||
+      getValidImageUrl(
+        (p as unknown as Record<string, unknown>).desktopHeroUrl as string | undefined
+      );
     const rawPageCount = (p as unknown as Record<string, unknown>).pageCount;
     const parsedPageCount = (() => {
       if (typeof rawPageCount === 'number' && Number.isFinite(rawPageCount) && rawPageCount > 0) {

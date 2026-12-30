@@ -3,6 +3,7 @@ import {
   getValidImageUrl,
   getValidLiveUrl,
   resolveProjectStatusLabel,
+  resolveDemoHeroBanner,
   type ProjectScreenshotItem,
   type ShowcaseCategory,
   type ShowcaseProject,
@@ -163,7 +164,9 @@ export function mapAdminPortfolioToShowcase(adminProjects: unknown): ShowcasePro
     if (gallery.length === 0 && base?.image)
       addShot({ id: `${cleanId}-base`, url: base.image, caption: base.imageAlt || p.title, device: 'desktop' });
 
-    const validDesktopHeroUrl = getValidImageUrl(raw.desktopHeroUrl as string | undefined);
+    const validDesktopHeroUrl =
+      resolveDemoHeroBanner(validLiveUrl) ||
+      getValidImageUrl(raw.desktopHeroUrl as string | undefined);
     const rawPageCount = raw.pageCount;
     const pageCount =
       typeof rawPageCount === 'number' && rawPageCount > 0
