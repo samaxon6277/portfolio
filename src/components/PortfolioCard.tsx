@@ -45,18 +45,31 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
 
   return (
     <>
-      {/* Gradient frame as a real padded wrapper: the earlier
-          background-clip border-box technique did not show on the live
-          site, so the indigo kinari is now physical padding that cannot
-          be clipped away. */}
+      {/* Thin 1px indigo frame as a real padded wrapper (physical padding
+          cannot be clipped away like background-clip could). Kept at low
+          alpha so the card reads clean and professional against the light
+          canvas instead of shouting. Hover lift is deliberately gentle:
+          a slow, even ease (no fast-start snap) over 4px, and the deeper
+          hover shadow lives on an opacity-faded layer below so the browser
+          never repaints a large blur mid-animation — that repaint plus the
+          old easeOutQuint curve was the visible jhatka. */}
       <div
-        className={`group h-full rounded-[27px] p-[3px] bg-[linear-gradient(140deg,#6C60EB_0%,#5146D6_45%,#8B5CF6_100%)] shadow-[0_24px_48px_-20px_rgba(81,70,214,0.5),0_8px_20px_-10px_rgba(23,26,36,0.3)] ${
+        className={`group relative flex h-full rounded-[25px] p-px bg-[linear-gradient(160deg,rgba(108,96,235,0.42)_0%,rgba(81,70,214,0.18)_45%,rgba(139,92,246,0.3)_100%)] shadow-[0_14px_34px_-18px_rgba(81,70,214,0.28),0_4px_14px_-8px_rgba(23,26,36,0.14)] ${
           prefersReduced
             ? ''
-            : 'transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_34px_62px_-20px_rgba(81,70,214,0.6),0_12px_26px_-12px_rgba(23,26,36,0.36)]'
+            : 'transition-transform duration-[450ms] ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-1'
         }`}
       >
-      <article className="isolate flex flex-col h-full rounded-[24px] bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F8FD_100%)] overflow-hidden text-left">
+      {/* Hover shadow layer: only its opacity animates (compositor-only). */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-[25px] shadow-[0_26px_50px_-20px_rgba(81,70,214,0.38),0_10px_24px_-12px_rgba(23,26,36,0.2)] opacity-0 ${
+          prefersReduced
+            ? ''
+            : 'transition-opacity duration-[450ms] ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:opacity-100'
+        }`}
+      />
+      <article className="relative isolate flex flex-1 flex-col rounded-[24px] bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F8FD_100%)] overflow-hidden text-left">
         {/* Inset Landscape Hero Photo — Clicking Opens Play Store Viewer directly */}
         <div className="px-3 pt-3 shrink-0">
         <button
@@ -106,7 +119,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
               className={`pointer-events-none absolute bottom-3 right-3 w-10 h-10 rounded-full bg-[#0B1120]/78 text-white flex items-center justify-center shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 ${
                 prefersReduced
                   ? ''
-                  : 'transition-[opacity,transform] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  : 'transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]'
               }`}
             >
               <Expand className="w-4 h-4" strokeWidth={2} />
@@ -150,7 +163,7 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
             <button
               type="button"
               onClick={() => setDetailsOpen(true)}
-              className="min-h-[44px] px-4 py-2.5 rounded-full bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center transition-[transform,background-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(81,70,214,0.38)] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6]"
+              className="min-h-[44px] px-4 py-2.5 rounded-full bg-[linear-gradient(180deg,#6C60EB_0%,#5146D6_100%)] hover:brightness-110 text-white text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center transition-[transform,background-color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(81,70,214,0.38)] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6]"
             >
               View Details
             </button>
@@ -160,11 +173,11 @@ export default function PortfolioCard({ project, eager = false }: PortfolioCardP
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group/live min-h-[44px] px-4 py-2.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#5146D6]/25 text-[#312E81] text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 transition-[transform,background-color,color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(79,70,229,0.28)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6]"
+                className="group/live min-h-[44px] px-4 py-2.5 rounded-full bg-[#EEF2FF] hover:bg-[#E0E7FF] border border-[#5146D6]/25 text-[#312E81] text-[13.5px] sm:text-[14px] font-semibold inline-flex items-center justify-center gap-1.5 transition-[transform,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.97] hover:shadow-[0_10px_20px_-8px_rgba(79,70,229,0.28)] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5146D6]"
               >
                 <span>Live Site</span>
                 <ArrowUpRight
-                  className="w-4 h-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5"
+                  className="w-4 h-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5"
                   strokeWidth={2}
                 />
               </a>
